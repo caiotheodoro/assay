@@ -3,8 +3,8 @@
   "post_hoc": true,
   "harness": "uv run --extra adapters python scripts/contamination_real_text.py",
   "assay_revision": {
-    "commit": "6e29c122a7e7f19385902348a41a8b4b78f1e774",
-    "dirty": true
+    "commit": "1b3fe91c69b8ffd253a37e79b07a422fd5aae278",
+    "dirty": false
   },
   "seed": 11,
   "num_perm": 128,
