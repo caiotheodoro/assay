@@ -26,7 +26,10 @@ number the paper states changed. Each new artifact carries `"post_hoc": true`.
   whose newest interpreter is 3.15 no longer picks it and fails building `cachebox`. The NLTK `words` fetch is a
   documented step and a CI step. `uv.lock` was re-resolved for the narrower range: the 3.11-only entries
   (`backports-tarfile`, `importlib-metadata`, `numpy` 2.4.6) are gone and no other package version changed.
-- **Retractions.** `docs/RETRACTIONS.md` entries 23 to 25.
+- **Retractions.** `docs/RETRACTIONS.md` entries 23 to 25, under "After `paper-v2.0`": the deposited paper states
+  22 and its count macro is left at 22.
+- **`docs/CHANGELOG.md` is not re-merged.** It has been left as committed since fragment 99 because a gate holds
+  figures that later fragments quote; this fragment is read from `docs/changelog/`.
 - **Reversal.** If 3-word shingles produce false near-duplicate findings on a real suite, set `SHINGLE_SIZE` back
   to 5; `tests/test_post_hoc_analyses.py` will then fail until the sensitivity artifact is regenerated with a rule
   that says so, which is the intended friction.

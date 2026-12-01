@@ -304,11 +304,11 @@ whole ecosystems, drops each ecosystem in turn, and widens the environment
 bootstrap to a Bonferroni level for the 32 paired comparisons the paper reports
 (`results/intervals_cluster.json`, `research-run`):
 
-| Assay saves over | point | environment 95% CI | ecosystem-cluster 95% CI | leave-one-ecosystem-out range | Bonferroni (m=32) CI |
+| margin over | point | environment 95% CI | ecosystem-cluster 95% CI | leave-one-ecosystem-out range | Bonferroni CI |
 |---|---|---|---|---|---|
-| `flag_everything` | 417.0 | [330, 471] | [199, 721] | 244.0 to 405.0 | [252, 483] |
-| `flag_present` | 285.0 | [198, 339] | [120, 510] | 139.0 to 281.0 | [120, 351] |
-| `prevalence_floor` | 270.0 | [176, 336] | [109, 495] | 127.0 to 270.0 | [95, 366] |
+| margin over `flag_everything` | 417.0 | [330, 471] | [199, 721] | 244.0 to 405.0 | [252, 483] |
+| margin over `flag_present` | 285.0 | [198, 339] | [120, 510] | 139.0 to 281.0 | [120, 351] |
+| margin over `prevalence_floor` | 270.0 | [176, 336] | [109, 495] | 127.0 to 270.0 | [95, 366] |
 
 Every row still excludes zero. The lower bound of the headline falls from 330 to
 199 under clustering, which is the honest size of "33 environments" when 12 of

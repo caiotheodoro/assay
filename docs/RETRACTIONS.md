@@ -12,7 +12,7 @@ twelve of them: a correction that lands one document downstream of the one peopl
 read is how a broken benchmark stays broken. A repository arguing that unaudited
 numbers are the problem does not get to delete its own.
 
-Twenty-five entries. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file, one while writing the paper (2026-11-23), and the last three by an outside artifact evaluation that ran the documented path on a fresh machine.
+Twenty-two entries up to `paper-v2.0`. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23). Three more were added after the paper was deposited and are kept under their own heading at the end, because the paper states the count as it stood.
 
 ---
 
@@ -398,7 +398,26 @@ artifact is not recreated: it needs about 45 minutes of paid sampling, and the c
 
 ---
 
-## 23. "A test asserts detected == planted on exactly those 15 environments"
+## What this list is evidence of
+
+Twelve of these were found by turning this repository's own instruments on itself
+(`docs/RED-TEAM.md`). Ten were found afterwards, by the same method, in the documents
+that recorded the first twelve — the most recent by an outside judge who went looking
+for the command behind a number and found prose. That rate is the point: **an auditing tool is not
+exempt from the thing it audits, and the only defence is to run the audit on yourself
+and publish what it finds.**
+
+---
+
+## After `paper-v2.0`
+
+Found by an outside artifact evaluation that ran the documented path on a fresh machine and
+recomputed the splits. The deposited paper says "22 retractions" and cannot be changed, and
+`scripts/export_paper_tables.py` counts the numbered second-level headings above to write that
+figure, so these three are third-level headings: the paper's count stays the count at deposit, and
+the next version of the paper counts them.
+
+### 23. "A test asserts detected == planted on exactly those 15 environments"
 
 `results/corpus_splits.json`, the `caveat` field, and the `why` of one split:
 
@@ -422,7 +441,7 @@ post hoc. `tests/test_post_hoc_analyses.py` fails if the asserted set and `CATAL
 
 ---
 
-## 24. "Blocking it changes nothing — the run completes and every headline number is identical"
+### 24. "Blocking it changes nothing — the run completes and every headline number is identical"
 
 `docs/REPRODUCTION.md`, on the NLTK `words` corpus:
 
@@ -443,7 +462,7 @@ pins 3.12 and `pyproject.toml` requires `>=3.12,<3.15`.
 
 ---
 
-## 25. "No maintainer has replied yet", and a README of "~580 lines"
+### 25. "No maintainer has replied yet", and a README of "~580 lines"
 
 `README.md`, on the two upstream disclosures, and `AGENTS.md`, on the README:
 
@@ -457,14 +476,3 @@ The stale sentence understated the result: the two defects were accepted and fix
 is about 400 lines.
 
 Live claim: `README.md` §Two real defects names both merged fixes.
-
----
-
-## What this list is evidence of
-
-Twelve of these were found by turning this repository's own instruments on itself
-(`docs/RED-TEAM.md`). Thirteen were found afterwards, by the same method, in the documents
-that recorded the first twelve — the most recent by an outside judge who went looking
-for the command behind a number and found prose. That rate is the point: **an auditing tool is not
-exempt from the thing it audits, and the only defence is to run the audit on yourself
-and publish what it finds.**
