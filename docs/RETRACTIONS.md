@@ -476,3 +476,54 @@ The stale sentence understated the result: the two defects were accepted and fix
 is about 400 lines.
 
 Live claim: `README.md` §Two real defects names both merged fixes.
+
+---
+
+### 26. "3-word shingles pass all three, so `SHINGLE_SIZE` is now 3"
+
+A fourth entry under this heading, found by a different review from the three above: an
+independent verification of the branch that made the claim, before that branch was merged. It is a
+third-level heading for the same reason they are.
+
+`docs/RESULTS.md`, `docs/COVERAGE.md`, `docs/changelog/132-post-hoc-robustness.md` and a comment in
+`src/assay/probes/contamination.py`, on that branch:
+
+> The rule was written into the script before its first run: adopt a setting only if it gains at
+> least 0.25 at 2 and 3 edits on 75-word items, changes no corpus verdict, and does not flag the
+> boilerplate control more than the shipped setting at up to 80% shared text. […] 3-word shingles
+> pass all three, so `SHINGLE_SIZE` is now 3.
+
+> It does not see paraphrase, translation, or the same task with its numbers regenerated.
+
+Three things were wrong.
+
+The validation could not fail where it mattered. The boilerplate control shares a prefix between
+two otherwise unrelated items. Distinct items generated from one template with a few interleaved
+slots are, to a shingle Jaccard, a long item with a few edits, which is exactly the case 3-word
+shingles were adopted for catching. The verifier generated such items from three templates and
+found 3-word shingles flagging 0, 18 and 77 of 100 where 5-word shingles flagged 0, 0 and 7; a
+second reviewer's three templates gave 0, 0 and 3 against 0, 0 and 0. The corpus condition was
+empty as well: 16 of 33 environments expose splits, they hold 2 distinct train sets, and every
+environment without a planted near-duplicate has a maximum Jaccard of 0.0 at both settings.
+
+"Written into the script before its first run" cannot be shown. The script and its artifact landed
+in one commit, and the script's own docstring said the third condition was added after the second
+turned out to be nearly empty.
+
+The second quoted sentence was false at 3-word shingles on the verifier's templates, and is not
+simply true at 5: with 5% of the words as slots the shipped setting also flags distinct
+same-template items.
+
+Live claim: `SHINGLE_SIZE` is 5, as it was through `paper-v2.0`. The change never reached `main`
+and no published number depended on it. `scripts/contamination_sensitivity.py` keeps the curve and
+adds a template control (4 lengths, 4 slot densities, 2 slot-value pool sizes, 5 seeds, 300 train
+against 100 eval items): 3-word shingles exceed the shipped setting's flag rate by more than 0.05
+in 9 of 32 cells, by up to 0.788, all of them at 5% slot density or on 30-word items; the shipped
+setting itself reaches 0.768 in one cell. The rule, with that control as a fourth condition, adopts
+no candidate. The fourth condition was written after the failure it detects was known, and is
+labelled so in the script. The grid is pseudo-words with randomly placed slots and does not
+estimate a false-alarm rate on real suites. Whether a flag on a same-template sibling is a false
+alarm or the probe's target (`docs/LINEAGE.md` reads the second way) is not decided here.
+`tests/test_post_hoc_analyses.py` fails if the probe stops shipping the artifact's baseline or if
+the artifact adopts a candidate. The missed-detection figures stand as a published limit: a 75-word
+item with two edited words is caught 23.5% of the time.

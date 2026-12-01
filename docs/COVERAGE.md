@@ -262,28 +262,39 @@ the very structure being audited.
 
 ## What the near-duplicate probe misses, measured
 
-`CONTAMINATION_NEARDUP` compares word shingles, so it sees copied text with a
-few words changed and nothing else. It does not see paraphrase, translation, or
-the same task with its numbers regenerated. Within what it can see, how much it
-catches depends on item length, and until this was measured the repository had
-one data point: the fixture built to sit just above the threshold.
+`CONTAMINATION_NEARDUP` compares 5-word shingles at Jaccard 0.8, so it sees
+copied text with a few words changed. It does not see paraphrase or translation.
+Whether it sees the same task with its values regenerated depends on how much of
+the item the values are, which is measured below and was stated here as a flat
+"no" until it was. Within what it can see, how much it catches depends on item
+length, and until this was measured the repository had one data point: the
+fixture built to sit just above the threshold.
 
-`results/contamination_sensitivity.json` (post hoc, synthetic, 200 draws per
-cell) gives the flag rate by length and edit count. At the setting that shipped
-through `paper-v2.0` (5-word shingles, Jaccard 0.8) a 75-word item with two
-words edited was caught 23.5% of the time and with three, 2%. At the setting
-that ships now (3-word shingles, 0.8) those are 95.5% and 42%. What stays
-missed:
+`results/contamination_sensitivity.json` (post hoc, synthetic pseudo-word
+items) gives the flag rate by length and edit count, 200 draws per cell:
 
-- **Short items.** 25 words with one edit: 30.5%. 10 words with one edit: 7.5%.
+- **Light edits on paragraph-length items are mostly missed.** A 75-word item
+  with two words edited is caught 23.5% of the time and with three, 2%.
+- **Short items.** 25 words with one edit: 18%. 10 words with one edit: 0.5%.
   Most multiple-choice and short-answer benchmarks are in this range.
-- **Heavier edits.** 75 words with five edits: 0.5%. 200 words with ten: 11%.
-- **Templated suites are over-flagged at the top end.** Different items sharing
-  90% of their text are flagged 72% of the time (79% before). The probe cannot
-  tell a shared instruction block from a leaked item.
+- **Heavier edits.** 75 words with five edits: 0%. 200 words with ten: 0%.
+- **Shared instruction blocks are flagged at the top end.** Different items
+  sharing 90% of their text as a prefix are flagged 79% of the time; at 80%,
+  never.
+- **Distinct items from one sparse template are flagged.** With 5% of the
+  words as slots, distinct same-template items are flagged between
+  0.000 and 0.768 of the time depending on length and how many values a slot
+  takes (mean over 5 seeds; single seeds range from 0 to 1). At 10% slots the
+  highest cell is 0.122; at 15%, 0.016; at 20%, 0.000. The probe cannot tell a
+  leaked item from a sibling off the same template, and this repository has
+  not decided which of the two a flag on a sibling is.
 
-Lower thresholds were tried and rejected by a rule fixed before the run: a flat
-0.6 flags different items sharing 80% boilerplate 86% of the time. The decision,
-and the reason the 33-environment corpus could not have made it, are in
-`docs/RESULTS.md`.
+3-word shingles were tried, adopted on this branch, and withdrawn before
+merging. They raise the first bullet to 95.5% and 42% and they raise the last
+one by the same mechanism: more than 0.05 above the shipped setting in 9 of
+32 template cells, by up to 0.788. A length-aware threshold and a flat 0.6 flag
+different items sharing 80% boilerplate 49% and 86% of the time. No candidate
+is adopted. The template grid is pseudo-words with randomly placed slots, so
+it shows the direction and rough size of the effect and is not an estimate of
+a false-alarm rate on real suites. The detail is in `docs/RESULTS.md`.
 

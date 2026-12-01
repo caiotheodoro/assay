@@ -19,14 +19,15 @@ from ..minhash import estimated_jaccard, exact_signature, signature
 from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY
 from .base import Probe, register
 
-#: 3-word shingles, not the 5 this shipped with through paper-v2.0. Post hoc:
-#: `scripts/contamination_sensitivity.py` measured that at 5 words a 75-word item
-#: with two edited words was flagged 23.5% of the time and with three, 2%; at 3
-#: words those are 95.5% and 42%, no environment in the corpus changes verdict,
-#: and different items sharing up to 80% boilerplate are still not flagged
-#: (`results/contamination_sensitivity.json`, whose `decision` block applies a
-#: rule written before the run). Items under ~25 words remain out of reach.
-SHINGLE_SIZE = 3
+#: 5-word shingles, the setting this shipped with through paper-v2.0. A post hoc
+#: branch set this to 3 and it was set back before merging: 3-word shingles catch
+#: more lightly edited copies (75 words, two edits: 23.5% -> 95.5%) but also flag
+#: distinct items generated from one template far more often, and the rule that
+#: adopted 3 had no control able to see that. Both curves are published as a
+#: limit of the probe in `results/contamination_sensitivity.json`
+#: (`scripts/contamination_sensitivity.py`); see `docs/RETRACTIONS.md` entry 26.
+#: Do not change this without deciding whether same-template items are in scope.
+SHINGLE_SIZE = 5
 NUM_PERM = 128
 THRESHOLD = 0.8
 

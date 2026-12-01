@@ -9,8 +9,10 @@ of thing that is easy to publish once and never recompute:
   `results/corpus_splits.json` -- the corpus without the environments a test
   forces Assay to get right.
 - `results/contamination_sensitivity.json` -- the near-duplicate probe's flag
-  rate by item length and edit count, and the decision rule that chose the
-  shingle size the probe now ships.
+  rate by item length and edit count, on distinct same-template items, and
+  the decision rule under which the probe keeps the shingle size it shipped
+  with. An earlier revision of this branch changed that size; the gates below
+  are what hold the reversal.
 """
 
 from __future__ import annotations
@@ -28,8 +30,9 @@ SCRIPTS = ROOT / "scripts"
 
 def _artifact(name: str) -> dict:
     path = ROOT / "results" / name
-    if not path.exists():
-        pytest.skip(f"results/{name} not present")
+    # A missing artifact fails. Skipping here let these gates pass silently on
+    # a tree that had lost the thing they hold.
+    assert path.exists(), f"results/{name} is not present"
     return json.loads(path.read_text())
 
 
@@ -192,24 +195,39 @@ def test_the_cluster_intervals_recompute_from_the_committed_run():
     )
 
 
-# --- near-duplicate sensitivity and the shingle size it chose ---------------
+# --- near-duplicate sensitivity: a default that was changed and set back ----
+
+BASELINE = "a_baseline_s5_t0.8"
+S3 = "c_s3_t0.8"
 
 
-def test_the_probe_ships_the_setting_the_published_decision_adopted():
+def test_the_probe_ships_the_baseline_and_the_published_decision_adopts_nothing():
+    """`SHINGLE_SIZE` went 5 -> 3 on this branch and back to 5 before merging.
+
+    The first rule had no control that could see distinct same-template items.
+    With one, no candidate is adopted, and the probe must ship the setting the
+    artifact calls the baseline -- not whichever one a rerun happens to like.
+    """
+    from assay import minhash
     from assay.probes import contamination
 
     artifact = _artifact("contamination_sensitivity.json")
-    adopted = artifact["decision"]["adopted"]
-    assert len(adopted) == 1, "the rule must pick one setting or none"
-    chosen = artifact["candidates"][adopted[0]]
-    assert contamination.SHINGLE_SIZE == chosen["shingle"]
-    assert set(chosen["threshold_by_length"].values()) == {contamination.THRESHOLD}
+    assert artifact["decision"]["adopted"] == []
+    assert artifact["decision"]["outcome"].startswith("keep the shipped setting")
+    baseline = artifact["candidates"][BASELINE]
+    assert contamination.SHINGLE_SIZE == baseline["shingle"] == 5
+    assert set(baseline["threshold_by_length"].values()) == {contamination.THRESHOLD}
     assert artifact["probe_setting"]["shingle_size"] == contamination.SHINGLE_SIZE
     assert artifact["num_perm"] == contamination.NUM_PERM
+    # The library default and the probe agree, so nothing calling
+    # `minhash.signature()` bare uses a different shingle than the probe.
+    assert minhash.signature.__defaults__[0] == contamination.SHINGLE_SIZE
+    assert minhash.shingles.__defaults__[0] == contamination.SHINGLE_SIZE
 
 
 def test_the_sensitivity_curve_and_its_decision_recompute():
-    """Two cells of the grid and the whole boilerplate control, redrawn.
+    """Two cells of the grid, the whole boilerplate control and two template
+    cells, redrawn.
 
     The decision is then re-derived from the committed cells by the script's
     own rule, so the artifact cannot say "adopt" over numbers that say "keep".
@@ -223,33 +241,80 @@ def test_the_sensitivity_curve_and_its_decision_recompute():
         assert row == artifact["positives"][key], key
     assert module.negative_control(seed, artifact["draws_per_cell"]) == artifact["negative_control"]
 
-    decision = module.decide(artifact["positives"], artifact["negative_control"], artifact["corpus"])
+    templates = artifact["template_control"]
+    redrawn = module.template_control(
+        seed, n_seeds=templates["n_seeds"], lengths=(30,), densities=(0.05, 0.2), pools=(30,),
+        workers=1,
+    )
+    for key, row in redrawn.items():
+        assert row == templates["cells"][key], key
+
+    decision = module.decide(
+        artifact["positives"], artifact["negative_control"], artifact["corpus"], templates["cells"]
+    )
     assert decision == artifact["decision"]
 
 
-def test_the_sensitivity_artifact_states_the_limit_it_did_not_fix():
-    """The change helps paragraph-length items. Short ones stay invisible."""
+def test_the_sensitivity_artifact_states_both_sides_of_the_shingle_tradeoff():
+    """3-word shingles catch more edited copies and flag more distinct items.
+
+    Both halves are held, so neither can be quoted without the other.
+    """
     artifact = _artifact("contamination_sensitivity.json")
-    adopted = artifact["decision"]["adopted"][0]
-    base = module_baseline = "a_baseline_s5_t0.8"
-    assert base in artifact["candidates"]
     pos = artifact["positives"]
-    # what improved
-    assert pos["L75_k2"][adopted]["flag_rate"] - pos["L75_k2"][base]["flag_rate"] >= 0.25
-    assert pos["L75_k3"][adopted]["flag_rate"] - pos["L75_k3"][base]["flag_rate"] >= 0.25
-    # what did not: a 10-word item with one changed word is still almost never caught
-    assert pos["L10_k1"][adopted]["flag_rate"] < 0.25
-    assert pos["L25_k2"][adopted]["flag_rate"] < 0.25
-    # and different items sharing up to 80% boilerplate are not flagged
+    # what 3-word shingles would gain
+    assert pos["L75_k2"][S3]["flag_rate"] - pos["L75_k2"][BASELINE]["flag_rate"] >= 0.25
+    assert pos["L75_k3"][S3]["flag_rate"] - pos["L75_k3"][BASELINE]["flag_rate"] >= 0.25
+    # what no setting reaches: a 10-word item with one changed word
+    assert pos["L10_k1"][S3]["flag_rate"] < 0.25
+    assert pos["L10_k1"][BASELINE]["flag_rate"] < 0.25
+    # the control the first rule had: 3-word shingles pass it
     for key, row in artifact["negative_control"].items():
         if float(key.split("_")[1]) <= 0.8:
-            assert row[adopted]["flag_rate"] <= row[module_baseline]["flag_rate"] + 0.05, key
-    # no corpus verdict moved, and the corpus could barely have shown it
-    assert artifact["decision"]["candidates"][adopted]["corpus_verdicts_changed"] == []
+            assert row[S3]["flag_rate"] <= row[BASELINE]["flag_rate"] + 0.05, key
+    verdict = artifact["decision"]["candidates"][S3]
+    assert verdict["passed_the_first_rule_i_to_iii"] is True
+    assert verdict["corpus_verdicts_changed"] == []
     assert artifact["corpus"]["n_distinct_train_sets"] <= 3
+    # the control it did not have: 3-word shingles fail it, and are not adopted
+    assert verdict["iv_template_not_worse"] is False
+    assert verdict["template_cells_worse"]
+    assert verdict["max_template_flag_rate_excess"] > 0.25
+    assert verdict["adopt"] is False
+
+
+def test_the_template_control_is_a_grid_over_seeds_not_one_draw():
+    """Multiple lengths, slot densities, pool sizes and seeds, each seed listed.
+
+    And the shipped setting is not clean on it either: that is a limit of the
+    probe, published, not a property only of the rejected candidates.
+    """
+    module = _script("contamination_sensitivity")
+    templates = _artifact("contamination_sensitivity.json")["template_control"]
+    cells = templates["cells"]
+    assert templates["n_seeds"] >= 5
+    assert len({c["length"] for c in cells.values()}) >= 4
+    assert len({c["slot_density"] for c in cells.values()}) >= 4
+    assert len({c["values_per_slot"] for c in cells.values()}) >= 2
+    assert len(cells) == (
+        len(module.TEMPLATE_LENGTHS) * len(module.TEMPLATE_SLOT_DENSITIES) * len(module.TEMPLATE_POOLS)
+    )
+    for key, cell in cells.items():
+        assert len(cell["seeds"]) == templates["n_seeds"], key
+        for name in (BASELINE, S3):
+            rates = cell[name]["flag_rate_by_seed"]
+            assert len(rates) == templates["n_seeds"], key
+            assert cell[name]["mean_flag_rate"] == pytest.approx(sum(rates) / len(rates), abs=1e-4)
+    assert max(c[BASELINE]["mean_flag_rate"] for c in cells.values()) > 0.5
+    assert "does not settle" in templates["read_this_first"]
 
 
 def test_real_text_does_not_show_new_false_alarms_from_shorter_shingles():
+    """Three sources from two datasets, none of them a templated suite.
+
+    This is what the first decision leaned on. It still holds as stated; it
+    never tested the case the template control tests.
+    """
     artifact = _artifact("contamination_real_text.json")
     assert artifact["post_hoc"] is True
     for name, row in artifact["sources"].items():

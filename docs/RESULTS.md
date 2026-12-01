@@ -310,7 +310,16 @@ bootstrap to a Bonferroni level for the 32 paired comparisons the paper reports
 | margin over `flag_present` | 285.0 | [198, 339] | [120, 510] | 139.0 to 281.0 | [120, 351] |
 | margin over `prevalence_floor` | 270.0 | [176, 336] | [109, 495] | 127.0 to 270.0 | [95, 366] |
 
-Every row still excludes zero. The lower bound of the headline falls from 330 to
+Every row of that table excludes zero, and that table is `research-run` only. The
+other three profiles are in the same artifact and are less kind: on
+`production-training` the margin over `flag_everything` (674.0) has a Bonferroni
+interval of [-296, 966] and the margin over either fitted floor (410.0) is not
+separated under any of the three intervals; on `benchmark-publication` the
+margins over `flag_present` and `prevalence_floor` lose separation under
+Bonferroni; on `flat` the margin over `prevalence_floor` (36.0) has a cluster
+interval of [-14, 88] and a Bonferroni interval of [-8, 79]. "Separates on all 4
+profiles" is a statement about the per-environment interval against
+`flag_everything` and nothing wider. The lower bound of the headline falls from 330 to
 199 under clustering, which is the honest size of "33 environments" when 12 of
 them are one author's fixtures. Eight clusters are too few for a percentile
 bootstrap to be trusted to the digit, so the leave-one-out range is the figure
@@ -320,13 +329,13 @@ bootstrap there returned [60, 93], narrower than the environment interval of
 withheld from the artifact (`null`) rather than published, and the external
 Bonferroni interval is [-80, 124].
 
-**The near-duplicate probe's blind spot, measured, and one setting changed.**
-The probe used 5-word shingles at Jaccard 0.8.
+**The near-duplicate probe's blind spot, measured; a setting changed, and set back.**
+The probe uses 5-word shingles at Jaccard 0.8.
 `scripts/contamination_sensitivity.py` plants near-duplicates of known edit
 distance (200 draws per cell, seed 11) and counts how often each candidate
 setting flags them:
 
-| item length, words edited | 5-word, 0.8 (was shipped) | 3-word, 0.8 (now shipped) | 5-word, length-aware | 5-word, 0.6 |
+| item length, words edited | 5-word, 0.8 (shipped) | 3-word, 0.8 | 5-word, length-aware | 5-word, 0.6 |
 |---|---|---|---|---|
 | 75 words, 1 edit | 0.980 | 1.000 | 1.000 | 1.000 |
 | 75 words, 2 edits | 0.235 | 0.955 | 1.000 | 1.000 |
@@ -337,26 +346,78 @@ setting flags them:
 | different items, 80% shared boilerplate | 0.000 | 0.000 | 0.490 | 0.860 |
 | different items, 90% shared boilerplate | 0.790 | 0.720 | 1.000 | 1.000 |
 
-The rule was written into the script before its first run: adopt a setting only
-if it gains at least 0.25 at 2 and 3 edits on 75-word items, changes no corpus
-verdict, and does not flag the boilerplate control more than the shipped setting
-at up to 80% shared text. The two lower-threshold candidates catch more and fail
-the third condition: they flag different items that share a template. 3-word
-shingles pass all three, so `SHINGLE_SIZE` is now 3. No corpus number moved:
-`scripts/full_run.py` reproduces every deterministic arm and every per-environment record, and the only corpus environment with
-a near-duplicate, `fixture/paraphrased_splits`, goes from an estimated Jaccard
-of 0.844 to 0.922.
+An earlier revision of this branch read that table, applied a three-part rule
+(gain at least 0.25 at 2 and 3 edits on 75-word items; change no corpus verdict;
+flag the boilerplate control no more than the shipped setting up to 80% shared
+text), found that 3-word shingles pass it, and changed `SHINGLE_SIZE` to 3. That
+change is withdrawn and `SHINGLE_SIZE` is 5 (`docs/RETRACTIONS.md` entry 26).
+An independent verification generated *distinct* items from a template with
+regenerated slot values and found 3-word shingles flagging 0, 18 and 77 of 100
+of them on three templates where 5-word shingles flagged 0, 0 and 7; a second
+reviewer's three templates gave 0, 0 and 3 against 0, 0 and 0. The boilerplate
+control could not see this. It shares a prefix and leaves the rest of the two
+items unrelated; a template with a few interleaved slots is, to a shingle
+Jaccard, a long item with a few edits, which is the top half of the table above.
+The gain and the cost are the same mechanism.
 
-Three limits on that decision. The corpus could hardly have objected: 16 of 33
-environments expose splits and they hold 2 distinct train sets, which is why the
-boilerplate control exists. The synthetic items are random pseudo-words, where
-short shingles cannot collide by accident; on real prose
-(`scripts/contamination_real_text.py`, 300 held-out against 1500 train items from
-PAWS and BoolQ) the two settings flag 0 and 0 PAWS pairs, 1 and 1 BoolQ
-questions, and 22 and 23 BoolQ question-plus-passage items, and the three items
-they disagree on all share a passage with their train match. And items under
-about 25 words stay out of reach of any setting tried: a 10-word item with one
-changed word is flagged 7.5% of the time.
+The script now carries a template control: 300 train and 100 eval items, all
+distinct, from one pseudo-word frame with slots at random positions, scored the
+way the probe scores (best match over the train set), over 4 lengths, 4 slot
+densities, 2 slot-value pool sizes and 5 seeds with a fresh template each.
+Fraction of eval items flagged, mean over seeds with the lowest and highest
+seed in brackets:
+
+| template | 5-word, 0.8 (shipped) | 3-word, 0.8 |
+|---|---|---|
+| 60 words, 3 slots, 30 values per slot | 0.768 (0.48 to 0.99) | 1.000 (1.00 to 1.00) |
+| 60 words, 3 slots, 1000 values per slot | 0.080 (0.00 to 0.29) | 0.750 (0.41 to 0.94) |
+| 100 words, 5 slots, 30 values | 0.478 (0.31 to 0.68) | 0.996 (0.98 to 1.00) |
+| 100 words, 5 slots, 1000 values | 0.022 (0.00 to 0.11) | 0.752 (0.43 to 1.00) |
+| 200 words, 10 slots, 30 values | 0.188 (0.00 to 0.71) | 0.976 (0.96 to 1.00) |
+| 200 words, 10 slots, 1000 values | 0.000 (0.00 to 0.00) | 0.662 (0.48 to 0.95) |
+| 30 words, 3 slots, 30 values | 0.122 (0.00 to 0.27) | 0.718 (0.42 to 0.85) |
+| 60 words, 6 slots, 30 values | 0.000 (0.00 to 0.00) | 0.038 (0.01 to 0.05) |
+| 100 words, 10 slots, 30 values | 0.000 (0.00 to 0.00) | 0.000 (0.00 to 0.00) |
+| 60 words, 9 slots, 30 values | 0.000 (0.00 to 0.00) | 0.000 (0.00 to 0.00) |
+| 60 words, 12 slots, 30 values | 0.000 (0.00 to 0.00) | 0.000 (0.00 to 0.00) |
+
+3-word shingles flag more than the shipped setting, by more than 0.05 on the
+mean, in 9 of the 32 cells, by up to 0.788; all nine
+are at 5% slot density or on 30-word items. In the other 23 both settings flag
+nothing or nearly nothing, which includes every cell at 20% slot density and
+every cell of 100 words or more above 5%. With
+that control as a fourth condition the rule adopts no candidate.
+
+What this does and does not show:
+
+- **It is a grid, not a rate.** The frames are pseudo-words and the slots fall
+  uniformly at random. Real templates cluster their slots, repeat phrases, and
+  have slot values of more than one word. The spread between seeds is wide (the
+  brackets), because a cell's rate depends on where the slots land. Nothing here
+  estimates how often a real templated suite would be flagged.
+- **The shipped setting is not clean either.** At 5% slot density 5-word
+  shingles flag distinct same-template items too, up to 0.768 on the mean
+  (`L60_d0.05_p30`). That is a limit of the probe as shipped, and it was not
+  known before this control existed.
+- **Whether those flags are false is undecided.** `docs/LINEAGE.md` names
+  train and eval drawn from one generator under different seeds as what the
+  probe is for; `docs/COVERAGE.md` said it does not see regenerated numbers.
+  Both cannot be the specification. The control shows the default was about to
+  move that line as a side effect; it does not say where the line belongs.
+- **The corpus could not have objected to either setting.** 16 of 33
+  environments expose splits and they hold 2 distinct train sets, with a maximum
+  Jaccard of 0.0 on every environment without a planted near-duplicate. "No
+  corpus verdict changed" was true and carried almost no evidence.
+- **Real prose was checked on three sources, none templated.**
+  `scripts/contamination_real_text.py` (300 held-out against 1500 train items
+  from PAWS and BoolQ): the two settings flag 0 and 0 PAWS pairs, 1 and 1 BoolQ
+  questions, and 22 and 23 BoolQ question-plus-passage items, and the three
+  items they disagree on all share a passage with their train match.
+- **Short items stay out of reach of every setting tried**: a 10-word item with
+  one changed word is flagged 0.5% of the time as shipped and 7.5% at 3 words.
+
+So the probe ships as it did through `paper-v2.0`, with a published curve that
+says a 75-word item with two edited words is missed about three times in four.
 
 ### And note what the arithmetic does here
 

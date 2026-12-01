@@ -241,7 +241,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**Measured: 838 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched and `pdftotext` installed (128 s, timed at 814 tests before the 12 paper tests were added).
+**Measured: 839 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
@@ -250,7 +250,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (838 now, with ten post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (839 now, with eleven post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 

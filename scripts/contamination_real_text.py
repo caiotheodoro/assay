@@ -15,6 +15,12 @@ flagged by one setting and not the other is written out in full, so the
 claim "the extra flags are real overlaps" is a thing a reader checks rather
 than a thing this file asserts.
 
+What this does not cover: none of the three sources is a templated suite, and
+distinct items off one template are where 3-word shingles were later shown to
+flag far more than 5-word ones (`scripts/contamination_sensitivity.py`, the
+template control). The probe ships 5-word shingles; this file is kept as the
+real-prose half of that comparison, not as support for a change.
+
 Needs network (Hugging Face Hub) the first time.
 
     uv run --extra adapters python scripts/contamination_real_text.py

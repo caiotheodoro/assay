@@ -33,3 +33,6 @@ number the paper states changed. Each new artifact carries `"post_hoc": true`.
 - **Reversal.** If 3-word shingles produce false near-duplicate findings on a real suite, set `SHINGLE_SIZE` back
   to 5; `tests/test_post_hoc_analyses.py` will then fail until the sensitivity artifact is regenerated with a rule
   that says so, which is the intended friction.
+
+**Superseded in part by `133-shingle-size-set-back.md`.** The "changed default" and "Reversal" items above describe a
+`SHINGLE_SIZE` of 3 that was withdrawn before this branch merged; the probe ships 5. The text above is left as written.

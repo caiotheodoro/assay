@@ -3,16 +3,17 @@
   "post_hoc": true,
   "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/contamination_sensitivity.py",
   "assay_revision": {
-    "commit": "28b932b8762d4577a1ccd865a809390a168abfae",
-    "dirty": false
+    "commit": "e2e3a925015b72c22b06075ea6761e55a60fdf14",
+    "dirty": true
   },
   "seed": 11,
+  "seeds": "the positive grid and the boilerplate control use one seed; the template control uses 5 (seed .. seed+4), a fresh template each",
   "draws_per_cell": 200,
   "num_perm": 128,
   "synthetic": "items are sequences of pseudo-words drawn uniformly from a 5000-token vocabulary; only word identity matters to a shingle Jaccard, so this isolates edit count and length and says nothing about natural-language paraphrase, which the probe does not see at all",
   "probe_setting": {
     "what": "what src/assay/probes/contamination.py ships on the tree this ran on",
-    "shingle_size": 3,
+    "shingle_size": 5,
     "num_perm": 128,
     "threshold": 0.8
   },
@@ -587,6 +588,1968 @@
       "mean_exact_jaccard_s5": 0.8205
     }
   },
+  "template_control": {
+    "what": "distinct items generated from one template (a fixed frame with slots interleaved at random positions, no two items with the same fill); the fraction of eval items whose best match over the train items reaches each candidate's threshold",
+    "read_this_first": "Added after the fact: an independent verification showed 3-word shingles flagging distinct same-template items that the boilerplate control cannot represent, after this branch had already made 3 the default. The default was set back to 5 and this control was written to publish the size of the effect. The frames are pseudo-words and the slots are placed uniformly at random, so this is a grid over slot density, not a sample of real templated suites; a cell's rate depends on where the slots fall, which is why the per-seed rates are listed and the spread between seeds is wide. Whether a flagged same-template item is a false alarm or the probe's target is a design question this artifact does not settle.",
+    "n_train": 300,
+    "n_eval": 100,
+    "n_seeds": 5,
+    "min_slots": 2,
+    "cells": {
+      "L30_d0.05_p30": {
+        "length": 30,
+        "slot_density": 0.05,
+        "n_slots": 2,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.04,
+            0.96,
+            0.0,
+            0.0,
+            0.98
+          ],
+          "mean_flag_rate": 0.396,
+          "min": 0.0,
+          "max": 0.98
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.99,
+            1.0,
+            0.99,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.996,
+          "min": 0.99,
+          "max": 1.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "L30_d0.05_p1000": {
+        "length": 30,
+        "slot_density": 0.05,
+        "n_slots": 2,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.26,
+            0.0,
+            0.0,
+            0.0,
+            0.27
+          ],
+          "mean_flag_rate": 0.106,
+          "min": 0.0,
+          "max": 0.27
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            0.86,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.972,
+          "min": 0.86,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.49,
+            0.16,
+            0.12,
+            0.33,
+            0.95
+          ],
+          "mean_flag_rate": 0.41,
+          "min": 0.12,
+          "max": 0.95
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            0.36,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.872,
+          "min": 0.36,
+          "max": 1.0
+        }
+      },
+      "L30_d0.1_p30": {
+        "length": 30,
+        "slot_density": 0.1,
+        "n_slots": 3,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.02,
+            0.06,
+            0.26,
+            0.27,
+            0.0
+          ],
+          "mean_flag_rate": 0.122,
+          "min": 0.0,
+          "max": 0.27
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.42,
+            0.77,
+            0.79,
+            0.85,
+            0.76
+          ],
+          "mean_flag_rate": 0.718,
+          "min": 0.42,
+          "max": 0.85
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.72,
+            1.0,
+            1.0,
+            1.0,
+            0.96
+          ],
+          "mean_flag_rate": 0.936,
+          "min": 0.72,
+          "max": 1.0
+        }
+      },
+      "L30_d0.1_p1000": {
+        "length": 30,
+        "slot_density": 0.1,
+        "n_slots": 3,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.02,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.004,
+          "min": 0.0,
+          "max": 0.02
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            0.29,
+            0.28,
+            0.73,
+            0.22
+          ],
+          "mean_flag_rate": 0.504,
+          "min": 0.22,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.03,
+            0.0,
+            0.0,
+            0.03,
+            0.0
+          ],
+          "mean_flag_rate": 0.012,
+          "min": 0.0,
+          "max": 0.03
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.46,
+            0.0,
+            0.06,
+            0.4,
+            0.01
+          ],
+          "mean_flag_rate": 0.186,
+          "min": 0.0,
+          "max": 0.46
+        }
+      },
+      "L30_d0.15_p30": {
+        "length": 30,
+        "slot_density": 0.15,
+        "n_slots": 4,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.02,
+            0.0,
+            0.01,
+            0.05
+          ],
+          "mean_flag_rate": 0.016,
+          "min": 0.0,
+          "max": 0.05
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.27,
+            0.92,
+            0.48,
+            0.99,
+            1.0
+          ],
+          "mean_flag_rate": 0.732,
+          "min": 0.27,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.01,
+            0.03,
+            0.05,
+            0.04,
+            0.16
+          ],
+          "mean_flag_rate": 0.058,
+          "min": 0.01,
+          "max": 0.16
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.03,
+            0.23,
+            0.25,
+            0.53,
+            0.66
+          ],
+          "mean_flag_rate": 0.34,
+          "min": 0.03,
+          "max": 0.66
+        }
+      },
+      "L30_d0.15_p1000": {
+        "length": 30,
+        "slot_density": 0.15,
+        "n_slots": 4,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.15,
+            0.0,
+            0.03,
+            0.38,
+            0.4
+          ],
+          "mean_flag_rate": 0.192,
+          "min": 0.0,
+          "max": 0.4
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.01
+          ],
+          "mean_flag_rate": 0.002,
+          "min": 0.0,
+          "max": 0.01
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.12
+          ],
+          "mean_flag_rate": 0.024,
+          "min": 0.0,
+          "max": 0.12
+        }
+      },
+      "L30_d0.2_p30": {
+        "length": 30,
+        "slot_density": 0.2,
+        "n_slots": 6,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.21,
+            0.08,
+            0.63,
+            0.06,
+            0.0
+          ],
+          "mean_flag_rate": 0.196,
+          "min": 0.0,
+          "max": 0.63
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.05,
+            0.02,
+            0.0
+          ],
+          "mean_flag_rate": 0.014,
+          "min": 0.0,
+          "max": 0.05
+        }
+      },
+      "L30_d0.2_p1000": {
+        "length": 30,
+        "slot_density": 0.2,
+        "n_slots": 6,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L60_d0.05_p30": {
+        "length": 60,
+        "slot_density": 0.05,
+        "n_slots": 3,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.96,
+            0.54,
+            0.87,
+            0.48,
+            0.99
+          ],
+          "mean_flag_rate": 0.768,
+          "min": 0.48,
+          "max": 0.99
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "L60_d0.05_p1000": {
+        "length": 60,
+        "slot_density": 0.05,
+        "n_slots": 3,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.11,
+            0.29,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.08,
+          "min": 0.0,
+          "max": 0.29
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            0.98,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.996,
+          "min": 0.98,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.9,
+            0.94,
+            0.66,
+            0.84,
+            0.41
+          ],
+          "mean_flag_rate": 0.75,
+          "min": 0.41,
+          "max": 0.94
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            0.91,
+            1.0,
+            0.99
+          ],
+          "mean_flag_rate": 0.98,
+          "min": 0.91,
+          "max": 1.0
+        }
+      },
+      "L60_d0.1_p30": {
+        "length": 60,
+        "slot_density": 0.1,
+        "n_slots": 6,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.3,
+            0.39,
+            0.59,
+            0.85,
+            0.71
+          ],
+          "mean_flag_rate": 0.568,
+          "min": 0.3,
+          "max": 0.85
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.04,
+            0.05,
+            0.01,
+            0.05,
+            0.04
+          ],
+          "mean_flag_rate": 0.038,
+          "min": 0.01,
+          "max": 0.05
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.18,
+            0.25,
+            0.36,
+            0.73,
+            0.55
+          ],
+          "mean_flag_rate": 0.414,
+          "min": 0.18,
+          "max": 0.73
+        }
+      },
+      "L60_d0.1_p1000": {
+        "length": 60,
+        "slot_density": 0.1,
+        "n_slots": 6,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.02,
+            0.35,
+            0.05,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.084,
+          "min": 0.0,
+          "max": 0.35
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.01,
+            0.08,
+            0.02,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.022,
+          "min": 0.0,
+          "max": 0.08
+        }
+      },
+      "L60_d0.15_p30": {
+        "length": 60,
+        "slot_density": 0.15,
+        "n_slots": 9,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.33,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.066,
+          "min": 0.0,
+          "max": 0.33
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.15,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.03,
+          "min": 0.0,
+          "max": 0.15
+        }
+      },
+      "L60_d0.15_p1000": {
+        "length": 60,
+        "slot_density": 0.15,
+        "n_slots": 9,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L60_d0.2_p30": {
+        "length": 60,
+        "slot_density": 0.2,
+        "n_slots": 12,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L60_d0.2_p1000": {
+        "length": 60,
+        "slot_density": 0.2,
+        "n_slots": 12,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L100_d0.05_p30": {
+        "length": 100,
+        "slot_density": 0.05,
+        "n_slots": 5,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.45,
+            0.68,
+            0.31,
+            0.46,
+            0.49
+          ],
+          "mean_flag_rate": 0.478,
+          "min": 0.31,
+          "max": 0.68
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            0.94,
+            0.98,
+            0.99
+          ],
+          "mean_flag_rate": 0.982,
+          "min": 0.94,
+          "max": 1.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.98,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.996,
+          "min": 0.98,
+          "max": 1.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "L100_d0.05_p1000": {
+        "length": 100,
+        "slot_density": 0.05,
+        "n_slots": 5,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.11,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.022,
+          "min": 0.0,
+          "max": 0.11
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.86,
+            0.02,
+            0.1,
+            0.2,
+            0.42
+          ],
+          "mean_flag_rate": 0.32,
+          "min": 0.02,
+          "max": 0.86
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            1.0,
+            0.43,
+            0.76,
+            0.87,
+            0.7
+          ],
+          "mean_flag_rate": 0.752,
+          "min": 0.43,
+          "max": 1.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            0.99,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 0.998,
+          "min": 0.99,
+          "max": 1.0
+        }
+      },
+      "L100_d0.1_p30": {
+        "length": 100,
+        "slot_density": 0.1,
+        "n_slots": 10,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.01,
+            0.17,
+            0.02,
+            0.02,
+            0.23
+          ],
+          "mean_flag_rate": 0.09,
+          "min": 0.01,
+          "max": 0.23
+        }
+      },
+      "L100_d0.1_p1000": {
+        "length": 100,
+        "slot_density": 0.1,
+        "n_slots": 10,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.47,
+            0.57,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.208,
+          "min": 0.0,
+          "max": 0.57
+        }
+      },
+      "L100_d0.15_p30": {
+        "length": 100,
+        "slot_density": 0.15,
+        "n_slots": 15,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L100_d0.15_p1000": {
+        "length": 100,
+        "slot_density": 0.15,
+        "n_slots": 15,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L100_d0.2_p30": {
+        "length": 100,
+        "slot_density": 0.2,
+        "n_slots": 20,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L100_d0.2_p1000": {
+        "length": 100,
+        "slot_density": 0.2,
+        "n_slots": 20,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L200_d0.05_p30": {
+        "length": 200,
+        "slot_density": 0.05,
+        "n_slots": 10,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.01,
+            0.2,
+            0.0,
+            0.71,
+            0.02
+          ],
+          "mean_flag_rate": 0.188,
+          "min": 0.0,
+          "max": 0.71
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.01,
+            0.2,
+            0.0,
+            0.71,
+            0.02
+          ],
+          "mean_flag_rate": 0.188,
+          "min": 0.0,
+          "max": 0.71
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.96,
+            1.0,
+            0.97,
+            0.98,
+            0.97
+          ],
+          "mean_flag_rate": 0.976,
+          "min": 0.96,
+          "max": 1.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "L200_d0.05_p1000": {
+        "length": 200,
+        "slot_density": 0.05,
+        "n_slots": 10,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.58,
+            0.48,
+            0.7,
+            0.6,
+            0.95
+          ],
+          "mean_flag_rate": 0.662,
+          "min": 0.48,
+          "max": 0.95
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "mean_flag_rate": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      },
+      "L200_d0.1_p30": {
+        "length": 200,
+        "slot_density": 0.1,
+        "n_slots": 20,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.29,
+            0.0,
+            0.0,
+            0.01,
+            0.52
+          ],
+          "mean_flag_rate": 0.164,
+          "min": 0.0,
+          "max": 0.52
+        }
+      },
+      "L200_d0.1_p1000": {
+        "length": 200,
+        "slot_density": 0.1,
+        "n_slots": 20,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L200_d0.15_p30": {
+        "length": 200,
+        "slot_density": 0.15,
+        "n_slots": 30,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L200_d0.15_p1000": {
+        "length": 200,
+        "slot_density": 0.15,
+        "n_slots": 30,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L200_d0.2_p30": {
+        "length": 200,
+        "slot_density": 0.2,
+        "n_slots": 40,
+        "values_per_slot": 30,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "L200_d0.2_p1000": {
+        "length": 200,
+        "slot_density": 0.2,
+        "n_slots": 40,
+        "values_per_slot": 1000,
+        "seeds": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "a_baseline_s5_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "b_length_aware_s5": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "c_s3_t0.8": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "d_s5_t0.6": {
+          "flag_rate_by_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_flag_rate": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    }
+  },
   "corpus": {
     "n_registered": 33,
     "n_with_splits": 16,
@@ -1056,6 +3019,59 @@
           "shared_0.8": 0.49
         },
         "iii_control_not_worse": false,
+        "template_flag_rate_excess": {
+          "L30_d0.05_p30": 0.604,
+          "L30_d0.05_p1000": 0.866,
+          "L30_d0.1_p30": 0.878,
+          "L30_d0.1_p1000": 0.5,
+          "L30_d0.15_p30": 0.716,
+          "L30_d0.15_p1000": 0.192,
+          "L30_d0.2_p30": 0.196,
+          "L30_d0.2_p1000": 0.0,
+          "L60_d0.05_p30": 0.232,
+          "L60_d0.05_p1000": 0.916,
+          "L60_d0.1_p30": 0.568,
+          "L60_d0.1_p1000": 0.084,
+          "L60_d0.15_p30": 0.066,
+          "L60_d0.15_p1000": 0.0,
+          "L60_d0.2_p30": 0.0,
+          "L60_d0.2_p1000": 0.0,
+          "L100_d0.05_p30": 0.504,
+          "L100_d0.05_p1000": 0.298,
+          "L100_d0.1_p30": 0.0,
+          "L100_d0.1_p1000": 0.0,
+          "L100_d0.15_p30": 0.0,
+          "L100_d0.15_p1000": 0.0,
+          "L100_d0.2_p30": 0.0,
+          "L100_d0.2_p1000": 0.0,
+          "L200_d0.05_p30": 0.0,
+          "L200_d0.05_p1000": 0.0,
+          "L200_d0.1_p30": 0.0,
+          "L200_d0.1_p1000": 0.0,
+          "L200_d0.15_p30": 0.0,
+          "L200_d0.15_p1000": 0.0,
+          "L200_d0.2_p30": 0.0,
+          "L200_d0.2_p1000": 0.0
+        },
+        "template_cells_worse": [
+          "L100_d0.05_p1000",
+          "L100_d0.05_p30",
+          "L30_d0.05_p1000",
+          "L30_d0.05_p30",
+          "L30_d0.15_p1000",
+          "L30_d0.15_p30",
+          "L30_d0.1_p1000",
+          "L30_d0.1_p30",
+          "L30_d0.2_p30",
+          "L60_d0.05_p1000",
+          "L60_d0.05_p30",
+          "L60_d0.15_p30",
+          "L60_d0.1_p1000",
+          "L60_d0.1_p30"
+        ],
+        "max_template_flag_rate_excess": 0.916,
+        "iv_template_not_worse": false,
+        "passed_the_first_rule_i_to_iii": false,
         "adopt": false
       },
       "c_s3_t0.8": {
@@ -1070,7 +3086,55 @@
           "shared_0.8": 0.0
         },
         "iii_control_not_worse": true,
-        "adopt": true
+        "template_flag_rate_excess": {
+          "L30_d0.05_p30": 0.6,
+          "L30_d0.05_p1000": 0.304,
+          "L30_d0.1_p30": 0.596,
+          "L30_d0.1_p1000": 0.008,
+          "L30_d0.15_p30": 0.042,
+          "L30_d0.15_p1000": 0.002,
+          "L30_d0.2_p30": 0.0,
+          "L30_d0.2_p1000": 0.0,
+          "L60_d0.05_p30": 0.232,
+          "L60_d0.05_p1000": 0.67,
+          "L60_d0.1_p30": 0.038,
+          "L60_d0.1_p1000": 0.0,
+          "L60_d0.15_p30": 0.0,
+          "L60_d0.15_p1000": 0.0,
+          "L60_d0.2_p30": 0.0,
+          "L60_d0.2_p1000": 0.0,
+          "L100_d0.05_p30": 0.518,
+          "L100_d0.05_p1000": 0.73,
+          "L100_d0.1_p30": 0.0,
+          "L100_d0.1_p1000": 0.0,
+          "L100_d0.15_p30": 0.0,
+          "L100_d0.15_p1000": 0.0,
+          "L100_d0.2_p30": 0.0,
+          "L100_d0.2_p1000": 0.0,
+          "L200_d0.05_p30": 0.788,
+          "L200_d0.05_p1000": 0.662,
+          "L200_d0.1_p30": 0.0,
+          "L200_d0.1_p1000": 0.0,
+          "L200_d0.15_p30": 0.0,
+          "L200_d0.15_p1000": 0.0,
+          "L200_d0.2_p30": 0.0,
+          "L200_d0.2_p1000": 0.0
+        },
+        "template_cells_worse": [
+          "L100_d0.05_p1000",
+          "L100_d0.05_p30",
+          "L200_d0.05_p1000",
+          "L200_d0.05_p30",
+          "L30_d0.05_p1000",
+          "L30_d0.05_p30",
+          "L30_d0.1_p30",
+          "L60_d0.05_p1000",
+          "L60_d0.05_p30"
+        ],
+        "max_template_flag_rate_excess": 0.788,
+        "iv_template_not_worse": false,
+        "passed_the_first_rule_i_to_iii": true,
+        "adopt": false
       },
       "d_s5_t0.6": {
         "min_gain_at_2_to_3_edits_L75": 0.765,
@@ -1084,12 +3148,64 @@
           "shared_0.8": 0.86
         },
         "iii_control_not_worse": false,
+        "template_flag_rate_excess": {
+          "L30_d0.05_p30": 0.604,
+          "L30_d0.05_p1000": 0.766,
+          "L30_d0.1_p30": 0.814,
+          "L30_d0.1_p1000": 0.182,
+          "L30_d0.15_p30": 0.324,
+          "L30_d0.15_p1000": 0.024,
+          "L30_d0.2_p30": 0.014,
+          "L30_d0.2_p1000": 0.0,
+          "L60_d0.05_p30": 0.232,
+          "L60_d0.05_p1000": 0.9,
+          "L60_d0.1_p30": 0.414,
+          "L60_d0.1_p1000": 0.022,
+          "L60_d0.15_p30": 0.03,
+          "L60_d0.15_p1000": 0.0,
+          "L60_d0.2_p30": 0.0,
+          "L60_d0.2_p1000": 0.0,
+          "L100_d0.05_p30": 0.522,
+          "L100_d0.05_p1000": 0.976,
+          "L100_d0.1_p30": 0.09,
+          "L100_d0.1_p1000": 0.208,
+          "L100_d0.15_p30": 0.0,
+          "L100_d0.15_p1000": 0.0,
+          "L100_d0.2_p30": 0.0,
+          "L100_d0.2_p1000": 0.0,
+          "L200_d0.05_p30": 0.812,
+          "L200_d0.05_p1000": 1.0,
+          "L200_d0.1_p30": 0.164,
+          "L200_d0.1_p1000": 0.0,
+          "L200_d0.15_p30": 0.0,
+          "L200_d0.15_p1000": 0.0,
+          "L200_d0.2_p30": 0.0,
+          "L200_d0.2_p1000": 0.0
+        },
+        "template_cells_worse": [
+          "L100_d0.05_p1000",
+          "L100_d0.05_p30",
+          "L100_d0.1_p1000",
+          "L100_d0.1_p30",
+          "L200_d0.05_p1000",
+          "L200_d0.05_p30",
+          "L200_d0.1_p30",
+          "L30_d0.05_p1000",
+          "L30_d0.05_p30",
+          "L30_d0.15_p30",
+          "L30_d0.1_p1000",
+          "L30_d0.1_p30",
+          "L60_d0.05_p1000",
+          "L60_d0.05_p30",
+          "L60_d0.1_p30"
+        ],
+        "max_template_flag_rate_excess": 1.0,
+        "iv_template_not_worse": false,
+        "passed_the_first_rule_i_to_iii": false,
         "adopt": false
       }
     },
-    "adopted": [
-      "c_s3_t0.8"
-    ],
-    "outcome": "adopt ['c_s3_t0.8']"
+    "adopted": [],
+    "outcome": "keep the shipped setting; publish the curve as a stated limit"
   }
 }
