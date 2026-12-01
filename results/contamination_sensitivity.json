@@ -3,8 +3,8 @@
   "post_hoc": true,
   "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/contamination_sensitivity.py",
   "assay_revision": {
-    "commit": "e2e3a925015b72c22b06075ea6761e55a60fdf14",
-    "dirty": true
+    "commit": "1ba142abe55add83349bc767a407ce50123a60f7",
+    "dirty": false
   },
   "seed": 11,
   "seeds": "the positive grid and the boilerplate control use one seed; the template control uses 5 (seed .. seed+4), a fresh template each",
