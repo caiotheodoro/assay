@@ -3,8 +3,8 @@
   "post_hoc": true,
   "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/contamination_sensitivity.py",
   "assay_revision": {
-    "commit": "6e29c122a7e7f19385902348a41a8b4b78f1e774",
-    "dirty": true
+    "commit": "28b932b8762d4577a1ccd865a809390a168abfae",
+    "dirty": false
   },
   "seed": 11,
   "draws_per_cell": 200,
