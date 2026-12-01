@@ -19,7 +19,14 @@ from ..minhash import estimated_jaccard, exact_signature, signature
 from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY
 from .base import Probe, register
 
-SHINGLE_SIZE = 5
+#: 3-word shingles, not the 5 this shipped with through paper-v2.0. Post hoc:
+#: `scripts/contamination_sensitivity.py` measured that at 5 words a 75-word item
+#: with two edited words was flagged 23.5% of the time and with three, 2%; at 3
+#: words those are 95.5% and 42%, no environment in the corpus changes verdict,
+#: and different items sharing up to 80% boilerplate are still not flagged
+#: (`results/contamination_sensitivity.json`, whose `decision` block applies a
+#: rule written before the run). Items under ~25 words remain out of reach.
+SHINGLE_SIZE = 3
 NUM_PERM = 128
 THRESHOLD = 0.8
 

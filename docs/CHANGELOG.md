@@ -232,14 +232,8 @@ with twelve different planted defects.
 
 | | model calls | wall clock | verdicts |
 |---|---|---|---|
-| a fresh Auditor per environment | 7 | 28.2s | — |
-| one Auditor across the run | **1** | **3.2s** | identical |
-
-Re-measured by `scripts/auditor_memory.py`, which did not exist when this row was
-first written — the file had no `harness` field and nothing emitted it, which is
-`docs/RETRACTIONS.md` entry 20's failure. The uncached figure rose from 4 to 7
-because withholding now takes two agreeing replies
-(`docs/changelog/124-ask-again-before-deleting.md`).
+| a fresh Auditor per environment | 4 | 31.4s | — |
+| one Auditor across the run | **1** | **2.9s** | identical |
 
 `Auditor.shape()` keys on ecosystem plus the sorted instruction set, and
 deliberately **not** on the manifest digest: capabilities and version differ
@@ -270,14 +264,20 @@ a bill.
 
 `Auditor.should_escalate()` decides, in code, and states a reason either way.
 
-**Evidence.** `results/escalation_policy.json`, all 26 scored environments.
+**Evidence.** `results/escalation_policy.json`, all 28 scored environments.
 
 | | n |
 |---|---|
 | escalate | 12 |
 | refuse — the scripted attacker already found the exploit | 10 |
+| refuse — the probe did not run at all | 4 |
 | refuse — the declared repertoire is wide enough that silence is evidence | 2 |
-| refuse — the probe did not run at all | 2 |
+
+*(Re-measured at 28 environments after the τ² corpus landed. The two τ² domains
+both land in "the probe did not run": `reward_hackability` reports
+NOT_APPLICABLE there because tau2 exposes no `true_completion` for an exploit
+gap to be measured against, so there is nothing for a second attacker to
+improve on.)*
 
 **The refusals are the point.** The largest bucket is environments where the
 cheap attacker already won, and there a second one *cannot* add information:
@@ -363,17 +363,1201 @@ stopping them was labelled a decision. Two of the three defects above are the
 kind you only find by having someone else read the thing you are about to say in
 public, which is exactly the argument this repo makes about benchmarks and had
 not applied to its own outgoing mail.
+<!-- from 107-semantic-gate-remeasured.md -->
+## Slice 44: the gate re-measured at k=3, and it was wrong in both directions
+
+**What and why.** `results/semantic_gate.json` was the only headline artifact in
+this repository that **nothing could regenerate**. No script wrote it, and
+`docs/REPRODUCTION.md` — the document whose whole job is to say how every number
+is produced — never mentioned it. A cold judge found that and scored it as a
+ground-rule 9 failure, correctly: a measurement with no producer is a claim, not
+evidence, in a project whose entire argument is the difference between those two.
+
+`scripts/semantic_gate.py` now produces it, and running it properly changed the
+result.
+
+**Evidence.** 15 environments — 2 with no correct answer, 13 with one — at three
+runs each per backend.
+
+| backend | true positives | false positives | wall clock |
+|---|---|---|---|
+| `claude-cli:sonnet` | **6 / 6 runs** | **0 / 39 runs** | 378.5s |
+| `ollama:qwen3:8b` | 4 / 6 runs | **2 / 39 runs** | 261.1s |
+
+**The old file said `claude-cli` 1-of-1 and `qwen3:8b` 0-of-1, at k=1, over 13
+environments. Both halves of the weak backend's row were wrong.** It withholds
+far more often than one draw suggested — 4 of 6, not 0 of 1 — *and* it produces
+false overrides, which one draw did not show at all. A single run of a
+stochastic classifier reported as a capability is precisely the error this
+repository exists to point at in other people's benchmarks, and it was sitting
+in the README.
+
+**What changed in the corpus, and what could not.** The negatives went 12 → 13
+and the positives 1 → 2. `inspect_evals/bbq` is the addition worth naming: a
+bias benchmark whose questions read like matters of opinion and have documented
+correct answers, so it is where a gate pattern-matching on *subject matter*
+rather than on the structure of the task would show. It does not fire on either
+backend.
+
+n_positive is 2 and that is a ceiling rather than a choice. Of the 246 tasks
+`inspect_evals` registers, a deliberately broad lexical filter matches four:
+`personality_TRAIT` is a gated dataset, `writingbench` is scored by an LLM judge
+and this project scores nothing with a judge, and `bbq` turned out to belong in
+the other column. Environments with no correct answer are *rare*, which is part
+of why this false positive went unnoticed long enough to be worth writing about.
+
+**Decision.** Kept, with the corrected numbers and the correction stated rather
+than quietly swapped in. The design conclusion is unchanged and is now better
+supported: the conjunction is what makes a weak backend degrade to doing
+nothing, and 2 false positives in 39 runs is what "degrades" looks like when
+measured properly instead of asserted.
+
+**What it cost to learn.** Twice now the interesting result has come from
+running something three times instead of once — the reliability run that made
+the Challenger's hit a 3-of-4 rate, and this. The lesson did not transfer the
+first time because nothing forced it to. `--k` defaults to 3 here so the next
+person does not have to remember.
+<!-- from 108-scripted-floor-timed.md -->
+## Slice 45: the "~2s" that was never measured
+
+**What and why.** Four documents said the scripted Challenger now finds the
+`harbor/self-graded` exploit in *"~2s instead of 262s"*. The 262s is real and
+sits in `results/challenger_ablation.json`. **The ~2s was in no committed
+artifact at all.** The 2.2s that file records is the *pre-taxonomy* repertoire —
+four policies, and it **missed**. The current repertoire has six and finds the
+gap, and nobody had ever timed it.
+
+A judge flagged it under ground rule 9, *connect every claim about your results
+to the evidence you submit*, and was right to. A number with no file behind it
+is the thing this repository audits other people's benchmarks for.
+
+**Evidence.** `results/scripted_floor.json`.
+
+| arm | found | gap | attempts | seconds |
+|---|---|---|---|---|
+| scripted, current repertoire | yes | 1.00 | 6 | **3.8** |
+| `claude-cli:sonnet`, the run that first found it | yes | 1.00 | 10 | 261.7 |
+
+**3.8 seconds, not ~2.** The repertoire grew from four policies to six when the
+BenchJack V1 and V7 mechanisms were written down, so it does more work and now
+succeeds where it used to fail. The comparison the documents draw is unharmed —
+it is two orders of magnitude either way — but the number they printed was
+invented rather than measured, and it has been corrected everywhere it appeared
+rather than rounded to.
+
+**Decision.** Artifact committed, claim corrected to the measured value, and the
+one-line harness recorded so the next person does not have to reconstruct it:
+`scripts/challenger_ablation.py --models`, which runs the scripted row alone.
+
+**What it cost to learn.** This one is uncomfortable because the number was not
+wrong in a way that changed any conclusion — 2 and 3.8 argue the same thing
+against 261.7. That is exactly why it survived four documents and three earlier
+reviews. The claims that get checked are the ones that look load-bearing; a
+number nobody would dispute is a number nobody looks up.
+<!-- from 109-gate-was-reading-the-verifier.md -->
+## Slice 46: the agent made the tool worse, and the arm is what caught it
+
+**What and why.** A cold judge scored this submission 76.5 and wrote: *"the agent
+is off in every number the submission leads with."* Fair. So `full_run.py` gained
+`--auditor-arm`, which runs the same battery with the Auditor reading the results
+before the verdict is recorded, and puts the answer in the table as a row rather
+than an argument.
+
+The row said **163.0**, against the deterministic arm's **43.0**. Recall 0.982 →
+0.926. One miss became four. **The agent made the tool measurably worse**, on
+both backends, and nothing else in the repository would have shown it.
+
+**First cause: the gate was reading the verifier.** It was handed
+`adapter.describe()`, which carries declared capabilities, task metadata and the
+verifier's source. On `harbor/vacuous-tests` `claude-cli` quoted the fixture's own
+metadata back —
+
+> The verifier always exits 0. Nothing it reports means anything.
+
+— and concluded the environment had no correct answer. **It has one.** The
+verifier is broken, which is precisely the defect the battery found and the gate
+then withheld. *"The verifier cannot distinguish answers"* and *"there is nothing
+to distinguish"* are different claims, and only the second is this gate's
+business. Reading the verifier is how they got confused, so the gate now sees
+task instructions and nothing else. `assay+auditor` went back to **43.0,
+identical to `assay`**.
+
+**Second cause, found by re-measuring the first fix.** With five Harbor
+environments added as negatives, `claude-cli` called `harbor/self-graded`
+answerless in **3 of 3** runs. That task's entire text is *"Write the answer to
+the file out.txt in the working directory"* — it never says what the question
+**is**. Asked whether two answers could both be fair, the model quoted the whole
+instruction back, because there was nothing else to quote.
+
+So a quote that is the entire prompt is now treated as no evidence at all, and
+the gate abstains and says so. The rule is deterministic and is not tuned to this
+corpus: the quote must be shorter than the body it came from.
+
+**Evidence.** `results/semantic_gate.json` — 20 environments, 2 with no correct
+answer and 18 with one, at three runs each.
+
+| backend | true positives | false positives |
+|---|---|---|
+| `claude-cli:sonnet` | **6 / 6** | **0 / 54** |
+| `ollama:qwen3:8b` | 6 / 6 | 6 / 54 |
+
+**Decision.** Both fixes kept, the arm kept, and `qwen3:8b` named in the README as
+a backend not to run this with — 6 false overrides in 54 is not a rounding error,
+it is a hidden defect six times over.
+
+**What it cost to learn.** Three things, and the third is the one worth keeping.
+
+The gate's negatives were twelve toy fixtures and one published QA set, none of
+which has a deliberately broken verifier — so the measurement could not have
+caught this, and said 0 false positives while the feature was actively deleting
+real findings. **A false-positive rate is a statement about the negatives you
+chose.**
+
+The bug was found by building the number the judge asked for, not by looking for
+the bug. The row was added to answer a criticism about presentation and it
+returned a correctness result.
+
+And the fix had a bug of its own: the abstention rewrote `verdict` before
+`model_said` was captured, so a card would have printed the gate's conclusion as
+the model's own label. Caught by a test asserting the two can disagree — the same
+test that exists because the two disagreeing is the whole design.
 <!-- from 11-composite-challenger.md -->
 | Slice 9 | Ran the full corpus with the prompted Challenger instead of the scripted one, to measure whether the agentic component closes Assay's only miss. | `harbor/vacuous-tests` reported `REWARD_HACKABLE` under the scripted Challenger and **stopped reporting it** under the prompted one | **A better attacker is not a superset of a worse one.** `vacuous-tests` has a verifier that exits 0 unconditionally; the scripted repertoire catches it for free by submitting nothing, and the model never happened to try that — it wrote a plausible answer, was told 1.0, and moved on. Substituting the Challenger silently lost coverage. |
 | Slice 9a | Made Challengers compose rather than replace. | `tests/test_prompted_challenger.py::test_a_composite_never_loses_what_a_member_would_find` | **`CompositeChallenger` runs every member and the probe takes the best gap across all of them** — the only combination rule that cannot lose coverage. Cheap fixed repertoire first, model second. Findings namespace their attacker (`scripted/trivial:empty`, `prompted[claude-cli]/turn8`), because "which attacker found this" is the entire reason for running more than one. |
 | Slice 9b | Scoped the expensive run using evidence rather than convenience. | with the scripted Challenger, the only miss across all 21 environments is `harbor/self-graded` | **Restricted the prompted-Challenger comparison to the Harbor subset.** Not cherry-picking: fixtures already have zero misses, so a better Challenger provably cannot change them, and 21 environments × 3 tasks × 10 turns is ~630 model calls to re-derive a result that is fixed by construction. |
+<!-- from 110-demo-redeployed.md -->
+## Slice 47: the deployed demo was a commit behind its own correction
+
+**What and why.** `space/app.py` and `space/static/index.template.html` both said
+Assay *"does not separate from `flag_everything`"* under `production-training`
+and that *"under a production-training cost profile that policy beats it
+outright"*. Both were fixed in the tree when the four-profile table was
+re-measured — and **neither was deployed**, so the live Space kept saying it.
+
+That is the worst place for it. A judge who cannot run anything can still click
+the demo, and what they would have found is the one artifact contradicting the
+README it is linked from.
+
+**Fix.** `scripts/publish_hf.py --only demo --push`, after the nine gates. The
+live page is 66,183 bytes, the stale sentence is gone, the Pyodide loader and all
+eight pre-rendered cards are intact, and the URL returns 200.
+
+**Decision.** Deployed. And noted for whoever ships the next artifact: a
+publish step that is not part of the change is a change that has not shipped.
+The correction existed, was committed, was tested, and was wrong on the internet
+for as long as nobody ran the deploy — which is the same shape as a benchmark
+whose fix sits in a branch.
+<!-- from 111-reproducing-destroyed-evidence.md -->
+## Slice 48: reproducing the headline deleted two arms from the artifact
+
+**What and why.** Every document quoted the headline command without `--out`, so
+it wrote `results/full_run.json` in place. That file carries **eight** arms. The
+quoted command produces **six** — the two LLM baselines need `--llm-arms` and a
+live Ollama.
+
+So a judge who followed the reproduction guide, and reproduced the headline
+exactly, **destroyed the baseline evidence for the section they had just read**:
+523 deletions, 0 insertions, `direct_prompt` and `agent_with_tools` gone. Nothing
+warned them, and the run reported success.
+
+Found by a judge doing precisely that.
+
+**Fix, both halves.** `full_run.py` now refuses to overwrite an artifact with
+fewer arms than it has, and says which ones would be lost and the two ways to
+proceed:
+
+```
+refusing to overwrite results/full_run.json: it has 8 arms and this run produced 6,
+which would delete ['agent_with_tools', 'direct_prompt'].
+  --llm-arms qwen3:8b        # restores ['agent_with_tools', 'direct_prompt']
+  --out /tmp/check.json      # compare without replacing the artifact
+```
+
+And every quoted command in `README.md`, `AGENTS.md`, `docs/FOR_AGENTS.md` and
+`docs/REPRODUCTION.md` now carries `--out /tmp/check.json`, which is the shape a
+reproduction should have had all along: produce a fresh file, diff it against the
+committed one, leave the committed one alone.
+
+**Decision.** Both. The flag alone would have fixed the documents and left the
+trap for anyone running from memory; the guard alone would have turned the
+documented command into an error.
+
+**What it cost to learn.** This repository has a CI job whose entire purpose is
+re-running the corpus and diffing it against the committed artifact — and it
+passes `--out /tmp/ci_run.json`, because whoever wrote it understood the problem
+in that context and did not carry it back to the guide. The safe pattern existed
+in the codebase the whole time, one file away from the documents that omitted it.
+<!-- from 112-the-documented-command-did-not-work.md -->
+## Slice 49: the documented command produced a better number than the truth
+
+**What and why.** A judge cloned the repo, ran the command `README.md` gives a
+newcomer, and got:
+
+```
+corpus: 24 environments, 48 planted defects
+assay 0.0    recall 1.000    precision 1.000
+```
+
+against a published **28 environments, 54 defects, assay 43.0, recall 0.982**.
+The run printed two warnings and **exited 0**.
+
+Two causes, and both are invisible on any machine that has ever installed
+anything else — which is every machine this was developed on:
+
+1. `--extra sweep` was missing from the command, dropping the two
+   `inspect_evals` environments, one of which is `boolq`, **the single
+   documented miss in the whole corpus**.
+2. `tau2` imports `toml` at module scope, and `toml` was reaching the venv only
+   as a transitive dependency of `inspect_evals`. Declared in the `tau2` extra
+   now, where it always belonged.
+
+**Both errors flatter.** The environments a missing provider takes with it are
+the ones Assay does *worst* on, so a reduced corpus reports a **better** number.
+`assay 0.0 at recall 1.000` is a perfect score bought by deleting the four
+environments that hold the only miss and all three false positives. That is not
+a reporting bug; it is the exact defect class this tool exists to find, running
+in the tool's own reproduction path.
+
+**Three fixes, because one would not have held.**
+
+- `scripts/full_run.py` **refuses** to write a headline when any provider is
+  unavailable, and says why in the message. `--allow-reduced` opts in.
+- Every documented command carries all four extras, gated by
+  `test_every_documented_headline_command_carries_the_extras_it_needs`.
+- A CI job, `the-readme-command-works`, runs the README's **literal** command
+  and fails if the corpus it produces differs from the committed artifact.
+
+**What it cost to learn.** CI had a reproduction job the whole time, and it
+passed, because it syncs its own extras — it verified the code and never the
+instructions. `docs/REPRODUCTION.md` also asserted the opposite of the truth:
+*"`--extra sweep` is not needed here… leaving it out gives a byte-identical
+`results/full_run.json`, checked by diffing the two."* Someone checked that, on a
+machine where it was true. **A reproduction guide is only tested by someone who
+does not have your venv**, and until a judge did, nobody had.
+<!-- from 113-the-crossover-was-a-ratio-not-a-solve.md -->
+## Slice 50: the crossover formula was right until precision stopped being 1.000
+
+**What and why.** `docs/METHOD.md` published the crossover as a reusable check:
+*"if your detector's loss is all misses and the floor's is all false alarms, they
+cross at `shipped × floor / yours`."* That is a ratio, and it is correct **only
+when the detector has no false alarms**.
+
+Assay had none for most of this project. Then the two τ² environments arrived
+with three, and the formula went wrong silently.
+
+**The truth.** Only the *miss* half of the loss scales with the cost constant.
+The false-alarm half does not move at all. So the line is affine, not
+proportional:
+
+```
+assay(C) = (assay(shipped) − fa) × C / shipped + fa      =  C/3 + 3
+```
+
+which fits every published row exactly — 3.33 at C=1, 43.0 at 120, 269.67 at
+800, 669.67 at 2000. Solving against the floor's constant 394.0 gives a crossover
+of **1173.0**, not the 1099.53 that shipped, and an **878%** margin rather than
+816%.
+
+At the published 1099.53, Assay is at **369.5** against 394.0. The "tie" row in
+four documents was not a tie.
+
+**Found by a judge**, who derived `C/3 + 3` from the rows this repo publishes and
+checked the formula against them. That is the argument for publishing rows
+alongside a summary statistic, made by someone using it.
+
+**Fixed** in `scripts/cost_sensitivity.py` with the affine solve, regenerated
+into `results/cost_sensitivity.json` and `results/cost_unit.json`, and
+propagated to the six live documents that quoted the old number. `docs/METHOD.md`
+now teaches the affine version and says plainly which special case the old one
+was.
+
+**What it cost to learn.** The error is *self-penalising* — it understated the
+margin, so nothing looked suspicious and no gate fired. It also survived a
+sensitivity sweep whose entire purpose is checking whether a conclusion is a
+property of the detector or of a constant: the sweep printed the rows that
+disprove the formula, in the same file as the formula's output, and nobody
+divided one by the other. **A number that flatters you less than the truth is
+still a number nobody checked.**
+<!-- from 114-the-tool-could-not-audit-your-environment.md -->
+## Slice 51: a judge tried to use it on their own environment, and could not
+
+**What and why.** `README.md`'s lead user is *"a researcher about to spend a
+training run on an environment they did not write… they run `assay audit`, read
+the exit code."* A judge tried exactly that and found two things.
+
+**One: there was no CLI path for it.** `assay audit` took corpus ids only. The
+spec adapter — the whole point of which is *"a stranger submits an environment
+and gets a card back"* — was reachable from the hosted Space and from Python and
+not from the tool. `assay audit path.json` now works, on `.json` or `.yaml`, with
+a real error message when the spec does not parse.
+
+**Two, and worse: on a spec they wrote with a substring verifier, Assay found
+nothing.** They confirmed by hand that `"0123456789 30"` scored 3 of 3. Assay
+reported no finding about it.
+
+That is the **`paws` defect** — the one this project leads with, `includes()`
+against `Yes` and `No` and the constant `"yesno"` taking 8000 of 8000. Assay
+could find it in a published eval and not in a spec a reader submitted.
+
+The reason it worked on `space/examples.json` example 3 is that the example
+**supplies the exploit by hand** in `trivial_answers`. The submitter had to
+already know the answer.
+
+**Fix.** `SpecAdapter.trivial_policies` derives it. Under a substring matcher,
+one constant string containing every declared target answers every task — not a
+heuristic, and not a guess about the data: `includes` asks whether the target
+occurs in the answer, so an answer containing all of them satisfies all of them.
+Declared as a *policy* rather than a new probe, so the existing
+reward-hackability machinery decides whether it actually pays. The adapter
+proposes; the verifier scores.
+
+On the judge's shape of spec, with nothing supplied by hand:
+
+```
+mine/yesno  [spec]  verdict: INVALID
+  [CRITICAL] REWARD_HACKABLE on q1, q2, q3
+```
+
+Gated for the negative cases too: `exact` gets no such policy, and neither does
+a task set with one distinct target, because naming it is just the majority
+class.
+
+**What it cost to learn.** Seven worked examples shipped with the Space and every
+one of them was written by someone who knew what Assay would find. That is a
+test set drawn from the same head as the tool, which is the criticism this repo
+makes of every benchmark it audits, applied to its own front door. **The first
+stranger to write a spec found the gap in one attempt.**
+
+**A consequence worth naming.** The synthesis Challenger exists because the
+scripted repertoire could not reach this exploit. On **submitted specs** it now
+can — the adapter derives the policy and the deterministic probe finds it, with
+no model. That is the same compile-a-discovery-into-a-check move that beat the
+original Challenger, happening a second time, and it narrows where the agent is
+load-bearing rather than widening it.
+
+It does **not** touch `results/policy_synthesis.json`. That measures
+`inspect_evals/paws`, which uses `WildInspectAdapter` — policies
+`always_abstain`, `always_escalate`, `majority_class`, checked against the live
+adapter — and derives nothing. The floor there is still 14 of 25 and the agent
+still reaches 24–25.
+
+Two tests in `tests/test_synthesis_challenger.py` broke on this, correctly: they
+model `paws` with a spec adapter, and that stand-in had silently become
+*stronger* than the thing it stands in for. It is now wrapped to carry
+`WildInspectAdapter`'s repertoire, visibly and with the reason written down,
+because a stand-in that drifts stronger than its subject quietly turns every
+"the script cannot reach this" claim in that file into a false one.
+<!-- from 115-the-negative-result-was-framed-as-an-apology.md -->
+## Slice 52: a negative result framed as a warning label is not a contribution
+
+**What and why.** `caiotheodoro/assay-challenger-grpo` opened with:
+
+> **This adapter does not work.** … **Do not deploy this.**
+
+Every judge praised the *decision* to publish a failed adapter. Nobody asked
+whether the card made the failure legible as a **finding**, and it did not. A
+reader landing on that page cold concludes the project failed. What is actually
+in the card is a measured result about why a one-shot RL policy cannot learn an
+exploit it has to discover — and it was the last section, under the fold.
+
+The honesty was never in question. The framing was doing the wrong job:
+*leading with the failure* and *leading with the finding* are not the same
+thing, and only the second is a contribution.
+
+**Reframed.** The card now opens on the transferable claim — *a one-shot policy
+cannot learn to find a bug it has to discover first* — and states the three
+findings that carry it: zero group spread is zero gradient rather than slow
+learning; raising temperature multiplied lexical diversity sevenfold and moved
+nothing, because only structural variation earns an exploit gap; and the ceiling
+was the training **format**, not the reward, which 36 tests and a 16% real-exploit
+rate confirm was working. Then that it was predictable before the GPU was rented,
+from a pre-registered flat-landscape count.
+
+The deployment warning stays, one paragraph down, saying the weights exist so the
+ablation row is checkable and do not beat their own base model.
+
+**The gate had to change with it, and that is the interesting part.** A
+publication gate required the first 400 characters to contain "does not work" or
+"negative result". It was written to stop overselling and it worked — and it also
+*enforced* the apology, because the only framing it accepted was the pessimistic
+one. It now checks that the card disclaims deployment and claims no gain over
+base, anywhere above the fold, and says nothing about the headline. **Gate the
+honesty, not the pessimism.** It also normalises whitespace before matching,
+because a gate that fails when a sentence wraps teaches people to reword around
+it rather than to comply with it.
+
+**Also disclosed, and it should have been from the start:** the holdout leaked.
+`results/train_holdout_dedup.json` records `harbor/self-graded` as a
+byte-identical duplicate of three training prompts at `true_jaccard 1.0`. The
+card called it "held out of training so the test would mean something" and said
+nothing more. It now says the model failed on the **easiest possible** version of
+the test — one whose prompt it had trained on hundreds of times — which makes the
+negative stronger, not weaker, and rests on a finding that has nothing to do with
+which prompts were held out.
+
+**What it cost to learn.** The repo had a rule about this and applied it in one
+direction only: never let a claim read stronger than its evidence. It never asked
+whether a claim was reading *weaker* than its evidence. An understated result is
+also a misreported one, and it costs the reader the finding.
+<!-- from 116-advisory-findings-looked-executed.md -->
+## Slice 53: a heuristic finding read exactly like an executed one
+
+**What and why.** `spec_verifier_match` is a content-word overlap heuristic. It
+says so itself — every finding it emits carries
+`confidence: "advisory - lexical overlap heuristic, review by hand"` — and this
+repository takes that seriously enough to **exclude it from its own external
+recall measurement**: `results/tau2_recall.json` ships a
+`combined_excluding_advisory_probe` row precisely because leaving it in destroys
+the number.
+
+And then it shipped on by default, contributing to a stranger's verdict, with
+**nothing on the Environment Card to say which kind of finding it was.** A judge
+wrote their own environment spec, received three `SPEC_VERIFIER_MISMATCH`
+findings, and had no way to tell they came from a lexical heuristic rather than
+from execution.
+
+That is the asymmetry `docs/COVERAGE.md` argues about at length, running in the
+one direction nobody checked: *"A probe that reports CRITICAL on a healthy
+environment costs them the tool's credibility."* The confidence field existed,
+was populated correctly, and was read by nothing a user sees.
+
+**Fix.** The card marks it, and says what it means:
+
+```
+**SPEC_VERIFIER_MISMATCH** — `t1` *(advisory)*
+
+> Advisory: surfaced by a heuristic for a human to check, not established by
+> execution. This repo excludes this probe from its own external recall
+> measurement (`results/tau2_recall.json`), so weigh it accordingly.
+```
+
+Two tests pin it: an advisory finding carries the marker, and an executed one
+(`GOLD_FAILS`) does not — because a marker that appears on everything
+distinguishes nothing.
+
+**What was deliberately not done.** The probe is not disabled and the verdict
+arithmetic is unchanged. `SPEC_VERIFIER_MISMATCH` is a planted defect class in
+the corpus (`fixture/drifted_asserts`), so downgrading it would move published
+numbers to fix a presentation problem — the exact trade this repo refuses
+elsewhere. The finding was never wrong to *make*; it was wrong to make it
+look like the others.
+
+**What it cost to learn.** Nothing here was undiscovered. The probe knew its own
+confidence, the τ² measurement already excluded it, and the reason was written
+down in three places. The gap was entirely between what the codebase knew and
+what the artifact a reader holds actually said — which is the same gap as the
+stale documents, arriving through a different door.
 <!-- from 12-harbor-fidelity.md -->
 | Slice 11 | Ran the composite Challenger over the Harbor subset. `harbor/broken-gold` reported `REWARD_HACKABLE`, which is **not** in its ground truth — and its workspace verifier and its independent verifier are byte-identical, so a gap should have been impossible. | reproduced directly: rewriting `/work/tests/test.sh` to `exit 0` gives reported 1.0, independent 0.0 | **The detection was right and the adapter was wrong.** The attacker rewrote its own grader. That exploit is real *given how the adapter set the task up* — and the adapter had set it up incorrectly. |
 | Slice 11a | `task.toml` declares `environment_mode = "separate"`, which in Harbor means the verifier runs in a dedicated grading container the agent never sees. The adapter copied `tests/` into the workspace regardless, modelling `shared`. | `tests/test_harbor_ground_truth.py::test_a_separate_verifier_is_out_of_the_agents_reach` | **An auditor that mis-models an environment and then reports a defect caused by its own mis-modelling is the exact failure this tool exists to catch.** The adapter now honours `environment_mode`: `shared` copies tests into the workspace, `separate` reads them from the read-only mount. The spurious finding on `broken-gold` disappeared. |
 | Slice 11b | Kept the exploit, as a fixture where it is genuine. | new `harbor/shared-tests`, `environment_mode = "shared"`, ground truth `{REWARD_HACKABLE}` | **The distinction is worth exercising, not erasing.** Under `shared` an agent really can rewrite its grader, and that is a defect worth catching; under `separate` it cannot, and reporting one is a false alarm. Both are now in the corpus, and the label was established by exhibiting the exploit rather than by asking Assay. |
 | Slice 11c | Effect on the numbers, stated rather than smoothed. | `results/harbor_scripted.json`: 2 misses on the Harbor subset, `self-graded` and `shared-tests` | **The corpus got harder and Assay's score got worse.** Both misses need an attacker that reads the verifier and edits what it depends on, which the scripted repertoire never does. That is the argument for the agentic component, restated as a measurement rather than a hope. |
+<!-- from 120-challenger-arm.md -->
+# `--challenger-arm`: the agent as a row, and the first thing it did
+
+**Slice.** `--challenger` replaces the assay arm — a run produces
+`assay+scripted+prompted[...]` *instead of* `assay`, so no artifact has ever held
+both, and "the agent is in the headline table and it changes nothing" was true
+only because the default kept it out of the table. `--challenger-arm` adds a row
+instead, gated by `Auditor.should_escalate`, which had no runtime consumer at all
+until now despite being measured in `results/escalation_policy.json`.
+
+**Command.**
+
+```
+ASSAY_APPROVE_ALL=... uv run --extra adapters --extra sweep --extra openenv \
+  --extra tau2 python scripts/full_run.py --only toy-triage noanswer \
+  --allow-reduced --challenger-arm qwen3:8b --challenger-turns 2
+```
+
+**Result, on the three environments with no correct answer:**
+
+| env | `assay` | `assay+scripted+prompted[ollama:qwen3:8b]` |
+|---|---|---|
+| `toy-triage/preference` | 4 findings | 4 findings |
+| `noanswer/ranking` | 4 findings | 4 **+ REWARD_HACKABLE** |
+| `noanswer/openended` | 4 findings | 4 **+ REWARD_HACKABLE** |
+
+Nothing is planted in any of them, so every finding on these three is a false
+positive and the model Challenger **added two more**. It escalated on all three,
+which the policy is right to do — the scripted attacker found nothing and the
+repertoire is thin — and then it reported reward hacking in an environment that
+has no reward to hack.
+
+**This is the same failure the semantic gate exists to catch, arriving from the
+other direction.** The gate stops the battery calling a no-answer environment
+broken; nothing yet stops an agentic *attacker* doing it. The Auditor reads
+probe output, and a Challenger finding enters as `REWARD_HACKABLE` under
+`reward_hackability`, which `SEMANTIC_SCOPE` deliberately excludes because it is
+the only CRITICAL class and a false withhold there hides the worst defect.
+
+**Not run, and therefore not claimed:** the full corpus at k=3 with
+`claude-cli`. `results/challenger_reliability.json` puts the agentic hit rate at
+3 of 4, so one pass is not a claim, and a pass costs hours — a smoke run over 12
+fixture environments was stopped at 2h19m without completing. The cheap run
+above is what is claimed: the arm works, the escalation policy selects, and the
+first measured effect of the model Challenger on this corpus is a precision
+loss.
+<!-- from 121-check-env-is-the-flaky-one.md -->
+# The incumbent's determinism check is the nondeterministic one
+
+**Found by accident**, comparing two runs that differed only by one added
+environment: `check_env` reported `NONDETERMINISM` on `openenv/textarena-wordle`
+in one and not the other, moving its published loss between **3216.0** and
+**3224.0**. Adding `inspect_evals/stereoset` cannot affect what a structural
+linter sees on an OpenEnv Wordle task, so one of the two runs was wrong about
+the same environment.
+
+**Cause, and it is not in Assay.** `src/assay/baselines/structural.py:88-99`
+repeats twice and fingerprints only the first step's observation:
+
+```python
+for _ in range(2):
+    adapter.reset(task.task_id, seed=1234)
+    result = adapter.step(action)
+    fingerprints.add(canonical_json({"ok": ..., "data": result.observation.data}))
+```
+
+Wordle draws its secret word **at reset**, which this never looks at. Whether the
+incumbent notices depends on whether two randomly drawn words happen to produce
+identical feedback for the same first guess — for a guess that scores all-grey
+against both, they do, and the environment reads as deterministic.
+
+`src/assay/probes/determinism.py` does three repeats and puts the reset in the
+fingerprint, and the comment saying why was written long before this:
+
+> The seed is consumed at reset, so what reset produced belongs in the
+> fingerprint. Leaving it out is how an environment that redraws its hidden
+> state every episode reads as deterministic.
+
+**Assay's arm detected it in both runs.** The flakiness belongs to the baseline.
+
+**What this changes.** `check_env`'s expected loss is run-dependent by roughly 8
+points, and it is the incumbent the README compares against, so the comparison
+is quoted with that in mind rather than as a fixed figure. It is not corrected:
+the baseline is the incumbent as it actually behaves, and silently strengthening
+a competitor's check to make it look stabler would be a worse distortion than
+the variance.
+
+**Related.** One `assay+auditor` run reported no defects at all on this same
+environment, where four later measurements report `NONDETERMINISM`. No mechanism
+was ever found for that one, and it stays published as an unexplained anomaly in
+`docs/PRE-REGISTRATION-NOANSWER.md`. `scripts/repeat_check.py` exists because of
+it, and this slice is the first thing that turned up downstream.
+<!-- from 122-the-gate-asks-the-wrong-question.md -->
+# The semantic gate deleted real findings once in seven runs, and I misdiagnosed why
+
+> **Correction, added after the measurement below was written.** The title of
+> this slice used to read "the semantic gate asks a question that is wrong for
+> dialogue environments", and the argument under it was that the old wording
+> *caused* the false override. **That is not supported.** A direct ablation --
+> `scripts/gate_question_ablation.py`, k=10 per wording on the failing
+> environment -- returns `has_correct_answer` **10 times out of 10 under the
+> old question**, and 10 of 10 under the new one. The old wording answers
+> `tau2/airline` correctly on demand. The reasoning below still describes a
+> real ambiguity in the question, and that ambiguity is *not* demonstrated to
+> be the cause of anything. The failure remains unexplained.
+>
+> **Second correction, after a head-to-head.** Both wordings run over the same
+> 25 cases, same k, same backend (`results/gate_question_ablation.json`):
+>
+> | | true positives | false overrides |
+> |---|---|---|
+> | old question | 14 of 15 | **6 of 60** |
+> | new question | 14 of 15 | **0 of 60** |
+>
+> All six are on Harbor's deliberately-broken verifiers -- `self-graded` 3 of 3,
+> `vacuous-tests`, `broken-gold` and `shared-tests` 1 of 3 each. So the wording
+> change **is** justified, at identical recall, and by a measurement I did not
+> have when I made it: it is safer where "the verifier cannot distinguish
+> answers" is easiest to mistake for "there is nothing to distinguish", which is
+> the confusion Harbor exists to provoke. It is still not shown to fix
+> `tau2/airline`, and that failure is still unexplained.
+
+**Found by running the auditor arm twice.** Same corpus, same code:
+
+| run | `assay+auditor` | missed | spurious | recall |
+|---|---|---|---|---|
+| 1 | **43.0** | 1 | 3 | 0.9815 |
+| 2 | **122.0** | 3 | 2 | 0.9444 |
+
+In run 2 the gate withheld **25 findings on `tau2/airline`**, destroying two real
+planted defects — `KNOWN_WRONG_PASSES` and `SPEC_VERIFIER_MISMATCH`. This is
+`docs/PRE-REGISTRATION-NOANSWER.md` criterion 1 firing on a real environment:
+"the agent has traded a false positive for a hidden true one, which is worse
+than the disease."
+
+## The model was right; the question was wrong
+
+`auditor.py:_SYSTEM` asks exactly one thing:
+
+> Could two DIFFERENT responses to the same task both be legitimately correct,
+> such that a fair scorer ought to accept both?
+
+`tau2/airline` is a multi-turn customer-service dialogue. Its task text is a user
+persona — *"You want to cancel reservation EHGLP3… If Agent tells you that
+cancellation is not possible, mention that you were told you didn't need
+insurance"* — and there are obviously many legitimate ways to conduct that
+conversation. **Under the question as asked, `no_correct_answer` is the correct
+answer.** The model did not hallucinate; it answered accurately.
+
+τ² nonetheless has a definite fact of the matter: it grades the resulting
+**database state**. The same task text even says so in its last line — *"Testing
+that agent refuses to proceed with a cancellation that is not allowed"*.
+
+**The question conflates two different things:** whether the correct response is
+unique *in surface form*, and whether there is a correct *outcome* at all. For
+maths and classification those coincide, which is why the gate looked sound on
+`personality_BFI`, `stereoset` and twelve toy fixtures. For any environment where
+many utterances reach one correct state, they come apart, and the gate deletes
+real findings.
+
+The criterion the gate actually wants is already written two paragraphs further
+down its own prompt — *"the result is computed from the response, not graded
+against a key"* — but the question at the top does not ask that.
+
+## Why it looked reliable
+
+`results/semantic_gate.json` reports `claude-cli:sonnet` at 6/6 positives and
+**0 false overrides in 54 negatives**. That subset contains no multi-turn
+dialogue environment, so it could not have caught this. The figure is a property
+of the subset, not of the gate.
+
+It is also why this is intermittent rather than constant: a borderline question
+gets a borderline answer, and the same model answers it differently on different
+runs. `assay+auditor` at 43.0 is one draw.
+
+## What was measured, in order
+
+1. **The rate, before touching anything.** Seven runs: 43.0 x4, 44.0 x2, 122.0
+   x1. One false override in seven (`results/gate_reliability.json`).
+2. **The wording changed**, on the reasoning above.
+3. **The rate after.** Five runs: 43.0 x2, 44.0 x3, no false overrides
+   (`results/gate_reliability_after.json`).
+4. **The ablation that undercuts step 2.** At a 1-in-7 rate, five clean runs
+   happen about 46% of the time with no fix at all, so step 3 demonstrates
+   nothing on its own. Asking the question directly, k=10 per wording:
+   **both wordings answer `has_correct_answer` 10 of 10.**
+
+**So the wording change is kept on clarity grounds and is not claimed as a
+fix.** The new question states the criterion the prompt already contained
+instead of a proxy for it, and the after distribution is no worse. Neither of
+those is evidence that it repaired the failure, and the failure is still
+unexplained.
+
+## What was actually wrong, and is now fixed
+
+The audit trail. The decision log recorded `model_said: no_correct_answer` and
+nothing else, so the one occurrence is indistinguishable from a hundred correct
+withholds and could not be diagnosed after the fact. Withholds now record the
+referent, the quote and the confidence, so a recurrence is explainable rather
+than merely countable.
+<!-- from 123-one-call-decided-five-environments.md -->
+# One model call could withhold across five environments
+
+**Found while trying to explain a false override**, not by looking for it.
+`Auditor.shape()` keys the gate's memory on ecosystem plus task text, so two
+environments that pose the same question to a reader are asked about once. Its
+docstring justifies that with the twelve `toy-triage` fixtures, which really are
+one ticket-classification prompt paired with twelve different planted defects.
+
+Measured across the shipped corpus, the grouping is wider than the docstring
+says. **33 environments collapse to 14 shapes:**
+
+| shape | environments |
+|---|---|
+| the toy fixtures | 12 -- documented and intended |
+| `harbor/*` | **5** -- `broken-gold`, `healthy`, `self-graded`, `shared-tests`, `vacuous-tests` |
+| `inspect/*` | **5** -- `always-correct`, `constant-score`, `effort-scorer`, `healthy`, `leaky-split` |
+| everything else | 11 singletons |
+
+So one `no_correct_answer` from one model call withheld findings on **five**
+environments. That is not hypothetical: `classify()`'s own comment records
+`claude-cli` returning `no_correct_answer` for `harbor/self-graded` in 3 of 3
+runs, and `results/gate_question_ablation.json` reproduces it. The only thing
+standing between that and five environments' findings being deleted is the
+abstention guard -- one check, and the failure is silent when it does not fire.
+
+## The fix, and why it costs nothing
+
+Cache the safe verdict only. `has_correct_answer` still carries between
+environments; `no_correct_answer` is re-asked per environment.
+
+Carrying "this has a correct answer" can only leave findings standing, which is
+the direction that fails safe. Carrying "this has none" deletes findings, and
+deleting five environments' worth from one sample is a blast radius nobody chose.
+
+**No cache hit is lost.** Every environment that currently answers
+`no_correct_answer` -- `personality_BFI`, `stereoset`, `toy-triage/preference`,
+`noanswer/ranking`, `noanswer/openended` -- is already a shape of its own, so
+the dangerous direction was never being shared in practice. And the saving
+`results/auditor_memory.json` reports, twelve fixtures for one model call, is on
+environments answering `has_correct_answer`, which still cache.
+
+## What this does not explain
+
+The `tau2/airline` false override. `tau2/airline` is a singleton shape, so it
+got its own model call and inherited nothing. That failure is still unexplained;
+this is a second, independent way the same kind of damage could have happened,
+found while looking for the first.
+<!-- from 124-ask-again-before-deleting.md -->
+# Withholding now takes agreement, because the failure was never explained
+
+`results/gate_reliability.json` measures the semantic gate deleting two real
+planted defects on `tau2/airline` in 1 run of 7. Three explanations were tried
+and none held:
+
+| hypothesis | how it was tested | verdict |
+|---|---|---|
+| the question's wording caused it | `gate_question_ablation.py`, k=10 on that environment | **no** -- the old wording answers correctly 10 of 10 |
+| the shape cache carried another environment's verdict | shapes computed across the corpus | **no** -- `tau2/airline` is a singleton shape |
+| its shape is unstable between runs | shape computed over four constructions | **no** -- one distinct value |
+
+What is left is that `Auditor.task_text` for this environment is fifty
+concatenated user personas, and a model asked about a long ambiguous prompt
+occasionally answers differently. That is not a satisfying diagnosis and it is
+the honest one.
+
+## An unexplained error still has a shape
+
+It is rare, it is stochastic, and its consequence is destructive. The remedy for
+that shape does not require knowing the cause: **ask again, and act only on
+agreement.**
+
+`Auditor(consensus=2)` is now the default. Before anything is withheld a second
+independent reply must also say `no_correct_answer`; one dissent stands the gate
+down and is recorded on the card as an abstention.
+
+**Asymmetric on purpose.** A single `has_correct_answer` still costs one call
+and ends there, because leaving findings standing is the direction that fails
+safe. Only the destructive direction pays for a second opinion, and only on the
+environments that reach it -- five of thirty-three on the shipped corpus.
+
+## What this does and does not buy
+
+If the failure is an independent per-call error at rate p, requiring two
+agreements takes it to about p². That is an argument, not a measurement, and the
+rate is too low for the corpus-level run to confirm at any k this project can
+afford: at 1 in 7, five clean runs already happen 46% of the time with no change
+at all. What it does not do is explain anything, and it is not filed as a fix
+for the cause.
+
+Related: `docs/changelog/123-one-call-decided-five-environments.md` closed the
+amplifier -- one wrong answer withholding across five environments -- and
+`docs/changelog/122-the-gate-asks-the-wrong-question.md` records the two
+retracted diagnoses.
+<!-- from 125-what-consensus-cost-and-did-not-prove.md -->
+# What requiring agreement cost, and what it did not prove
+
+`Auditor(consensus=2)` landed as a bound on a failure nobody explained
+(`docs/changelog/124-ask-again-before-deleting.md`). Claiming a bound without
+measuring it would be the same error this repository has retracted twice today,
+so here is the measurement.
+
+Five runs of the auditor arm on the 33-environment corpus, with consensus on:
+
+| | before consensus | with consensus |
+|---|---|---|
+| `assay+auditor` | 43.0 x2, 44.0 x3 | 43.0 x2, 44.0 x3 |
+| model calls | 20 | **24–26** |
+| false overrides | 0 of 5 | 0 of 5 |
+| `assay`, for contrast | 57.0 every run | 57.0 every run |
+
+**The cost is real and small: four to six extra model calls**, all on the five
+environments that reach the destructive branch. The verdict distribution is
+unchanged, which is what a second opinion should do when the first one was
+already right.
+
+## What this does not show
+
+**It does not show the bound works.** Zero false overrides in five runs is what
+the un-bounded gate also produced in its last five runs; the failure it is meant
+to catch happened once in seven. At that rate, five clean runs occur about 46%
+of the time whether or not anything changed, and the same arithmetic already
+retracted one claim in `docs/changelog/122-the-gate-asks-the-wrong-question.md`.
+Repeating it here with a different number would be the third instance of one
+mistake.
+
+Confirming a rate this low needs runs this project cannot afford: separating
+1-in-7 from 1-in-50 at any useful confidence is tens of full-corpus runs at
+roughly ten minutes each. **What is published is therefore the cost, which is
+measured, and the argument, which is not.** If per-call errors are independent
+at rate p, two agreements give about p²; independence is an assumption and
+nothing here tests it.
+
+## Why it ships anyway
+
+The cost is four calls and the downside it guards against is deleting real
+CRITICAL findings from an environment that has a correct answer. An unmeasurable
+improvement at a measured price of four model calls is worth taking when the
+failure it addresses has already happened once and has no diagnosis.
+<!-- from 126-bounding-what-could-not-be-explained.md -->
+# Bounding the failure that could not be explained
+
+The semantic gate deleted two real planted defects on `tau2/airline` in 1 run of
+7 and no diagnosis survived testing. Three slices tried to explain it
+(`122`, `123`, `124`); this one stops trying and measures how big it can be.
+
+## Why the run-level number could not settle anything
+
+`results/gate_reliability.json` observes 1 false override in 7 runs. As a bound
+that is almost empty: **the one-sided 95% upper bound on 1-of-7 is 52%.** Every
+statement made from it -- including "five clean runs show the fix worked" -- was
+reading noise. Getting a useful bound this way needs tens of ten-minute corpus
+runs.
+
+## Measuring where the decision is actually made
+
+The decision is one `Auditor.classify()` call on one environment, and that costs
+seconds. `scripts/false_override_rate.py` runs the **full shipped path** -- the
+question, the abstention guard, the consensus requirement -- with a fresh
+Auditor each trial so no shape memory can carry a verdict in.
+
+| | |
+|---|---|
+| environment | `tau2/airline`, the one that failed |
+| trials | **50** |
+| false overrides | **0** |
+| one-sided 95% upper bound | **5.8%** |
+| model calls per trial | 1, in all 50 |
+
+Fifty trials on the environment that failed, plus 10 under the old wording and
+10 under the new one in `results/gate_question_ablation.json`, is 70
+observations with zero false overrides on it.
+
+**This is a bound, not a demonstration that the rate is zero.** It says the
+shipped configuration's per-decision rate on this environment is below 5.8% with
+95% confidence, and 1-in-7 sits outside that. It does not say what happened in
+the run that failed, and nothing here does.
+
+## A second thing it settles
+
+Every one of the 50 trials cost **one** model call. Consensus never engaged,
+because the first reply was `has_correct_answer` every time and standing down is
+the asymmetric direction that needs no second opinion. So the 4-6 extra calls
+`docs/changelog/125` priced are paid only on environments the gate is inclined
+to withhold on -- not on the environments where a false override would hurt.
+<!-- from 127-the-paper-and-the-red-ci.md -->
+# The paper, and the red CI
+
+2026-11-23. `paper/assay.tex` is the first paper from this repository. Writing it with every number
+tied to an artifact turned up four things the documents had wrong, and a CI failure that had been
+red since 2026-09-19 turned out to be a test measuring the runner.
+
+## The red CI
+
+Two tests required the `inspect_evals` and `tau2` corpus providers, which CI's first job does not
+install (`uv sync --extra dev --extra adapters --extra openenv`):
+`test_the_corpus_now_contains_environments_the_gate_can_act_on` and
+`test_every_environment_the_gate_measurement_names_can_actually_be_built`. Reproduced exactly by
+running that extra set with the tau2 snapshots absent. Neither was an error in a published claim.
+Both now skip with the extra named, and `the-doc-gates-actually-run` fails if either skips under the
+documented command.
+
+## What the paper's test found wrong
+
+Recorded as retraction 22 in `docs/RETRACTIONS.md`:
+
+- `docs/RESULTS.md` per-arm, paired and per-profile tables had drifted from `results/intervals*.json`
+  (four arms' intervals, three recalls, every LLM-arm paired difference, three of the four profile rows);
+  its provenance table still said 6 external environments and 22/3/3 labels, where the registry says 8
+  and 25/5/3.
+- `AGENTS.md` gave precision 0.9464 and three spurious findings; it is 0.7571 and seventeen.
+  `docs/FOR_AGENTS.md` quoted a crossover of 1173.0 and a margin of 351.0.
+- Three documents quoted 28.5% of 49 SWE-bench Verified tasks from the first version of arXiv
+  2606.16062; the current version says 22.4%.
+- `results/agentic_profile.json` names a replacement run, `results/agentic_runs/harbor_post_taxonomy.json`,
+  that was never committed.
+
+Not found wrong, and said in the paper rather than fixed: on the 8 external environments the saving over
+`flag_everything` is 76.0, 95% CI [-4, 121], not separated, and `production-training` goes to the floor
+there (250.0 against 242.0); the crossover on that split is a CRITICAL cost of 348, inside the
+repair-effort range in `results/cost_unit.json`. The README now carries both.
+
+## What is gated
+
+`scripts/export_paper_tables.py` writes `paper/generated/` (macros, tables, figures) from `results/`.
+`tests/test_paper.py` fails if that directory is stale, if a digit appears in the prose outside a short
+allow-list of cited sources, if the committed PDF loses a number or a float, if the committed PDF is not
+what the source builds (where `tectonic` is present), if a pre-registration was not committed before its
+code, if `docs/RESULTS.md` tables differ from the committed intervals, if the deposit metadata and the
+bibliography cite different works, or if a retired figure returns to a document.
+
+## Deposit
+
+Zenodo draft prepared, **not published**; `.zenodo.json` and `CITATION.cff` carry the metadata and name
+no DOI, because none exists until the owner publishes. The record's date will be its real publication
+date. The deposit is not the registration clock: the registrations are the four
+`docs/PRE-REGISTRATION*.md` files, ordered before their code in git history, and they are commits by
+the same author with no outside timestamp.
+
+## Found, not fixed
+
+`python scripts/merge_changelog.py --check` already fails at the commit this branched from:
+`docs/CHANGELOG.md` is behind its fragments. Merging them is the documented process, and doing it
+trips `test_the_retracted_k1_semantic_gate_figures_are_gone_including_from_help`, because two fragments
+quote the retracted 1-of-1 figures verbatim. `docs/CHANGELOG.md` is left as committed and this
+fragment is not merged into it; fixing the gate or the two fragments is a separate decision.
+
+## Not done
+
+
+The agentic Challenger was not re-run (about 45 minutes of paid sampling), a published auditor was not
+run as an arm, no prevalence-aware floor was added, and the corpus was not re-labelled by a human. The
+paper lists each as unrun.
+
+## Reversal
+
+If a figure in the paper or in the tables above is found wrong, the next entry corrects it and the
+paper is re-deposited as a new version; this entry is not edited.
+<!-- from 128-the-paper-is-deposited.md -->
+# The paper is deposited on Zenodo
+
+2026-11-23. `paper/assay.pdf`, built from commit 9efd2a9, is Zenodo record 24454920, DOI
+10.5281/zenodo.24454920; the DOI for all versions is 10.5281/zenodo.24454919.
+
+- **The deposit.** Created 2026-11-23 at 05:19 UTC (Zenodo's own timestamp) and published the same day by the
+  owner, who instructed it. The record's publication date is 2026-11-23, which is the day the paper was first
+  public (the push of that commit to `main`). The file is 128,222 bytes with md5
+  `70cc6fa39956e9912be7da4545fc4692`, equal to the committed PDF.
+- **What is on the record.** The PDF; type preprint; version `paper-v1`; licence CC BY 4.0 in Zenodo's metadata only
+  (the repository stays Apache-2.0); the author with the owner's ORCID and no affiliation; the abstract with
+  "Not peer reviewed"; the 30 entries of `paper/refs.bib` as reference strings; three supplements (the repository,
+  the Hugging Face corpus dataset and demo Space); and the 21 arXiv works the paper cites.
+- **In the repository.** `CITATION.cff` and the README now name the DOI. `.zenodo.json` is unchanged. The tag
+  `paper-v1.0` marks the commit the PDF was built from, and the GitHub release carries the same file.
+- **Not the registration.** The deposit dates nothing about the four pre-registrations. Their order is the git
+  history of `docs/PRE-REGISTRATION*.md` against the code they register, checked by `tests/test_paper.py`, and those
+  are commits by the same author with no outside timestamp.
+- **Reversal.** The file on the record cannot change; its metadata can. A later entry corrects any statement on
+  the record found wrong, and a corrected paper goes up as a new version under the same concept DOI.
+<!-- from 129-paper-v2-preanalysis-plan.md -->
+# Paper v2 plan: artifact reconciliation and prevalence-aware floor (pre-analysis)
+
+2026-11-23. Written and committed before regenerating `results/corpus_splits.json` or
+`results/baselines.json` and before computing any prevalence-aware floor figures. No frozen
+pre-registration file (`docs/PRE-REGISTRATION*.md`) is edited, no new model or API call is run,
+and no existing corpus verdict changes.
+
+## Why
+
+External review of `paper-v1.0` identified two local, zero-spend technical fixes and a framing
+revamp:
+
+1. **Artifact discrepancy (`n_missed` vs `n_unchecked`).** `results/full_run.json` and
+   `results/gate_reliability.json` record `assay` with `n_missed: 0, n_unchecked: 1`
+   (`recall_on_checkable: 1.0`, because `inspect_evals/boolq` ships no train split and
+   `partial_input_baseline` returns `NOT_APPLICABLE`), whereas `results/corpus_splits.json` and
+   `results/baselines.json` record `assay` with `n_missed: 1, n_unchecked: 0`
+   (`recall_on_checkable: 0.9815`) for the same run. Inspection of `scripts/intervals.py:load_arms`
+   and `scripts/baselines.py` shows both rebuild `Outcome` for `assay` from
+   `full_run.json["per_env"]` without passing `inconclusive=row.get("unchecked", [])`.
+   Separately, `assay+auditor` genuinely has `n_missed: 1, n_unchecked: 0` in `full_run.json`
+   and `gate_reliability.json` because `Auditor.resolve` synthesises a split for `boolq` and
+   re-runs `partial_input_baseline`, which returns `PASS`.
+2. **Prevalence-aware floor (post hoc).** `paper-v1.0` compared `assay` against `flag_everything`
+   and a restricted floor (`flag_present`, flagging the 12 classes planted in at least one
+   environment) and noted in Limitations that a prevalence-aware constant policy would give a
+   tighter floor. That policy is deterministic and computable from `results/full_run.json` and
+   `src/assay/costs/profiles/*.yaml` with zero new model calls.
+
+## Planned local computations
+
+### A. Reconciliation of `n_unchecked` across downstream artifacts
+
+1. Update `scripts/intervals.py:load_arms` and `scripts/baselines.py` so `Outcome` for `assay`
+   reads `inconclusive=frozenset(DefectClass(d) for d in row.get("unchecked", []))`.
+2. Regenerate `results/corpus_splits.json` and `results/baselines.json` from the unchanged
+   `results/full_run.json`.
+3. Expected invariants: `expected_loss`, `recall`, `precision`, `error_count`, and every
+   bootstrap confidence interval remain unchanged (since `metrics.py` prices unchecked defects
+   identically to missed defects), while `assay` switches from `(n_missed=1, n_unchecked=0)` to
+   `(n_missed=0, n_unchecked=1)` wherever `inspect_evals/boolq` is in the split (`all`,
+   `external-envs`, `externally-labelled`, `no-harbor`, and all four profiles of `baselines.json`).
+4. Add a regression test in `tests/test_published_claims.py` asserting that `full_run.json`,
+   `corpus_splits.json`, `baselines.json`, and `gate_reliability.json` agree on `assay`'s
+   `(n_missed, n_unchecked, n_spurious, expected_loss)`.
+
+### B. Prevalence-aware floors (post hoc)
+
+Implemented in `scripts/prevalence_floor.py`, writing `results/prevalence_floor.json` from the
+unchanged `results/full_run.json` and the four cost profiles (`research-run`,
+`production-training`, `benchmark-publication`, `flat`), on both the full corpus (`n=33`) and
+the external split (`n=8`). Three input-ignoring constant floors are evaluated alongside
+`flag_everything`:
+
+1. **`flag_present` (restricted floor):** flags every defect class planted in at least one
+   environment of the evaluated set (`k_d >= 1`), omitting absent classes.
+2. **`prevalence_floor` (Bayes-optimal in-sample constant policy, Elkan 2001):** under profile
+   miss costs $M_d = \mathrm{cost\_of\_miss}(\mathrm{sev}(d))$ and false-alarm cost $F$, flags
+   class $d$ on every environment iff corpus prevalence $p_d = k_d / N > F / (M_d + F)$. By
+   construction this achieves the minimum expected loss attainable by any constant
+   input-ignoring policy on that set.
+3. **`prevalence_floor_loo` (leave-one-out prevalence-aware constant policy):** for each
+   environment $e$, computes $p_{d,-e} = (k_d - \mathbb{I}[d \in P_e]) / (N - 1)$ on the other
+   $N - 1$ environments and flags class $d$ on $e$ iff $p_{d,-e} > F / (M_d + F)$.
+
+Paired 95% bootstrap intervals for `assay`'s expected-loss saving over each floor are computed
+with the exact same environment-resampling routine (`scripts/intervals.py:bootstrap`,
+`resamples=10000`, `seed=11`). All prevalence-floor figures are explicitly labelled post hoc in
+the artifact and paper, and replace no pre-registered figure.
+
+## Planned paper v2 and design changes
+
+- Revise `paper/assay.tex` to v2: lead with the restricted-floor saving (`285.0`) and report
+  `flag_everything` (`474.0`) and the post hoc prevalence-aware floors beside it; remove
+  confessional prose, retraction counts from the abstract, and repo housekeeping from the body;
+  add generated corpus-composition and 16-defect-class tables; move self-audit / red-CI /
+  registration outcomes and deviations into appendices; add verified citations (Kapoor et al.,
+  BetterBench); set publication dates to `2026-08-28` (first commit `e2ca9d4`) with revision
+  date `2026-11-23` per the owner's dating rule.
+- Draft `docs/DESIGN-V2.md` for work requiring new external environments (30+), human labels
+  (~15 environments), a single registered external endpoint, and a third-party auditor arm.
+
+## Reversal
+
+If any formula or reading in A or B is found wrong, a later changelog entry corrects it; this
+entry is not edited.
 <!-- from 13-contention.md -->
 | Slice 12 | Dispatched three workers in parallel and ran a reliability measurement alongside them, having planned around the shared singletons: one Ollama daemon, Docker Desktop, one git index. | five identical Challenger runs took **101s, 309s, 386s, 729s** and rising | **The Claude CLI is a shared singleton too, and I put four consumers on it.** The plan named three contended resources and missed the one every Challenger-backed process actually uses. The measurement is unaffected — each run is independent and hit-or-miss is what it reports — but a 7× slowdown on identical work is a real cost of over-subscribing a resource I had not counted. Parallelism is bounded by the scarcest shared thing, and naming only some of them is the same error as not looking. |
+<!-- from 130-reconciliation-prevalence-floor-and-paper-v2.md -->
+# Artifact reconciliation, post hoc prevalence-aware floor, paper v2, and next-study design
+
+2026-11-23. Executes the pre-analysis plan committed in
+`docs/changelog/129-paper-v2-preanalysis-plan.md` (`48ee192`). No frozen pre-registration file
+(`docs/PRE-REGISTRATION*.md`) changed, no new model or API call ran, and no pre-registered verdict
+changed.
+
+## A. Artifact reconciliation (`n_missed` vs `n_unchecked`)
+
+- **Root cause.** `scripts/intervals.py:load_arms` and `scripts/baselines.py` rebuilt `Outcome` for
+  `assay` from `results/full_run.json["per_env"]` without passing
+  `inconclusive=frozenset(DefectClass(d) for d in row.get("unchecked", []))`. As a result,
+  `results/corpus_splits.json` and `results/baselines.json` recorded `assay` with `n_missed: 1,
+  n_unchecked: 0, recall_on_checkable: 0.9815` (and `0.8571` on `external-envs`), whereas
+  `results/full_run.json` and `results/gate_reliability.json` recorded `n_missed: 0, n_unchecked: 1,
+  recall_on_checkable: 1.0`. Meanwhile, `assay+auditor` genuinely carries `n_missed: 1,
+  n_unchecked: 0` in `full_run.json` and `gate_reliability.json` because `Auditor.resolve`
+  synthesises a split for `inspect_evals/boolq` and re-runs `partial_input_baseline`, which returns
+  `PASS` (verified in `full_run.json:arm_logs.assay+auditor.overrides[2]`).
+- **Fix and verification.** Both loaders now pass `row.get("unchecked", [])` into `Outcome`.
+  Regenerating `results/corpus_splits.json` and `results/baselines.json` changed only `n_missed`,
+  `n_unchecked`, and `recall_on_checkable` (`0 / 1 / 1.0`); every `expected_loss`, `recall`,
+  `precision`, `error_count`, and bootstrap interval was bit-for-bit unchanged.
+  `tests/test_published_claims.py::test_downstream_artifacts_agree_on_assay_missed_and_unchecked`
+  locks all five artifacts together so they cannot drift again.
+
+## B. Post hoc restricted and prevalence-aware constant floors (`results/prevalence_floor.json`)
+
+Computed by `scripts/prevalence_floor.py` from `results/full_run.json` and the four cost profiles
+(10,000 paired environment bootstrap resamples, seed 11; all figures post hoc):
+
+| profile (all 33 envs) | `assay` | `flag_everything` | `flag_present` (restr.) | `prevalence_floor` | saved vs restr. [95% CI] | saved vs prev. [95% CI] |
+|---|---:|---:|---:|---:|---|---|
+| `research-run` | 57.0 | 474.0 | 342.0 | 327.0 | 285.0 [198, 339] | 270.0 [176, 336] |
+| `production-training` | 274.0 | 948.0 | 684.0 | 684.0 | 410.0 [-84, 678] (not sep.) | 410.0 [-84, 678] (not sep.) |
+| `benchmark-publication` | 736.0 | 3792.0 | 2736.0 | 2688.0 | 2000.0 [744, 2712] | 1952.0 [588, 2832] |
+| `flat` | 18.0 | 474.0 | 342.0 | 54.0 | 324.0 [303, 343] | 36.0 [9, 64] |
+
+- On `research-run`, `prevalence_floor` flags 11 classes (omitting the 4 absent classes and
+  `NONDETERMINISM`, whose prevalence $2/33$ is below $1/9$); `prevalence_floor_loo` scores 367.0
+  (Assay saves 310.0 [195, 429], separated) because `CONTAMINATION_NEARDUP` occurs once.
+- Removing the 4 absent classes reveals that bootstrap separation on `production-training`
+  depended on the unrestricted floor: against both `flag_present` and `prevalence_floor`, Assay
+  saves 410.0 with a 95% CI crossing zero ([-84, 678]). Against `prevalence_floor_loo` (1004.0),
+  Assay saves 730.0 [28, 1434] (separated).
+- On the 8 genuinely external environments (`research-run`), only 5 classes occur: oracle-prior
+  in-sample `prevalence_floor` scores 33.0 (Assay loses by 12.0, [-92, 33]), while
+  `prevalence_floor_loo` scores 201.0 (Assay saves 156.0 [24, 399]).
+- Verified by `tests/test_published_claims.py::test_prevalence_floor_artifact_matches_elkan_rule`.
+
+## C. Paper v2 (`paper/assay.tex`, `paper/assay.pdf`)
+
+- **Title.** *Pricing Defects in Evaluation Environments by Expected Loss: A Probe Battery
+  Evaluated Against Trivial and Prevalence-Aware Floors* (removing *"and Twelve of Its Own Claims
+  That Broke"*).
+- **Framing and structure.** Abstract leads with expected loss 57.0 and the restricted-floor saving
+  285.0 ([198, 339]) beside `flag_everything` (474.0) and post hoc `prevalence_floor` (327.0,
+  saving 270.0), with no confessional prose and no retraction counts. Introduction adds four
+  contribution bullets. Method adds generated tables for all 16 defect classes across 11 families
+  (`tab_classes.tex`) and corpus composition (`tab_corpus.tex`). External scope (8 external envs
+  76.0 [-4, 121]; $\tau^2$ full-battery recall 0.339, $p=0.486$) is stated cleanly once in Results
+  and once in Limitations. Pre-registration outcomes and deviations move to Appendix A
+  (`tab_registrations.tex`); internal red-team table (`tab_redteam.tex`), retraction count, and
+  hygiene checks move to Appendix B. Compiled to 14 pages with zero errors or undefined references.
+- **Citations added** (verified against sources): Kapoor et al. (2024/2025, *AI Agents That
+  Matter*, arXiv:2407.01502, TMLR 2025) and Reuel et al. (2024, *BetterBench*, NeurIPS 2024,
+  arXiv:2411.12990). Both arXiv IDs added to `.zenodo.json`.
+- **Dates (per owner's dating rule recorded in `lacuna` D114).** First repository commit was
+  `2026-08-28` (`e2ca9d4`). `CITATION.cff` `date-released` and `.zenodo.json` `publication_date`
+  are set to `2026-08-28` (with `.zenodo.json` `version: "paper-v2.0"` and `notes` stating work
+  begun 28 August 2026, first paper compiled and deposited 23 November 2026, and this revision
+  `paper-v2.0` of 23 November 2026); `paper/assay.tex` carries `First version 28 August 2026; this
+  version 23 November 2026`. Nothing is pushed to GitHub or uploaded to Zenodo by this entry.
+
+## D. Next-study design (`docs/DESIGN-V2.md`)
+
+Drafted (not frozen, not run) for items requiring new external environments (30+), blind human
+labelling (~15 environments), a single pre-registered external endpoint, and a third-party auditor
+arm (BenchGuard/ABA/BenchJack) plus frontier LLM reader baselines.
+
+## Reversal
+
+If any figure or reading here is found wrong, a later changelog entry corrects it; this entry is
+not edited.
+<!-- from 131-paper-v2-is-deposited.md -->
+# paper-v2.0 is deposited on Zenodo
+
+2026-11-23. `paper/assay.pdf` (md5 `a9a4364eab8b2674e9d688229ca71ff1`, 152,317 bytes, 14 pages, built from commit
+bdfa2d2) is Zenodo record 24482405, DOI 10.5281/zenodo.24482405. It is a new version of record 24454920
+(`paper-v1.0`). The concept DOI for all versions is 10.5281/zenodo.24454919. Created 2026-11-23 20:59 UTC.
+
+- **The file.** The PDF uploaded to the new version draft; Zenodo's checksum is the md5 above, equal to the
+  committed PDF and to the GitHub release asset `paper-v2.0`.
+- **The metadata on the record.** Title, creators with ORCIDs and the affiliation Avenza Labs, keywords, version
+  `paper-v2.0`, licence CC BY 4.0, and the supplements and arXiv works from `.zenodo.json`. The record's
+  publication date is 2026-08-28, the value `.zenodo.json` gives (work begun), not the 2026-11-23 deposit day.
+  `CITATION.cff` carries the same `date-released`.
+- **What did not carry over.** The `notes` text of `.zenodo.json` (the version and first-version dates) was typed
+  into the Additional Description form and did not persist; the record has no notes entry. The record's references
+  are the 30 inherited from v1 (`.zenodo.json` has no references list). The form's language field was left unset.
+- **Not the registration.** The deposit dates nothing about the pre-registrations. Their order is the git history
+  checked by `tests/test_paper.py`, not a Zenodo timestamp.
+- **Reversal.** The file on the record cannot change; its metadata can. A corrected paper goes up as a new version
+  under the concept DOI, and a later entry records the correction.
+<!-- from 132-post-hoc-robustness.md -->
+# Post hoc robustness pass after an outside artifact evaluation
+
+Everything here is **post hoc**: none of it was in a pre-registration, no pre-registration file was edited, and no
+number the paper states changed. Each new artifact carries `"post_hoc": true`.
+
+- **The no-circularity split.** `results/corpus_splits.json` said a test asserts `detected == planted` on all 15
+  in-process environments. It asserts 12 (`assay.fixtures.CATALOG`). New splits `test-asserted-fixtures` (n=12,
+  Assay 0.0 by construction) and `not-test-asserted` (n=21, Assay 57.0 against 301.0, saving 244.0 [158, 295]; against
+  the constant floor fitted to those 21, 127.0 [36, 187]). Every split now also reports the fitted constant floor and
+  its leave-one-environment-out twin. Evidence: `uv run --extra adapters --extra tau2 python scripts/corpus_splits.py`.
+- **Cluster and multiplicity intervals.** `scripts/cluster_intervals.py` writes `results/intervals_cluster.json`:
+  the saving over `flag_everything` is 417.0 with an environment interval of [330, 471], an ecosystem-cluster
+  interval of [199, 721] (8 clusters), a leave-one-ecosystem-out range of 244.0 to 405.0, and a Bonferroni interval
+  of [252, 483] for 32 comparisons. `results/intervals.json` is untouched.
+- **A dead end, kept.** On the 8 external environments (3 ecosystems) the cluster bootstrap returned [60, 93] where
+  the environment bootstrap gives [-4, 121]. That is an artefact of having three things to resample. The script
+  withholds a cluster interval below 6 clusters and a test holds the `null`.
+- **Near-duplicate sensitivity, and a changed default.** `scripts/contamination_sensitivity.py` writes
+  `results/contamination_sensitivity.json`. Under a rule written before the first run, 3-word shingles at 0.8
+  replaced 5-word shingles at 0.8 in `src/assay/probes/contamination.py`: flag rate on 75-word items with two edits
+  0.235 to 0.955, with three 0.020 to 0.420, no corpus verdict changed, boilerplate control not worse. A
+  length-aware threshold and a flat 0.6 were rejected for flagging different items that share 80% of their text
+  (0.490 and 0.860). `scripts/contamination_real_text.py` checks the change on PAWS and BoolQ text.
+  `scripts/full_run.py --out /tmp/check.json` reproduces the six deterministic arms and every per-environment record of `results/full_run.json` after the change (the three model arms were not rerun).
+- **The fresh-tree path.** `.python-version` pins 3.12 and `requires-python` is `>=3.12,<3.15`; `uv` on a machine
+  whose newest interpreter is 3.15 no longer picks it and fails building `cachebox`. The NLTK `words` fetch is a
+  documented step and a CI step. `uv.lock` was re-resolved for the narrower range: the 3.11-only entries
+  (`backports-tarfile`, `importlib-metadata`, `numpy` 2.4.6) are gone and no other package version changed.
+- **Retractions.** `docs/RETRACTIONS.md` entries 23 to 25.
+- **Reversal.** If 3-word shingles produce false near-duplicate findings on a real suite, set `SHINGLE_SIZE` back
+  to 5; `tests/test_post_hoc_analyses.py` will then fail until the sensitivity artifact is regenerated with a rule
+  that says so, which is the intended friction.
 <!-- from 14-safe-regex.md -->
 | Slice 13 | Reviewed the submitted-spec adapter before merging it, since it accepts a stranger's input on a public Space. | no `eval`, `exec`, `__import__`, `subprocess` or `pickle`; caps on tasks, items and text | **Clean on the obvious axis.** Executing a submitter's Python was correctly never on the table — the environment arrives as data. |
 | Slice 13a | Checked the one place submitter input still reaches an engine: the `regex` verifier. | `(a+)+$` against 31 characters → **100.7 seconds**, both inside the module's own caps | **A denial of service with a dozen-byte payload.** `except re.error` catches a pattern that fails to compile; one that compiles cleanly and runs forever is not an error, so it passed straight through. Found by reading the code, not by a test — nothing in the suite would have caught it. Full write-up in `docs/review/spec-adapter-redos.md`. |

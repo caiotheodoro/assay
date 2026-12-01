@@ -12,7 +12,7 @@ twelve of them: a correction that lands one document downstream of the one peopl
 read is how a broken benchmark stays broken. A repository arguing that unaudited
 numbers are the problem does not get to delete its own.
 
-Twenty-two entries. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23).
+Twenty-five entries. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file, one while writing the paper (2026-11-23), and the last three by an outside artifact evaluation that ran the documented path on a fresh machine.
 
 ---
 
@@ -398,10 +398,72 @@ artifact is not recreated: it needs about 45 minutes of paid sampling, and the c
 
 ---
 
+## 23. "A test asserts detected == planted on exactly those 15 environments"
+
+`results/corpus_splits.json`, the `caveat` field, and the `why` of one split:
+
+> in-process-fixtures is not a measurement: tests/test_probes_fire.py asserts detected == planted
+> on exactly those 15 environments, so a loss above zero there is a failing build.
+
+> harbor-only: the only environments Assay gets wrong
+
+The test parametrizes over `assay.fixtures.CATALOG`, which is 12 environments. The other three in
+that split (`noanswer/openended`, `noanswer/ranking`, `toy-triage/preference`) are asserted by
+nothing and are where the split's loss of 12.0 comes from, so the sentence described the published
+state as a failing build. The Harbor description had been false since the corpus grew: Assay's loss
+on the five Harbor tasks is 0.0, and its errors are on `inspect_evals/boolq`, the two τ² domains
+and the no-answer environments.
+
+Live claim: `results/corpus_splits.json` now carries a `test_asserted` list built from `CATALOG`,
+a `test-asserted-fixtures` split (12 environments, Assay 0.0 by construction) and a
+`not-test-asserted` split (21 environments, Assay 57.0 against 301.0, saving 244.0, 95% CI
+[158, 295]; against the constant floor fitted to those 21, 127.0 [36, 187]). Both new splits are
+post hoc. `tests/test_post_hoc_analyses.py` fails if the asserted set and `CATALOG` diverge.
+
+---
+
+## 24. "Blocking it changes nothing — the run completes and every headline number is identical"
+
+`docs/REPRODUCTION.md`, on the NLTK `words` corpus:
+
+> Auditing `openenv/textarena-wordle` asks NLTK for its `words` corpus (3.1 MB, into
+> `$HOME/nltk_data`, once). Blocking it changes nothing — the run completes and every headline
+> number is identical
+
+`src/assay/_openenv_corpus.py` checks for the corpus and does not download it. Without it the
+`openenv` provider is unavailable, two environments drop out, and `scripts/full_run.py` refuses to
+write a headline from a reduced corpus. A reader on a fresh machine who followed the guide got a
+refusal, not the published number. The same evaluation found that `requires-python = ">=3.11"`
+admitted interpreters the lockfile cannot install on: `uv` chose Python 3.15 and failed building
+`cachebox`.
+
+Live claim: the fetch is a listed step in `README.md`, `AGENTS.md`, `docs/FOR_AGENTS.md` and
+`docs/REPRODUCTION.md`, and the `the-doc-gates-actually-run` CI job runs it. `.python-version`
+pins 3.12 and `pyproject.toml` requires `>=3.12,<3.15`.
+
+---
+
+## 25. "No maintainer has replied yet", and a README of "~580 lines"
+
+`README.md`, on the two upstream disclosures, and `AGENTS.md`, on the README:
+
+> Both are filed upstream: inspect_evals#2331 and OpenEnv#1102. No maintainer has replied yet.
+
+> `README.md` is ~580 lines
+
+Both issues are closed as completed. inspect_evals merged pull request #2334 on 2026-09-16 and
+OpenEnv merged #1127 on 2026-10-27 (read from the GitHub API on the day this entry was written).
+The stale sentence understated the result: the two defects were accepted and fixed. `README.md`
+is about 400 lines.
+
+Live claim: `README.md` §Two real defects names both merged fixes.
+
+---
+
 ## What this list is evidence of
 
 Twelve of these were found by turning this repository's own instruments on itself
-(`docs/RED-TEAM.md`). Ten were found afterwards, by the same method, in the documents
+(`docs/RED-TEAM.md`). Thirteen were found afterwards, by the same method, in the documents
 that recorded the first twelve — the most recent by an outside judge who went looking
 for the command behind a number and found prose. That rate is the point: **an auditing tool is not
 exempt from the thing it audits, and the only defence is to run the audit on yourself

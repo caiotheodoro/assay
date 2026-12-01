@@ -49,6 +49,12 @@ jobs:
       - name: Fetch the tau2 snapshots the guide tells you to fetch
         continue-on-error: true
         run: uv run python scripts/tau2_fetch.py
+      - name: Fetch the NLTK corpus the guide tells you to fetch
+        # Assay checks for it and does not download it, so without this step the
+        # openenv provider is unavailable and every test that needs the full
+        # corpus skips -- on the one job whose point is that nothing skips.
+        continue-on-error: true
+        run: uv run python -c "import nltk; nltk.download('words')"
       - name: The documented test command
         env:
           ASSAY_APPROVE_ALL: "ci: the documented test command, .github/workflows/ci.yml"

@@ -31,7 +31,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from assay.corpus import UNDECLARED, EnvAuthor, LabelSource, provenance  # noqa: E402
 from assay.costs import load  # noqa: E402
+from assay.fixtures import CATALOG  # noqa: E402
 from intervals import bootstrap, load_arms  # noqa: E402
+from prevalence_floor import evaluate_subset  # noqa: E402
+
+#: The environments `tests/test_probes_fire.py` pins. Read from the same
+#: CATALOG that test parametrizes over, not from a provenance category: the
+#: caveat below used to count the `in-process-fixtures` split instead, and that
+#: split grew to fifteen when three no-answer environments joined it. Those
+#: three are authored here and are NOT asserted by any test -- they carry all
+#: twelve of this split's false positives -- so the generated sentence said a
+#: loss above zero there fails the build while the same file reported a loss of
+#: 12.0 on a green build.
+TEST_ASSERTED = frozenset(f"fixture/{variant}" for variant in CATALOG)
 
 PROV = provenance()
 
@@ -84,7 +96,20 @@ SPLITS = {
     ),
     "in-process-fixtures": (
         lambda e: _author(e) is EnvAuthor.AUTHORED_HERE,
-        "our own pytest fixtures, asserted exactly by the test suite",
+        "environments written here in our own format: the test-asserted fixtures "
+        "plus the authored no-answer controls, which no test pins",
+    ),
+    "test-asserted-fixtures": (
+        lambda e: e in TEST_ASSERTED,
+        "the fixtures tests/test_probes_fire.py holds at detected == planted; "
+        "a passing build, not a measurement",
+    ),
+    # Post hoc. The no-circularity row: everything a test does not pin to zero
+    # loss. Still mostly written here -- read external-envs for that question --
+    # but no number in it is guaranteed by the test suite.
+    "not-test-asserted": (
+        lambda e: e not in TEST_ASSERTED,
+        "post hoc: the corpus with the test-asserted fixtures removed",
     ),
     "third-party-format": (
         lambda e: _author(e) is EnvAuthor.THIRD_PARTY_FORMAT,
@@ -96,7 +121,10 @@ SPLITS = {
     ),
     "harbor-only": (
         lambda e: e.startswith("harbor/"),
-        "the only environments Assay gets wrong",
+        # This said "the only environments Assay gets wrong", which was true
+        # when both misses were Harbor. Assay now scores 0.0 here and its
+        # losses are on inspect_evals, noanswer, tau2 and toy-triage.
+        "the environments that need Docker",
     ),
 }
 
@@ -132,9 +160,33 @@ def main() -> int:
         row["paired_vs_flag_everything"] = bootstrap(
             arms, load("research-run"), args.resamples, args.seed
         )
+        # Post hoc. flag_everything is the loosest floor there is. The tighter
+        # question is whether Assay beats the best input-ignoring constant
+        # policy FITTED ON THIS SPLIT (scripts/prevalence_floor.py, Elkan's
+        # rule), which on a small split is itself overfit -- so its
+        # leave-one-out twin is reported beside it and neither is hidden.
+        floors = evaluate_subset(payload, keep, args.resamples, args.seed)
+        fr = floors["profiles"]["research-run"]
+        row["subset_constant_floor"] = {
+            "post_hoc": True,
+            "cost_profile": "research-run",
+            "what": (
+                "best constant (input-ignoring) policy fitted on this split, and its "
+                "leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything"
+            ),
+            "prevalence_floor_loss": fr["arms"]["prevalence_floor"]["expected_loss"],
+            "prevalence_floor_loo_loss": fr["arms"]["prevalence_floor_loo"]["expected_loss"],
+            "assay_saved_vs": {
+                k: fr["assay_saved_vs"][k] for k in ("prevalence_floor", "prevalence_floor_loo")
+            },
+        }
         out[split] = row
 
-    n_fixtures = len(out.get("in-process-fixtures", {}).get("environments", []))
+    asserted = sorted(out.get("test-asserted-fixtures", {}).get("environments", []))
+    n_asserted = len(asserted)
+    unasserted_authored = sorted(
+        set(out.get("in-process-fixtures", {}).get("environments", [])) - TEST_ASSERTED
+    )
     n_external = len(out.get("external-envs", {}).get("environments", []))
     body = {
         "measurement": "expected loss by corpus provenance",
@@ -147,12 +199,16 @@ def main() -> int:
         # after the field above it said 6, because the number was prose and the
         # number beside it was computed.
         "caveat": (
-            "in-process-fixtures is not a measurement: tests/test_probes_fire.py "
-            f"asserts detected == planted on exactly those {n_fixtures} environments, so "
-            f"a loss above zero there is a failing build. And external-envs is n="
-            f"{n_external}, which is not a measurement either -- it is the honest size "
-            "of the third-party control this corpus currently has."
+            "test-asserted-fixtures is not a measurement: tests/test_probes_fire.py "
+            f"asserts detected == planted on exactly those {n_asserted} environments, so "
+            "a loss above zero there is a failing build. in-process-fixtures also holds "
+            f"{len(unasserted_authored)} authored environments no test asserts "
+            f"({', '.join(unasserted_authored)}), which is where its loss comes from. "
+            f"And external-envs is n={n_external}, which is not a measurement either -- "
+            "it is the honest size of the third-party control this corpus currently has."
         ),
+        "test_asserted": asserted,
+        "post_hoc": ["test-asserted-fixtures", "not-test-asserted", "subset_constant_floor"],
         "provenance": {
             env: {
                 "env_author": pr.env_author.value,

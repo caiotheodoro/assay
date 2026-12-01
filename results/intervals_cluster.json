@@ -1,0 +1,1308 @@
+{
+  "measurement": "post hoc ecosystem-clustered and multiplicity-adjusted intervals",
+  "post_hoc": true,
+  "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/cluster_intervals.py",
+  "assay_revision": {
+    "commit": "6e29c122a7e7f19385902348a41a8b4b78f1e774",
+    "dirty": true
+  },
+  "source": "results/full_run.json",
+  "resamples": 10000,
+  "bonferroni_resamples": 100000,
+  "seed": 11,
+  "n_environments": 33,
+  "cluster_key": "environment-id prefix before '/'",
+  "bonferroni": {
+    "m": 32,
+    "family": "8 paired 'assay versus arm' comparisons in results/intervals.json times 4 cost profiles",
+    "level": 0.998437
+  },
+  "min_clusters_for_bootstrap": 6,
+  "read_this_first": "With 8 ecosystems a percentile cluster bootstrap is too coarse to trust to the digit; leave_one_ecosystem_out is the more defensible summary. 'total' includes variation in how many environments a cluster resample draws; 'rescaled_to_corpus' removes it. The external subset has 3 ecosystems, so its cluster bootstrap is withheld (null) rather than published: it would be narrower than the environment interval for want of anything to resample.",
+  "subsets": {
+    "all": {
+      "research-run": {
+        "n_environments": 33,
+        "n_clusters": 8,
+        "cluster_bootstrap_reported": true,
+        "clusters": {
+          "fixture": 12,
+          "harbor": 5,
+          "inspect": 5,
+          "inspect_evals": 4,
+          "noanswer": 2,
+          "openenv": 2,
+          "tau2": 2,
+          "toy-triage": 1
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 417.0,
+            "ci95_environment": [
+              330.0,
+              471.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                199.0,
+                721.025
+              ],
+              "rescaled_to_corpus": [
+                315.48,
+                465.5889
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 244.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 349.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 353.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 397.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 393.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 386.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 392.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 405.0
+                }
+              },
+              "min": 244.0,
+              "max": 405.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              252.1242,
+              483.0
+            ],
+            "separated_bonferroni": true
+          },
+          "flag_present": {
+            "point": 285.0,
+            "ci95_environment": [
+              198.0,
+              339.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                120.0,
+                510.025
+              ],
+              "rescaled_to_corpus": [
+                183.48,
+                333.5889
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 139.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 237.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 241.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 281.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 269.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 262.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 268.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 277.0
+                }
+              },
+              "min": 139.0,
+              "max": 281.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              120.1242,
+              351.0
+            ],
+            "separated_bonferroni": true
+          },
+          "prevalence_floor": {
+            "point": 270.0,
+            "ci95_environment": [
+              176.0,
+              336.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                109.0,
+                495.0
+              ],
+              "rescaled_to_corpus": [
+                159.9231,
+                334.7167
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 127.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 227.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 231.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 270.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 256.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 240.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 255.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 263.0
+                }
+              },
+              "min": 127.0,
+              "max": 270.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              95.1242,
+              366.0
+            ],
+            "separated_bonferroni": true
+          }
+        }
+      },
+      "production-training": {
+        "n_environments": 33,
+        "n_clusters": 8,
+        "cluster_bootstrap_reported": true,
+        "clusters": {
+          "fixture": 12,
+          "harbor": 5,
+          "inspect": 5,
+          "inspect_evals": 4,
+          "noanswer": 2,
+          "openenv": 2,
+          "tau2": 2,
+          "toy-triage": 1
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 674.0,
+            "ci95_environment": [
+              180.0,
+              942.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                32.0,
+                1394.05
+              ],
+              "rescaled_to_corpus": [
+                48.8889,
+                931.1779
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 328.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 538.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 546.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 794.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 626.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 612.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 624.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 650.0
+                }
+              },
+              "min": 328.0,
+              "max": 794.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -295.7516,
+              966.0
+            ],
+            "separated_bonferroni": false
+          },
+          "flag_present": {
+            "point": 410.0,
+            "ci95_environment": [
+              -84.0,
+              678.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                -176.05,
+                988.0
+              ],
+              "rescaled_to_corpus": [
+                -215.1111,
+                667.1779
+              ]
+            },
+            "separated_ecosystem_cluster": false,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 118.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 314.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 322.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 562.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 378.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 364.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 376.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 394.0
+                }
+              },
+              "min": 118.0,
+              "max": 562.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -559.7516,
+              702.0
+            ],
+            "separated_bonferroni": false
+          },
+          "prevalence_floor": {
+            "point": 410.0,
+            "ci95_environment": [
+              -84.0,
+              678.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                -176.05,
+                988.0
+              ],
+              "rescaled_to_corpus": [
+                -215.1111,
+                667.1779
+              ]
+            },
+            "separated_ecosystem_cluster": false,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 118.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 314.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 322.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 562.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 378.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 344.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 376.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 394.0
+                }
+              },
+              "min": 118.0,
+              "max": 562.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -559.7516,
+              702.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      },
+      "benchmark-publication": {
+        "n_environments": 33,
+        "n_clusters": 8,
+        "cluster_bootstrap_reported": true,
+        "clusters": {
+          "fixture": 12,
+          "harbor": 5,
+          "inspect": 5,
+          "inspect_evals": 4,
+          "noanswer": 2,
+          "openenv": 2,
+          "tau2": 2,
+          "toy-triage": 1
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 3056.0,
+            "ci95_environment": [
+              1800.0,
+              3768.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                1048.0,
+                5688.0
+              ],
+              "rescaled_to_corpus": [
+                1508.5016,
+                3724.7116
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 1672.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 2512.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 2544.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 3176.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 2864.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 2808.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 2856.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 2960.0
+                }
+              },
+              "min": 1672.0,
+              "max": 3176.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              616.9938,
+              3864.0
+            ],
+            "separated_bonferroni": true
+          },
+          "flag_present": {
+            "point": 2000.0,
+            "ci95_environment": [
+              744.0,
+              2712.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                328.0,
+                4016.0
+              ],
+              "rescaled_to_corpus": [
+                452.5016,
+                2668.7116
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 832.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 1616.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 1648.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 2248.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 1872.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 1816.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 1864.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 1936.0
+                }
+              },
+              "min": 832.0,
+              "max": 2248.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -439.0062,
+              2808.0
+            ],
+            "separated_bonferroni": false
+          },
+          "prevalence_floor": {
+            "point": 1952.0,
+            "ci95_environment": [
+              588.0,
+              2832.1
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                243.9,
+                4000.0
+              ],
+              "rescaled_to_corpus": [
+                326.8571,
+                2827.5789
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 772.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 1608.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 1640.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 2232.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 1840.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 1676.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 1832.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 1896.0
+                }
+              },
+              "min": 772.0,
+              "max": 2232.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -615.5031,
+              3167.5031
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      },
+      "flat": {
+        "n_environments": 33,
+        "n_clusters": 8,
+        "cluster_bootstrap_reported": true,
+        "clusters": {
+          "fixture": 12,
+          "harbor": 5,
+          "inspect": 5,
+          "inspect_evals": 4,
+          "noanswer": 2,
+          "openenv": 2,
+          "tau2": 2,
+          "toy-triage": 1
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 456.0,
+            "ci95_environment": [
+              435.0,
+              475.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                236.0,
+                753.05
+              ],
+              "rescaled_to_corpus": [
+                426.4615,
+                473.7857
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 283.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 388.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 392.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 397.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 432.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 425.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 431.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 444.0
+                }
+              },
+              "min": 283.0,
+              "max": 444.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              423.0,
+              485.0
+            ],
+            "separated_bonferroni": true
+          },
+          "flag_present": {
+            "point": 324.0,
+            "ci95_environment": [
+              303.0,
+              343.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                165.0,
+                541.0
+              ],
+              "rescaled_to_corpus": [
+                294.4615,
+                341.7857
+              ]
+            },
+            "separated_ecosystem_cluster": true,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 178.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 276.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 280.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 281.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 308.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 301.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 307.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 316.0
+                }
+              },
+              "min": 178.0,
+              "max": 316.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              291.0,
+              353.0
+            ],
+            "separated_bonferroni": true
+          },
+          "prevalence_floor": {
+            "point": 36.0,
+            "ci95_environment": [
+              9.0,
+              64.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": {
+              "total": [
+                -14.0,
+                88.0
+              ],
+              "rescaled_to_corpus": [
+                -23.8333,
+                66.8462
+              ]
+            },
+            "separated_ecosystem_cluster": false,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "fixture": {
+                  "n_environments_kept": 21,
+                  "saved": 17.0
+                },
+                "harbor": {
+                  "n_environments_kept": 28,
+                  "saved": 24.0
+                },
+                "inspect": {
+                  "n_environments_kept": 28,
+                  "saved": 20.0
+                },
+                "inspect_evals": {
+                  "n_environments_kept": 29,
+                  "saved": 37.0
+                },
+                "noanswer": {
+                  "n_environments_kept": 31,
+                  "saved": 44.0
+                },
+                "openenv": {
+                  "n_environments_kept": 31,
+                  "saved": 35.0
+                },
+                "tau2": {
+                  "n_environments_kept": 31,
+                  "saved": 35.0
+                },
+                "toy-triage": {
+                  "n_environments_kept": 32,
+                  "saved": 40.0
+                }
+              },
+              "min": 17.0,
+              "max": 44.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -8.0,
+              79.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      }
+    },
+    "external": {
+      "research-run": {
+        "n_environments": 8,
+        "n_clusters": 3,
+        "cluster_bootstrap_reported": false,
+        "clusters": {
+          "inspect_evals": 4,
+          "openenv": 2,
+          "tau2": 2
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 76.0,
+            "ci95_environment": [
+              -4.0,
+              121.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 56.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": 45.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": 51.0
+                }
+              },
+              "min": 45.0,
+              "max": 56.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -80.0,
+              124.0
+            ],
+            "separated_bonferroni": false
+          },
+          "flag_present": {
+            "point": -12.0,
+            "ci95_environment": [
+              -92.0,
+              33.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 4.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -27.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -27.0
+                }
+              },
+              "min": -27.0,
+              "max": 4.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -168.0,
+              36.0
+            ],
+            "separated_bonferroni": false
+          },
+          "prevalence_floor": {
+            "point": -12.0,
+            "ci95_environment": [
+              -92.0,
+              33.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 4.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -27.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -27.0
+                }
+              },
+              "min": -27.0,
+              "max": 4.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -168.0,
+              36.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      },
+      "production-training": {
+        "n_environments": 8,
+        "n_clusters": 3,
+        "cluster_bootstrap_reported": false,
+        "clusters": {
+          "inspect_evals": 4,
+          "openenv": 2,
+          "tau2": 2
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": -8.0,
+            "ci95_environment": [
+              -488.0,
+              242.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 112.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -70.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -58.0
+                }
+              },
+              "min": -70.0,
+              "max": 112.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -960.0,
+              248.0
+            ],
+            "separated_bonferroni": false
+          },
+          "flag_present": {
+            "point": -184.0,
+            "ci95_environment": [
+              -664.0,
+              66.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 8.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -214.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -214.0
+                }
+              },
+              "min": -214.0,
+              "max": 8.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -1136.0,
+              72.0
+            ],
+            "separated_bonferroni": false
+          },
+          "prevalence_floor": {
+            "point": -184.0,
+            "ci95_environment": [
+              -664.0,
+              66.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 8.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -214.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -214.0
+                }
+              },
+              "min": -214.0,
+              "max": 8.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -1136.0,
+              72.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      },
+      "benchmark-publication": {
+        "n_environments": 8,
+        "n_clusters": 3,
+        "cluster_bootstrap_reported": false,
+        "clusters": {
+          "inspect_evals": 4,
+          "openenv": 2,
+          "tau2": 2
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 328.0,
+            "ci95_environment": [
+              -872.0,
+              968.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 448.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": 80.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": 128.0
+                }
+              },
+              "min": 80.0,
+              "max": 448.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              -2040.0,
+              992.0
+            ],
+            "separated_bonferroni": false
+          },
+          "flag_present": {
+            "point": -376.0,
+            "ci95_environment": [
+              -1576.0,
+              264.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 32.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -496.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -496.0
+                }
+              },
+              "min": -496.0,
+              "max": 32.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -2744.0,
+              288.0
+            ],
+            "separated_bonferroni": false
+          },
+          "prevalence_floor": {
+            "point": -376.0,
+            "ci95_environment": [
+              -1576.0,
+              264.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 32.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": -496.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": -496.0
+                }
+              },
+              "min": -496.0,
+              "max": 32.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -2744.0,
+              288.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      },
+      "flat": {
+        "n_environments": 8,
+        "n_clusters": 3,
+        "cluster_bootstrap_reported": false,
+        "clusters": {
+          "inspect_evals": 4,
+          "openenv": 2,
+          "tau2": 2
+        },
+        "assay_saved_vs": {
+          "flag_everything": {
+            "point": 115.0,
+            "ci95_environment": [
+              108.0,
+              121.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 56.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": 84.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": 90.0
+                }
+              },
+              "min": 56.0,
+              "max": 90.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              103.0,
+              124.0
+            ],
+            "separated_bonferroni": true
+          },
+          "flag_present": {
+            "point": 27.0,
+            "ci95_environment": [
+              20.0,
+              33.0
+            ],
+            "separated_environment": true,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 4.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": 12.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": 12.0
+                }
+              },
+              "min": 4.0,
+              "max": 12.0,
+              "all_positive": true
+            },
+            "ci_bonferroni_environment": [
+              15.0,
+              36.0
+            ],
+            "separated_bonferroni": true
+          },
+          "prevalence_floor": {
+            "point": 1.0,
+            "ci95_environment": [
+              -3.0,
+              5.0
+            ],
+            "separated_environment": false,
+            "ci95_ecosystem_cluster": null,
+            "separated_ecosystem_cluster": null,
+            "leave_one_ecosystem_out": {
+              "by_dropped_ecosystem": {
+                "inspect_evals": {
+                  "n_environments_kept": 4,
+                  "saved": 2.0
+                },
+                "openenv": {
+                  "n_environments_kept": 6,
+                  "saved": 0.0
+                },
+                "tau2": {
+                  "n_environments_kept": 6,
+                  "saved": 0.0
+                }
+              },
+              "min": 0.0,
+              "max": 2.0,
+              "all_positive": false
+            },
+            "ci_bonferroni_environment": [
+              -6.0,
+              7.0
+            ],
+            "separated_bonferroni": false
+          }
+        }
+      }
+    }
+  }
+}

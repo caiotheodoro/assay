@@ -274,6 +274,90 @@ over `flag_everything`'s 326.0
 `no-harbor`). The split that used to be a flattering one is now simply a smaller
 one.
 
+### Three post hoc checks on the headline (added after `paper-v2.0`)
+
+None of these was registered. Each artifact carries `"post_hoc": true`, and none
+changes a number the paper states; `tests/test_post_hoc_analyses.py` holds them.
+
+**Without the environments a test forces Assay to get right.**
+`tests/test_probes_fire.py` asserts `detected == planted` on the 12 `fixture/*`
+environments, so Assay's 0.0 there is a build condition and not a measurement.
+`results/corpus_splits.json` now has the complement as a split, with the constant
+floor fitted to each split beside `flag_everything`:
+
+| split | n | assay | `flag_everything` | saved, 95% CI | fitted constant floor | saved, 95% CI |
+|---|---|---|---|---|---|---|
+| `test-asserted-fixtures` | 12 | 0.0 | 173.0 | 173.0 [162, 181] | 122.0 | 122.0 [104, 145] |
+| `not-test-asserted` | 21 | 57.0 | 301.0 | 244.0 [158, 295] | 184.0 | 127.0 [36, 187] |
+| `external-envs` | 8 | 45.0 | 121.0 | 76.0 [-4, 121] | 33.0 | -12.0 [-92, 33] |
+
+So 173.0 of the 417.0 is on environments where the outcome is asserted, and the
+saving that is a measurement is 244.0, or 127.0 against the stronger floor. Both
+are still separated. The external row is not, against either floor, and against
+the fitted one Assay loses 12.0. (An earlier caveat in that file said a test
+asserts all 15 in-process environments; `docs/RETRACTIONS.md` entry 23.)
+
+**Resampling ecosystems instead of environments, and paying for 32 comparisons.**
+The 33 environments come from 8 ecosystems (12 are `fixture/*`), and the published
+intervals treat them as independent. `scripts/cluster_intervals.py` resamples
+whole ecosystems, drops each ecosystem in turn, and widens the environment
+bootstrap to a Bonferroni level for the 32 paired comparisons the paper reports
+(`results/intervals_cluster.json`, `research-run`):
+
+| Assay saves over | point | environment 95% CI | ecosystem-cluster 95% CI | leave-one-ecosystem-out range | Bonferroni (m=32) CI |
+|---|---|---|---|---|---|
+| `flag_everything` | 417.0 | [330, 471] | [199, 721] | 244.0 to 405.0 | [252, 483] |
+| `flag_present` | 285.0 | [198, 339] | [120, 510] | 139.0 to 281.0 | [120, 351] |
+| `prevalence_floor` | 270.0 | [176, 336] | [109, 495] | 127.0 to 270.0 | [95, 366] |
+
+Every row still excludes zero. The lower bound of the headline falls from 330 to
+199 under clustering, which is the honest size of "33 environments" when 12 of
+them are one author's fixtures. Eight clusters are too few for a percentile
+bootstrap to be trusted to the digit, so the leave-one-out range is the figure
+to quote. On the 8 external environments there are 3 ecosystems; a cluster
+bootstrap there returned [60, 93], narrower than the environment interval of
+[-4, 121] and excluding zero only because there was nothing to resample. It is
+withheld from the artifact (`null`) rather than published, and the external
+Bonferroni interval is [-80, 124].
+
+**The near-duplicate probe's blind spot, measured, and one setting changed.**
+The probe used 5-word shingles at Jaccard 0.8.
+`scripts/contamination_sensitivity.py` plants near-duplicates of known edit
+distance (200 draws per cell, seed 11) and counts how often each candidate
+setting flags them:
+
+| item length, words edited | 5-word, 0.8 (was shipped) | 3-word, 0.8 (now shipped) | 5-word, length-aware | 5-word, 0.6 |
+|---|---|---|---|---|
+| 75 words, 1 edit | 0.980 | 1.000 | 1.000 | 1.000 |
+| 75 words, 2 edits | 0.235 | 0.955 | 1.000 | 1.000 |
+| 75 words, 3 edits | 0.020 | 0.420 | 0.655 | 0.950 |
+| 200 words, 5 edits | 0.370 | 0.970 | 0.370 | 1.000 |
+| 25 words, 1 edit | 0.180 | 0.305 | 1.000 | 0.730 |
+| 10 words, 1 edit | 0.005 | 0.075 | 0.320 | 0.220 |
+| different items, 80% shared boilerplate | 0.000 | 0.000 | 0.490 | 0.860 |
+| different items, 90% shared boilerplate | 0.790 | 0.720 | 1.000 | 1.000 |
+
+The rule was written into the script before its first run: adopt a setting only
+if it gains at least 0.25 at 2 and 3 edits on 75-word items, changes no corpus
+verdict, and does not flag the boilerplate control more than the shipped setting
+at up to 80% shared text. The two lower-threshold candidates catch more and fail
+the third condition: they flag different items that share a template. 3-word
+shingles pass all three, so `SHINGLE_SIZE` is now 3. No corpus number moved:
+`scripts/full_run.py` reproduces every deterministic arm and every per-environment record, and the only corpus environment with
+a near-duplicate, `fixture/paraphrased_splits`, goes from an estimated Jaccard
+of 0.844 to 0.922.
+
+Three limits on that decision. The corpus could hardly have objected: 16 of 33
+environments expose splits and they hold 2 distinct train sets, which is why the
+boilerplate control exists. The synthetic items are random pseudo-words, where
+short shingles cannot collide by accident; on real prose
+(`scripts/contamination_real_text.py`, 300 held-out against 1500 train items from
+PAWS and BoolQ) the two settings flag 0 and 0 PAWS pairs, 1 and 1 BoolQ
+questions, and 22 and 23 BoolQ question-plus-passage items, and the three items
+they disagree on all share a passage with their train match. And items under
+about 25 words stay out of reach of any setting tried: a 10-word item with one
+changed word is flagged 7.5% of the time.
+
 ### And note what the arithmetic does here
 
 `flag_everything`'s loss is exactly `Σ_env (16 − |planted_env|)`, so **every clean

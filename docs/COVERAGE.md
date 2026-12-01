@@ -259,3 +259,31 @@ before it runs. **A miss because a probe cannot execute is a coverage gap, not
 bad luck** — and it is the more useful kind to publish, because inventing a
 train split for somebody else's benchmark would have closed it by constructing
 the very structure being audited.
+
+## What the near-duplicate probe misses, measured
+
+`CONTAMINATION_NEARDUP` compares word shingles, so it sees copied text with a
+few words changed and nothing else. It does not see paraphrase, translation, or
+the same task with its numbers regenerated. Within what it can see, how much it
+catches depends on item length, and until this was measured the repository had
+one data point: the fixture built to sit just above the threshold.
+
+`results/contamination_sensitivity.json` (post hoc, synthetic, 200 draws per
+cell) gives the flag rate by length and edit count. At the setting that shipped
+through `paper-v2.0` (5-word shingles, Jaccard 0.8) a 75-word item with two
+words edited was caught 23.5% of the time and with three, 2%. At the setting
+that ships now (3-word shingles, 0.8) those are 95.5% and 42%. What stays
+missed:
+
+- **Short items.** 25 words with one edit: 30.5%. 10 words with one edit: 7.5%.
+  Most multiple-choice and short-answer benchmarks are in this range.
+- **Heavier edits.** 75 words with five edits: 0.5%. 200 words with ten: 11%.
+- **Templated suites are over-flagged at the top end.** Different items sharing
+  90% of their text are flagged 72% of the time (79% before). The probe cannot
+  tell a shared instruction block from a leaked item.
+
+Lower thresholds were tried and rejected by a rule fixed before the run: a flat
+0.6 flags different items sharing 80% boilerplate 86% of the time. The decision,
+and the reason the 33-environment corpus could not have made it, are in
+`docs/RESULTS.md`.
+
