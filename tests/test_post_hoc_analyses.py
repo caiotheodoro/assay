@@ -371,12 +371,18 @@ def test_the_natural_template_counts_were_fixed_before_the_script_and_were_met()
         ).stdout.split()
         return out[-1] if out else ""
 
+    # In a shallow clone the grafted root commit "adds" every file, so both
+    # paths would report the same first commit and the order cannot be read.
+    # CI's doc-gates job checks out full history and runs this.
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    if shallow != "false":
+        pytest.skip("shallow clone: the registration order needs full history")
     declared, scripted = first_commit(str(NATURAL_DOC.relative_to(ROOT))), first_commit(
         "scripts/contamination_natural.py"
     )
-    if not declared or not scripted:
-        pytest.skip("shallow clone: the registration order needs full history")
-    assert declared != scripted
+    assert declared and scripted and declared != scripted
     order = subprocess.run(
         ["git", "merge-base", "--is-ancestor", declared, f"{scripted}^"], cwd=ROOT
     )
