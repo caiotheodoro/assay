@@ -25,6 +25,81 @@
     "not-test-asserted",
     "subset_constant_floor"
   ],
+  "external_decomposition": {
+    "post_hoc": true,
+    "cost_profile": "research-run",
+    "what": "the external-envs saving over flag_everything, taken apart; adds no environment and no label, and strengthens nothing",
+    "saved_vs_flag_everything_by_environment": {
+      "inspect_evals/boolq": -25.0,
+      "inspect_evals/paws": 15.0,
+      "inspect_evals/personality_BFI": 15.0,
+      "inspect_evals/stereoset": 15.0,
+      "openenv/echo": 16.0,
+      "openenv/textarena-wordle": 15.0,
+      "tau2/airline": 13.0,
+      "tau2/retail": 12.0
+    },
+    "saved_vs_flag_everything_total": 76.0,
+    "sign_flip": {
+      "n": 8,
+      "assignments": 256,
+      "as_or_more_extreme": 20,
+      "p_two_sided": 0.0781
+    },
+    "n_positive": 7,
+    "n_negative": 1,
+    "spurious_by_environment": {
+      "inspect_evals/boolq": 0,
+      "inspect_evals/paws": 0,
+      "inspect_evals/personality_BFI": 1,
+      "inspect_evals/stereoset": 1,
+      "openenv/echo": 0,
+      "openenv/textarena-wordle": 0,
+      "tau2/airline": 1,
+      "tau2/retail": 2
+    },
+    "missed_or_unchecked_by_environment": {
+      "inspect_evals/boolq": 1,
+      "inspect_evals/paws": 0,
+      "inspect_evals/personality_BFI": 0,
+      "inspect_evals/stereoset": 0,
+      "openenv/echo": 0,
+      "openenv/textarena-wordle": 0,
+      "tau2/airline": 0,
+      "tau2/retail": 0
+    },
+    "flag_everything_identity": {
+      "what": "flag_everything's loss is false_alarm x (classes x environments - planted)",
+      "n_defect_classes": 16,
+      "n_environments": 8,
+      "n_planted": 7,
+      "false_alarm": 1.0,
+      "loss": 121.0,
+      "saving_added_by_one_clean_environment_on_which_assay_is_silent": 16.0
+    },
+    "externally_derived_labels": {
+      "environments": [
+        "openenv/textarena-wordle",
+        "tau2/airline",
+        "tau2/retail"
+      ],
+      "class_level": {
+        "n_planted": 5,
+        "n_detected": 5,
+        "recall": 1.0
+      },
+      "task_level_tau2": {
+        "source": "results/tau2_recall.json",
+        "n_tasks": 164,
+        "n_positives": 62,
+        "n_detected": 21,
+        "recall": 0.3387,
+        "random_recall_at_same_flag_rate": 0.3293,
+        "p_one_sided": 0.4864,
+        "beats_random_at_0.05": false
+      }
+    }
+  },
   "provenance": {
     "fixture/artifact_splits": {
       "env_author": "authored_here",

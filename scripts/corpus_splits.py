@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assay.corpus import UNDECLARED, EnvAuthor, LabelSource, provenance  # noqa: E402
 from assay.costs import load  # noqa: E402
 from assay.fixtures import CATALOG  # noqa: E402
+from cluster_intervals import saved_by_env  # noqa: E402
 from intervals import bootstrap, load_arms  # noqa: E402
 from prevalence_floor import evaluate_subset  # noqa: E402
 
@@ -129,6 +130,91 @@ SPLITS = {
 }
 
 
+def sign_flip_p(values: list[float]) -> dict:
+    """Exact two-sided sign-flip test on the sum, every assignment enumerated.
+
+    The null is that each environment's saving is as likely to be a loss of
+    the same size. With n environments there are 2**n assignments, so the
+    smallest attainable p is 2 / 2**n: 0.0078 at n=8.
+    """
+    observed = abs(sum(values))
+    n = len(values)
+    hits = sum(
+        abs(sum(v if mask >> i & 1 else -v for i, v in enumerate(values))) >= observed - 1e-9
+        for mask in range(2**n)
+    )
+    return {"n": n, "assignments": 2**n, "as_or_more_extreme": hits, "p_two_sided": round(hits / 2**n, 4)}
+
+
+def external_decomposition(payload: dict, tau2: dict | None) -> dict:
+    """What the external saving is made of. Post hoc; adds no evidence.
+
+    The pooled figure for the environments this repo did not write counts an
+    environment on which Assay says nothing as a saving of one false alarm per
+    defect class, because `flag_everything` flags all of them. This block puts
+    the per-environment values, a test that cannot be moved by adding silent
+    clean environments one at a time without it showing, and both levels of
+    recall on labels this repo did not decide, in one place.
+    """
+    profile = load("research-run")
+    external = lambda e: _author(e) is EnvAuthor.EXTERNAL  # noqa: E731
+    envs, saved = saved_by_env(payload, profile, external)
+    values = saved["flag_everything"]
+    per_env = payload["per_env"]
+    n_classes = len({c for e in envs for c in payload["arm_detections"]["flag_everything"][e]})
+    n_planted = sum(len(per_env[e]["planted"]) for e in envs)
+    derived = [e for e in envs if _labels(e) is LabelSource.EXTERNALLY_DERIVED]
+    planted = sum(len(per_env[e]["planted"]) for e in derived)
+    detected = sum(len(set(per_env[e]["planted"]) & set(per_env[e]["assay_detected"])) for e in derived)
+    block: dict = {
+        "post_hoc": True,
+        "cost_profile": "research-run",
+        "what": (
+            "the external-envs saving over flag_everything, taken apart; adds no "
+            "environment and no label, and strengthens nothing"
+        ),
+        "saved_vs_flag_everything_by_environment": dict(zip(envs, values)),
+        "saved_vs_flag_everything_total": sum(values),
+        "sign_flip": sign_flip_p(values),
+        "n_positive": sum(v > 0 for v in values),
+        "n_negative": sum(v < 0 for v in values),
+        "spurious_by_environment": {e: len(per_env[e]["spurious"]) for e in envs},
+        "missed_or_unchecked_by_environment": {
+            e: len(per_env[e]["missed"]) + len(per_env[e]["unchecked"]) for e in envs
+        },
+        "flag_everything_identity": {
+            "what": "flag_everything's loss is false_alarm x (classes x environments - planted)",
+            "n_defect_classes": n_classes,
+            "n_environments": len(envs),
+            "n_planted": n_planted,
+            "false_alarm": profile.false_alarm,
+            "loss": profile.false_alarm * (n_classes * len(envs) - n_planted),
+            "saving_added_by_one_clean_environment_on_which_assay_is_silent": profile.false_alarm * n_classes,
+        },
+        "externally_derived_labels": {
+            "environments": derived,
+            "class_level": {
+                "n_planted": planted,
+                "n_detected": detected,
+                "recall": round(detected / planted, 4) if planted else None,
+            },
+        },
+    }
+    if tau2 is not None:
+        sig = tau2["combined"]["significance"]
+        block["externally_derived_labels"]["task_level_tau2"] = {
+            "source": "results/tau2_recall.json",
+            "n_tasks": sig["n_tasks"],
+            "n_positives": sig["n_positives"],
+            "n_detected": sig["observed_tp"],
+            "recall": tau2["combined"]["rates"]["recall"],
+            "random_recall_at_same_flag_rate": sig["random_recall_at_same_flag_rate"],
+            "p_one_sided": sig["p_one_sided"],
+            "beats_random_at_0.05": sig["beats_random_at_0.05"],
+        }
+    return block
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/full_run.json")
@@ -188,6 +274,7 @@ def main() -> int:
         set(out.get("in-process-fixtures", {}).get("environments", [])) - TEST_ASSERTED
     )
     n_external = len(out.get("external-envs", {}).get("environments", []))
+    tau2_path = Path(args.results).parent / "tau2_recall.json"
     body = {
         "measurement": "expected loss by corpus provenance",
         "resamples": args.resamples,
@@ -209,6 +296,11 @@ def main() -> int:
         ),
         "test_asserted": asserted,
         "post_hoc": ["test-asserted-fixtures", "not-test-asserted", "subset_constant_floor"],
+        # Post hoc and additive: every key above and below keeps its value.
+        "external_decomposition": external_decomposition(
+            payload,
+            json.loads(tau2_path.read_text()) if tau2_path.exists() else None,
+        ),
         "provenance": {
             env: {
                 "env_author": pr.env_author.value,
