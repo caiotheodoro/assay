@@ -1,0 +1,231 @@
+"""The exit code is the product a pipeline reads, so it gets its own gates.
+
+Until `--fail-on` existed there was one policy -- exit 0 only for `VALID` -- and
+on the shipped corpus it exits nonzero for every environment, the healthy ones
+included. These tests pin the policy table, the default (unchanged), the one
+thing no policy may relax (a probe error always blocks), and the two analysis
+scripts that used to compute a wrong "external" subset on a partial registry.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from assay.cli import main
+from assay.runner import GATE_POLICIES, AuditReport
+from assay.types import DefectClass, Finding, ProbeResult, ProbeStatus, Severity
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+
+
+def _script(name: str):
+    sys.path.insert(0, str(SCRIPTS))
+    spec = importlib.util.spec_from_file_location(f"_gate_{name}", SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _report(*results: ProbeResult) -> AuditReport:
+    return AuditReport("t/env", "t", "0", list(results))
+
+
+def _ok() -> ProbeResult:
+    return ProbeResult("f", "ok", ProbeStatus.PASS)
+
+
+def _na() -> ProbeResult:
+    return ProbeResult("f", "na", ProbeStatus.NOT_APPLICABLE, reason="no input")
+
+
+def _err() -> ProbeResult:
+    return ProbeResult("f", "err", ProbeStatus.ERROR, reason="raised")
+
+
+def _defect(severity: Severity) -> ProbeResult:
+    finding = Finding(DefectClass.GOLD_FAILS, severity, None)
+    return ProbeResult("f", "bad", ProbeStatus.DEFECT, findings=[finding])
+
+
+#: verdict -> (report, exit code under unverified / defect / critical)
+TABLE = {
+    "VALID": (_report(_ok()), (0, 0, 0)),
+    "UNVERIFIED": (_report(_ok(), _na()), (1, 0, 0)),
+    "DEFECTIVE": (_report(_ok(), _defect(Severity.HIGH)), (1, 1, 0)),
+    "INVALID": (_report(_ok(), _defect(Severity.CRITICAL)), (1, 1, 1)),
+    "INCONCLUSIVE": (_report(_ok(), _err()), (1, 1, 1)),
+}
+
+
+@pytest.mark.parametrize("verdict", sorted(TABLE))
+def test_each_verdict_exits_as_the_policy_table_says(verdict):
+    report, want = TABLE[verdict]
+    assert report.verdict == verdict
+    got = tuple(report.exit_code_for(p) for p in ("unverified", "defect", "critical"))
+    assert got == want
+
+
+def test_the_default_exit_code_is_the_strict_one_it_always_was():
+    for verdict, (report, want) in TABLE.items():
+        assert report.exit_code == want[0] == report.exit_code_for("unverified"), verdict
+        assert report.exit_code == (0 if verdict == "VALID" else 1)
+
+
+def test_no_policy_lets_a_probe_error_through():
+    """Fail closed is not a policy choice: a probe that raised is not evidence of health."""
+    for policy, blocking in GATE_POLICIES.items():
+        assert "INCONCLUSIVE" in blocking, policy
+        assert "INVALID" in blocking, policy
+        # An error outranks a finding in `verdict`, so it must block even with
+        # nothing else wrong.
+        assert _report(_err()).exit_code_for(policy) == 1
+
+
+def test_the_policies_are_nested_so_a_looser_one_never_blocks_more():
+    assert GATE_POLICIES["critical"] < GATE_POLICIES["defect"] < GATE_POLICIES["unverified"]
+
+
+def test_an_unknown_policy_is_refused_rather_than_read_as_permissive():
+    with pytest.raises(ValueError, match="unknown gate policy"):
+        _report(_ok()).exit_code_for("warn")
+
+
+def test_the_cli_passes_a_healthy_fixture_under_fail_on_defect_and_only_then(capsys):
+    """The advertised use: a gate in front of a training run that a healthy environment clears."""
+    assert main(["audit", "fixture/healthy", "--yes"]) == 1
+    assert "verdict: UNVERIFIED" in capsys.readouterr().out
+    assert main(["audit", "fixture/healthy", "--yes", "--fail-on", "defect"]) == 0
+    assert main(["audit", "fixture/healthy", "--yes", "--fail-on", "critical"]) == 0
+    assert main(["audit", "fixture/gold_broken", "--yes", "--fail-on", "defect"]) == 1
+
+
+def test_the_cli_refuses_a_policy_it_does_not_know():
+    with pytest.raises(SystemExit) as stop:
+        main(["audit", "fixture/healthy", "--yes", "--fail-on", "nothing"])
+    assert stop.value.code == 2
+
+
+def test_clopper_pearson_matches_published_values():
+    cp = _script("gate_policy").clopper_pearson
+    assert cp(0, 0) is None
+    assert cp(0, 10) == [0.0, 0.3085]
+    assert cp(10, 10) == [0.6915, 1.0]
+    assert cp(5, 10) == [0.1871, 0.8129]
+    lo, hi = cp(1, 20)
+    assert lo == pytest.approx(0.0013, abs=1e-4) and hi == pytest.approx(0.2487, abs=1e-4)
+
+
+@pytest.mark.parametrize("name", ["cluster_intervals", "prevalence_floor"])
+def test_the_external_subset_scripts_refuse_a_partial_registry(name, tmp_path, monkeypatch, capsys):
+    """Both used to exit 0 and report an "external" block computed on the wrong environments."""
+    module = _script(name)
+    full = json.loads((ROOT / "results" / "full_run.json").read_text())
+    full["per_env"]["not-installed/some-env"] = next(iter(full["per_env"].values()))
+    results, out = tmp_path / "full_run.json", tmp_path / "out.json"
+    results.write_text(json.dumps(full))
+    monkeypatch.setattr(sys, "argv", [f"{name}.py", "--results", str(results), "--out", str(out)])
+    assert module.main() == 2
+    assert not out.exists()
+    message = capsys.readouterr().err
+    assert "not-installed/some-env" in message and "--allow-unresolved" in message
+
+
+def test_the_tau2_fetch_refuses_content_that_does_not_match_the_pin():
+    """A git sha pins the tree; nothing checked what was actually downloaded."""
+    module = _script("tau2_fetch")
+    files = [("src/tau2/a.py", b"x = 1\n"), ("data/tau2/domains/retail/db.json", b"{}")]
+    digest = module.source_tree_digest(files)
+    assert digest == module.source_tree_digest(list(reversed(files)))  # order-independent
+    assert digest != module.source_tree_digest([(files[0][0], b"x = 2\n"), files[1]])
+    assert set(module.PINNED_SHA256) == {
+        "source_tree", "retail-tasks.json", "airline-tasks.json", "FIXES.md"
+    }
+    with pytest.raises(module.ChecksumMismatch, match="Nothing was written"):
+        module._verify("source_tree", digest)
+    with pytest.raises(module.ChecksumMismatch):
+        module._verify("FIXES.md", "0" * 64)
+
+
+# --- the published measurement ------------------------------------------------
+
+ARTIFACT = ROOT / "results" / "gate_policy.json"
+
+
+def _artifact() -> dict:
+    return json.loads(ARTIFACT.read_text())
+
+
+def test_the_gate_artifact_is_recomputable_from_its_own_rows():
+    """Every count in the summary follows from `per_env` and `GATE_POLICIES`, by the script's rule."""
+    module = _script("gate_policy")
+    artifact = _artifact()
+    rows = artifact["per_env"]
+    assert artifact["policies"] == {p: sorted(v) for p, v in GATE_POLICIES.items()}
+    for env, row in rows.items():
+        want = {p: int(row["verdict"] in blocking) for p, blocking in GATE_POLICIES.items()}
+        assert row["exit_code"] == want, env
+        assert row["caught_a_planted_defect"] == bool(set(row["planted"]) & set(row["detected"])), env
+    assert artifact["all"] == module.summarise(rows)
+    external = lambda e: rows[e]["env_author"] == "external"  # noqa: E731
+    assert artifact["external-envs"] == module.summarise(rows, external)
+    assert artifact["not-external"] == module.summarise(rows, lambda e: not external(e))
+
+
+def test_the_gate_artifact_is_the_published_battery_on_the_whole_corpus():
+    artifact = _artifact()
+    full = json.loads((ROOT / "results" / "full_run.json").read_text())["per_env"]
+    assert artifact["post_hoc"] is True and artifact["reduced_corpus"] is False
+    assert set(artifact["per_env"]) == set(full)
+    for env, row in artifact["per_env"].items():
+        assert row["detected"] == full[env]["assay_detected"], env
+        assert row["planted"] == full[env]["planted"], env
+
+
+def test_the_gate_artifact_was_written_from_a_clean_tree_that_still_produces_it():
+    """A stamp that says `dirty` or names code that has since changed is not provenance."""
+    import subprocess
+
+    stamp = _artifact()["assay_revision"]
+    assert stamp.get("dirty") is False, stamp
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("not a full git checkout: the stamped commit cannot be compared with HEAD")
+    assert git("merge-base", "--is-ancestor", stamp["commit"], "HEAD").returncode == 0
+    changed = git("diff", "--name-only", stamp["commit"], "HEAD", "--", "src/assay", "scripts/gate_policy.py")
+    assert changed.returncode == 0 and not changed.stdout.split(), (
+        f"code the artifact was produced by changed after {stamp['commit'][:10]}: "
+        f"{changed.stdout.split()}; rerun scripts/gate_policy.py on a clean tree"
+    )
+
+
+def test_the_documents_give_the_measured_gate_counts():
+    """README, AGENTS and REPRODUCTION each quote the gate; hold them to the artifact."""
+    artifact = _artifact()
+    block, ext = artifact["all"]["policies"], artifact["external-envs"]["policies"]["defect"]
+
+    def of(b: dict, key: str) -> str:
+        return f"{b[key]['k']} of {b[key]['n']}"
+
+    d = block["defect"]
+    assert (of(d, "blocked_defective"), of(d, "blocked_healthy")) == ("23 of 24", "5 of 9")
+    assert (of(ext, "blocked_defective"), of(ext, "blocked_healthy")) == ("4 of 5", "2 of 3")
+    assert d["defective_let_through"] == ["inspect_evals/boolq"]
+    for name in ("README.md", "AGENTS.md", "docs/REPRODUCTION.md"):
+        text = " ".join((ROOT / name).read_text().split())
+        for phrase in ("23 of", "5 of", "4 of 5", "2 of 3", "results/gate_policy.json", "post hoc"):
+            assert phrase.lower() in text.lower(), f"{name} does not say {phrase!r}"
+    table = (ROOT / "docs" / "REPRODUCTION.md").read_text()
+    for policy in GATE_POLICIES:
+        row = f"| `{policy}` | {of(block[policy], 'blocked_defective')} | {of(block[policy], 'blocked_healthy')} |"
+        assert row in table, row
+    unverified = block["unverified"]
+    assert unverified["blocked_healthy"]["k"] == unverified["blocked_healthy"]["n"]  # the default blocks every healthy one

@@ -762,6 +762,13 @@ def test_the_round_two_predeclarations_precede_the_code_that_computes_them():
             ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.split()
 
+    # A `git archive` export has no history to read. Raising CalledProcessError
+    # there reported a broken test where the truth is "cannot be checked here".
+    probe = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True
+    )
+    if probe.returncode != 0:
+        pytest.skip("not a git checkout: the registration order needs history")
     if git("rev-parse", "--is-shallow-repository") != ["false"]:
         pytest.skip("shallow clone: the registration order needs full history")
     for doc, script, marker in (

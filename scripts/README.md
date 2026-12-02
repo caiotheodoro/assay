@@ -14,7 +14,7 @@ first needs anything unusual (Docker, for the Harbor tasks), and it degrades to
 
 | | Script | Writes | What it is |
 |---|---|---|---|
-| 1 | `full_run.py` | `results/full_run.json` | Every arm over the audited corpus. The measurement the other four read. ~22s, no GPU, no API key. |
+| 1 | `full_run.py` | `results/full_run.json` | Every arm over the audited corpus. The measurement the other four read. Minutes, not seconds: 684-696 CPU-s measured in a fresh clone (the "~22s" this row used to give was not reproducible). No GPU, no API key. |
 | 2 | `intervals.py` | `results/intervals*.json` | Bootstrap CIs and paired differences — the "what holds, and what does not" table. |
 | 3 | `baselines.py` | `results/baselines.json` | The five trivial policies on all four cost profiles, including the two Assay loses. |
 | 4 | `real_check_env.py` | `results/real_check_env.json` | Runs the *actual* gymnasium and stable-baselines3 checkers. The incumbent number rests on this, not on a reimplementation of them. |

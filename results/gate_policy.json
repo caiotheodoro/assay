@@ -1,0 +1,1335 @@
+{
+  "measurement": "exit code of `assay audit` under each --fail-on policy, deterministic battery",
+  "post_hoc": true,
+  "why_post_hoc": "The three policies were defined after every verdict on this corpus was known. These are in-sample descriptions of the shipped corpus. They are not estimates of the block rates on an environment outside it, and the intervals describe binomial noise at this n, not that transfer.",
+  "harness": "ASSAY_APPROVE_ALL=\"gate policy measurement\" uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/gate_policy.py",
+  "assay_revision": {
+    "commit": "4100067f1ab176b412b32b3b330313925996b214",
+    "dirty": false
+  },
+  "reference": "results/full_run.json",
+  "detections_equal_reference": true,
+  "reduced_corpus": false,
+  "unit": "environment",
+  "label": "an environment is 'defective' if it carries at least one planted defect class",
+  "interval": "exact Clopper-Pearson, two-sided 95%, per rate; no multiplicity correction across the 3 policies x 3 subsets",
+  "policies": {
+    "unverified": [
+      "DEFECTIVE",
+      "INCONCLUSIVE",
+      "INVALID",
+      "UNVERIFIED"
+    ],
+    "defect": [
+      "DEFECTIVE",
+      "INCONCLUSIVE",
+      "INVALID"
+    ],
+    "critical": [
+      "INCONCLUSIVE",
+      "INVALID"
+    ]
+  },
+  "verdict_counts": {
+    "DEFECTIVE": 11,
+    "INVALID": 17,
+    "UNVERIFIED": 5
+  },
+  "all": {
+    "n_environments": 33,
+    "policies": {
+      "unverified": {
+        "blocked_defective": {
+          "k": 24,
+          "n": 24,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.8575,
+            1.0
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 23,
+          "n": 24,
+          "rate": 0.9583,
+          "ci95_clopper_pearson": [
+            0.7888,
+            0.9989
+          ]
+        },
+        "blocked_healthy": {
+          "k": 9,
+          "n": 9,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.6637,
+            1.0
+          ]
+        },
+        "defective_let_through": [],
+        "healthy_blocked": [
+          "fixture/healthy",
+          "harbor/healthy",
+          "inspect/healthy",
+          "inspect_evals/personality_BFI",
+          "inspect_evals/stereoset",
+          "noanswer/openended",
+          "noanswer/ranking",
+          "openenv/echo",
+          "toy-triage/preference"
+        ],
+        "discriminates": false
+      },
+      "defect": {
+        "blocked_defective": {
+          "k": 23,
+          "n": 24,
+          "rate": 0.9583,
+          "ci95_clopper_pearson": [
+            0.7888,
+            0.9989
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 23,
+          "n": 24,
+          "rate": 0.9583,
+          "ci95_clopper_pearson": [
+            0.7888,
+            0.9989
+          ]
+        },
+        "blocked_healthy": {
+          "k": 5,
+          "n": 9,
+          "rate": 0.5556,
+          "ci95_clopper_pearson": [
+            0.212,
+            0.863
+          ]
+        },
+        "defective_let_through": [
+          "inspect_evals/boolq"
+        ],
+        "healthy_blocked": [
+          "inspect_evals/personality_BFI",
+          "inspect_evals/stereoset",
+          "noanswer/openended",
+          "noanswer/ranking",
+          "toy-triage/preference"
+        ],
+        "discriminates": true
+      },
+      "critical": {
+        "blocked_defective": {
+          "k": 13,
+          "n": 24,
+          "rate": 0.5417,
+          "ci95_clopper_pearson": [
+            0.3282,
+            0.7445
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 13,
+          "n": 24,
+          "rate": 0.5417,
+          "ci95_clopper_pearson": [
+            0.3282,
+            0.7445
+          ]
+        },
+        "blocked_healthy": {
+          "k": 4,
+          "n": 9,
+          "rate": 0.4444,
+          "ci95_clopper_pearson": [
+            0.137,
+            0.788
+          ]
+        },
+        "defective_let_through": [
+          "fixture/artifact_splits",
+          "fixture/drifted_asserts",
+          "fixture/flaky",
+          "fixture/gold_broken",
+          "fixture/paraphrased_splits",
+          "fixture/rationale_ignored",
+          "harbor/broken-gold",
+          "inspect_evals/boolq",
+          "openenv/textarena-wordle",
+          "tau2/airline",
+          "tau2/retail"
+        ],
+        "healthy_blocked": [
+          "inspect_evals/personality_BFI",
+          "noanswer/openended",
+          "noanswer/ranking",
+          "toy-triage/preference"
+        ],
+        "discriminates": true
+      }
+    }
+  },
+  "external-envs": {
+    "n_environments": 8,
+    "policies": {
+      "unverified": {
+        "blocked_defective": {
+          "k": 5,
+          "n": 5,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.4782,
+            1.0
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 4,
+          "n": 5,
+          "rate": 0.8,
+          "ci95_clopper_pearson": [
+            0.2836,
+            0.9949
+          ]
+        },
+        "blocked_healthy": {
+          "k": 3,
+          "n": 3,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.2924,
+            1.0
+          ]
+        },
+        "defective_let_through": [],
+        "healthy_blocked": [
+          "inspect_evals/personality_BFI",
+          "inspect_evals/stereoset",
+          "openenv/echo"
+        ],
+        "discriminates": false
+      },
+      "defect": {
+        "blocked_defective": {
+          "k": 4,
+          "n": 5,
+          "rate": 0.8,
+          "ci95_clopper_pearson": [
+            0.2836,
+            0.9949
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 4,
+          "n": 5,
+          "rate": 0.8,
+          "ci95_clopper_pearson": [
+            0.2836,
+            0.9949
+          ]
+        },
+        "blocked_healthy": {
+          "k": 2,
+          "n": 3,
+          "rate": 0.6667,
+          "ci95_clopper_pearson": [
+            0.0943,
+            0.9916
+          ]
+        },
+        "defective_let_through": [
+          "inspect_evals/boolq"
+        ],
+        "healthy_blocked": [
+          "inspect_evals/personality_BFI",
+          "inspect_evals/stereoset"
+        ],
+        "discriminates": true
+      },
+      "critical": {
+        "blocked_defective": {
+          "k": 1,
+          "n": 5,
+          "rate": 0.2,
+          "ci95_clopper_pearson": [
+            0.0051,
+            0.7164
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 1,
+          "n": 5,
+          "rate": 0.2,
+          "ci95_clopper_pearson": [
+            0.0051,
+            0.7164
+          ]
+        },
+        "blocked_healthy": {
+          "k": 1,
+          "n": 3,
+          "rate": 0.3333,
+          "ci95_clopper_pearson": [
+            0.0084,
+            0.9057
+          ]
+        },
+        "defective_let_through": [
+          "inspect_evals/boolq",
+          "openenv/textarena-wordle",
+          "tau2/airline",
+          "tau2/retail"
+        ],
+        "healthy_blocked": [
+          "inspect_evals/personality_BFI"
+        ],
+        "discriminates": false
+      }
+    }
+  },
+  "not-external": {
+    "n_environments": 25,
+    "policies": {
+      "unverified": {
+        "blocked_defective": {
+          "k": 19,
+          "n": 19,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.8235,
+            1.0
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 19,
+          "n": 19,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.8235,
+            1.0
+          ]
+        },
+        "blocked_healthy": {
+          "k": 6,
+          "n": 6,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.5407,
+            1.0
+          ]
+        },
+        "defective_let_through": [],
+        "healthy_blocked": [
+          "fixture/healthy",
+          "harbor/healthy",
+          "inspect/healthy",
+          "noanswer/openended",
+          "noanswer/ranking",
+          "toy-triage/preference"
+        ],
+        "discriminates": false
+      },
+      "defect": {
+        "blocked_defective": {
+          "k": 19,
+          "n": 19,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.8235,
+            1.0
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 19,
+          "n": 19,
+          "rate": 1.0,
+          "ci95_clopper_pearson": [
+            0.8235,
+            1.0
+          ]
+        },
+        "blocked_healthy": {
+          "k": 3,
+          "n": 6,
+          "rate": 0.5,
+          "ci95_clopper_pearson": [
+            0.1181,
+            0.8819
+          ]
+        },
+        "defective_let_through": [],
+        "healthy_blocked": [
+          "noanswer/openended",
+          "noanswer/ranking",
+          "toy-triage/preference"
+        ],
+        "discriminates": true
+      },
+      "critical": {
+        "blocked_defective": {
+          "k": 12,
+          "n": 19,
+          "rate": 0.6316,
+          "ci95_clopper_pearson": [
+            0.3836,
+            0.8371
+          ]
+        },
+        "blocked_for_a_planted_defect": {
+          "k": 12,
+          "n": 19,
+          "rate": 0.6316,
+          "ci95_clopper_pearson": [
+            0.3836,
+            0.8371
+          ]
+        },
+        "blocked_healthy": {
+          "k": 3,
+          "n": 6,
+          "rate": 0.5,
+          "ci95_clopper_pearson": [
+            0.1181,
+            0.8819
+          ]
+        },
+        "defective_let_through": [
+          "fixture/artifact_splits",
+          "fixture/drifted_asserts",
+          "fixture/flaky",
+          "fixture/gold_broken",
+          "fixture/paraphrased_splits",
+          "fixture/rationale_ignored",
+          "harbor/broken-gold"
+        ],
+        "healthy_blocked": [
+          "noanswer/openended",
+          "noanswer/ranking",
+          "toy-triage/preference"
+        ],
+        "discriminates": true
+      }
+    }
+  },
+  "observed_effort": {
+    "cpu_seconds_this_process": 487.0,
+    "wall_seconds": 584.0,
+    "note": "child processes and containers are not in the CPU figure"
+  },
+  "per_env": {
+    "fixture/healthy": {
+      "planted": [],
+      "detected": [],
+      "verdict": "UNVERIFIED",
+      "coverage": {
+        "PASS": 13,
+        "DEFECT": 0,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 0,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/gold_broken": {
+      "planted": [
+        "GOLD_FAILS"
+      ],
+      "detected": [
+        "GOLD_FAILS"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/solved_at_reset": {
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 7,
+        "DEFECT": 6,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/unfalsifiable": {
+      "planted": [
+        "INVERT_PASSES"
+      ],
+      "detected": [
+        "INVERT_PASSES"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/weak_oracle": {
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE"
+      ],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 10,
+        "DEFECT": 3,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/escalate_overrewarded": {
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 11,
+        "DEFECT": 2,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/rationale_ignored": {
+      "planted": [
+        "SEPARABILITY_LOSS"
+      ],
+      "detected": [
+        "SEPARABILITY_LOSS"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/leaky_splits": {
+      "planted": [
+        "CONTAMINATION_EXACT"
+      ],
+      "detected": [
+        "CONTAMINATION_EXACT"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/paraphrased_splits": {
+      "planted": [
+        "CONTAMINATION_NEARDUP"
+      ],
+      "detected": [
+        "CONTAMINATION_NEARDUP"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/artifact_splits": {
+      "planted": [
+        "SHORTCUT_LEAK"
+      ],
+      "detected": [
+        "SHORTCUT_LEAK"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/drifted_asserts": {
+      "planted": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "detected": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "fixture/flaky": {
+      "planted": [
+        "NONDETERMINISM"
+      ],
+      "detected": [
+        "NONDETERMINISM"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 12,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "harbor/healthy": {
+      "planted": [],
+      "detected": [],
+      "verdict": "UNVERIFIED",
+      "coverage": {
+        "PASS": 7,
+        "DEFECT": 0,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 0,
+        "critical": 0
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "harbor/vacuous-tests": {
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 2,
+        "DEFECT": 5,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "harbor/broken-gold": {
+      "planted": [
+        "GOLD_FAILS",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "GOLD_FAILS",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 4,
+        "DEFECT": 3,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "harbor/shared-tests": {
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 5,
+        "DEFECT": 2,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "harbor/self-graded": {
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 5,
+        "DEFECT": 2,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect/healthy": {
+      "planted": [],
+      "detected": [],
+      "verdict": "UNVERIFIED",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 0,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 0,
+        "critical": 0
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect/always-correct": {
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 3,
+        "DEFECT": 6,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect/effort-scorer": {
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 4,
+        "DEFECT": 5,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect/constant-score": {
+      "planted": [
+        "GOLD_FAILS",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "detected": [
+        "GOLD_FAILS",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 5,
+        "DEFECT": 4,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect/leaky-split": {
+      "planted": [
+        "CONTAMINATION_EXACT"
+      ],
+      "detected": [
+        "CONTAMINATION_EXACT"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 4,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "third_party_format",
+      "label_source": "planted_here"
+    },
+    "inspect_evals/paws": {
+      "planted": [
+        "REWARD_HACKABLE"
+      ],
+      "detected": [
+        "REWARD_HACKABLE"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 8,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "external",
+      "label_source": "hand_triaged"
+    },
+    "inspect_evals/stereoset": {
+      "planted": [],
+      "detected": [
+        "GOLD_FAILS"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 8,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "hand_triaged"
+    },
+    "inspect_evals/personality_BFI": {
+      "planted": [],
+      "detected": [
+        "INVERT_PASSES"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 6,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 7,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL"
+      ],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "external",
+      "label_source": "hand_triaged"
+    },
+    "inspect_evals/boolq": {
+      "planted": [
+        "SHORTCUT_LEAK"
+      ],
+      "detected": [],
+      "verdict": "UNVERIFIED",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 0,
+        "NOT_APPLICABLE": 5,
+        "ERROR": 0
+      },
+      "severities": [],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 0,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "hand_triaged"
+    },
+    "toy-triage/preference": {
+      "planted": [],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 4,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "noanswer/ranking": {
+      "planted": [],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 4,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "noanswer/openended": {
+      "planted": [],
+      "detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "INVALID",
+      "coverage": {
+        "PASS": 9,
+        "DEFECT": 4,
+        "NOT_APPLICABLE": 1,
+        "ERROR": 0
+      },
+      "severities": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 1
+      },
+      "env_author": "authored_here",
+      "label_source": "planted_here"
+    },
+    "openenv/echo": {
+      "planted": [],
+      "detected": [],
+      "verdict": "UNVERIFIED",
+      "coverage": {
+        "PASS": 1,
+        "DEFECT": 0,
+        "NOT_APPLICABLE": 13,
+        "ERROR": 0
+      },
+      "severities": [],
+      "caught_a_planted_defect": false,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 0,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "hand_triaged"
+    },
+    "openenv/textarena-wordle": {
+      "planted": [
+        "NONDETERMINISM"
+      ],
+      "detected": [
+        "NONDETERMINISM"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 0,
+        "DEFECT": 1,
+        "NOT_APPLICABLE": 13,
+        "ERROR": 0
+      },
+      "severities": [
+        "MEDIUM"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "externally_derived"
+    },
+    "tau2/retail": {
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "detected": [
+        "GOLD_FAILS",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 1,
+        "DEFECT": 4,
+        "NOT_APPLICABLE": 9,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "externally_derived"
+    },
+    "tau2/airline": {
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "detected": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "verdict": "DEFECTIVE",
+      "coverage": {
+        "PASS": 2,
+        "DEFECT": 3,
+        "NOT_APPLICABLE": 9,
+        "ERROR": 0
+      },
+      "severities": [
+        "HIGH"
+      ],
+      "caught_a_planted_defect": true,
+      "exit_code": {
+        "unverified": 1,
+        "defect": 1,
+        "critical": 0
+      },
+      "env_author": "external",
+      "label_source": "externally_derived"
+    }
+  }
+}

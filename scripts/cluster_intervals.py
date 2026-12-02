@@ -201,6 +201,11 @@ def main() -> int:
     ap.add_argument("--bonferroni-resamples", type=int, default=100000)
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--out", default="results/intervals_cluster.json")
+    ap.add_argument(
+        "--allow-unresolved",
+        action="store_true",
+        help="compute even when some environments cannot be resolved against the live registry",
+    )
     args = ap.parse_args()
 
     payload = json.loads((ROOT / args.results).read_text())
@@ -211,6 +216,21 @@ def main() -> int:
     from assay.corpus import EnvAuthor, provenance
 
     prov = provenance()
+    # With a provider missing, `provenance()` simply has no entry for its
+    # environments, the `external` filter below returns False for them, and
+    # the "external" block is computed on the wrong subset with exit 0.
+    # `scripts/corpus_splits.py` already refuses for this reason; so does this.
+    missing = sorted(e for e in payload["per_env"] if e not in prov)
+    if missing and not args.allow_unresolved:
+        print(
+            f"refusing to write {args.out}: {len(missing)} environment(s) in {args.results} are "
+            "not in the live registry, so their provenance is unknown and the external subset "
+            f"would be wrong: {missing}\nInstall the extras their providers need and fetch the "
+            "tau2 snapshots (uv run --extra tau2 python scripts/tau2_fetch.py), or pass "
+            "--allow-unresolved.",
+            file=sys.stderr,
+        )
+        return 2
 
     def external(e: str) -> bool:
         return e in prov and prov[e].env_author is EnvAuthor.EXTERNAL

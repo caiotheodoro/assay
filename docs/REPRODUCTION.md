@@ -270,7 +270,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**Measured: 849 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**868 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The 868 is the 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`; since those were added the suite has only been run without `tectonic`, with that one skip. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
@@ -279,7 +279,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (849 now, with twenty-one post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (868 now, with twenty-one post hoc analysis tests and nineteen gate-policy tests added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 
@@ -344,6 +344,40 @@ in the shipped corpus exits nonzero**, the healthy ones included: with no
 solve-rate estimate and no machine-readable scorer assertions, four probes come
 back `NOT_APPLICABLE` and the verdict is `UNVERIFIED`. Do not wrap these in
 `set -e` expecting a clean run. No defects found is not the same as no defects.
+
+### The exit code as a gate: `--fail-on`
+
+```bash
+uv run --extra adapters assay audit harbor/healthy --yes --fail-on defect; echo $?       # 0
+uv run --extra adapters assay audit harbor/self-graded --yes --fail-on defect; echo $?   # 1
+```
+
+`--fail-on` chooses which verdicts exit 1. `unverified` is the default and is
+the behaviour described above. `defect` exits 1 on a finding of any severity.
+`critical` exits 1 only on a CRITICAL finding. A probe that raised
+(`INCONCLUSIVE`) exits 1 under all three.
+
+`results/gate_policy.json` (`scripts/gate_policy.py`) scores the exit code
+itself over the 33 scored environments, 24 with at least one planted defect and
+9 with none:
+
+| `--fail-on` | defective blocked | healthy blocked |
+|---|---|---|
+| `unverified` | 24 of 24 | 9 of 9 |
+| `defect` | 23 of 24 | 5 of 9 |
+| `critical` | 13 of 24 | 4 of 9 |
+
+Under `defect` the one defective environment let through is
+`inspect_evals/boolq`, the known miss. The 5 healthy ones blocked are the five
+with no correct answer, where every finding is false by construction; the
+other 4 healthy environments exit 0. On the 8 external environments `defect`
+blocks 4 of 5 defective and 2 of 3 healthy, and with n=8 the exact intervals
+overlap almost entirely ([0.28, 0.99] and [0.09, 0.99]): there is no evidence
+there that the exit code separates the two groups.
+
+**Post hoc and in-sample.** The policies were defined after every verdict on
+this corpus was known. These counts describe the shipped corpus. They are not
+block rates for an environment outside it.
 
 **Exit 3 is different and it is not a verdict.** `assay audit` executes
 third-party code and asks first, showing the image, the command, every mount,

@@ -188,3 +188,33 @@ jobs:
                   print(f"    fresh:     {sorted(fresh['per_env'][e]['assay_detected'])}")
               sys.exit(1)
           PY
+
+  the-readme-first-command:
+    # `uv sync --extra dev && uv run pytest -q` is the first line under "Run it"
+    # in the README, and on a fresh clone it exited 1: a doc gate rejected
+    # `assay audit inspect/always-correct` because the `inspect_ai` provider
+    # needs `--extra adapters`. Every other job syncs more extras than that
+    # line does, so none of them could see it. This one runs the line.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: The README's first command, literally
+        run: uv sync --extra dev && uv run pytest -q
+
+  the-suite-survives-a-git-archive-export:
+    # A tarball of the tree has no .git. Two history tests raised
+    # CalledProcessError there instead of skipping with a reason.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Export the tree without history
+        run: mkdir /tmp/export && git archive HEAD | tar -x -C /tmp/export
+      - name: The README's first command, in the export
+        working-directory: /tmp/export
+        run: uv sync --extra dev && uv run pytest -q
