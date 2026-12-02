@@ -15,8 +15,10 @@ Neither split was published. This script publishes both, and is deliberately
 unflattering: the number to read is `no-fixture`, the twelve environments this
 repo did not write.
 
-Usage:
-  uv run --extra adapters python scripts/corpus_splits.py
+Usage (every extra is needed, and the tau2 snapshots; the script refuses to
+write when an environment in the results file is not in the live registry):
+  uv run --extra tau2 python scripts/tau2_fetch.py
+  uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/corpus_splits.py
 """
 
 from __future__ import annotations
@@ -215,15 +217,41 @@ def external_decomposition(payload: dict, tau2: dict | None) -> dict:
     return block
 
 
+def unresolved(payload: dict) -> list[str]:
+    """Environments in a results file whose provider is absent from the live registry."""
+    return sorted(e for e in payload["per_env"] if e not in PROV)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/full_run.json")
     ap.add_argument("--resamples", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--out", default="results/corpus_splits.json")
+    ap.add_argument(
+        "--allow-unresolved",
+        action="store_true",
+        help="write the file even when some environments cannot be resolved against the live registry",
+    )
     args = ap.parse_args()
 
     payload = json.loads(Path(args.results).read_text())
+    # With only `--extra adapters` this used to exit 0, report `n_external: 0`
+    # with an empty `external_decomposition`, and overwrite the committed
+    # artifact with that. A warning at the end of a two-minute run is not a
+    # gate; refuse before computing anything.
+    missing = unresolved(payload)
+    if missing and not args.allow_unresolved:
+        print(
+            f"refusing to write {args.out}: {len(missing)} environment(s) in {args.results} are not in "
+            "the live registry, so their provenance is unknown and every provenance split would be "
+            f"wrong: {missing}\nInstall the extras their providers need and fetch the tau2 snapshots:\n"
+            "  uv run --extra tau2 python scripts/tau2_fetch.py\n"
+            "  uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/corpus_splits.py\n"
+            "or pass --allow-unresolved to write a file that says so.",
+            file=sys.stderr,
+        )
+        return 2
     out: dict[str, dict] = {}
 
     for split, (keep, why) in SPLITS.items():

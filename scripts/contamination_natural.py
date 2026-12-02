@@ -13,6 +13,11 @@ fixes the sources, the split rules and the counts this must equal. The script
 says whether it equalled them. It does not decide whether a flag on a sibling
 is a true finding; prices are given under both readings.
 
+`docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md` was committed before the
+four additions marked "addendum" below: sibling coverage per arm, the price
+rule that counts an exact-copy verdict as a catch, exact Jaccard on every
+flag, and the five-block split on GSM-Symbolic.
+
 The detector is `Contamination().check`, unmodified. No item text is written
 (GSM-Symbolic is cc-by-nc-nd-4.0): counts and ids only.
 
@@ -38,6 +43,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from assay.adapter import BaseAdapter  # noqa: E402
 from assay.costs import all_profiles  # noqa: E402
+from assay.minhash import shingles  # noqa: E402
 from assay.probes import contamination as shipped  # noqa: E402
 from assay.runconfig import git_revision  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass, Item  # noqa: E402
@@ -95,18 +101,27 @@ def score(arm: tuple[list[Row], list[Row]]) -> dict:
     train, evals = arm
     result = shipped.Contamination().check(Splits(train, evals), {})
     template = {i: t for i, t, _ in train} | {i: t for i, t, _ in evals}
+    text = {i: x for i, _, x in train} | {i: x for i, _, x in evals}
+    reference_templates = {t for _, t, _ in train}
     near = [f for f in result.findings if f.defect is DefectClass.CONTAMINATION_NEARDUP]
     exact = [f for f in result.findings if f.defect is DefectClass.CONTAMINATION_EXACT]
 
     def same(f) -> bool:
         return template[f.task_id] == template[f.evidence["train_item"]]
 
+    def exact_jaccard(f) -> float:
+        # Addendum rule 3: what the 128-permutation estimate is an estimate of.
+        a, b = (shingles(text[i], shipped.SHINGLE_SIZE) for i in (f.task_id, f.evidence["train_item"]))
+        return round(len(a & b) / len(a | b), 4)
+
     assert result.detail["near_dup_count"] == len(near)
     assert result.detail["exact_overlap"] == len(exact)
     return {
         "n_reference": len(train),
         "n_eval": len(evals),
-        "eval_templates_also_in_reference": len({t for _, t, _ in evals} & {t for _, t, _ in train}),
+        "eval_templates_also_in_reference": len({t for _, t, _ in evals} & reference_templates),
+        # Addendum rule 1: an arm called "siblings present" need not have one for every item.
+        "eval_items_with_a_sibling_in_reference": sum(t in reference_templates for _, t, _ in evals),
         "exact": len(exact),
         "exact_same_template": sum(same(f) for f in exact),
         "near_dup": len(near),
@@ -116,9 +131,11 @@ def score(arm: tuple[list[Row], list[Row]]) -> dict:
         "neardup_verdict": bool(near),
         "near_dup_flags": [
             {"eval_item": f.task_id, "reference_item": f.evidence["train_item"],
-             "estimated_jaccard": f.evidence["estimated_jaccard"], "same_template": same(f)}
+             "estimated_jaccard": f.evidence["estimated_jaccard"], "exact_jaccard": exact_jaccard(f),
+             "same_template": same(f)}
             for f in near
         ],
+        "near_dup_with_exact_jaccard_below_threshold": sum(exact_jaccard(f) < shipped.THRESHOLD for f in near),
     }
 
 
@@ -140,6 +157,13 @@ def gsm_arms(rows: list[dict]) -> dict[str, tuple[list[Row], list[Row]]]:
         train += [item(r) for r in ranked[:cut]]
         evals += [item(r) for r in ranked[cut:]]
     arms = {"S": (train, evals)}
+    # Addendum rule 4: the same construction with each tenth-of-fifty block as eval.
+    for b in range(5):
+        ranked = {tid: sorted(by_template[tid], key=lambda r: r["instance"]) for tid in sorted(by_template)}
+        arms[f"S_block{b}"] = (
+            [item(r) for rs in ranked.values() for k, r in enumerate(rs) if k // 10 != b],
+            [item(r) for rs in ranked.values() for k, r in enumerate(rs) if k // 10 == b],
+        )
     fold = {tid: rank % 5 for rank, tid in enumerate(sorted(by_template))}
     for f in range(5):
         arms[f"T_fold{f}"] = (
@@ -215,18 +239,21 @@ def fetch(cache: Path) -> tuple[dict[str, Path], int]:
 # --- price -------------------------------------------------------------------
 
 
-def price(n_suites: int, n_fired: int) -> dict:
-    """What `n_fired` NEARDUP verdicts on `n_suites` sibling-present suites cost.
+def price(n_fired: int, n_silent_on_both_classes: int) -> dict:
+    """What `n_fired` NEARDUP verdicts on the sibling-present suites cost.
 
     Two readings, because the repository has not decided which holds. If a
     sibling is not a defect, each verdict is one false alarm. If a sibling is
-    the defect, each verdict is free and each silent suite is one HIGH miss.
+    the defect, each verdict is free and each suite on which neither
+    contamination class fires is one HIGH miss (addendum rule 2). This used
+    to count every suite without a NEARDUP verdict, which called a suite
+    silent while `CONTAMINATION_EXACT` fired on all of its items.
     """
     severity = DEFAULT_SEVERITY[DefectClass.CONTAMINATION_NEARDUP]
     return {
         name: {
             "if_sibling_is_not_a_defect": n_fired * p.false_alarm,
-            "if_sibling_is_the_defect": (n_suites - n_fired) * p.cost_of_miss(severity),
+            "if_sibling_is_the_defect": n_silent_on_both_classes * p.cost_of_miss(severity),
         }
         for name, p in all_profiles().items()
     }
@@ -284,7 +311,8 @@ def main() -> int:
 
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         scored = dict(zip(jobs, pool.map(score, jobs.values())))
-    gsm = {arm: row for (src, arm), row in scored.items() if src == "gsm_symbolic"}
+    gsm = {arm: row for (src, arm), row in scored.items() if src == "gsm_symbolic" and "block" not in arm}
+    blocks = {arm: row for (src, arm), row in scored.items() if src == "gsm_symbolic" and "block" in arm}
     t2s: dict[str, dict] = {}
     for (src, arm), row in scored.items():
         if src != "gsm_symbolic":
@@ -298,12 +326,17 @@ def main() -> int:
     absent_fired = sum(gsm[f"T_fold{f}"]["neardup_verdict"] for f in range(5)) + sum(
         d["S"]["neardup_verdict"] for d in t2s.values()
     )
+    present_rows = {"gsm_symbolic": gsm["S"]} | {name: d["Q"] for name, d in t2s.items()}
+    no_neardup = sorted(n for n, r in present_rows.items() if not r["neardup_verdict"])
+    silent = sorted(n for n in no_neardup if not present_rows[n]["exact_verdict"])
+    counts = lambda rows: [r["near_dup"] for r in rows]  # noqa: E731
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
     body = {
         "measurement": "the shipped near-duplicate probe on natural suites with author-assigned template ids",
         "post_hoc": True,
         "pilot": True,
         "predeclaration": "docs/PREDECLARATION-NATURAL-TEMPLATES.md",
+        "addendum": "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md",
         "harness": "uv run python scripts/contamination_natural.py",
         "assay_revision": git_revision(),
         "probe_setting": {"shingle_size": shipped.SHINGLE_SIZE, "num_perm": shipped.NUM_PERM,
@@ -326,6 +359,7 @@ def main() -> int:
         "arms": {
             "S (gsm_symbolic)": "siblings present: per template, first 80% of instances reference, last 20% eval",
             "T_fold* (gsm_symbolic)": "siblings absent: whole templates held out, five folds",
+            "S_block* (gsm_symbolic_blocks)": "addendum: siblings present, each block of ten instances as eval in turn",
             "Q (text2sql)": "siblings possible: the dataset's question split",
             "S (text2sql)": "siblings absent: the dataset's query split",
         },
@@ -340,10 +374,46 @@ def main() -> int:
             ),
             "sibling_absent_arms": absent_arms,
             "sibling_absent_neardup_verdicts": absent_fired,
-            "price_of_sibling_present_neardup_verdicts": price(present, fired),
+            "price_of_sibling_present_neardup_verdicts": price(fired, len(silent)),
+            # --- addendum (docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md) ---
+            "sibling_present_suites_without_a_neardup_verdict": no_neardup,
+            "sibling_present_suites_silent_on_both_classes": silent,
+            "sibling_present_suites_with_a_same_template_hit_of_either_class": sum(
+                r["near_dup_same_template"] + r["exact_same_template"] > 0 for r in present_rows.values()
+            ),
+            "sibling_present_eval_items": sum(r["n_eval"] for r in present_rows.values()),
+            "sibling_present_eval_items_with_a_sibling_in_reference": sum(
+                r["eval_items_with_a_sibling_in_reference"] for r in present_rows.values()
+            ),
+            "exact_jaccard": {
+                "what": "true 5-shingle Jaccard of each flagged pair; the probe thresholds a 128-permutation estimate",
+                "near_dup_flags": sum(r["near_dup"] for r in list(gsm.values()) + [d[a] for d in t2s.values() for a in "QS"]),
+                "below_threshold": sum(
+                    r["near_dup_with_exact_jaccard_below_threshold"]
+                    for r in list(gsm.values()) + [d[a] for d in t2s.values() for a in "QS"]
+                ),
+                "sibling_present_neardup_verdicts_resting_only_on_flags_below_threshold": sorted(
+                    n for n, r in present_rows.items()
+                    if r["neardup_verdict"] and r["near_dup_with_exact_jaccard_below_threshold"] == r["near_dup"]
+                ),
+                "sibling_absent_neardup_verdicts_resting_only_on_flags_below_threshold": sorted(
+                    n for n, d in t2s.items()
+                    if d["S"]["neardup_verdict"]
+                    and d["S"]["near_dup_with_exact_jaccard_below_threshold"] == d["S"]["near_dup"]
+                ),
+                "not_a_detector_change": "exact verification was tried by a pilot and rejected; this is estimator error, reported",
+            },
+            "gsm_symbolic_split_sensitivity": {
+                "near_dup_by_block": {arm: r["near_dup"] for arm, r in sorted(blocks.items())},
+                "min": min(counts(blocks.values())),
+                "max": max(counts(blocks.values())),
+                "neardup_verdicts": sum(r["neardup_verdict"] for r in blocks.values()),
+                "block4_is_arm_S": all(blocks["S_block4"][k] == gsm["S"][k] for k in gsm["S"]),
+            },
             "unit": "one verdict per suite and defect class, as scripts/full_run.py prices a finding",
         },
         "gsm_symbolic": gsm,
+        "gsm_symbolic_blocks": blocks,
         "text2sql": t2s,
         "effort_observed_on_the_machine_that_wrote_this": {
             "wall_seconds": round(time.time() - started, 1),
