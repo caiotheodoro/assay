@@ -325,3 +325,331 @@ def test_real_text_does_not_show_new_false_alarms_from_shorter_shingles():
             # 5-word setting scored as substantially overlapping -- shared
             # text, not shared idiom.
             assert d["estimated_jaccard"]["s5_t0.8"] >= 0.5, (name, d["eval_item"][:60])
+
+
+# --- natural templated suites: a pilot, regenerated against fixed counts ----
+
+NATURAL_DOC = ROOT / "docs" / "PREDECLARATION-NATURAL-TEMPLATES.md"
+
+
+def test_the_natural_template_counts_were_fixed_before_the_script_and_were_met():
+    """The predeclaration carries the counts; the artifact must equal them.
+
+    If a rerun stops reproducing, `reproduced` goes false and this fails: the
+    paragraph in `docs/COVERAGE.md` may only stand on counts that regenerate.
+    """
+    module = _script("contamination_natural")
+    artifact = _artifact("contamination_natural.json")
+    assert artifact["post_hoc"] is True and artifact["pilot"] is True
+    check = artifact["check"]
+    assert check["expected"] == module.EXPECTED
+    assert check["observed"] == check["expected"]
+    assert check["reproduced"] is True
+
+    doc = NATURAL_DOC.read_text()
+    assert module.GSM_REV in doc and module.T2S_REV in doc
+    assert module.SHA256["gsm_symbolic_main_test.jsonl"] in doc
+    cells = lambda row: [c.strip() for c in row.strip().strip("|").split("|")]  # noqa: E731
+    table = {(c[0], c[1]): c[2:] for c in map(cells, doc.splitlines()) if len(c) == 6}
+    exp = module.EXPECTED
+    g, t = exp["gsm_symbolic"], exp["text2sql"]
+    assert table[("GSM-Symbolic", "S")][:3] == ["1,000", str(g["S"]["exact"]), str(g["S"]["near_dup"])]
+    assert table[("GSM-Symbolic", "T, each of folds 0–4")] == ["1,000", "0", "0", "no, 0 of 5 folds"]
+    for arm in ("Q", "S"):
+        row = table[("text2sql, 8 datasets", arm)]
+        assert row == [
+            f"{t[arm]['n_eval']:,}", str(t[arm]["exact"]), str(t[arm]["near_dup"]),
+            f"{t[arm]['neardup_verdicts']} of 8 datasets",
+        ]
+
+    import subprocess
+
+    def first_commit(path: str) -> str:
+        out = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--format=%H", "--", path],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        ).stdout.split()
+        return out[-1] if out else ""
+
+    declared, scripted = first_commit(str(NATURAL_DOC.relative_to(ROOT))), first_commit(
+        "scripts/contamination_natural.py"
+    )
+    if not declared or not scripted:
+        pytest.skip("shallow clone: the registration order needs full history")
+    assert declared != scripted
+    order = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", declared, f"{scripted}^"], cwd=ROOT
+    )
+    assert order.returncode == 0, "the predeclaration must be committed before the script"
+    edits = subprocess.run(
+        ["git", "log", "--format=%H", "--", str(NATURAL_DOC.relative_to(ROOT))],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    assert edits == [declared], "the predeclaration was edited after it was committed"
+
+
+def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_item_text():
+    artifact = _artifact("contamination_natural.json")
+    from assay.probes import contamination
+
+    assert artifact["probe_setting"] == {
+        "shingle_size": contamination.SHINGLE_SIZE,
+        "num_perm": contamination.NUM_PERM,
+        "threshold": contamination.THRESHOLD,
+    }
+    rows = list(artifact["gsm_symbolic"].values()) + [
+        d[arm] for d in artifact["text2sql"].values() for arm in ("Q", "S")
+    ]
+    for row in rows:
+        assert row["near_dup"] == len(row["near_dup_flags"])
+        assert row["near_dup_same_template"] == sum(f["same_template"] for f in row["near_dup_flags"])
+        assert row["neardup_verdict"] is (row["near_dup"] > 0)
+        assert row["exact_verdict"] is (row["exact"] > 0)
+        for flag in row["near_dup_flags"]:
+            assert flag["estimated_jaccard"] >= contamination.THRESHOLD
+            # ids only: GSM-Symbolic is cc-by-nc-nd-4.0
+            assert set(flag) == {"eval_item", "reference_item", "estimated_jaccard", "same_template"}
+            assert all(part.isdigit() for part in flag["eval_item"].split(":"))
+    # The control is a control: no held-out template or query has a sibling in
+    # the reference split, so a flag there cannot be a same-template flag.
+    absent = [r for k, r in artifact["gsm_symbolic"].items() if k.startswith("T_")] + [
+        d["S"] for d in artifact["text2sql"].values()
+    ]
+    for row in absent:
+        assert row["eval_templates_also_in_reference"] == 0
+        assert row["near_dup_same_template"] == 0 and row["exact_same_template"] == 0
+    summary = artifact["summary"]
+    present = [artifact["gsm_symbolic"]["S"]] + [d["Q"] for d in artifact["text2sql"].values()]
+    assert summary["sibling_present_suites"] == len(present)
+    assert summary["sibling_present_neardup_verdicts"] == sum(r["neardup_verdict"] for r in present)
+    assert summary["sibling_absent_arms"] == len(absent)
+    assert summary["sibling_absent_neardup_verdicts"] == sum(r["neardup_verdict"] for r in absent)
+    # Both readings are priced, so neither can be quoted as "the" cost.
+    from assay.costs import all_profiles
+
+    fired, silent = summary["sibling_present_neardup_verdicts"], len(present) - sum(
+        r["neardup_verdict"] for r in present
+    )
+    for name, profile in all_profiles().items():
+        price = summary["price_of_sibling_present_neardup_verdicts"][name]
+        assert price["if_sibling_is_not_a_defect"] == fired * profile.false_alarm
+        assert price["if_sibling_is_the_defect"] == silent * profile.miss[
+            contamination.DEFAULT_SEVERITY[contamination.DefectClass.CONTAMINATION_NEARDUP]
+        ]
+
+
+def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
+    """The split builders on rows small enough to check by eye, then the probe."""
+    module = _script("contamination_natural")
+    rows = [
+        {"original_id": t, "instance": i, "question": f"template {t} instance {i} " + "w " * 6}
+        for t in (30, 10, 20, 50, 40, 60)
+        for i in (4, 0, 3, 1, 2)
+    ]
+    arms = module.gsm_arms(rows)
+    train, evals = arms["S"]
+    assert {i for i, _, _ in evals} == {f"{t}:4" for t in (10, 20, 30, 40, 50, 60)}
+    assert len(train) == 24
+    for f in range(5):
+        train, evals = arms[f"T_fold{f}"]
+        assert not {t for _, t, _ in train} & {t for _, t, _ in evals}
+    assert {t for _, t, _ in arms["T_fold0"][1]} == {"10", "60"}
+
+    def entry(qsplit, sentences):
+        return {"query-split": qsplit, "sql": [], "variables": [], "sentences": [
+            {"text": text, "question-split": s, "variables": v} for text, s, v in sentences
+        ]}
+
+    entries = [
+        entry("train", [("flights to city0 on city01", "train", {"city0": "boston", "city01": "monday"}),
+                        ("to city0 please", "test", {"city0": ""})]),
+        entry("test", [("show fares", "dev", {}), ("list fares", "exclude", {})]),
+    ]
+    built, dropped = module.t2s_arms(entries)
+    assert built["Q"][0] == [("0:0", "0", "flights to boston on monday"), ("1:0", "1", "show fares")]
+    assert built["Q"][1] == [("0:1", "0", "to city0 please")]
+    assert [i for i, _, _ in built["S"][1]] == ["1:0", "1:1"]
+    assert dropped == {"Q": 1, "S": 0}
+    folds = [entry(str(k), [(f"question number {k}", str((k + 1) % 3), {})]) for k in range(3)]
+    built, _ = module.t2s_arms(folds)
+    assert [i for i, _, _ in built["S"][1]] == ["0:0"] and [i for i, _, _ in built["Q"][1]] == ["2:0"]
+    assert module.t2s_arms([entry("N/A", [("no query split here", "train", {})])]) is None
+
+    base = "the quick brown fox jumps over the lazy dog near the quiet river bank at dawn today"
+    scored = module.score((
+        [("0:0", "0", base), ("1:0", "1", "an unrelated sentence about something else entirely here")],
+        [("0:1", "0", base + " again"), ("0:2", "0", base), ("2:0", "2", "nothing in common with any of it at all")],
+    ))
+    assert (scored["exact"], scored["near_dup"], scored["near_dup_same_template"]) == (1, 1, 1)
+    assert scored["near_dup_flags"][0]["eval_item"] == "0:1"
+
+
+# --- what the external saving is made of ------------------------------------
+
+
+def test_the_external_decomposition_recomputes_and_existing_keys_did_not_move():
+    """Additive keys only, each recomputed here from the artifacts they cite."""
+    splits = _artifact("corpus_splits.json")
+    full = _artifact("full_run.json")
+    tau2 = _artifact("tau2_recall.json")
+    block = splits["external_decomposition"]
+    assert block["post_hoc"] is True
+    envs = splits["splits"]["external-envs"]["environments"]
+    saved = block["saved_vs_flag_everything_by_environment"]
+    assert sorted(saved) == envs
+
+    rows = splits["splits"]["external-envs"]["profiles"]["research-run"]
+    pooled = rows["flag_everything"]["expected_loss"] - rows["assay"]["expected_loss"]
+    assert block["saved_vs_flag_everything_total"] == sum(saved.values()) == pooled
+    paired = splits["splits"]["external-envs"]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"]
+    assert paired["flag_everything"]["point"] == pooled
+    assert paired["flag_everything"]["separated"] is False
+
+    ident = block["flag_everything_identity"]
+    classes = {c for e in envs for c in full["arm_detections"]["flag_everything"][e]}
+    assert ident["n_defect_classes"] == len(classes)
+    assert ident["n_planted"] == sum(len(full["per_env"][e]["planted"]) for e in envs)
+    assert ident["loss"] == rows["flag_everything"]["expected_loss"]
+    assert ident["loss"] == ident["false_alarm"] * (ident["n_defect_classes"] * len(envs) - ident["n_planted"])
+    # The loophole, stated as a number: a clean environment Assay is silent on
+    # is worth one false alarm per class, with no detection involved.
+    assert ident["saving_added_by_one_clean_environment_on_which_assay_is_silent"] == len(classes)
+    all_rows = splits["splits"]["all"]
+    assert all_rows["profiles"]["research-run"]["flag_everything"]["expected_loss"] == (
+        len(classes) * all_rows["n_environments"] - all_rows["n_planted"]
+    )
+
+    values = list(saved.values())
+    hits = sum(
+        abs(sum(v if mask >> i & 1 else -v for i, v in enumerate(values))) >= abs(sum(values))
+        for mask in range(2 ** len(values))
+    )
+    assert block["sign_flip"] == {
+        "n": len(values), "assignments": 2 ** len(values), "as_or_more_extreme": hits,
+        "p_two_sided": round(hits / 2 ** len(values), 4),
+    }
+    # Held so it cannot be rounded into a win: not below 0.05.
+    assert block["sign_flip"]["p_two_sided"] > 0.05
+    assert block["n_negative"] >= 1
+
+    derived = block["externally_derived_labels"]
+    per_env = full["per_env"]
+    planted = sum(len(per_env[e]["planted"]) for e in derived["environments"])
+    found = sum(len(set(per_env[e]["planted"]) & set(per_env[e]["assay_detected"])) for e in derived["environments"])
+    assert derived["class_level"] == {
+        "n_planted": planted, "n_detected": found, "recall": round(found / planted, 4)
+    }
+    task = derived["task_level_tau2"]
+    assert task["recall"] == tau2["combined"]["rates"]["recall"]
+    assert task["p_one_sided"] == tau2["combined"]["significance"]["p_one_sided"]
+    # Both levels in one place: full credit at class level, chance at task level.
+    assert derived["class_level"]["recall"] > task["recall"]
+    assert task["beats_random_at_0.05"] is False
+    for e in envs:
+        assert block["spurious_by_environment"][e] == len(per_env[e]["spurious"])
+
+    # And `docs/RESULTS.md` says these numbers and no others about the block.
+    results = " ".join((ROOT / "docs" / "RESULTS.md").read_text().split())
+    task = derived["task_level_tau2"]
+    gains = sorted(v for v in values if v > 0)
+    (loser,) = [e for e, v in saved.items() if v < 0]
+    for sentence in (
+        f"The {pooled} is seven environments where Assay saves between {gains[0]} and {gains[-1]} and one, "
+        f"`{loser}`, where it loses {-saved[loser]}",
+        f"over the {len(values)} paired differences gives p = {block['sign_flip']['p_two_sided']}, two-sided "
+        f"({hits} of {2 ** len(values)} assignments)",
+        f"`{len(classes)} × {len(envs)} − {ident['n_planted']} = {ident['loss']}`",
+        f"would add {float(len(classes))} to the saving",
+        f"Assay names {found} of {planted} planted defect classes",
+        f"on the {task['n_positives']} τ² tasks an independent team labelled it flags {task['n_detected']}, "
+        f"a recall of {task['recall']} against {task['random_recall_at_same_flag_rate']} for random flagging "
+        f"at the same rate (p = {task['p_one_sided']})",
+    ):
+        assert sentence in results, f"docs/RESULTS.md does not say: {sentence}"
+    assert len(gains) == 7 and block["n_positive"] == 7
+
+
+def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
+    """`docs/COVERAGE.md` may not carry a figure the artifacts do not produce.
+
+    The section is the only reviewer-facing account of this pilot. Each number
+    in it is rebuilt here from `results/` and the section is searched for the
+    sentence that carries it; then every remaining digit string in the section
+    must be one of those rebuilt values, so a figure added by hand fails.
+    """
+    import re
+
+    text = (ROOT / "docs" / "COVERAGE.md").read_text()
+    start = text.index("### Same-template items on natural suites (post hoc, pilot)")
+    end = text.find("\n## ", start)
+    section = " ".join(text[start : end if end != -1 else len(text)].split())
+
+    natural = _artifact("contamination_natural.json")
+    gsm, t2s, summary = natural["gsm_symbolic"], natural["text2sql"], natural["summary"]
+    folds = [gsm[k] for k in sorted(gsm) if k.startswith("T_fold")]
+    q = [d["Q"] for d in t2s.values()]
+    s = [d["S"] for d in t2s.values()]
+
+    def total(rows, key):
+        return sum(r[key] for r in rows)
+
+    templates = gsm["S"]["eval_templates_also_in_reference"]
+    siblings_each = gsm["S"]["n_reference"] // templates
+    prices = summary["price_of_sibling_present_neardup_verdicts"]
+    order = ("research-run", "production-training", "benchmark-publication", "flat")
+    no = [prices[p]["if_sibling_is_not_a_defect"] for p in order]
+    yes = [prices[p]["if_sibling_is_the_defect"] for p in order]
+    silent = summary["sibling_present_suites"] - summary["sibling_present_neardup_verdicts"]
+    on_sibling = summary["sibling_present_neardup_verdicts_with_a_same_template_flag"]
+    grid = _artifact("contamination_sensitivity.json")["template_control"]
+    grid_max = max(c[BASELINE]["mean_flag_rate"] for c in grid["cells"].values())
+    real = _artifact("contamination_real_text.json")["sources"]
+    (real_train,) = {r["n_train_sampled"] for r in real.values()}
+    (real_eval,) = {r["n_eval_sampled_after_exact_dedup"] for r in real.values()}
+
+    assert {f["n_eval"] for f in folds} == {gsm["S"]["n_eval"]}
+    assert total(folds, "exact") == total(folds, "near_dup") == 0
+    sentences = [
+        f"| GSM-Symbolic, {templates} templates | siblings present | {gsm['S']['n_eval']:,} "
+        f"| {gsm['S']['exact']} | {gsm['S']['near_dup']} | yes |",
+        f"templates held out, {len(folds)} folds | {folds[0]['n_eval']:,} per fold | 0 | 0 "
+        f"| {sum(f['neardup_verdict'] for f in folds)} of {len(folds)} folds |",
+        f"| text2sql, {len(t2s)} datasets | question split, siblings present | {total(q, 'n_eval'):,} "
+        f"| {total(q, 'exact')} | {total(q, 'near_dup')} "
+        f"| {sum(r['neardup_verdict'] for r in q)} of {len(t2s)} datasets |",
+        f"| text2sql, {len(t2s)} datasets | query split, queries held out | {total(s, 'n_eval'):,} "
+        f"| {total(s, 'exact')} | {total(s, 'near_dup')} "
+        f"| {sum(r['neardup_verdict'] for r in s)} of {len(t2s)} datasets |",
+        f"flags {100 * gsm['S']['near_dup'] / gsm['S']['n_eval']:.1f}% of GSM-Symbolic eval items and "
+        f"{100 * total(q, 'near_dup') / total(q, 'n_eval'):.2f}% of text2sql eval items",
+        f"fires on {summary['sibling_present_neardup_verdicts']} of {summary['sibling_present_suites']} suites",
+        f"fires on {summary['sibling_absent_neardup_verdicts']} of {summary['sibling_absent_arms']} splits",
+        f"Every one of the {gsm['S']['n_eval']:,} GSM-Symbolic eval items has {siblings_each} same-template items",
+        f"The probe flags {gsm['S']['near_dup_same_template']}.",
+        f"Of the {summary['sibling_present_neardup_verdicts']} verdicts, {on_sibling} include a flag",
+        f"The other {summary['sibling_present_neardup_verdicts'] - on_sibling} rest only on",
+        f"Of the {total(q, 'near_dup')} text2sql flags, {total(q, 'near_dup_same_template')} are same-query "
+        f"and {total(q, 'near_dup') - total(q, 'near_dup_same_template')} are not",
+        f"{total(s, 'near_dup')} questions are still flagged and {total(s, 'exact')} more are exact copies",
+        f"{total(q, 'exact')} of {total(q, 'n_eval'):,} question-split items are exact copies of a reference "
+        f"question, {total(q, 'exact_same_template')} of them from the same query",
+        f"synthetic grid's {grid_max:.3f} is not a rate",
+        f"one cell at {grid['n_train']} reference items",
+        f"the {summary['sibling_present_neardup_verdicts']} verdicts are {summary['sibling_present_neardup_verdicts']} false alarms: "
+        f"{no[0]} under `research-run`, {no[1]} under `production-training`, {no[2]} under "
+        f"`benchmark-publication`, {no[3]} under `flat`",
+        f"the {silent} silent suites are {silent} HIGH misses: {yes[0]}, {yes[1]}, {yes[2]} and {yes[3]}",
+        f"the {summary['sibling_present_neardup_verdicts'] - on_sibling} verdicts that rest on a different query",
+        f"scores {real_eval} held-out items against a sample of {real_train:,} reference items",
+    ]
+    # Every same-template GSM eval item has the same number of reference siblings.
+    assert gsm["S"]["n_reference"] == templates * siblings_each
+    assert gsm["S"]["near_dup_same_template"] == gsm["S"]["near_dup"]
+    assert total(s, "exact_same_template") == total(s, "near_dup_same_template") == 0
+    for sentence in sentences:
+        assert sentence in section, f"docs/COVERAGE.md does not say: {sentence}"
+
+    stated = set(re.findall(r"\d[\d,]*(?:\.\d+)?", section))
+    accounted = set(re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(sentences)))
+    list_markers = {"1", "2", "3"}
+    assert stated <= accounted | list_markers, sorted(stated - accounted - list_markers)

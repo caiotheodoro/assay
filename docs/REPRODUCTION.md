@@ -230,6 +230,19 @@ dependency, gated dataset, multi-target samples the adapter would score wrongly,
 an unreplayable solver chain. 14 candidate findings, all `REWARD_HACKABLE`, all
 on `paws`.
 
+## The natural-template pilot (post hoc)
+
+```bash
+uv run python scripts/contamination_natural.py   # writes results/contamination_natural.json; exit 0 only if every predeclared count is met
+```
+
+It fetches GSM-Symbolic and eight text2sql-data files at pinned revisions into
+`.natural_cache/` (about 20 MB, not committed; GSM-Symbolic is cc-by-nc-nd-4.0),
+refuses any file whose SHA-256 differs from the one in the script, and needs no
+account, key or GPU. The expected counts are in
+`docs/PREDECLARATION-NATURAL-TEMPLATES.md`, committed before the script. With
+the files cached it needs no network.
+
 ## Tests
 
 The snapshot fetch is a real prerequisite, so it goes first. `.tau2_cache/` is not
@@ -241,7 +254,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**Measured: 839 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**Measured: 844 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
@@ -250,7 +263,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (839 now, with eleven post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (844 now, with sixteen post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 

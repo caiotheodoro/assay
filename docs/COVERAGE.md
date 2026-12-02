@@ -298,3 +298,72 @@ is adopted. The template grid is pseudo-words with randomly placed slots, so
 it shows the direction and rough size of the effect and is not an estimate of
 a false-alarm rate on real suites. The detail is in `docs/RESULTS.md`.
 
+### Same-template items on natural suites (post hoc, pilot)
+
+`results/contamination_natural.json` runs the shipped probe on two public
+sources whose authors assign a template to every item. Each source is split
+twice: once with same-template siblings on both sides, once with whole
+templates held out. The sources, split rules and expected counts were
+committed in `docs/PREDECLARATION-NATURAL-TEMPLATES.md` before the script
+existed, and the script reproduced every count. Both sources had been opened
+by pilot teams first, so this is a regenerated pilot and not a confirmatory
+measurement.
+
+| Source | Split | Eval items | Exact hits | Near-duplicate flags | `CONTAMINATION_NEARDUP` fires |
+|---|---|---|---|---|---|
+| GSM-Symbolic, 100 templates | siblings present | 1,000 | 0 | 11 | yes |
+| GSM-Symbolic, 100 templates | templates held out, 5 folds | 1,000 per fold | 0 | 0 | 0 of 5 folds |
+| text2sql, 8 datasets | question split, siblings present | 1,602 | 76 | 9 | 6 of 8 datasets |
+| text2sql, 8 datasets | query split, queries held out | 2,753 | 3 | 3 | 1 of 8 datasets |
+
+- **The item rate is low and the verdict fires anyway.** With siblings
+  present the probe flags 1.1% of GSM-Symbolic eval items and 0.56% of
+  text2sql eval items, and `CONTAMINATION_NEARDUP` fires on 7 of 9 suites.
+  One flagged item is enough for the verdict. With templates held out it
+  fires on 1 of 13 splits.
+- **The probe sees few of the siblings it was written for.** Every one of the
+  1,000 GSM-Symbolic eval items has 40 same-template items in the reference
+  split. The probe flags 11. Its docstring names "same generator, two seeds"
+  as the target; on this source that target is mostly out of reach at the
+  shipped setting.
+- **A verdict on a sibling-present suite need not rest on a sibling.** Of the
+  7 verdicts, 4 include a flag whose matched reference item has the same
+  template. The other 3 rest only on questions from a different query. Of the
+  9 text2sql flags, 5 are same-query and 4 are not.
+- **Flags appear with no sibling at all.** With queries held out, 3 questions
+  are still flagged and 3 more are exact copies of a reference question that
+  maps to a different query. These are near-identical questions with
+  different answers.
+- **Exact hits are the larger effect on short questions.** 76 of 1,602
+  question-split items are exact copies of a reference question, 73 of them
+  from the same query.
+- **The synthetic grid's 0.768 is not a rate for these suites.** It is one
+  cell at 300 reference items on pseudo-words.
+
+A flag from this probe therefore has four possible sources, and the text
+alone does not say which: an edited copy, a same-template sibling, a
+near-identical item with a different answer, and shared context around a
+different question.
+
+**The price depends on a decision this repository has not made.** If a
+same-template sibling is not a defect, the 7 verdicts are 7 false alarms:
+7.0 under `research-run`, 14.0 under `production-training`, 56.0 under
+`benchmark-publication`, 7.0 under `flat`. If a sibling is the defect, the
+verdicts are free and the 2 silent suites are 2 HIGH misses: 80.0, 480.0,
+1200.0 and 2.0. Measurement cannot choose between these, because one pair of
+strings can be either. The options are:
+
+1. A same-template sibling is the probe's target. Then the probe misses most
+   of them, and the 3 verdicts that rest on a different query are credited
+   for the wrong reason.
+2. A same-template sibling is not a defect. Then the docstring is wrong and
+   the verdict is a false alarm on most templated suites with a sibling split.
+3. A flag reports text proximity and carries no leak-or-sibling verdict. Then
+   the card reports the item count and the caller decides.
+
+Until the owner chooses, behaviour is unchanged and every count is reported
+under both readings. None of these suites is a corpus environment, so no
+headline number moves. `results/contamination_real_text.json` scores 300
+held-out items against a sample of 1,500 reference items per source, so an
+item it does not flag could still match a reference item outside the sample.
+

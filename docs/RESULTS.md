@@ -329,6 +329,22 @@ bootstrap there returned [60, 93], narrower than the environment interval of
 withheld from the artifact (`null`) rather than published, and the external
 Bonferroni interval is [-80, 124].
 
+**The external saving, taken apart (post hoc; no environment and no label added).**
+`results/corpus_splits.json` now carries `external_decomposition`. The 76.0 is
+seven environments where Assay saves between 12.0 and 16.0 and one,
+`inspect_evals/boolq`, where it loses 25.0. An exact sign-flip test over the 8
+paired differences gives p = 0.0781, two-sided (20 of 256 assignments), so the
+saving is not separated from zero by that test either. `flag_everything`'s loss
+on the split is `16 × 8 − 7 = 121.0`, and one more clean external environment
+on which Assay is silent would add 16.0 to the saving with no detection
+involved. On the three environments whose labels this repository did not
+decide, Assay names 5 of 5 planted defect classes; on the 62 τ² tasks an
+independent team labelled it flags 21, a recall of 0.3387 against 0.3293 for
+random flagging at the same rate (p = 0.4864). The class-level 5 of 5 and the
+task-level 21 of 62 are both true and are not the same measurement. This
+paragraph restates committed numbers; it does not strengthen the external
+evidence.
+
 **The near-duplicate probe's blind spot, measured; a setting changed, and set back.**
 The probe uses 5-word shingles at Jaccard 0.8.
 `scripts/contamination_sensitivity.py` plants near-duplicates of known edit
