@@ -5,8 +5,9 @@ shown the image, the command, every mount, the network state and every resource
 cap, and you answer. With no terminal and no explicit standing approval it
 refuses and exits 3 -- it does not approve on an absent human's behalf.
 
-Exit codes: 0 clean verdict, 1 any other verdict, 2 bad usage, 3 nothing ran
-because nothing was approved.
+Exit codes: 0 the verdict passes the gate policy, 1 it does not, 2 bad usage,
+3 nothing ran because nothing was approved. The policy is `--fail-on`; the
+default, `unverified`, passes only `VALID` (`runner.GATE_POLICIES`).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from .adapter import close_adapter
 from .corpus import entries
 from .fixtures import CATALOG, build
 from .probes import FAMILIES_NOT_PLANTED_IN_FIXTURES, all_probes
+from .runner import GATE_POLICIES
 
 
 def _selftest(args) -> int:
@@ -260,7 +262,7 @@ def _audit(args) -> int:
         for result in report.results:
             if result.reason:
                 print(f"  - {result.probe}: {result.status.value} ({result.reason})")
-    return report.exit_code
+    return report.exit_code_for(args.fail_on)
 
 
 def _list(args) -> int:
@@ -333,6 +335,15 @@ def main(argv: list[str] | None = None) -> int:
              "environment does the same thing for a process you cannot pass flags to. "
              "Without either, and with no terminal to ask at, assay audit refuses and "
              "exits 3 rather than running anything.",
+    )
+    p.add_argument(
+        "--fail-on", choices=sorted(GATE_POLICIES), default="unverified",
+        help="which verdicts exit 1. 'unverified' (default): anything but VALID, "
+             "which on the shipped corpus is every environment, healthy ones "
+             "included. 'defect': a finding of any severity, or a probe error. "
+             "'critical': a CRITICAL finding, or a probe error. A probe error "
+             "(INCONCLUSIVE) exits 1 under all three. Measured block rates per "
+             "policy: results/gate_policy.json.",
     )
     p.add_argument(
         "--passes", type=int, default=1, metavar="K",

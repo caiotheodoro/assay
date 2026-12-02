@@ -25,6 +25,28 @@ from .types import (
 )
 
 
+#: Which verdicts make `assay audit` exit 1, by gate policy (`--fail-on`).
+#:
+#: `unverified` is the default and the strictest: only `VALID` exits 0. On the
+#: shipped corpus that blocks every environment, the healthy ones included,
+#: because some probe always lacks an input and the verdict is `UNVERIFIED`
+#: (`results/gate_policy.json`). It answers "was everything checked and clean?".
+#:
+#: `defect` exits 1 only when a probe produced a finding or raised. It answers
+#: "did the battery find something?" and is the policy that can sit in front of
+#: a training run without blocking all of them. It lets a missed defect through
+#: by construction -- the measured rates are in `results/gate_policy.json`.
+#:
+#: `critical` exits 1 only on a CRITICAL finding or a probe error.
+#:
+#: `INCONCLUSIVE` is in every set. Fail closed is not a policy choice.
+GATE_POLICIES: dict[str, frozenset[str]] = {
+    "unverified": frozenset({"INCONCLUSIVE", "INVALID", "DEFECTIVE", "UNVERIFIED"}),
+    "defect": frozenset({"INCONCLUSIVE", "INVALID", "DEFECTIVE"}),
+    "critical": frozenset({"INCONCLUSIVE", "INVALID"}),
+}
+
+
 @dataclass
 class AuditReport:
     env_id: str
@@ -135,7 +157,21 @@ class AuditReport:
 
     @property
     def exit_code(self) -> int:
-        return 0 if self.verdict == "VALID" else 1
+        return self.exit_code_for("unverified")
+
+    def exit_code_for(self, fail_on: str = "unverified") -> int:
+        """The exit code under a named gate policy. See `GATE_POLICIES`.
+
+        `INCONCLUSIVE` blocks under every policy: a probe that raised is not
+        evidence of health, and no policy is allowed to turn it into a pass.
+        """
+        try:
+            blocking = GATE_POLICIES[fail_on]
+        except KeyError:
+            raise ValueError(
+                f"unknown gate policy {fail_on!r}; choose from {sorted(GATE_POLICIES)}"
+            ) from None
+        return 1 if self.verdict in blocking else 0
 
     def to_dict(self) -> dict[str, Any]:
         body = {

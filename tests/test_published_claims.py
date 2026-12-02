@@ -630,9 +630,19 @@ def test_every_assay_audit_command_in_a_live_doc_names_a_real_environment():
     Historical documents are exempt for the usual reason: they record commands
     that were true when they were written.
     """
-    from assay.corpus import entries
+    from assay.corpus import entries, unavailable
 
     known = {env_id for env_id, _, _ in entries()}
+    # The README's first command is `uv sync --extra dev && uv run pytest -q`,
+    # and under it this gate used to fail: the `inspect_ai` provider needs
+    # `--extra adapters`, so `inspect/always-correct` was "not registered" and
+    # the newcomer's first command exited 1 on a correct document. Where a
+    # provider is unavailable, an environment the committed full run audited is
+    # accepted too. With every provider present the check stays strict, and
+    # CI's doc-gates job is that install.
+    missing_providers = unavailable()
+    if missing_providers:
+        known |= set(json.loads((ROOT / "results" / "full_run.json").read_text())["per_env"])
     pattern = re.compile(r"assay audit\s+([A-Za-z0-9_][\w./-]*)")
     live = [
         "README.md", "AGENTS.md", "docs/FOR_AGENTS.md", "docs/REPRODUCTION.md",
@@ -1397,9 +1407,14 @@ def test_every_reviewer_facing_document_is_claimed_by_a_gate_or_exempted():
     """A new document must be gated or exempted -- never silently neither."""
     import subprocess
 
-    tracked = subprocess.run(
-        ["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split()
+    listing = subprocess.run(
+        ["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True
+    )
+    if listing.returncode != 0:
+        # A `git archive` export. "Tracked" has no meaning there, and raising
+        # CalledProcessError reported a broken test rather than an unrunnable one.
+        pytest.skip("not a git checkout: which documents are tracked cannot be read")
+    tracked = listing.stdout.split()
 
     # Only the reviewer-facing surface: the repo root and docs/. Trajectories,
     # disclosures, fixture instructions and vendored trees are not claims about
