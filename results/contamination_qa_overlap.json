@@ -4,7 +4,7 @@
   "predeclaration": "docs/PREDECLARATION-QA-OVERLAP.md",
   "harness": "uv run --extra adapters python scripts/contamination_qa_overlap.py",
   "assay_revision": {
-    "commit": "31a8aff9413d8ed61da3a12050ffbb18c40f5b6b",
+    "commit": "c08939aaf13dbd2835bad08868c6ae29ea9eb573",
     "dirty": true
   },
   "probe_setting": {
@@ -225,9 +225,9 @@
     }
   },
   "effort_observed_on_the_machine_that_wrote_this": {
-    "wall_seconds": 187.3,
-    "cpu_seconds_parent": 2.0,
-    "cpu_seconds_workers": 954.5,
+    "wall_seconds": 226.9,
+    "cpu_seconds_parent": 1.6,
+    "cpu_seconds_workers": 892.5,
     "peak_rss_mb_largest_worker": 535.7,
     "workers": 7,
     "jobs": 16,

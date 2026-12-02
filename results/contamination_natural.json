@@ -6,8 +6,8 @@
   "addendum": "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md",
   "harness": "uv run python scripts/contamination_natural.py",
   "assay_revision": {
-    "commit": "31a8aff9413d8ed61da3a12050ffbb18c40f5b6b",
-    "dirty": true
+    "commit": "c08939aaf13dbd2835bad08868c6ae29ea9eb573",
+    "dirty": false
   },
   "probe_setting": {
     "shingle_size": 5,
@@ -1351,10 +1351,10 @@
     }
   },
   "effort_observed_on_the_machine_that_wrote_this": {
-    "wall_seconds": 83.0,
-    "cpu_seconds_parent": 0.6,
-    "cpu_seconds_workers": 505.2,
-    "peak_rss_mb_largest_worker": 70.9,
+    "wall_seconds": 83.8,
+    "cpu_seconds_parent": 0.7,
+    "cpu_seconds_workers": 486.4,
+    "peak_rss_mb_largest_worker": 70.8,
     "workers": 7,
     "bytes_downloaded_this_run": 0,
     "bytes_scored": 19995151,
