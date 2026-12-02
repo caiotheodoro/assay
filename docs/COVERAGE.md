@@ -259,3 +259,185 @@ before it runs. **A miss because a probe cannot execute is a coverage gap, not
 bad luck** — and it is the more useful kind to publish, because inventing a
 train split for somebody else's benchmark would have closed it by constructing
 the very structure being audited.
+
+## What the near-duplicate probe misses, measured
+
+`CONTAMINATION_NEARDUP` compares 5-word shingles at Jaccard 0.8, so it sees
+copied text with a few words changed. It does not see paraphrase or translation.
+Whether it sees the same task with its values regenerated depends on how much of
+the item the values are, which is measured below and was stated here as a flat
+"no" until it was. Within what it can see, how much it catches depends on item
+length, and until this was measured the repository had one data point: the
+fixture built to sit just above the threshold.
+
+`results/contamination_sensitivity.json` (post hoc, synthetic pseudo-word
+items) gives the flag rate by length and edit count, 200 draws per cell:
+
+- **Light edits on paragraph-length items are mostly missed.** A 75-word item
+  with two words edited is caught 23.5% of the time and with three, 2%.
+- **Short items.** 25 words with one edit: 18%. 10 words with one edit: 0.5%.
+  Most multiple-choice and short-answer benchmarks are in this range.
+- **Heavier edits.** 75 words with five edits: 0%. 200 words with ten: 0%.
+- **Shared instruction blocks are flagged at the top end.** Different items
+  sharing 90% of their text as a prefix are flagged 79% of the time; at 80%,
+  never.
+- **Distinct items from one sparse template are flagged.** With 5% of the
+  words as slots, distinct same-template items are flagged between
+  0.000 and 0.768 of the time depending on length and how many values a slot
+  takes (mean over 5 seeds; single seeds range from 0 to 1). At 10% slots the
+  highest cell is 0.122; at 15%, 0.016; at 20%, 0.000. The probe cannot tell a
+  leaked item from a sibling off the same template, and this repository has
+  not decided which of the two a flag on a sibling is.
+
+3-word shingles were tried, adopted on this branch, and withdrawn before
+merging. They raise the first bullet to 95.5% and 42% and they raise the last
+one by the same mechanism: more than 0.05 above the shipped setting in 9 of
+32 template cells, by up to 0.788. A length-aware threshold and a flat 0.6 flag
+different items sharing 80% boilerplate 49% and 86% of the time. No candidate
+is adopted. The template grid is pseudo-words with randomly placed slots, so
+it shows the direction and rough size of the effect and is not an estimate of
+a false-alarm rate on real suites. The detail is in `docs/RESULTS.md`.
+
+### Same-template items on natural suites (post hoc, pilot)
+
+`results/contamination_natural.json` runs the shipped probe on two public
+sources whose authors assign a template to every item. Each source is split
+twice: once with same-template siblings on both sides, once with whole
+templates held out. The sources, split rules and expected counts were
+committed in `docs/PREDECLARATION-NATURAL-TEMPLATES.md` before the script
+existed, and the script reproduced every count. Both sources had been opened
+by pilot teams first, so this is a regenerated pilot and not a confirmatory
+measurement.
+
+| Source | Split | Eval items | Exact hits | Near-duplicate flags | `CONTAMINATION_NEARDUP` fires |
+|---|---|---|---|---|---|
+| GSM-Symbolic, 100 templates | siblings present | 1,000 | 0 | 11 | yes |
+| GSM-Symbolic, 100 templates | templates held out, 5 folds | 1,000 per fold | 0 | 0 | 0 of 5 folds |
+| text2sql, 8 datasets | question split, siblings possible | 1,602 | 76 | 9 | 6 of 8 datasets |
+| text2sql, 8 datasets | query split, queries held out | 2,753 | 3 | 3 | 1 of 8 datasets |
+
+- **The item rate is low and the verdict fires anyway.** With siblings
+  present the probe flags 1.1% of GSM-Symbolic eval items and 0.56% of
+  text2sql eval items, and `CONTAMINATION_NEARDUP` fires on 7 of 9 suites.
+  One flagged item is enough for the verdict. With templates held out it
+  fires on 1 of 13 splits.
+- **The probe sees few of the siblings it was written for.** Every one of the
+  1,000 GSM-Symbolic eval items has 40 same-template items in the reference
+  split. The probe flags 11. Its docstring names "same generator, two seeds"
+  as the target; on this source that target is mostly out of reach at the
+  shipped setting.
+- **A verdict on a sibling-present suite need not rest on a sibling.** Of the
+  7 verdicts, 4 include a flag whose matched reference item has the same
+  template. The other 3 rest only on questions from a different query. Of the
+  9 text2sql flags, 5 are same-query and 4 are not.
+- **Flags appear with no sibling at all.** With queries held out, 3 questions
+  are still flagged and 3 more are exact copies of a reference question that
+  maps to a different query. These are near-identical questions with
+  different answers.
+- **Exact hits are the larger effect on short questions.** 76 of 1,602
+  question-split items are exact copies of a reference question, 73 of them
+  from the same query.
+- **The synthetic grid's 0.768 is not a rate for these suites.** It is one
+  cell at 300 reference items on pseudo-words.
+
+Three things an independent verification found unreported. The rules for
+them were committed in `docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md`
+before the script computed them.
+
+- **"Siblings present" does not mean every item has one.** On the text2sql
+  question split 1,328 of 1,602 eval items have a same-query item in the
+  reference split: academic 4 of 20, advising 573 of 573, atis 310 of 447,
+  geography 217 of 279, imdb 5 of 14, restaurants 38 of 38, scholar 179 of
+  218, yelp 2 of 13. Where few items have a sibling, a missing flag mostly
+  reflects a missing sibling.
+- **Some flags are estimator error.** The probe thresholds a 128-permutation
+  estimate. Of the 23 near-duplicate flags in the table, 9 have a true
+  5-shingle Jaccard below 0.8. The geography verdict rests only on such
+  flags, so on exact Jaccard 6 of 9 sibling-present suites would fire. This
+  is reported as a limit and is not a proposed change.
+- **The GSM-Symbolic count depends on which instances are held out.** With
+  each block of ten instances as the eval split in turn, the probe flags 17,
+  16, 19, 14 and 11 items. The split in the table is the last of these and
+  the lowest. The verdict fires on all 5.
+
+A flag from this probe therefore has four possible sources, and the text
+alone does not say which: an edited copy, a same-template sibling, a
+near-identical item with a different answer, and shared context around a
+different question.
+
+**The price depends on a decision this repository has not made.** If a
+same-template sibling is not a defect, the 7 verdicts are 7 false alarms:
+7.0 under `research-run`, 14.0 under `production-training`, 56.0 under
+`benchmark-publication`, 7.0 under `flat`. If a sibling is the defect, the
+verdicts are free and a suite is a miss only when neither contamination
+class fires on it. That is 1 suite, imdb, and 1 HIGH miss: 40.0, 240.0,
+600.0 and 1.0. restaurants has no near-duplicate verdict because all 38 of
+its eval items are exact copies, and `CONTAMINATION_EXACT` fires on it. An
+earlier revision of this paragraph counted it as silent and gave 80.0, 480.0,
+1200.0 and 2.0 for 2 suites (`docs/RETRACTIONS.md`, entry 27). In 6 of the 9
+suites some finding of either class matches a same-template item.
+Measurement cannot choose between the two readings, because one pair of
+strings can be either. The options are:
+
+1. A same-template sibling is the probe's target. Then the probe misses most
+   of them, and the 3 verdicts that rest on a different query are credited
+   for the wrong reason.
+2. A same-template sibling is not a defect. Then the docstring is wrong and
+   the verdict is a false alarm on most templated suites with a sibling split.
+3. A flag reports text proximity and carries no leak-or-sibling verdict. Then
+   the card reports the item count and the caller decides.
+
+Until the owner chooses, behaviour is unchanged and every count is reported
+under both readings. None of these suites is a corpus environment, so no
+headline number moves. `results/contamination_real_text.json` scores 300
+held-out items against a sample of 1,500 reference items per source, so an
+item it does not flag could still match a reference item outside the sample.
+
+### Human-labelled question overlap (post hoc)
+
+`results/contamination_qa_overlap.json` runs the shipped probe on the test
+questions of Natural Questions and WebQuestions that carry a human label
+from Lewis, Stenetorp and Riedel's QA-Overlap annotations: three annotators
+marked whether the training split holds a paraphrase of the question with
+the same answer. The label was not made by this repository. The sources, the
+construction, the outcomes and three predictions were committed in
+`docs/PREDECLARATION-QA-OVERLAP.md` before the script existed. There was no
+pass condition, and the figure was to be published whatever it was. Each
+test question is scored against the full training split.
+
+| Suite | Reference questions | Labelled overlap | of which flagged | Labelled no overlap | of which flagged | `CONTAMINATION_NEARDUP` fires |
+|---|---|---|---|---|---|---|
+| Natural Questions | 79,168 | 324 | 2 | 672 | 1 | yes |
+| WebQuestions | 3,778 | 274 | 0 | 724 | 1 | yes |
+
+- **The probe misses almost all of the labelled overlap.** Item-level recall
+  is 0.0062 on Natural Questions (95% interval [0.0007, 0.0221]) and 0.0 on
+  WebQuestions ([0.0, 0.0134]). 322 and 274 labelled items are not flagged.
+  No item on either suite is an exact copy.
+- **The verdict fires on both suites anyway.** One flagged item is enough, so
+  both suites are credited at class level and the priced miss is 0.0 under
+  every profile. On WebQuestions the only flag is on an item the annotators
+  labelled as having no overlap, so that credit rests on no labelled item.
+- **A flag carries little information about the label.** The probe flags
+  0.0015 and 0.0014 of the items labelled as having no overlap. A one-sided
+  Fisher exact test of flags against labels gives p = 0.248384 and p = 1.0.
+- **All 3 predictions held:** recall below 0.15, flag fraction on the
+  no-overlap items below 0.02, and a verdict firing, on both suites. The
+  first held by a wide margin. This is the predicted miss, now measured.
+- **Short questions are the likely reason.** The median question is 9.0 and
+  7.0 words, and one changed word removes most 5-word shingles of an item
+  that short. This was not tested separately.
+
+What this does and does not add. It is the first place in this repository
+where an external suite, an external human label and a contamination class
+meet, and the result is negative for the probe: class-level credit on these
+two suites is not evidence that the overlap was detected. It does not
+strengthen the external saving. Neither suite is a corpus environment and no
+headline number moves. The limits are in the artifact's `read_this_first`:
+the labels are a lower bound within the annotators' candidate list, the
+matching training question is not published, WebQuestions is scored against
+a superset of the annotators' training split, and both suites come from one
+paper. The plan for this measurement asked for the owner to accept the
+figure in advance; that was not obtained, and the artifact says so
+(`owner_acceptance_in_advance`).
+

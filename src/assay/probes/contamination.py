@@ -19,6 +19,14 @@ from ..minhash import estimated_jaccard, exact_signature, signature
 from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY
 from .base import Probe, register
 
+#: 5-word shingles, the setting this shipped with through paper-v2.0. A post hoc
+#: branch set this to 3 and it was set back before merging: 3-word shingles catch
+#: more lightly edited copies (75 words, two edits: 23.5% -> 95.5%) but also flag
+#: distinct items generated from one template far more often, and the rule that
+#: adopted 3 had no control able to see that. Both curves are published as a
+#: limit of the probe in `results/contamination_sensitivity.json`
+#: (`scripts/contamination_sensitivity.py`); see `docs/RETRACTIONS.md` entry 26.
+#: Do not change this without deciding whether same-template items are in scope.
 SHINGLE_SIZE = 5
 NUM_PERM = 128
 THRESHOLD = 0.8

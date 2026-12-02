@@ -1387,6 +1387,9 @@ HISTORICAL_DOCS = {
     "docs/SCIENCEAGENTBENCH.md": "an adapter note about an ecosystem not in the corpus",
     "docs/VIDEO-NEXT.md": "a draft script for a cut that has not been recorded",
     "docs/DESIGN-V2.md": "a draft design for the next evaluation study; nothing here is frozen or run",
+    "docs/PREDECLARATION-NATURAL-TEMPLATES.md": "expected counts for a post hoc pilot, fixed at the moment it was committed",
+    "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md": "rules for four corrections to that pilot, fixed before the script computed them",
+    "docs/PREDECLARATION-QA-OVERLAP.md": "a gate check and a predeclared measurement, fixed before any question was scored",
 }
 
 

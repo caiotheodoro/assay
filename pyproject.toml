@@ -3,7 +3,7 @@ name = "assay"
 version = "0.1.0"
 description = "An agentic auditor for RL environments and eval suites."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 dependencies = [
     "pyyaml>=6.0",
@@ -43,7 +43,7 @@ adapters = [
     "inspect-ai>=0.3.260",
 ]
 # tau2-bench is not on PyPI and its own pyproject requires Python 3.13, while
-# this repo supports 3.11+. So the package itself is fetched as source by
+# this repo supports 3.12 to 3.14. So the package itself is fetched as source by
 # scripts/tau2_fetch.py into a gitignored cache, and only the handful of runtime
 # dependencies its retail and airline environments actually import are declared
 # here. litellm, matplotlib and the rest of tau2's dependency list are for its

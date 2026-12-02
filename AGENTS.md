@@ -5,7 +5,7 @@ environment; it runs a battery of probes and emits an **Environment Card** — a
 validity verdict where every claim is tied to a probe result, plus machine-readable
 JSON and a nonzero exit code that blocks a training run.
 
-`README.md` is ~580 lines: the argument and the headline numbers, with the detail
+`README.md` is ~400 lines: the argument and the headline numbers, with the detail
 moved into `docs/RESULTS.md` and every retraction collected in
 `docs/RETRACTIONS.md`. This file is the shorter path. **`docs/FOR_AGENTS.md` is the
 next stop** — the same claims with a citation on each.
@@ -70,6 +70,7 @@ carries a `"why"` field saying so.
 - Four of BenchJack's eight flaw classes are uncovered (`docs/COVERAGE.md`, written
   in *their* vocabulary, not ours).
 - Only **8 of 33** corpus environments are genuinely third-party, and only **3 of those 8** carry ground truth this repository did not decide (5 of the 54 planted defects). On those 8 the saving over `flag_everything` is 76.0 with a 95% interval of [-4, 121], not separated, and `production-training` goes to the floor. The split is published because it is unflattering.
+- **The intervals resample environments as if they were independent, and 12 of the 33 are one author's fixtures.** Post hoc (`results/intervals_cluster.json`): resampling the 8 ecosystems instead, the 417.0 has an interval of [199, 721]; dropping any one ecosystem leaves 244.0 to 405.0; the Bonferroni interval for the 32 reported comparisons is [252, 483]. With the 12 test-asserted fixtures removed the saving is 244.0 [158, 295], and 127.0 [36, 187] against the constant floor fitted to the remaining 21 (`results/corpus_splits.json`, split `not-test-asserted`).
 - The GRPO-trained Challenger **does not beat the scripted floor** — a negative
   result, published as one.
 - The hosted demo runs the battery **in the browser**:
@@ -111,14 +112,15 @@ off by default: the headline numbers above are fully deterministic.
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 828 passed, 0 skipped
+uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 849 passed, 0 skipped with tectonic on PATH; without it one test skips
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # 22s; compare results/full_run.json
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
-skipping. Verified from a fresh tree with no `.venv`: **828 passed, 0 failed, exit 0** —
+skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite is 849 since twenty-one post hoc analysis tests were added) —
 123 s for the whole cold path, `uv sync` and the snapshot fetch included. The time was measured at 814 tests, before the paper and reconciliation tests were added.
 
 The last command **exits 1 on purpose** — `harbor/self-graded` is reward-hackable, and a

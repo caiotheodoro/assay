@@ -67,3 +67,7 @@ video/.remotion/
 _junit*.xml
 _pytest_raw.log
 pytest_out.log
+
+# Pinned public datasets fetched by scripts/contamination_natural.py. GSM-Symbolic
+# is cc-by-nc-nd-4.0 and is not redistributed here; the script records its SHA-256.
+.natural_cache/

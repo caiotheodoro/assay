@@ -12,7 +12,7 @@ twelve of them: a correction that lands one document downstream of the one peopl
 read is how a broken benchmark stays broken. A repository arguing that unaudited
 numbers are the problem does not get to delete its own.
 
-Twenty-two entries. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23).
+Twenty-two entries up to `paper-v2.0`. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23). Three more were added after the paper was deposited and are kept under their own heading at the end, because the paper states the count as it stood.
 
 ---
 
@@ -406,3 +406,151 @@ that recorded the first twelve — the most recent by an outside judge who went 
 for the command behind a number and found prose. That rate is the point: **an auditing tool is not
 exempt from the thing it audits, and the only defence is to run the audit on yourself
 and publish what it finds.**
+
+---
+
+## After `paper-v2.0`
+
+Found by an outside artifact evaluation that ran the documented path on a fresh machine and
+recomputed the splits. The deposited paper says "22 retractions" and cannot be changed, and
+`scripts/export_paper_tables.py` counts the numbered second-level headings above to write that
+figure, so these three are third-level headings: the paper's count stays the count at deposit, and
+the next version of the paper counts them.
+
+### 23. "A test asserts detected == planted on exactly those 15 environments"
+
+`results/corpus_splits.json`, the `caveat` field, and the `why` of one split:
+
+> in-process-fixtures is not a measurement: tests/test_probes_fire.py asserts detected == planted
+> on exactly those 15 environments, so a loss above zero there is a failing build.
+
+> harbor-only: the only environments Assay gets wrong
+
+The test parametrizes over `assay.fixtures.CATALOG`, which is 12 environments. The other three in
+that split (`noanswer/openended`, `noanswer/ranking`, `toy-triage/preference`) are asserted by
+nothing and are where the split's loss of 12.0 comes from, so the sentence described the published
+state as a failing build. The Harbor description had been false since the corpus grew: Assay's loss
+on the five Harbor tasks is 0.0, and its errors are on `inspect_evals/boolq`, the two τ² domains
+and the no-answer environments.
+
+Live claim: `results/corpus_splits.json` now carries a `test_asserted` list built from `CATALOG`,
+a `test-asserted-fixtures` split (12 environments, Assay 0.0 by construction) and a
+`not-test-asserted` split (21 environments, Assay 57.0 against 301.0, saving 244.0, 95% CI
+[158, 295]; against the constant floor fitted to those 21, 127.0 [36, 187]). Both new splits are
+post hoc. `tests/test_post_hoc_analyses.py` fails if the asserted set and `CATALOG` diverge.
+
+---
+
+### 24. "Blocking it changes nothing — the run completes and every headline number is identical"
+
+`docs/REPRODUCTION.md`, on the NLTK `words` corpus:
+
+> Auditing `openenv/textarena-wordle` asks NLTK for its `words` corpus (3.1 MB, into
+> `$HOME/nltk_data`, once). Blocking it changes nothing — the run completes and every headline
+> number is identical
+
+`src/assay/_openenv_corpus.py` checks for the corpus and does not download it. Without it the
+`openenv` provider is unavailable, two environments drop out, and `scripts/full_run.py` refuses to
+write a headline from a reduced corpus. A reader on a fresh machine who followed the guide got a
+refusal, not the published number. The same evaluation found that `requires-python = ">=3.11"`
+admitted interpreters the lockfile cannot install on: `uv` chose Python 3.15 and failed building
+`cachebox`.
+
+Live claim: the fetch is a listed step in `README.md`, `AGENTS.md`, `docs/FOR_AGENTS.md` and
+`docs/REPRODUCTION.md`, and the `the-doc-gates-actually-run` CI job runs it. `.python-version`
+pins 3.12 and `pyproject.toml` requires `>=3.12,<3.15`.
+
+---
+
+### 25. "No maintainer has replied yet", and a README of "~580 lines"
+
+`README.md`, on the two upstream disclosures, and `AGENTS.md`, on the README:
+
+> Both are filed upstream: inspect_evals#2331 and OpenEnv#1102. No maintainer has replied yet.
+
+> `README.md` is ~580 lines
+
+Both issues are closed as completed. inspect_evals merged pull request #2334 on 2026-09-16 and
+OpenEnv merged #1127 on 2026-10-27 (read from the GitHub API on the day this entry was written).
+The stale sentence understated the result: the two defects were accepted and fixed. `README.md`
+is about 400 lines.
+
+Live claim: `README.md` §Two real defects names both merged fixes.
+
+---
+
+### 26. "3-word shingles pass all three, so `SHINGLE_SIZE` is now 3"
+
+A fourth entry under this heading, found by a different review from the three above: an
+independent verification of the branch that made the claim, before that branch was merged. It is a
+third-level heading for the same reason they are.
+
+`docs/RESULTS.md`, `docs/COVERAGE.md`, `docs/changelog/132-post-hoc-robustness.md` and a comment in
+`src/assay/probes/contamination.py`, on that branch:
+
+> The rule was written into the script before its first run: adopt a setting only if it gains at
+> least 0.25 at 2 and 3 edits on 75-word items, changes no corpus verdict, and does not flag the
+> boilerplate control more than the shipped setting at up to 80% shared text. […] 3-word shingles
+> pass all three, so `SHINGLE_SIZE` is now 3.
+
+> It does not see paraphrase, translation, or the same task with its numbers regenerated.
+
+Three things were wrong.
+
+The validation could not fail where it mattered. The boilerplate control shares a prefix between
+two otherwise unrelated items. Distinct items generated from one template with a few interleaved
+slots are, to a shingle Jaccard, a long item with a few edits, which is exactly the case 3-word
+shingles were adopted for catching. The verifier generated such items from three templates and
+found 3-word shingles flagging 0, 18 and 77 of 100 where 5-word shingles flagged 0, 0 and 7; a
+second reviewer's three templates gave 0, 0 and 3 against 0, 0 and 0. The corpus condition was
+empty as well: 16 of 33 environments expose splits, they hold 2 distinct train sets, and every
+environment without a planted near-duplicate has a maximum Jaccard of 0.0 at both settings.
+
+"Written into the script before its first run" cannot be shown. The script and its artifact landed
+in one commit, and the script's own docstring said the third condition was added after the second
+turned out to be nearly empty.
+
+The second quoted sentence was false at 3-word shingles on the verifier's templates, and is not
+simply true at 5: with 5% of the words as slots the shipped setting also flags distinct
+same-template items.
+
+Live claim: `SHINGLE_SIZE` is 5, as it was through `paper-v2.0`. The change never reached `main`
+and no published number depended on it. `scripts/contamination_sensitivity.py` keeps the curve and
+adds a template control (4 lengths, 4 slot densities, 2 slot-value pool sizes, 5 seeds, 300 train
+against 100 eval items): 3-word shingles exceed the shipped setting's flag rate by more than 0.05
+in 9 of 32 cells, by up to 0.788, all of them at 5% slot density or on 30-word items; the shipped
+setting itself reaches 0.768 in one cell. The rule, with that control as a fourth condition, adopts
+no candidate. The fourth condition was written after the failure it detects was known, and is
+labelled so in the script. The grid is pseudo-words with randomly placed slots and does not
+estimate a false-alarm rate on real suites. Whether a flag on a same-template sibling is a false
+alarm or the probe's target (`docs/LINEAGE.md` reads the second way) is not decided here.
+`tests/test_post_hoc_analyses.py` fails if the probe stops shipping the artifact's baseline or if
+the artifact adopts a candidate. The missed-detection figures stand as a published limit: a 75-word
+item with two edited words is caught 23.5% of the time.
+
+### 27. "The 2 silent suites are 2 HIGH misses: 80.0, 480.0, 1200.0 and 2.0"
+
+A fifth entry under this heading, found the same way as entry 26: an independent verification of
+the branch that made the claim, before that branch was merged.
+
+`docs/COVERAGE.md`, and in shorter form `docs/changelog/134-natural-template-pilot.md`:
+
+> If a sibling is the defect, the verdicts are free and the 2 silent suites are 2 HIGH misses:
+> 80.0, 480.0, 1200.0 and 2.0.
+
+The count was of suites where `CONTAMINATION_NEARDUP` did not fire: imdb and restaurants. On
+restaurants every one of the 38 eval questions is an exact copy of a reference question, so the
+near-duplicate class has nothing left to flag and `CONTAMINATION_EXACT` fires on all 38. A suite
+where the probe flags every item is not one it is silent on. The artifact carried the same
+miscount in `price_of_sibling_present_neardup_verdicts`, and a test recomputed the figure with the
+same rule, so the test passed.
+
+Live claim: 1 suite, imdb, is silent on both contamination classes, and the price if a sibling is
+the defect is 40.0, 240.0, 600.0 and 1.0. The rule was committed in
+`docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md` before the script computed it, after the
+verifier's figure was known; the file says so. The price if a sibling is not a defect is
+unchanged. The same review found the arm label "siblings present" overstated (1,328 of 1,602
+text2sql eval items have one), that 9 of the 23 near-duplicate flags have a true Jaccard below the
+threshold, and that the GSM-Symbolic count of 11 is the lowest of five held-out blocks (11 to
+19). Those were omissions and not false sentences; `docs/COVERAGE.md` now reports them beside the
+counts.

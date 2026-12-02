@@ -37,6 +37,7 @@ auditor, and the cost beliefs where it wins are in
 ```bash
 uv sync --extra dev && uv run pytest -q                          # every planted defect, caught
 uv run --extra tau2 python scripts/tau2_fetch.py                 # the two pinned tau2 snapshots, ~1 min
+uv run --extra openenv python -c "import nltk; nltk.download('words')"   # 3.1 MB, once; the Wordle environment draws from it
 ASSAY_APPROVE_ALL="reproduction" uv run --extra adapters --extra openenv \
   --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
 ```
@@ -150,7 +151,7 @@ evidence than the detector getting better, and
 ## Two real defects, in software shipping today
 
 Both are filed upstream: [inspect_evals#2331](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2331)
-and [OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102). No maintainer has replied yet.
+and [OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102). Both were fixed upstream after this was written: inspect_evals merged [#2334](https://github.com/UKGovernmentBEIS/inspect_evals/pull/2334) on 2026-09-16 and OpenEnv merged [#1127](https://github.com/huggingface/OpenEnv/pull/1127) on 2026-10-27, each closing its issue.
 The corpus measures Assay against defects this repo planted; these two were not, and both were
 verified from the upstream project's own code with Assay out of the loop.
 

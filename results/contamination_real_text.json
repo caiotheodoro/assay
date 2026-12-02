@@ -1,0 +1,82 @@
+{
+  "measurement": "near-duplicate flags on real text, 5-word against 3-word shingles",
+  "post_hoc": true,
+  "harness": "uv run --extra adapters python scripts/contamination_real_text.py",
+  "assay_revision": {
+    "commit": "1b3fe91c69b8ffd253a37e79b07a422fd5aae278",
+    "dirty": false
+  },
+  "seed": 11,
+  "num_perm": 128,
+  "threshold": 0.8,
+  "read_this_first": "A sample of 1500 train and 300 held-out items per source, not the full splits, and three sources from two datasets. It answers one question -- does a 3-word shingle flag pairs a reader would call different items -- and every disagreement between the two settings is listed so the answer can be read rather than trusted. These are not corpus environments and nothing here is scored.",
+  "sources": {
+    "paws/sentence-pair": {
+      "what": "google-research-datasets/paws labeled_final, train vs test, the two sentences joined",
+      "n_train_sampled": 1500,
+      "n_eval_sampled_after_exact_dedup": 300,
+      "exact_duplicates_removed": 0,
+      "median_eval_words": 41,
+      "flagged": {
+        "s5_t0.8": 0,
+        "s3_t0.8": 0
+      },
+      "flagged_by_both": 0,
+      "disagreements": []
+    },
+    "boolq/question+passage": {
+      "what": "google/boolq, train vs validation, question and passage joined; passages are shared across questions, so real train/held-out overlap exists here",
+      "n_train_sampled": 1500,
+      "n_eval_sampled_after_exact_dedup": 300,
+      "exact_duplicates_removed": 0,
+      "median_eval_words": 93,
+      "flagged": {
+        "s5_t0.8": 22,
+        "s3_t0.8": 23
+      },
+      "flagged_by_both": 21,
+      "disagreements": [
+        {
+          "flagged_only_by": "s5_t0.8",
+          "estimated_jaccard": {
+            "s5_t0.8": 0.8203,
+            "s3_t0.8": 0.7578
+          },
+          "eval_item": "is a crawfish and a crawdad the same thing Crayfish, also known as crawfish, crawdads, crawldads, freshwater lobsters, mountain lobsters, mudbugs or yabbies, are freshwater crustaceans resembling small lobsters (to which they are related). Taxonomically, they are members of the superfamilies Astacoidea and Parastacoidea. They breathe through feather-like gills. Some species are found in brooks and streams where there is running fresh water, while others thrive in swamps, ditches, and paddy fields. Most crayfish cannot tolerate polluted water, although some species such as Procambarus clarkii are hardier. Crayfish feed on animals and plants, either living or decomposing, and detritus.",
+          "best_train_item_s3": "is there a difference between crayfish and crawfish Crayfish, also known as crawfish, crawdads, crawldads, freshwater lobsters, mountain lobsters, mudbugs or yabbies, are freshwater crustaceans resembling small lobsters (to which they are related). Taxonomically, they are members of the superfamilies Astacoidea and Parastacoidea. They breathe through feather-like gills. Some species are found in brooks and streams where there is running fresh water, while others thrive in swamps, ditches, and paddy fields. Most crayfish cannot tolerate polluted water, although some species such as Procambarus clarkii are hardier. Crayfish feed on animals and plants, either living or decomposing, and detritus."
+        },
+        {
+          "flagged_only_by": "s3_t0.8",
+          "estimated_jaccard": {
+            "s5_t0.8": 0.7422,
+            "s3_t0.8": 0.8672
+          },
+          "eval_item": "do u have to be married to be a maid of honour The principal bridesmaid, if one is so designated, may be called the chief bridesmaid or maid of honor if she is unmarried, or the matron of honor if she is married. A junior bridesmaid is a girl who is clearly too young to be married, but who is included as an honorary bridesmaid. In the United States, typically only the maid/matron of honor and the best man are the official witnesses for the wedding license.",
+          "best_train_item_s3": "is your maid of honor supposed to be married The principal bridesmaid, if one is so designated, may be called the chief bridesmaid or maid of honor if she is unmarried, or the matron of honor if she is married. A junior bridesmaid is a girl who is clearly too young to be married, but who is included as an honorary bridesmaid. In the United States, typically only the maid/matron of honor and the best man are the official witnesses for the wedding license."
+        },
+        {
+          "flagged_only_by": "s3_t0.8",
+          "estimated_jaccard": {
+            "s5_t0.8": 0.6641,
+            "s3_t0.8": 0.8438
+          },
+          "eval_item": "are italy in the 2018 world cup finals The group winners, Spain, qualified directly for the 2018 FIFA World Cup. The group runners-up, Italy, advanced to the play-offs as one of the best 8 runners-up, where they lost to Sweden and thus failed to qualify for the first time since 1958.",
+          "best_train_item_s3": "did spain qualify for the 2018 world cup The group winners, Spain, qualified directly for the 2018 FIFA World Cup. The group runners-up, Italy, advanced to the play-offs as one of the best 8 runners-up, where they lost to Sweden and thus failed to qualify for the first time since 1958."
+        }
+      ]
+    },
+    "boolq/question": {
+      "what": "google/boolq, train vs validation, the question alone (median 8 words)",
+      "n_train_sampled": 1500,
+      "n_eval_sampled_after_exact_dedup": 300,
+      "exact_duplicates_removed": 0,
+      "median_eval_words": 8,
+      "flagged": {
+        "s5_t0.8": 1,
+        "s3_t0.8": 1
+      },
+      "flagged_by_both": 1,
+      "disagreements": []
+    }
+  }
+}

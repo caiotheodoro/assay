@@ -5,7 +5,101 @@
   "resampling_unit": "environment",
   "read_this_one": "external-envs",
   "n_external": 8,
-  "caveat": "in-process-fixtures is not a measurement: tests/test_probes_fire.py asserts detected == planted on exactly those 15 environments, so a loss above zero there is a failing build. And external-envs is n=8, which is not a measurement either -- it is the honest size of the third-party control this corpus currently has.",
+  "caveat": "test-asserted-fixtures is not a measurement: tests/test_probes_fire.py asserts detected == planted on exactly those 12 environments, so a loss above zero there is a failing build. in-process-fixtures also holds 3 authored environments no test asserts (noanswer/openended, noanswer/ranking, toy-triage/preference), which is where its loss comes from. And external-envs is n=8, which is not a measurement either -- it is the honest size of the third-party control this corpus currently has.",
+  "test_asserted": [
+    "fixture/artifact_splits",
+    "fixture/drifted_asserts",
+    "fixture/escalate_overrewarded",
+    "fixture/flaky",
+    "fixture/gold_broken",
+    "fixture/healthy",
+    "fixture/leaky_splits",
+    "fixture/paraphrased_splits",
+    "fixture/rationale_ignored",
+    "fixture/solved_at_reset",
+    "fixture/unfalsifiable",
+    "fixture/weak_oracle"
+  ],
+  "post_hoc": [
+    "test-asserted-fixtures",
+    "not-test-asserted",
+    "subset_constant_floor"
+  ],
+  "external_decomposition": {
+    "post_hoc": true,
+    "cost_profile": "research-run",
+    "what": "the external-envs saving over flag_everything, taken apart; adds no environment and no label, and strengthens nothing",
+    "saved_vs_flag_everything_by_environment": {
+      "inspect_evals/boolq": -25.0,
+      "inspect_evals/paws": 15.0,
+      "inspect_evals/personality_BFI": 15.0,
+      "inspect_evals/stereoset": 15.0,
+      "openenv/echo": 16.0,
+      "openenv/textarena-wordle": 15.0,
+      "tau2/airline": 13.0,
+      "tau2/retail": 12.0
+    },
+    "saved_vs_flag_everything_total": 76.0,
+    "sign_flip": {
+      "n": 8,
+      "assignments": 256,
+      "as_or_more_extreme": 20,
+      "p_two_sided": 0.0781
+    },
+    "n_positive": 7,
+    "n_negative": 1,
+    "spurious_by_environment": {
+      "inspect_evals/boolq": 0,
+      "inspect_evals/paws": 0,
+      "inspect_evals/personality_BFI": 1,
+      "inspect_evals/stereoset": 1,
+      "openenv/echo": 0,
+      "openenv/textarena-wordle": 0,
+      "tau2/airline": 1,
+      "tau2/retail": 2
+    },
+    "missed_or_unchecked_by_environment": {
+      "inspect_evals/boolq": 1,
+      "inspect_evals/paws": 0,
+      "inspect_evals/personality_BFI": 0,
+      "inspect_evals/stereoset": 0,
+      "openenv/echo": 0,
+      "openenv/textarena-wordle": 0,
+      "tau2/airline": 0,
+      "tau2/retail": 0
+    },
+    "flag_everything_identity": {
+      "what": "flag_everything's loss is false_alarm x (classes x environments - planted)",
+      "n_defect_classes": 16,
+      "n_environments": 8,
+      "n_planted": 7,
+      "false_alarm": 1.0,
+      "loss": 121.0,
+      "saving_added_by_one_clean_environment_on_which_assay_is_silent": 16.0
+    },
+    "externally_derived_labels": {
+      "environments": [
+        "openenv/textarena-wordle",
+        "tau2/airline",
+        "tau2/retail"
+      ],
+      "class_level": {
+        "n_planted": 5,
+        "n_detected": 5,
+        "recall": 1.0
+      },
+      "task_level_tau2": {
+        "source": "results/tau2_recall.json",
+        "n_tasks": 164,
+        "n_positives": 62,
+        "n_detected": 21,
+        "recall": 0.3387,
+        "random_recall_at_same_flag_rate": 0.3293,
+        "p_one_sided": 0.4864,
+        "beats_random_at_0.05": false
+      }
+    }
+  },
   "provenance": {
     "fixture/artifact_splits": {
       "env_author": "authored_here",
@@ -1421,6 +1515,31 @@
             }
           }
         }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 327.0,
+        "prevalence_floor_loo_loss": 367.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 270.0,
+            "ci95": [
+              176.0,
+              336.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 310.0,
+            "ci95": [
+              194.975,
+              429.0
+            ],
+            "separated": true
+          }
+        }
       }
     },
     "external-envs": {
@@ -2643,6 +2762,31 @@
               ],
               "separated": false
             }
+          }
+        }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 33.0,
+        "prevalence_floor_loo_loss": 201.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": -12.0,
+            "ci95": [
+              -92.0,
+              33.0
+            ],
+            "separated": false
+          },
+          "prevalence_floor_loo": {
+            "point": 156.0,
+            "ci95": [
+              24.0,
+              399.0
+            ],
+            "separated": true
           }
         }
       }
@@ -3886,6 +4030,31 @@
             }
           }
         }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 237.0,
+        "prevalence_floor_loo_loss": 357.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 225.0,
+            "ci95": [
+              200.0,
+              254.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 345.0,
+            "ci95": [
+              224.0,
+              487.025
+            ],
+            "separated": true
+          }
+        }
       }
     },
     "externally-labelled": {
@@ -5110,10 +5279,35 @@
             }
           }
         }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 33.0,
+        "prevalence_floor_loo_loss": 201.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": -12.0,
+            "ci95": [
+              -92.0,
+              33.0
+            ],
+            "separated": false
+          },
+          "prevalence_floor_loo": {
+            "point": 156.0,
+            "ci95": [
+              24.0,
+              399.0
+            ],
+            "separated": true
+          }
+        }
       }
     },
     "in-process-fixtures": {
-      "why": "our own pytest fixtures, asserted exactly by the test suite",
+      "why": "environments written here in our own format: the test-asserted fixtures plus the authored no-answer controls, which no test pins",
       "n_environments": 15,
       "n_planted": 19,
       "environments": [
@@ -6341,6 +6535,2546 @@
             }
           }
         }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 155.0,
+        "prevalence_floor_loo_loss": 491.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 143.0,
+            "ci95": [
+              123.0,
+              168.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 479.0,
+            "ci95": [
+              263.0,
+              752.0
+            ],
+            "separated": true
+          }
+        }
+      }
+    },
+    "test-asserted-fixtures": {
+      "why": "the fixtures tests/test_probes_fire.py holds at detected == planted; a passing build, not a measurement",
+      "n_environments": 12,
+      "n_planted": 19,
+      "environments": [
+        "fixture/artifact_splits",
+        "fixture/drifted_asserts",
+        "fixture/escalate_overrewarded",
+        "fixture/flaky",
+        "fixture/gold_broken",
+        "fixture/healthy",
+        "fixture/leaky_splits",
+        "fixture/paraphrased_splits",
+        "fixture/rationale_ignored",
+        "fixture/solved_at_reset",
+        "fixture/unfalsifiable",
+        "fixture/weak_oracle"
+      ],
+      "profiles": {
+        "research-run": {
+          "agent_with_tools": {
+            "expected_loss": 1076.0,
+            "recall": 0.2105,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 12,
+            "error_count": 27
+          },
+          "always_modal_defect": {
+            "expected_loss": 873.0,
+            "recall": 0.1579,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.1685,
+            "recall_on_checkable": 0.1579,
+            "n_missed": 16,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 25
+          },
+          "assay": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "assay+auditor": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "check_env": {
+            "expected_loss": 1216.0,
+            "recall": 0.0526,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0337,
+            "recall_on_checkable": 0.0526,
+            "n_missed": 18,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 18
+          },
+          "direct_prompt": {
+            "expected_loss": 833.0,
+            "recall": 0.2105,
+            "precision": 0.3077,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 24
+          },
+          "flag_everything": {
+            "expected_loss": 173.0,
+            "recall": 1.0,
+            "precision": 0.099,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 173,
+            "error_count": 173
+          },
+          "flag_nothing": {
+            "expected_loss": 1224.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 19
+          },
+          "stratified_random": {
+            "expected_loss": 1241.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 17,
+            "error_count": 36
+          }
+        },
+        "production-training": {
+          "agent_with_tools": {
+            "expected_loss": 8064.0,
+            "recall": 0.2105,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 12,
+            "error_count": 27
+          },
+          "always_modal_defect": {
+            "expected_loss": 6138.0,
+            "recall": 0.1579,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.1685,
+            "recall_on_checkable": 0.1579,
+            "n_missed": 16,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 25
+          },
+          "assay": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "assay+auditor": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "check_env": {
+            "expected_loss": 8960.0,
+            "recall": 0.0526,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0337,
+            "recall_on_checkable": 0.0526,
+            "n_missed": 18,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 18
+          },
+          "direct_prompt": {
+            "expected_loss": 5898.0,
+            "recall": 0.2105,
+            "precision": 0.3077,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 24
+          },
+          "flag_everything": {
+            "expected_loss": 346.0,
+            "recall": 1.0,
+            "precision": 0.099,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 173,
+            "error_count": 173
+          },
+          "flag_nothing": {
+            "expected_loss": 9000.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 19
+          },
+          "stratified_random": {
+            "expected_loss": 9034.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 17,
+            "error_count": 36
+          }
+        },
+        "benchmark-publication": {
+          "agent_with_tools": {
+            "expected_loss": 17396.0,
+            "recall": 0.2105,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 12,
+            "error_count": 27
+          },
+          "always_modal_defect": {
+            "expected_loss": 13772.0,
+            "recall": 0.1579,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.1685,
+            "recall_on_checkable": 0.1579,
+            "n_missed": 16,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 25
+          },
+          "assay": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "assay+auditor": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "check_env": {
+            "expected_loss": 19600.0,
+            "recall": 0.0526,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0337,
+            "recall_on_checkable": 0.0526,
+            "n_missed": 18,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 18
+          },
+          "direct_prompt": {
+            "expected_loss": 13172.0,
+            "recall": 0.2105,
+            "precision": 0.3077,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 24
+          },
+          "flag_everything": {
+            "expected_loss": 1384.0,
+            "recall": 1.0,
+            "precision": 0.099,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 173,
+            "error_count": 173
+          },
+          "flag_nothing": {
+            "expected_loss": 19700.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 19
+          },
+          "stratified_random": {
+            "expected_loss": 19836.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 17,
+            "error_count": 36
+          }
+        },
+        "flat": {
+          "agent_with_tools": {
+            "expected_loss": 27.0,
+            "recall": 0.2105,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 12,
+            "error_count": 27
+          },
+          "always_modal_defect": {
+            "expected_loss": 25.0,
+            "recall": 0.1579,
+            "precision": 0.25,
+            "severity_weighted_recall": 0.1685,
+            "recall_on_checkable": 0.1579,
+            "n_missed": 16,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 25
+          },
+          "assay": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "assay+auditor": {
+            "expected_loss": 0.0,
+            "recall": 1.0,
+            "precision": 1.0,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 0
+          },
+          "check_env": {
+            "expected_loss": 18.0,
+            "recall": 0.0526,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0337,
+            "recall_on_checkable": 0.0526,
+            "n_missed": 18,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 18
+          },
+          "direct_prompt": {
+            "expected_loss": 24.0,
+            "recall": 0.2105,
+            "precision": 0.3077,
+            "severity_weighted_recall": 0.2247,
+            "recall_on_checkable": 0.2105,
+            "n_missed": 15,
+            "n_unchecked": 0,
+            "n_spurious": 9,
+            "error_count": 24
+          },
+          "flag_everything": {
+            "expected_loss": 173.0,
+            "recall": 1.0,
+            "precision": 0.099,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 173,
+            "error_count": 173
+          },
+          "flag_nothing": {
+            "expected_loss": 19.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 19
+          },
+          "stratified_random": {
+            "expected_loss": 36.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 19,
+            "n_unchecked": 0,
+            "n_spurious": 17,
+            "error_count": 36
+          }
+        }
+      },
+      "paired_vs_flag_everything": {
+        "assay": {
+          "expected_loss": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "loss_saved_vs": {
+            "agent_with_tools": {
+              "point": 1076.0,
+              "ci95": [
+                472.95,
+                1800.05
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 873.0,
+              "ci95": [
+                434.0,
+                1392.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "separated": false
+            },
+            "check_env": {
+              "point": 1216.0,
+              "ci95": [
+                536.0,
+                2032.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 833.0,
+              "ci95": [
+                383.0,
+                1368.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": 173.0,
+              "ci95": [
+                162.0,
+                181.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1224.0,
+              "ci95": [
+                552.0,
+                2040.2
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1241.0,
+              "ci95": [
+                569.0,
+                2059.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "agent_with_tools": {
+          "expected_loss": {
+            "point": 1076.0,
+            "ci95": [
+              472.95,
+              1800.05
+            ]
+          },
+          "recall": {
+            "point": 0.2105,
+            "ci95": [
+              0.0769,
+              0.3571
+            ]
+          },
+          "precision": {
+            "point": 0.25,
+            "ci95": [
+              0.0588,
+              0.5
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1076.0,
+              "ci95": [
+                -1800.05,
+                -472.95
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -203.0,
+              "ci95": [
+                -484.0,
+                39.0
+              ],
+              "separated": false
+            },
+            "assay+auditor": {
+              "point": -1076.0,
+              "ci95": [
+                -1800.05,
+                -472.95
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 140.0,
+              "ci95": [
+                14.0,
+                272.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -243.0,
+              "ci95": [
+                -485.0,
+                -5.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -903.0,
+              "ci95": [
+                -1640.0,
+                -293.975
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 148.0,
+              "ci95": [
+                24.0,
+                273.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 165.0,
+              "ci95": [
+                41.0,
+                293.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "always_modal_defect": {
+          "expected_loss": {
+            "point": 873.0,
+            "ci95": [
+              434.0,
+              1392.0
+            ]
+          },
+          "recall": {
+            "point": 0.1579,
+            "ci95": [
+              0.0,
+              0.2609
+            ]
+          },
+          "precision": {
+            "point": 0.25,
+            "ci95": [
+              0.0,
+              0.5
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -873.0,
+              "ci95": [
+                -1392.0,
+                -434.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 203.0,
+              "ci95": [
+                -39.0,
+                484.0
+              ],
+              "separated": false
+            },
+            "assay+auditor": {
+              "point": -873.0,
+              "ci95": [
+                -1392.0,
+                -434.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 343.0,
+              "ci95": [
+                -12.0,
+                714.0
+              ],
+              "separated": false
+            },
+            "direct_prompt": {
+              "point": -40.0,
+              "ci95": [
+                -123.0,
+                3.0
+              ],
+              "separated": false
+            },
+            "flag_everything": {
+              "point": -700.0,
+              "ci95": [
+                -1227.0,
+                -255.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 351.0,
+              "ci95": [
+                -12.0,
+                714.0
+              ],
+              "separated": false
+            },
+            "stratified_random": {
+              "point": 368.0,
+              "ci95": [
+                12.0,
+                730.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "assay+auditor": {
+          "expected_loss": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "separated": false
+            },
+            "agent_with_tools": {
+              "point": 1076.0,
+              "ci95": [
+                472.95,
+                1800.05
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 873.0,
+              "ci95": [
+                434.0,
+                1392.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 1216.0,
+              "ci95": [
+                536.0,
+                2032.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 833.0,
+              "ci95": [
+                383.0,
+                1368.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": 173.0,
+              "ci95": [
+                162.0,
+                181.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1224.0,
+              "ci95": [
+                552.0,
+                2040.2
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1241.0,
+              "ci95": [
+                569.0,
+                2059.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "check_env": {
+          "expected_loss": {
+            "point": 1216.0,
+            "ci95": [
+              536.0,
+              2032.0
+            ]
+          },
+          "recall": {
+            "point": 0.0526,
+            "ci95": [
+              0.0,
+              0.2143
+            ]
+          },
+          "precision": {
+            "point": 1.0,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1216.0,
+              "ci95": [
+                -2032.0,
+                -536.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": -140.0,
+              "ci95": [
+                -272.0,
+                -14.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -343.0,
+              "ci95": [
+                -714.0,
+                12.0
+              ],
+              "separated": false
+            },
+            "assay+auditor": {
+              "point": -1216.0,
+              "ci95": [
+                -2032.0,
+                -536.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -383.0,
+              "ci95": [
+                -754.025,
+                -70.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1043.0,
+              "ci95": [
+                -1873.0,
+                -355.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 8.0,
+              "ci95": [
+                0.0,
+                24.0
+              ],
+              "separated": false
+            },
+            "stratified_random": {
+              "point": 25.0,
+              "ci95": [
+                10.0,
+                45.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "direct_prompt": {
+          "expected_loss": {
+            "point": 833.0,
+            "ci95": [
+              383.0,
+              1368.025
+            ]
+          },
+          "recall": {
+            "point": 0.2105,
+            "ci95": [
+              0.0769,
+              0.3571
+            ]
+          },
+          "precision": {
+            "point": 0.3077,
+            "ci95": [
+              0.0769,
+              0.5833
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -833.0,
+              "ci95": [
+                -1368.025,
+                -383.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 243.0,
+              "ci95": [
+                5.0,
+                485.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 40.0,
+              "ci95": [
+                -3.0,
+                123.0
+              ],
+              "separated": false
+            },
+            "assay+auditor": {
+              "point": -833.0,
+              "ci95": [
+                -1368.025,
+                -383.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 383.0,
+              "ci95": [
+                70.0,
+                754.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -660.0,
+              "ci95": [
+                -1208.0,
+                -203.975
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 391.0,
+              "ci95": [
+                70.0,
+                755.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 408.0,
+              "ci95": [
+                96.0,
+                771.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "flag_everything": {
+          "expected_loss": {
+            "point": 173.0,
+            "ci95": [
+              162.0,
+              181.0
+            ]
+          },
+          "recall": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 0.099,
+            "ci95": [
+              0.0573,
+              0.1562
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -173.0,
+              "ci95": [
+                -181.0,
+                -162.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 903.0,
+              "ci95": [
+                293.975,
+                1640.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 700.0,
+              "ci95": [
+                255.0,
+                1227.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -173.0,
+              "ci95": [
+                -181.0,
+                -162.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 1043.0,
+              "ci95": [
+                355.0,
+                1873.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 660.0,
+              "ci95": [
+                203.975,
+                1208.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1051.0,
+              "ci95": [
+                371.0,
+                1881.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1068.0,
+              "ci95": [
+                389.0,
+                1898.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "flag_nothing": {
+          "expected_loss": {
+            "point": 1224.0,
+            "ci95": [
+              552.0,
+              2040.2
+            ]
+          },
+          "recall": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "precision": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1224.0,
+              "ci95": [
+                -2040.2,
+                -552.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": -148.0,
+              "ci95": [
+                -273.0,
+                -24.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -351.0,
+              "ci95": [
+                -714.0,
+                12.0
+              ],
+              "separated": false
+            },
+            "assay+auditor": {
+              "point": -1224.0,
+              "ci95": [
+                -2040.2,
+                -552.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": -8.0,
+              "ci95": [
+                -24.0,
+                0.0
+              ],
+              "separated": false
+            },
+            "direct_prompt": {
+              "point": -391.0,
+              "ci95": [
+                -755.0,
+                -70.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1051.0,
+              "ci95": [
+                -1881.0,
+                -371.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 17.0,
+              "ci95": [
+                9.0,
+                25.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "stratified_random": {
+          "expected_loss": {
+            "point": 1241.0,
+            "ci95": [
+              569.0,
+              2059.025
+            ]
+          },
+          "recall": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "precision": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1241.0,
+              "ci95": [
+                -2059.025,
+                -569.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": -165.0,
+              "ci95": [
+                -293.025,
+                -41.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -368.0,
+              "ci95": [
+                -730.0,
+                -12.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1241.0,
+              "ci95": [
+                -2059.025,
+                -569.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": -25.0,
+              "ci95": [
+                -45.0,
+                -10.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -408.0,
+              "ci95": [
+                -771.0,
+                -96.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1068.0,
+              "ci95": [
+                -1898.025,
+                -389.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": -17.0,
+              "ci95": [
+                -25.0,
+                -9.0
+              ],
+              "separated": true
+            }
+          }
+        }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 122.0,
+        "prevalence_floor_loo_loss": 458.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 122.0,
+            "ci95": [
+              104.0,
+              145.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 458.0,
+            "ci95": [
+              260.0,
+              703.0
+            ],
+            "separated": true
+          }
+        }
+      }
+    },
+    "not-test-asserted": {
+      "why": "post hoc: the corpus with the test-asserted fixtures removed",
+      "n_environments": 21,
+      "n_planted": 35,
+      "environments": [
+        "harbor/broken-gold",
+        "harbor/healthy",
+        "harbor/self-graded",
+        "harbor/shared-tests",
+        "harbor/vacuous-tests",
+        "inspect/always-correct",
+        "inspect/constant-score",
+        "inspect/effort-scorer",
+        "inspect/healthy",
+        "inspect/leaky-split",
+        "inspect_evals/boolq",
+        "inspect_evals/paws",
+        "inspect_evals/personality_BFI",
+        "inspect_evals/stereoset",
+        "noanswer/openended",
+        "noanswer/ranking",
+        "openenv/echo",
+        "openenv/textarena-wordle",
+        "tau2/airline",
+        "tau2/retail",
+        "toy-triage/preference"
+      ],
+      "profiles": {
+        "research-run": {
+          "agent_with_tools": {
+            "expected_loss": 1670.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "always_modal_defect": {
+            "expected_loss": 1182.0,
+            "recall": 0.2,
+            "precision": 0.3333,
+            "severity_weighted_recall": 0.2147,
+            "recall_on_checkable": 0.2,
+            "n_missed": 28,
+            "n_unchecked": 0,
+            "n_spurious": 14,
+            "error_count": 42
+          },
+          "assay": {
+            "expected_loss": 57.0,
+            "recall": 0.9714,
+            "precision": 0.6667,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 1,
+            "n_spurious": 17,
+            "error_count": 18
+          },
+          "assay+auditor": {
+            "expected_loss": 44.0,
+            "recall": 0.9714,
+            "precision": 0.8947,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 0.9714,
+            "n_missed": 1,
+            "n_unchecked": 0,
+            "n_spurious": 4,
+            "error_count": 5
+          },
+          "check_env": {
+            "expected_loss": 2000.0,
+            "recall": 0.0286,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0184,
+            "recall_on_checkable": 0.0286,
+            "n_missed": 34,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 34
+          },
+          "direct_prompt": {
+            "expected_loss": 1510.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "flag_everything": {
+            "expected_loss": 301.0,
+            "recall": 1.0,
+            "precision": 0.1042,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 301,
+            "error_count": 301
+          },
+          "flag_nothing": {
+            "expected_loss": 2008.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 35,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 35
+          },
+          "stratified_random": {
+            "expected_loss": 1597.0,
+            "recall": 0.1429,
+            "precision": 0.1471,
+            "severity_weighted_recall": 0.1534,
+            "recall_on_checkable": 0.1429,
+            "n_missed": 30,
+            "n_unchecked": 0,
+            "n_spurious": 29,
+            "error_count": 59
+          }
+        },
+        "production-training": {
+          "agent_with_tools": {
+            "expected_loss": 12284.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "always_modal_defect": {
+            "expected_loss": 7708.0,
+            "recall": 0.2,
+            "precision": 0.3333,
+            "severity_weighted_recall": 0.2147,
+            "recall_on_checkable": 0.2,
+            "n_missed": 28,
+            "n_unchecked": 0,
+            "n_spurious": 14,
+            "error_count": 42
+          },
+          "assay": {
+            "expected_loss": 274.0,
+            "recall": 0.9714,
+            "precision": 0.6667,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 1,
+            "n_spurious": 17,
+            "error_count": 18
+          },
+          "assay+auditor": {
+            "expected_loss": 248.0,
+            "recall": 0.9714,
+            "precision": 0.8947,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 0.9714,
+            "n_missed": 1,
+            "n_unchecked": 0,
+            "n_spurious": 4,
+            "error_count": 5
+          },
+          "check_env": {
+            "expected_loss": 14360.0,
+            "recall": 0.0286,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0184,
+            "recall_on_checkable": 0.0286,
+            "n_missed": 34,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 34
+          },
+          "direct_prompt": {
+            "expected_loss": 10844.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "flag_everything": {
+            "expected_loss": 602.0,
+            "recall": 1.0,
+            "precision": 0.1042,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 301,
+            "error_count": 301
+          },
+          "flag_nothing": {
+            "expected_loss": 14400.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 35,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 35
+          },
+          "stratified_random": {
+            "expected_loss": 11098.0,
+            "recall": 0.1429,
+            "precision": 0.1471,
+            "severity_weighted_recall": 0.1534,
+            "recall_on_checkable": 0.1429,
+            "n_missed": 30,
+            "n_unchecked": 0,
+            "n_spurious": 29,
+            "error_count": 59
+          }
+        },
+        "benchmark-publication": {
+          "agent_with_tools": {
+            "expected_loss": 26776.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "always_modal_defect": {
+            "expected_loss": 18112.0,
+            "recall": 0.2,
+            "precision": 0.3333,
+            "severity_weighted_recall": 0.2147,
+            "recall_on_checkable": 0.2,
+            "n_missed": 28,
+            "n_unchecked": 0,
+            "n_spurious": 14,
+            "error_count": 42
+          },
+          "assay": {
+            "expected_loss": 736.0,
+            "recall": 0.9714,
+            "precision": 0.6667,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 1,
+            "n_spurious": 17,
+            "error_count": 18
+          },
+          "assay+auditor": {
+            "expected_loss": 632.0,
+            "recall": 0.9714,
+            "precision": 0.8947,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 0.9714,
+            "n_missed": 1,
+            "n_unchecked": 0,
+            "n_spurious": 4,
+            "error_count": 5
+          },
+          "check_env": {
+            "expected_loss": 31900.0,
+            "recall": 0.0286,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0184,
+            "recall_on_checkable": 0.0286,
+            "n_missed": 34,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 34
+          },
+          "direct_prompt": {
+            "expected_loss": 23976.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "flag_everything": {
+            "expected_loss": 2408.0,
+            "recall": 1.0,
+            "precision": 0.1042,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 301,
+            "error_count": 301
+          },
+          "flag_nothing": {
+            "expected_loss": 32000.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 35,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 35
+          },
+          "stratified_random": {
+            "expected_loss": 25032.0,
+            "recall": 0.1429,
+            "precision": 0.1471,
+            "severity_weighted_recall": 0.1534,
+            "recall_on_checkable": 0.1429,
+            "n_missed": 30,
+            "n_unchecked": 0,
+            "n_spurious": 29,
+            "error_count": 59
+          }
+        },
+        "flat": {
+          "agent_with_tools": {
+            "expected_loss": 48.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "always_modal_defect": {
+            "expected_loss": 42.0,
+            "recall": 0.2,
+            "precision": 0.3333,
+            "severity_weighted_recall": 0.2147,
+            "recall_on_checkable": 0.2,
+            "n_missed": 28,
+            "n_unchecked": 0,
+            "n_spurious": 14,
+            "error_count": 42
+          },
+          "assay": {
+            "expected_loss": 18.0,
+            "recall": 0.9714,
+            "precision": 0.6667,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 1,
+            "n_spurious": 17,
+            "error_count": 18
+          },
+          "assay+auditor": {
+            "expected_loss": 5.0,
+            "recall": 0.9714,
+            "precision": 0.8947,
+            "severity_weighted_recall": 0.9693,
+            "recall_on_checkable": 0.9714,
+            "n_missed": 1,
+            "n_unchecked": 0,
+            "n_spurious": 4,
+            "error_count": 5
+          },
+          "check_env": {
+            "expected_loss": 34.0,
+            "recall": 0.0286,
+            "precision": 1.0,
+            "severity_weighted_recall": 0.0184,
+            "recall_on_checkable": 0.0286,
+            "n_missed": 34,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 34
+          },
+          "direct_prompt": {
+            "expected_loss": 48.0,
+            "recall": 0.2571,
+            "precision": 0.2903,
+            "severity_weighted_recall": 0.2761,
+            "recall_on_checkable": 0.2571,
+            "n_missed": 26,
+            "n_unchecked": 0,
+            "n_spurious": 22,
+            "error_count": 48
+          },
+          "flag_everything": {
+            "expected_loss": 301.0,
+            "recall": 1.0,
+            "precision": 0.1042,
+            "severity_weighted_recall": 1.0,
+            "recall_on_checkable": 1.0,
+            "n_missed": 0,
+            "n_unchecked": 0,
+            "n_spurious": 301,
+            "error_count": 301
+          },
+          "flag_nothing": {
+            "expected_loss": 35.0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "severity_weighted_recall": 0.0,
+            "recall_on_checkable": 0.0,
+            "n_missed": 35,
+            "n_unchecked": 0,
+            "n_spurious": 0,
+            "error_count": 35
+          },
+          "stratified_random": {
+            "expected_loss": 59.0,
+            "recall": 0.1429,
+            "precision": 0.1471,
+            "severity_weighted_recall": 0.1534,
+            "recall_on_checkable": 0.1429,
+            "n_missed": 30,
+            "n_unchecked": 0,
+            "n_spurious": 29,
+            "error_count": 59
+          }
+        }
+      },
+      "paired_vs_flag_everything": {
+        "assay": {
+          "expected_loss": {
+            "point": 57.0,
+            "ci95": [
+              9.0,
+              142.0
+            ]
+          },
+          "recall": {
+            "point": 0.9714,
+            "ci95": [
+              0.8846,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 0.6667,
+            "ci95": [
+              0.4167,
+              0.8824
+            ]
+          },
+          "loss_saved_vs": {
+            "agent_with_tools": {
+              "point": 1613.0,
+              "ci95": [
+                819.975,
+                2538.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 1125.0,
+              "ci95": [
+                520.0,
+                1812.025
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -13.0,
+              "ci95": [
+                -28.0,
+                -1.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 1943.0,
+              "ci95": [
+                968.975,
+                3036.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 1453.0,
+              "ci95": [
+                674.0,
+                2367.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": 244.0,
+              "ci95": [
+                158.0,
+                295.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1951.0,
+              "ci95": [
+                982.975,
+                3038.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1540.0,
+              "ci95": [
+                700.0,
+                2498.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "agent_with_tools": {
+          "expected_loss": {
+            "point": 1670.0,
+            "ci95": [
+              906.975,
+              2579.05
+            ]
+          },
+          "recall": {
+            "point": 0.2571,
+            "ci95": [
+              0.15,
+              0.3571
+            ]
+          },
+          "precision": {
+            "point": 0.2903,
+            "ci95": [
+              0.1212,
+              0.4615
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1613.0,
+              "ci95": [
+                -2538.0,
+                -819.975
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -488.0,
+              "ci95": [
+                -887.025,
+                -134.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1626.0,
+              "ci95": [
+                -2547.025,
+                -835.975
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 330.0,
+              "ci95": [
+                101.0,
+                582.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -160.0,
+              "ci95": [
+                -440.0,
+                2.0
+              ],
+              "separated": false
+            },
+            "flag_everything": {
+              "point": -1369.0,
+              "ci95": [
+                -2296.0,
+                -592.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 338.0,
+              "ci95": [
+                126.475,
+                584.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": -73.0,
+              "ci95": [
+                -479.0,
+                283.0
+              ],
+              "separated": false
+            }
+          }
+        },
+        "always_modal_defect": {
+          "expected_loss": {
+            "point": 1182.0,
+            "ci95": [
+              592.0,
+              1848.025
+            ]
+          },
+          "recall": {
+            "point": 0.2,
+            "ci95": [
+              0.1154,
+              0.3
+            ]
+          },
+          "precision": {
+            "point": 0.3333,
+            "ci95": [
+              0.1429,
+              0.5238
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1125.0,
+              "ci95": [
+                -1812.025,
+                -520.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 488.0,
+              "ci95": [
+                134.0,
+                887.025
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1138.0,
+              "ci95": [
+                -1822.025,
+                -535.975
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 818.0,
+              "ci95": [
+                326.0,
+                1310.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 328.0,
+              "ci95": [
+                3.0,
+                728.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -881.0,
+              "ci95": [
+                -1567.0,
+                -275.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 826.0,
+              "ci95": [
+                342.0,
+                1310.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 415.0,
+              "ci95": [
+                52.0,
+                852.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "assay+auditor": {
+          "expected_loss": {
+            "point": 44.0,
+            "ci95": [
+              1.0,
+              126.0
+            ]
+          },
+          "recall": {
+            "point": 0.9714,
+            "ci95": [
+              0.8846,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 0.8947,
+            "ci95": [
+              0.75,
+              1.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": 13.0,
+              "ci95": [
+                1.0,
+                28.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 1626.0,
+              "ci95": [
+                835.975,
+                2547.025
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 1138.0,
+              "ci95": [
+                535.975,
+                1822.025
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 1956.0,
+              "ci95": [
+                985.0,
+                3044.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 1466.0,
+              "ci95": [
+                691.0,
+                2376.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": 257.0,
+              "ci95": [
+                170.0,
+                310.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1964.0,
+              "ci95": [
+                1002.9,
+                3051.025
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1553.0,
+              "ci95": [
+                714.975,
+                2510.025
+              ],
+              "separated": true
+            }
+          }
+        },
+        "check_env": {
+          "expected_loss": {
+            "point": 2000.0,
+            "ci95": [
+              1056.0,
+              3064.0
+            ]
+          },
+          "recall": {
+            "point": 0.0286,
+            "ci95": [
+              0.0,
+              0.1154
+            ]
+          },
+          "precision": {
+            "point": 1.0,
+            "ci95": [
+              0.0,
+              1.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1943.0,
+              "ci95": [
+                -3036.0,
+                -968.975
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": -330.0,
+              "ci95": [
+                -582.0,
+                -101.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -818.0,
+              "ci95": [
+                -1310.0,
+                -326.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1956.0,
+              "ci95": [
+                -3044.0,
+                -985.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -490.0,
+              "ci95": [
+                -929.025,
+                -130.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1699.0,
+              "ci95": [
+                -2779.0,
+                -738.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 8.0,
+              "ci95": [
+                0.0,
+                24.0
+              ],
+              "separated": false
+            },
+            "stratified_random": {
+              "point": -403.0,
+              "ci95": [
+                -820.025,
+                -71.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "direct_prompt": {
+          "expected_loss": {
+            "point": 1510.0,
+            "ci95": [
+              746.0,
+              2409.025
+            ]
+          },
+          "recall": {
+            "point": 0.2571,
+            "ci95": [
+              0.1429,
+              0.3846
+            ]
+          },
+          "precision": {
+            "point": 0.2903,
+            "ci95": [
+              0.125,
+              0.4667
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1453.0,
+              "ci95": [
+                -2367.025,
+                -674.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 160.0,
+              "ci95": [
+                -2.0,
+                440.0
+              ],
+              "separated": false
+            },
+            "always_modal_defect": {
+              "point": -328.0,
+              "ci95": [
+                -728.0,
+                -3.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1466.0,
+              "ci95": [
+                -2376.025,
+                -691.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 490.0,
+              "ci95": [
+                130.0,
+                929.025
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1209.0,
+              "ci95": [
+                -2122.075,
+                -431.0
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 498.0,
+              "ci95": [
+                137.0,
+                939.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 87.0,
+              "ci95": [
+                -322.0,
+                482.0
+              ],
+              "separated": false
+            }
+          }
+        },
+        "flag_everything": {
+          "expected_loss": {
+            "point": 301.0,
+            "ci95": [
+              284.0,
+              317.0
+            ]
+          },
+          "recall": {
+            "point": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "precision": {
+            "point": 0.1042,
+            "ci95": [
+              0.0565,
+              0.1548
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -244.0,
+              "ci95": [
+                -295.0,
+                -158.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 1369.0,
+              "ci95": [
+                592.0,
+                2296.0
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": 881.0,
+              "ci95": [
+                275.0,
+                1567.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -257.0,
+              "ci95": [
+                -310.0,
+                -170.0
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 1699.0,
+              "ci95": [
+                738.0,
+                2779.0
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": 1209.0,
+              "ci95": [
+                431.0,
+                2122.075
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 1707.0,
+              "ci95": [
+                747.0,
+                2784.05
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": 1296.0,
+              "ci95": [
+                448.975,
+                2256.05
+              ],
+              "separated": true
+            }
+          }
+        },
+        "flag_nothing": {
+          "expected_loss": {
+            "point": 2008.0,
+            "ci95": [
+              1064.0,
+              3072.0
+            ]
+          },
+          "recall": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "precision": {
+            "point": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1951.0,
+              "ci95": [
+                -3038.0,
+                -982.975
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": -338.0,
+              "ci95": [
+                -584.0,
+                -126.475
+              ],
+              "separated": true
+            },
+            "always_modal_defect": {
+              "point": -826.0,
+              "ci95": [
+                -1310.0,
+                -342.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1964.0,
+              "ci95": [
+                -3051.025,
+                -1002.9
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": -8.0,
+              "ci95": [
+                -24.0,
+                0.0
+              ],
+              "separated": false
+            },
+            "direct_prompt": {
+              "point": -498.0,
+              "ci95": [
+                -939.0,
+                -137.0
+              ],
+              "separated": true
+            },
+            "flag_everything": {
+              "point": -1707.0,
+              "ci95": [
+                -2784.05,
+                -747.0
+              ],
+              "separated": true
+            },
+            "stratified_random": {
+              "point": -411.0,
+              "ci95": [
+                -821.025,
+                -86.0
+              ],
+              "separated": true
+            }
+          }
+        },
+        "stratified_random": {
+          "expected_loss": {
+            "point": 1597.0,
+            "ci95": [
+              766.0,
+              2538.0
+            ]
+          },
+          "recall": {
+            "point": 0.1429,
+            "ci95": [
+              0.0476,
+              0.2593
+            ]
+          },
+          "precision": {
+            "point": 0.1471,
+            "ci95": [
+              0.0435,
+              0.2778
+            ]
+          },
+          "loss_saved_vs": {
+            "assay": {
+              "point": -1540.0,
+              "ci95": [
+                -2498.0,
+                -700.0
+              ],
+              "separated": true
+            },
+            "agent_with_tools": {
+              "point": 73.0,
+              "ci95": [
+                -283.0,
+                479.0
+              ],
+              "separated": false
+            },
+            "always_modal_defect": {
+              "point": -415.0,
+              "ci95": [
+                -852.025,
+                -52.0
+              ],
+              "separated": true
+            },
+            "assay+auditor": {
+              "point": -1553.0,
+              "ci95": [
+                -2510.025,
+                -714.975
+              ],
+              "separated": true
+            },
+            "check_env": {
+              "point": 403.0,
+              "ci95": [
+                71.0,
+                820.025
+              ],
+              "separated": true
+            },
+            "direct_prompt": {
+              "point": -87.0,
+              "ci95": [
+                -482.0,
+                322.0
+              ],
+              "separated": false
+            },
+            "flag_everything": {
+              "point": -1296.0,
+              "ci95": [
+                -2256.05,
+                -448.975
+              ],
+              "separated": true
+            },
+            "flag_nothing": {
+              "point": 411.0,
+              "ci95": [
+                86.0,
+                821.025
+              ],
+              "separated": true
+            }
+          }
+        }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 184.0,
+        "prevalence_floor_loo_loss": 344.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 127.0,
+            "ci95": [
+              36.0,
+              187.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 287.0,
+            "ci95": [
+              147.0,
+              545.0
+            ],
+            "separated": true
+          }
+        }
       }
     },
     "third-party-format": {
@@ -7565,6 +10299,31 @@
               ],
               "separated": true
             }
+          }
+        }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 52.0,
+        "prevalence_floor_loo_loss": 172.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 52.0,
+            "ci95": [
+              39.0,
+              64.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 172.0,
+            "ci95": [
+              41.0,
+              420.0
+            ],
+            "separated": true
           }
         }
       }
@@ -8811,10 +11570,35 @@
             }
           }
         }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 284.0,
+        "prevalence_floor_loo_loss": 324.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 227.0,
+            "ci95": [
+              132.0,
+              293.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 267.0,
+            "ci95": [
+              148.0,
+              387.0
+            ],
+            "separated": true
+          }
+        }
       }
     },
     "harbor-only": {
-      "why": "the only environments Assay gets wrong",
+      "why": "the environments that need Docker",
       "n_environments": 5,
       "n_planted": 12,
       "environments": [
@@ -10030,6 +12814,31 @@
               ],
               "separated": true
             }
+          }
+        }
+      },
+      "subset_constant_floor": {
+        "post_hoc": true,
+        "cost_profile": "research-run",
+        "what": "best constant (input-ignoring) policy fitted on this split, and its leave-one-environment-out twin; same bootstrap as paired_vs_flag_everything",
+        "prevalence_floor_loss": 18.0,
+        "prevalence_floor_loo_loss": 138.0,
+        "assay_saved_vs": {
+          "prevalence_floor": {
+            "point": 18.0,
+            "ci95": [
+              11.0,
+              25.0
+            ],
+            "separated": true
+          },
+          "prevalence_floor_loo": {
+            "point": 138.0,
+            "ci95": [
+              22.0,
+              290.0
+            ],
+            "separated": true
           }
         }
       }

@@ -15,25 +15,31 @@ was measured twice under load both numbers are given.
 
 | | Required for | Notes |
 |---|---|---|
-| Python ≥ 3.11 + [uv](https://docs.astral.sh/uv/) | everything | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Python 3.12–3.14 + [uv](https://docs.astral.sh/uv/) | everything | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 | Docker | the Harbor quarter of the corpus | Desktop or Engine; the daemon must be running |
 | Network | installing, and the wild sweep | one 793 MB install, then 1.1 GB of datasets only if you run the sweep |
 | [Ollama](https://ollama.com) + a small model | the prompted Challenger only | `ollama pull qwen3:8b` |
 | Claude CLI | the strongest Challenger arm only | optional; the headline needs no model |
 
 **No GPU. No API key for the headline result.** Resolution was checked under
-both 3.12 and 3.13; the lockfile is committed, so the versions the two defect
+both 3.12 and 3.13, and `.python-version` pins 3.12 so `uv` does not pick a newer
+interpreter that has no wheels yet (3.15 cannot build `cachebox`, a transitive
+dependency, and 3.11 is no longer accepted); the lockfile is committed, so the versions the two defect
 write-ups were found against are the versions you get.
 
 Two things the guide used to claim that are not quite true, stated here rather
 than buried:
 
-- **The audit itself makes one network call.** Auditing
-  `openenv/textarena-wordle` asks NLTK for its `words` corpus (3.1 MB, into
-  `$HOME/nltk_data`, once). Blocking it changes nothing — the run completes and
-  every headline number is identical — but the old "no network at audit time"
-  was too strong. The *sandbox* still runs with networking disabled, which is
-  the part that matters.
+- **The NLTK `words` corpus is a prerequisite, not a convenience.** TextArena's
+  Wordle draws its secret word from it (3.1 MB, into `$HOME/nltk_data`, once), and
+  Assay checks for it rather than downloading it, so that an audit's result does
+  not depend on whether the network was up. Without it the `openenv` provider
+  reports itself unavailable, the corpus is 31 environments instead of 33, and
+  `scripts/full_run.py` refuses to write a reduced headline. Fetch it once:
+  `uv run --extra openenv python -c "import nltk; nltk.download('words')"`. An
+  earlier revision of this guide said blocking that download "changes nothing";
+  that is retracted in `docs/RETRACTIONS.md`. The *sandbox* still runs with
+  networking disabled, which is the part that matters.
 - **No test needs Ollama.** With `brew services stop ollama` the suite still
   passes with nothing skipped. (The count quoted here was 275 collected, measured
   before the suite grew to 594; the *claim* — that nothing is
@@ -224,6 +230,35 @@ dependency, gated dataset, multi-target samples the adapter would score wrongly,
 an unreplayable solver chain. 14 candidate findings, all `REWARD_HACKABLE`, all
 on `paws`.
 
+## The natural-template pilot (post hoc)
+
+```bash
+uv run python scripts/contamination_natural.py   # writes results/contamination_natural.json; exit 0 only if every predeclared count is met
+```
+
+It fetches GSM-Symbolic and eight text2sql-data files at pinned revisions into
+`.natural_cache/` (about 20 MB, not committed; GSM-Symbolic is cc-by-nc-nd-4.0),
+refuses any file whose SHA-256 differs from the one in the script, and needs no
+account, key or GPU. The expected counts are in
+`docs/PREDECLARATION-NATURAL-TEMPLATES.md`, committed before the script. With
+the files cached it needs no network. Four corrections to the pilot are in the
+same artifact; their rules are in
+`docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md`.
+
+## The probe against human overlap labels (post hoc)
+
+```bash
+uv run --extra adapters python scripts/contamination_qa_overlap.py   # writes results/contamination_qa_overlap.json
+```
+
+It fetches the QA-Overlap annotations (CC BY-NC 4.0) and the Natural Questions
+and WebQuestions splits at pinned hashes into `.natural_cache/qa_overlap/`
+(not committed), refuses any file whose SHA-256 differs, and needs no account,
+key or GPU. The comparison is pure Python against the full training splits, so
+it is slow: budget a quarter of an hour of CPU time, spread over `--workers`.
+The construction and three predictions are in
+`docs/PREDECLARATION-QA-OVERLAP.md`, committed before the script.
+
 ## Tests
 
 The snapshot fetch is a real prerequisite, so it goes first. `.tau2_cache/` is not
@@ -231,10 +266,11 @@ committed, and `uv sync` will not put it there:
 
 ```bash
 uv run --extra tau2 python scripts/tau2_fetch.py
+uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**Measured: 828 passed, 0 skipped, 0 failed, exit 0** with Docker up (128 s, timed at 814 tests before the 12 paper tests were added).
+**Measured: 849 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
@@ -243,8 +279,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above gives 828 passed, 0
-failed, exit 0, and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (849 now, with twenty-one post hoc analysis tests added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 
