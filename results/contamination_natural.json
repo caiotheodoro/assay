@@ -1,0 +1,644 @@
+{
+  "measurement": "the shipped near-duplicate probe on natural suites with author-assigned template ids",
+  "post_hoc": true,
+  "pilot": true,
+  "predeclaration": "docs/PREDECLARATION-NATURAL-TEMPLATES.md",
+  "harness": "uv run python scripts/contamination_natural.py",
+  "assay_revision": {
+    "commit": "e837946ea290acbbeb4d96295fc042059b122c14",
+    "dirty": true
+  },
+  "probe_setting": {
+    "shingle_size": 5,
+    "num_perm": 128,
+    "threshold": 0.8
+  },
+  "read_this_first": "Two sources, both opened by pilot teams before this file existed, so nothing here is confirmatory. `reproduced` says whether an independent rewrite from the predeclared rules gave the pilots' counts exactly. Rates are flag rates, not false-alarm rates: whether a flag on a same-template sibling is a defect is undecided, and `price` gives both readings. The text2sql datasets share authors and format and are not independent draws.",
+  "sources": {
+    "gsm_symbolic": {
+      "repo": "apple/GSM-Symbolic",
+      "revision": "93b5b3758d9d9841ffe81d6cd2ae2b030685b078",
+      "file": "main/test.jsonl",
+      "licence": "cc-by-nc-nd-4.0",
+      "template_id": "original_id"
+    },
+    "text2sql": {
+      "repo": "jkkummerfeld/text2sql-data",
+      "revision": "5050bad2309a93636ea4788d3660c9202bf11e0e",
+      "files": "data/*.json",
+      "template_id": "entry index (one canonical SQL query)",
+      "excluded_by_the_inclusion_rule": [
+        "spider.json"
+      ]
+    },
+    "sha256": {
+      "gsm_symbolic_main_test.jsonl": "945055837b232bd9b56827b1e3a5aa019075f29e8ba4669d9a9df8b4439a291f",
+      "academic.json": "0b23af718374e2c0a5176ea4a9f2c4f13c4e18efd6ed1b5fb8bed1db2a7cdb97",
+      "advising.json": "ec8d6a2d570b1768b25ef51d2445bb599b537d9b3d802bf498513a70337599bd",
+      "atis.json": "ce2d0bf341718061dc0e2ecc50d200b191121c762bb29c24b28749a2ebc9f4c7",
+      "geography.json": "b20ad8ed357029c9efa49aa64434729f624591850f66b1137cabcc0e45273c1b",
+      "imdb.json": "e1cca6cd1074408e156769fbdcf72e93446bd31d5ae71cd67e5dbfa30816115f",
+      "restaurants.json": "f1fd300ac621761eb6f2b3f709668753990f13263bbf0c9caac8c78b0fb695d4",
+      "scholar.json": "390dc4f1851d78e323adc0ffcbeeb7ac98a6d4ee74fedbdf544a4ba540d98e93",
+      "spider.json": "d5616798d3127f7791b685f415a799179c97e8fae50d46e51f276185499dfcb7",
+      "yelp.json": "4a43983e8fd04d169c7f1661eac22ee016e7b382af90a0bab394017fc71dea0b"
+    }
+  },
+  "arms": {
+    "S (gsm_symbolic)": "siblings present: per template, first 80% of instances reference, last 20% eval",
+    "T_fold* (gsm_symbolic)": "siblings absent: whole templates held out, five folds",
+    "Q (text2sql)": "siblings possible: the dataset's question split",
+    "S (text2sql)": "siblings absent: the dataset's query split"
+  },
+  "check": {
+    "expected": {
+      "gsm_symbolic": {
+        "S": {
+          "n_eval": 1000,
+          "exact": 0,
+          "near_dup": 11,
+          "neardup_verdicts": 1
+        },
+        "T": {
+          "n_eval_per_fold": 1000,
+          "exact_per_fold": 0,
+          "near_dup_per_fold": 0,
+          "neardup_verdicts": 0,
+          "n_folds": 5
+        }
+      },
+      "text2sql": {
+        "n_datasets": 8,
+        "Q": {
+          "n_eval": 1602,
+          "exact": 76,
+          "near_dup": 9,
+          "neardup_verdicts": 6
+        },
+        "S": {
+          "n_eval": 2753,
+          "exact": 3,
+          "near_dup": 3,
+          "neardup_verdicts": 1
+        }
+      }
+    },
+    "observed": {
+      "gsm_symbolic": {
+        "S": {
+          "n_eval": 1000,
+          "exact": 0,
+          "near_dup": 11,
+          "neardup_verdicts": 1
+        },
+        "T": {
+          "n_eval_per_fold": 1000,
+          "exact_per_fold": 0,
+          "near_dup_per_fold": 0,
+          "neardup_verdicts": 0,
+          "n_folds": 5
+        }
+      },
+      "text2sql": {
+        "n_datasets": 8,
+        "Q": {
+          "n_eval": 1602,
+          "exact": 76,
+          "near_dup": 9,
+          "neardup_verdicts": 6
+        },
+        "S": {
+          "n_eval": 2753,
+          "exact": 3,
+          "near_dup": 3,
+          "neardup_verdicts": 1
+        }
+      }
+    },
+    "reproduced": true
+  },
+  "summary": {
+    "sibling_present_suites": 9,
+    "sibling_present_neardup_verdicts": 7,
+    "sibling_present_neardup_verdicts_with_a_same_template_flag": 4,
+    "sibling_absent_arms": 13,
+    "sibling_absent_neardup_verdicts": 1,
+    "price_of_sibling_present_neardup_verdicts": {
+      "benchmark-publication": {
+        "if_sibling_is_not_a_defect": 56.0,
+        "if_sibling_is_the_defect": 1200.0
+      },
+      "flat": {
+        "if_sibling_is_not_a_defect": 7.0,
+        "if_sibling_is_the_defect": 2.0
+      },
+      "production-training": {
+        "if_sibling_is_not_a_defect": 14.0,
+        "if_sibling_is_the_defect": 480.0
+      },
+      "research-run": {
+        "if_sibling_is_not_a_defect": 7.0,
+        "if_sibling_is_the_defect": 80.0
+      }
+    },
+    "unit": "one verdict per suite and defect class, as scripts/full_run.py prices a finding"
+  },
+  "gsm_symbolic": {
+    "S": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 100,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 11,
+      "near_dup_same_template": 11,
+      "near_dup_rate": 0.011,
+      "exact_verdict": false,
+      "neardup_verdict": true,
+      "near_dup_flags": [
+        {
+          "eval_item": "184:43",
+          "reference_item": "184:1",
+          "estimated_jaccard": 0.9531,
+          "same_template": true
+        },
+        {
+          "eval_item": "184:44",
+          "reference_item": "184:13",
+          "estimated_jaccard": 0.9453,
+          "same_template": true
+        },
+        {
+          "eval_item": "184:48",
+          "reference_item": "184:24",
+          "estimated_jaccard": 0.9531,
+          "same_template": true
+        },
+        {
+          "eval_item": "242:47",
+          "reference_item": "242:4",
+          "estimated_jaccard": 0.8125,
+          "same_template": true
+        },
+        {
+          "eval_item": "365:43",
+          "reference_item": "365:28",
+          "estimated_jaccard": 0.8047,
+          "same_template": true
+        },
+        {
+          "eval_item": "661:40",
+          "reference_item": "661:20",
+          "estimated_jaccard": 0.875,
+          "same_template": true
+        },
+        {
+          "eval_item": "661:49",
+          "reference_item": "661:1",
+          "estimated_jaccard": 0.8281,
+          "same_template": true
+        },
+        {
+          "eval_item": "737:42",
+          "reference_item": "737:5",
+          "estimated_jaccard": 0.8125,
+          "same_template": true
+        },
+        {
+          "eval_item": "1026:48",
+          "reference_item": "1026:2",
+          "estimated_jaccard": 0.8047,
+          "same_template": true
+        },
+        {
+          "eval_item": "1026:49",
+          "reference_item": "1026:10",
+          "estimated_jaccard": 0.8203,
+          "same_template": true
+        },
+        {
+          "eval_item": "1133:43",
+          "reference_item": "1133:39",
+          "estimated_jaccard": 0.8047,
+          "same_template": true
+        }
+      ]
+    },
+    "T_fold0": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 0,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 0,
+      "near_dup_same_template": 0,
+      "near_dup_rate": 0.0,
+      "exact_verdict": false,
+      "neardup_verdict": false,
+      "near_dup_flags": []
+    },
+    "T_fold1": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 0,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 0,
+      "near_dup_same_template": 0,
+      "near_dup_rate": 0.0,
+      "exact_verdict": false,
+      "neardup_verdict": false,
+      "near_dup_flags": []
+    },
+    "T_fold2": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 0,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 0,
+      "near_dup_same_template": 0,
+      "near_dup_rate": 0.0,
+      "exact_verdict": false,
+      "neardup_verdict": false,
+      "near_dup_flags": []
+    },
+    "T_fold3": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 0,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 0,
+      "near_dup_same_template": 0,
+      "near_dup_rate": 0.0,
+      "exact_verdict": false,
+      "neardup_verdict": false,
+      "near_dup_flags": []
+    },
+    "T_fold4": {
+      "n_reference": 4000,
+      "n_eval": 1000,
+      "eval_templates_also_in_reference": 0,
+      "exact": 0,
+      "exact_same_template": 0,
+      "near_dup": 0,
+      "near_dup_same_template": 0,
+      "near_dup_rate": 0.0,
+      "exact_verdict": false,
+      "neardup_verdict": false,
+      "near_dup_flags": []
+    }
+  },
+  "text2sql": {
+    "academic": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 176,
+        "n_eval": 20,
+        "eval_templates_also_in_reference": 4,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 2,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.1,
+        "exact_verdict": false,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "17:0",
+            "reference_item": "16:0",
+            "estimated_jaccard": 0.8125,
+            "same_template": false
+          },
+          {
+            "eval_item": "136:0",
+            "reference_item": "131:0",
+            "estimated_jaccard": 0.8125,
+            "same_template": false
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 176,
+        "n_eval": 20,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "advising": {
+      "labels_dropped": {
+        "Q": 956,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 2858,
+        "n_eval": 573,
+        "eval_templates_also_in_reference": 191,
+        "exact": 2,
+        "exact_same_template": 1,
+        "near_dup": 2,
+        "near_dup_same_template": 2,
+        "near_dup_rate": 0.0035,
+        "exact_verdict": true,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "45:4",
+            "reference_item": "45:7",
+            "estimated_jaccard": 0.8906,
+            "same_template": true
+          },
+          {
+            "eval_item": "45:9",
+            "reference_item": "45:7",
+            "estimated_jaccard": 0.8125,
+            "same_template": true
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 2555,
+        "n_eval": 1832,
+        "eval_templates_also_in_reference": 0,
+        "exact": 3,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": true,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "atis": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 4833,
+        "n_eval": 447,
+        "eval_templates_also_in_reference": 64,
+        "exact": 14,
+        "exact_same_template": 12,
+        "near_dup": 1,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0022,
+        "exact_verdict": true,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "877:4",
+            "reference_item": "1:313",
+            "estimated_jaccard": 0.8828,
+            "same_template": false
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 4933,
+        "n_eval": 347,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 3,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0086,
+        "exact_verdict": false,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "126:11",
+            "reference_item": "737:0",
+            "estimated_jaccard": 0.8438,
+            "same_template": false
+          },
+          {
+            "eval_item": "150:0",
+            "reference_item": "395:1",
+            "estimated_jaccard": 0.8047,
+            "same_template": false
+          },
+          {
+            "eval_item": "150:2",
+            "reference_item": "395:1",
+            "estimated_jaccard": 0.8047,
+            "same_template": false
+          }
+        ]
+      }
+    },
+    "geography": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 598,
+        "n_eval": 279,
+        "eval_templates_also_in_reference": 75,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 2,
+        "near_dup_same_template": 2,
+        "near_dup_rate": 0.0072,
+        "exact_verdict": false,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "71:0",
+            "reference_item": "71:3",
+            "estimated_jaccard": 0.8438,
+            "same_template": true
+          },
+          {
+            "eval_item": "71:1",
+            "reference_item": "71:6",
+            "estimated_jaccard": 0.8047,
+            "same_template": true
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 695,
+        "n_eval": 182,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "imdb": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 117,
+        "n_eval": 14,
+        "eval_templates_also_in_reference": 5,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      },
+      "S": {
+        "n_reference": 117,
+        "n_eval": 14,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "restaurants": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 340,
+        "n_eval": 38,
+        "eval_templates_also_in_reference": 17,
+        "exact": 38,
+        "exact_same_template": 38,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": true,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      },
+      "S": {
+        "n_reference": 351,
+        "n_eval": 27,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "scholar": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 599,
+        "n_eval": 218,
+        "eval_templates_also_in_reference": 72,
+        "exact": 22,
+        "exact_same_template": 22,
+        "near_dup": 1,
+        "near_dup_same_template": 1,
+        "near_dup_rate": 0.0046,
+        "exact_verdict": true,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "78:8",
+            "reference_item": "78:5",
+            "estimated_jaccard": 0.8594,
+            "same_template": true
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 502,
+        "n_eval": 315,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    },
+    "yelp": {
+      "labels_dropped": {
+        "Q": 0,
+        "S": 0
+      },
+      "Q": {
+        "n_reference": 115,
+        "n_eval": 13,
+        "eval_templates_also_in_reference": 2,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 1,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0769,
+        "exact_verdict": false,
+        "neardup_verdict": true,
+        "near_dup_flags": [
+          {
+            "eval_item": "6:0",
+            "reference_item": "9:0",
+            "estimated_jaccard": 0.8281,
+            "same_template": false
+          }
+        ]
+      },
+      "S": {
+        "n_reference": 112,
+        "n_eval": 16,
+        "eval_templates_also_in_reference": 0,
+        "exact": 0,
+        "exact_same_template": 0,
+        "near_dup": 0,
+        "near_dup_same_template": 0,
+        "near_dup_rate": 0.0,
+        "exact_verdict": false,
+        "neardup_verdict": false,
+        "near_dup_flags": []
+      }
+    }
+  },
+  "effort_observed_on_the_machine_that_wrote_this": {
+    "wall_seconds": 218.4,
+    "cpu_seconds_parent": 0.4,
+    "cpu_seconds_workers": 262.7,
+    "peak_rss_mb_largest_worker": 66.8,
+    "workers": 6,
+    "bytes_downloaded_this_run": 0,
+    "bytes_scored": 19995151,
+    "eval_items_scored": 10355,
+    "signature_comparisons": 34701399,
+    "model_calls": 0,
+    "human_labels": 0,
+    "external_cost_usd": 0
+  }
+}
