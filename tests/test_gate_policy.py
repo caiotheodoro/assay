@@ -134,3 +134,19 @@ def test_the_external_subset_scripts_refuse_a_partial_registry(name, tmp_path, m
     assert not out.exists()
     message = capsys.readouterr().err
     assert "not-installed/some-env" in message and "--allow-unresolved" in message
+
+
+def test_the_tau2_fetch_refuses_content_that_does_not_match_the_pin():
+    """A git sha pins the tree; nothing checked what was actually downloaded."""
+    module = _script("tau2_fetch")
+    files = [("src/tau2/a.py", b"x = 1\n"), ("data/tau2/domains/retail/db.json", b"{}")]
+    digest = module.source_tree_digest(files)
+    assert digest == module.source_tree_digest(list(reversed(files)))  # order-independent
+    assert digest != module.source_tree_digest([(files[0][0], b"x = 2\n"), files[1]])
+    assert set(module.PINNED_SHA256) == {
+        "source_tree", "retail-tasks.json", "airline-tasks.json", "FIXES.md"
+    }
+    with pytest.raises(module.ChecksumMismatch, match="Nothing was written"):
+        module._verify("source_tree", digest)
+    with pytest.raises(module.ChecksumMismatch):
+        module._verify("FIXES.md", "0" * 64)

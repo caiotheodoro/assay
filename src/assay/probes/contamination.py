@@ -4,10 +4,19 @@ Distinct from the pretraining-contamination literature (LM Contamination
 Index, GSM1k, LLM-Decontaminator), which asks whether an eval leaked into a
 model's pretraining corpus. This asks a question that tooling exists for but
 nobody points at environments: same generator, two seeds, and the "held-out"
-set is a paraphrase of the training set.
+set is the training set again with a field changed.
 
 Exact hashing alone cannot see a task that is the same template with one
 field jittered, which is exactly the default failure mode -- hence MinHash.
+
+What this measures is **surface text overlap**: word-shingle Jaccard above a
+threshold. It is not a paraphrase detector and it is not a provenance detector,
+and an earlier revision of this docstring said "paraphrase". Against human
+overlap labels on short questions the shipped setting flags 2 of 324 Natural
+Questions test items annotators marked as overlapping the training split and
+0 of 274 on WebQuestions (`results/contamination_qa_overlap.json`). A reworded
+question shares almost no 5-word shingles with its source. A PASS here means
+"no near-verbatim reuse found", never "held out".
 """
 
 from __future__ import annotations
