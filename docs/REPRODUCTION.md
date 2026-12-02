@@ -270,7 +270,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**868 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The 868 is 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`; since those were added the suite has only been run without `tectonic`, at 867 passed and 1 skipped. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**868 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The 868 is the 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`; since those were added the suite has only been run without `tectonic`, with that one skip. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
