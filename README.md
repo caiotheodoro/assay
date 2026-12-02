@@ -7,7 +7,7 @@ verdict where every claim is tied to a probe result, plus machine-readable JSON 
 that can block a training run.
 
 **The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment
-in the shipped corpus exits nonzero, the healthy ones included. `assay audit ENV --fail-on defect`
+in the shipped corpus exits nonzero, the healthy ones included. `assay audit <env> --fail-on defect`
 exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and
 5 of the 9 healthy ones, all 5 being environments with no correct answer
 ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external
