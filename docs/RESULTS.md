@@ -19,7 +19,7 @@ and no API key.
 ```bash
 uv run --extra tau2 python scripts/tau2_fetch.py                     # the two pinned snapshots, ~1 min
 ASSAY_APPROVE_ALL="reproduction" uv run --extra adapters --extra sweep --extra openenv --extra tau2 \
-  python scripts/full_run.py --out /tmp/check.json                   # 22s warm
+  python scripts/full_run.py --out /tmp/check.json                   # about 11 CPU-minutes
 ```
 
 **All four extras are load-bearing, and dropping one flatters the result.**

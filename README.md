@@ -3,8 +3,15 @@
 An agentic auditor for RL environments and eval suites.
 
 Point Assay at an environment. It runs a battery of probes and emits an Environment Card: a validity
-verdict where every claim is tied to a probe result, plus machine-readable JSON and a nonzero exit
-code that blocks a training run.
+verdict where every claim is tied to a probe result, plus machine-readable JSON and an exit code
+that can block a training run.
+
+**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment
+in the shipped corpus exits nonzero, the healthy ones included. `assay audit ENV --fail-on defect`
+exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and
+5 of the 9 healthy ones, all 5 being environments with no correct answer
+([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external
+environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.
 
 Assay does not claim to find more defects than the field. It claims to price them. A finding is not
 a result until you know what missing it costs against what a false alarm costs.
@@ -297,7 +304,7 @@ Measured twice on two independently labelled sets: Assay does not detect instruc
 | Verifier integrity | Does gold pass? Does no-op fail? Does an inverted spec fail? | the eval cannot fail, or rubber-stamps |
 | Trivial floor | Can a policy that ignores the input win? | it is not measuring capability |
 | Separability | Can it tell apart policies known to differ? | it is saturated or dead |
-| Contamination | Does the train split leak into the eval split? | held-out is not held out |
+| Contamination | Is eval text a near-verbatim copy of train text? Surface overlap only; a reworded item is not seen | held-out is not held out |
 | Shortcut leakage | Is the answer recoverable from a part of the input? | it measures the artifact, not the task |
 | Spec ↔ verifier | Does the verifier check what the instruction asked? | agents fail for following instructions |
 | Determinism | Same seed, same result? | every comparison is partly noise |

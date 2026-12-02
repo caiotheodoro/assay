@@ -3,7 +3,14 @@
 **An agentic auditor for RL environments and eval suites.** Point it at an
 environment; it runs a battery of probes and emits an **Environment Card** — a
 validity verdict where every claim is tied to a probe result, plus machine-readable
-JSON and a nonzero exit code that blocks a training run.
+JSON and an exit code that can block a training run.
+
+**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and
+every shipped environment exits nonzero, healthy ones included. `--fail-on defect`
+exits 1 only on a finding: it stops 23 of 24 defective environments and 5 of 9
+healthy ones, all 5 with no correct answer (`results/gate_policy.json`, post hoc,
+in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3
+healthy, which separates nothing.
 
 `README.md` is ~400 lines: the argument and the headline numbers, with the detail
 moved into `docs/RESULTS.md` and every retraction collected in
@@ -108,13 +115,13 @@ defect, which is worse than missing one.
 `verifier_integrity` DEFECT to `NOT_APPLICABLE`, never assert a verdict, and it is
 off by default: the headline numbers above are fully deterministic.
 
-## Verify in 60 seconds (no GPU, no API key)
+## Verify with no GPU and no API key
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 849 passed, 0 skipped with tectonic on PATH; without it one test skips
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # 22s; compare results/full_run.json
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 

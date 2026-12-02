@@ -110,7 +110,7 @@ actually stopping things, and a cost table. One command per result:
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 849 passed, 0 skipped with tectonic on PATH; without it one test skips
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # headline: 33 envs, 54 defects, 22s, no GPU/key
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # headline: 33 envs, 54 defects, about 11 CPU-minutes, no GPU/key
 uv run --extra adapters assay audit harbor/self-graded --card card.html   # one env, card + exit code; asks before it runs anything, add --yes to skip the prompt
 ```
 
@@ -246,13 +246,13 @@ about this repository, not as a comparison against work not seen.
 
 ---
 
-## Verify in 60 seconds (no GPU, no API key)
+## Verify with no GPU and no API key
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 849 passed, 0 skipped with tectonic on PATH; without it one test skips
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # 22s; compare results/full_run.json
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 python3 -m json.tool < results/intervals.json | head -30
 node video/capture/check-shot-reality.mjs                            # shot-vs-reality gate
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended

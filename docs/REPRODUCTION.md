@@ -345,6 +345,40 @@ solve-rate estimate and no machine-readable scorer assertions, four probes come
 back `NOT_APPLICABLE` and the verdict is `UNVERIFIED`. Do not wrap these in
 `set -e` expecting a clean run. No defects found is not the same as no defects.
 
+### The exit code as a gate: `--fail-on`
+
+```bash
+uv run --extra adapters assay audit harbor/healthy --yes --fail-on defect; echo $?       # 0
+uv run --extra adapters assay audit harbor/self-graded --yes --fail-on defect; echo $?   # 1
+```
+
+`--fail-on` chooses which verdicts exit 1. `unverified` is the default and is
+the behaviour described above. `defect` exits 1 on a finding of any severity.
+`critical` exits 1 only on a CRITICAL finding. A probe that raised
+(`INCONCLUSIVE`) exits 1 under all three.
+
+`results/gate_policy.json` (`scripts/gate_policy.py`) scores the exit code
+itself over the 33 scored environments, 24 with at least one planted defect and
+9 with none:
+
+| `--fail-on` | defective blocked | healthy blocked |
+|---|---|---|
+| `unverified` | 24 of 24 | 9 of 9 |
+| `defect` | 23 of 24 | 5 of 9 |
+| `critical` | 13 of 24 | 4 of 9 |
+
+Under `defect` the one defective environment let through is
+`inspect_evals/boolq`, the known miss. The 5 healthy ones blocked are the five
+with no correct answer, where every finding is false by construction; the
+other 4 healthy environments exit 0. On the 8 external environments `defect`
+blocks 4 of 5 defective and 2 of 3 healthy, and with n=8 the exact intervals
+overlap almost entirely ([0.28, 0.99] and [0.09, 0.99]): there is no evidence
+there that the exit code separates the two groups.
+
+**Post hoc and in-sample.** The policies were defined after every verdict on
+this corpus was known. These counts describe the shipped corpus. They are not
+block rates for an environment outside it.
+
 **Exit 3 is different and it is not a verdict.** `assay audit` executes
 third-party code and asks first, showing the image, the command, every mount,
 the network state and every resource cap before it does. With no terminal to

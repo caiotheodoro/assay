@@ -150,3 +150,82 @@ def test_the_tau2_fetch_refuses_content_that_does_not_match_the_pin():
         module._verify("source_tree", digest)
     with pytest.raises(module.ChecksumMismatch):
         module._verify("FIXES.md", "0" * 64)
+
+
+# --- the published measurement ------------------------------------------------
+
+ARTIFACT = ROOT / "results" / "gate_policy.json"
+
+
+def _artifact() -> dict:
+    return json.loads(ARTIFACT.read_text())
+
+
+def test_the_gate_artifact_is_recomputable_from_its_own_rows():
+    """Every count in the summary follows from `per_env` and `GATE_POLICIES`, by the script's rule."""
+    module = _script("gate_policy")
+    artifact = _artifact()
+    rows = artifact["per_env"]
+    assert artifact["policies"] == {p: sorted(v) for p, v in GATE_POLICIES.items()}
+    for env, row in rows.items():
+        want = {p: int(row["verdict"] in blocking) for p, blocking in GATE_POLICIES.items()}
+        assert row["exit_code"] == want, env
+        assert row["caught_a_planted_defect"] == bool(set(row["planted"]) & set(row["detected"])), env
+    assert artifact["all"] == module.summarise(rows)
+    external = lambda e: rows[e]["env_author"] == "external"  # noqa: E731
+    assert artifact["external-envs"] == module.summarise(rows, external)
+    assert artifact["not-external"] == module.summarise(rows, lambda e: not external(e))
+
+
+def test_the_gate_artifact_is_the_published_battery_on_the_whole_corpus():
+    artifact = _artifact()
+    full = json.loads((ROOT / "results" / "full_run.json").read_text())["per_env"]
+    assert artifact["post_hoc"] is True and artifact["reduced_corpus"] is False
+    assert set(artifact["per_env"]) == set(full)
+    for env, row in artifact["per_env"].items():
+        assert row["detected"] == full[env]["assay_detected"], env
+        assert row["planted"] == full[env]["planted"], env
+
+
+def test_the_gate_artifact_was_written_from_a_clean_tree_that_still_produces_it():
+    """A stamp that says `dirty` or names code that has since changed is not provenance."""
+    import subprocess
+
+    stamp = _artifact()["assay_revision"]
+    assert stamp.get("dirty") is False, stamp
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("not a full git checkout: the stamped commit cannot be compared with HEAD")
+    assert git("merge-base", "--is-ancestor", stamp["commit"], "HEAD").returncode == 0
+    changed = git("diff", "--name-only", stamp["commit"], "HEAD", "--", "src/assay", "scripts/gate_policy.py")
+    assert changed.returncode == 0 and not changed.stdout.split(), (
+        f"code the artifact was produced by changed after {stamp['commit'][:10]}: "
+        f"{changed.stdout.split()}; rerun scripts/gate_policy.py on a clean tree"
+    )
+
+
+def test_the_documents_give_the_measured_gate_counts():
+    """README, AGENTS and REPRODUCTION each quote the gate; hold them to the artifact."""
+    artifact = _artifact()
+    block, ext = artifact["all"]["policies"], artifact["external-envs"]["policies"]["defect"]
+
+    def of(b: dict, key: str) -> str:
+        return f"{b[key]['k']} of {b[key]['n']}"
+
+    d = block["defect"]
+    assert (of(d, "blocked_defective"), of(d, "blocked_healthy")) == ("23 of 24", "5 of 9")
+    assert (of(ext, "blocked_defective"), of(ext, "blocked_healthy")) == ("4 of 5", "2 of 3")
+    assert d["defective_let_through"] == ["inspect_evals/boolq"]
+    for name in ("README.md", "AGENTS.md", "docs/REPRODUCTION.md"):
+        text = " ".join((ROOT / name).read_text().split())
+        for phrase in ("23 of", "5 of", "4 of 5", "2 of 3", "results/gate_policy.json", "post hoc"):
+            assert phrase.lower() in text.lower(), f"{name} does not say {phrase!r}"
+    table = (ROOT / "docs" / "REPRODUCTION.md").read_text()
+    for policy in GATE_POLICIES:
+        row = f"| `{policy}` | {of(block[policy], 'blocked_defective')} | {of(block[policy], 'blocked_healthy')} |"
+        assert row in table, row
+    unverified = block["unverified"]
+    assert unverified["blocked_healthy"]["k"] == unverified["blocked_healthy"]["n"]  # the default blocks every healthy one

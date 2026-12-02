@@ -554,3 +554,26 @@ text2sql eval items have one), that 9 of the 23 near-duplicate flags have a true
 threshold, and that the GSM-Symbolic count of 11 is the lowest of five held-out blocks (11 to
 19). Those were omissions and not false sentences; `docs/COVERAGE.md` now reports them beside the
 counts.
+
+### 28. "22s", "Verify in 60 seconds", and "a nonzero exit code that blocks a training run"
+
+Found by an independent scoring round on `main`, not by this repository's own gates.
+
+`AGENTS.md`, `docs/FOR_AGENTS.md`, `docs/RESULTS.md` and `scripts/README.md` gave `full_run.py` as
+"22s" and two of them headed the block "Verify in 60 seconds". In a fresh clone the run measured
+684 to 696 CPU-seconds and the documented suite 1110 CPU-seconds. The figure was true of an earlier,
+smaller corpus on one machine and was carried forward. Live claim: about 11 CPU-minutes for
+`full_run.py`; the headings no longer give a time.
+
+`README.md` and `AGENTS.md` opened with "a nonzero exit code that blocks a training run". The
+exit code was nonzero for every environment in the shipped corpus, the healthy ones included, a
+fact stated only in `docs/REPRODUCTION.md`. A gate that blocks everything decides nothing. Live
+claim: the exit code can block a training run under a named policy, `--fail-on`; under
+`--fail-on defect` it stops 23 of 24 defective environments and 5 of 9 healthy ones on the shipped
+corpus, and on the 8 external environments 4 of 5 and 2 of 3 (`results/gate_policy.json`, post hoc,
+in-sample).
+
+`src/assay/probes/contamination.py` described the failure it targets as a held-out set that "is a
+paraphrase of the training set". `results/contamination_qa_overlap.json` had already measured the
+probe at 2 of 324 and 0 of 274 on reworded questions. Live claim: the probe measures surface text
+overlap.
