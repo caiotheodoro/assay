@@ -201,9 +201,10 @@ labels nobody established is audited and carded but **kept out of every scored n
 Without that rule, registering the 32 other swept tasks would have paid `flag_everything`
 16 points each for work nobody did.
 
-`uv run --extra adapters --extra tau2 python scripts/corpus_splits.py`, full table
-in `results/corpus_splits.json`. **`--extra tau2` is load-bearing**: without it the
-two τ² environments drop out and the script recomputes every split on 26.
+`uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/corpus_splits.py`, full table
+in `results/corpus_splits.json`. **Every extra is load-bearing**: without one, the
+environments it provides drop out of the registry. The script used to recompute every
+split on what was left and overwrite the file; it now exits 2 and writes nothing.
 
 | split | n | assay | flag_everything | who wins |
 |---|---|---|---|---|

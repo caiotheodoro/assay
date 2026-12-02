@@ -527,3 +527,30 @@ alarm or the probe's target (`docs/LINEAGE.md` reads the second way) is not deci
 `tests/test_post_hoc_analyses.py` fails if the probe stops shipping the artifact's baseline or if
 the artifact adopts a candidate. The missed-detection figures stand as a published limit: a 75-word
 item with two edited words is caught 23.5% of the time.
+
+### 27. "The 2 silent suites are 2 HIGH misses: 80.0, 480.0, 1200.0 and 2.0"
+
+A fifth entry under this heading, found the same way as entry 26: an independent verification of
+the branch that made the claim, before that branch was merged.
+
+`docs/COVERAGE.md`, and in shorter form `docs/changelog/134-natural-template-pilot.md`:
+
+> If a sibling is the defect, the verdicts are free and the 2 silent suites are 2 HIGH misses:
+> 80.0, 480.0, 1200.0 and 2.0.
+
+The count was of suites where `CONTAMINATION_NEARDUP` did not fire: imdb and restaurants. On
+restaurants every one of the 38 eval questions is an exact copy of a reference question, so the
+near-duplicate class has nothing left to flag and `CONTAMINATION_EXACT` fires on all 38. A suite
+where the probe flags every item is not one it is silent on. The artifact carried the same
+miscount in `price_of_sibling_present_neardup_verdicts`, and a test recomputed the figure with the
+same rule, so the test passed.
+
+Live claim: 1 suite, imdb, is silent on both contamination classes, and the price if a sibling is
+the defect is 40.0, 240.0, 600.0 and 1.0. The rule was committed in
+`docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md` before the script computed it, after the
+verifier's figure was known; the file says so. The price if a sibling is not a defect is
+unchanged. The same review found the arm label "siblings present" overstated (1,328 of 1,602
+text2sql eval items have one), that 9 of the 23 near-duplicate flags have a true Jaccard below the
+threshold, and that the GSM-Symbolic count of 11 is the lowest of five held-out blocks (11 to
+19). Those were omissions and not false sentences; `docs/COVERAGE.md` now reports them beside the
+counts.

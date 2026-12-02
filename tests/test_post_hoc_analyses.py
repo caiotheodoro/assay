@@ -414,8 +414,15 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
         for flag in row["near_dup_flags"]:
             assert flag["estimated_jaccard"] >= contamination.THRESHOLD
             # ids only: GSM-Symbolic is cc-by-nc-nd-4.0
-            assert set(flag) == {"eval_item", "reference_item", "estimated_jaccard", "same_template"}
+            assert set(flag) == {
+                "eval_item", "reference_item", "estimated_jaccard", "exact_jaccard", "same_template"
+            }
+            assert 0.0 < flag["exact_jaccard"] <= 1.0
             assert all(part.isdigit() for part in flag["eval_item"].split(":"))
+        assert row["near_dup_with_exact_jaccard_below_threshold"] == sum(
+            f["exact_jaccard"] < contamination.THRESHOLD for f in row["near_dup_flags"]
+        )
+        assert row["eval_templates_also_in_reference"] <= row["eval_items_with_a_sibling_in_reference"] <= row["n_eval"]
     # The control is a control: no held-out template or query has a sibling in
     # the reference split, so a flag there cannot be a same-template flag.
     absent = [r for k, r in artifact["gsm_symbolic"].items() if k.startswith("T_")] + [
@@ -433,9 +440,45 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
     # Both readings are priced, so neither can be quoted as "the" cost.
     from assay.costs import all_profiles
 
-    fired, silent = summary["sibling_present_neardup_verdicts"], len(present) - sum(
-        r["neardup_verdict"] for r in present
+    # A suite is a miss under "a sibling is the defect" only when neither class
+    # fires. Counting every suite without a NEARDUP verdict priced `restaurants`
+    # as silent while CONTAMINATION_EXACT fired on all of its items
+    # (docs/RETRACTIONS.md entry 27).
+    names = ["gsm_symbolic"] + list(artifact["text2sql"])
+    fired = summary["sibling_present_neardup_verdicts"]
+    no_neardup = sorted(n for n, r in zip(names, present) if not r["neardup_verdict"])
+    both = sorted(n for n, r in zip(names, present) if not r["neardup_verdict"] and not r["exact_verdict"])
+    silent = len(both)
+    assert summary["sibling_present_suites_without_a_neardup_verdict"] == no_neardup
+    assert summary["sibling_present_suites_silent_on_both_classes"] == both
+    assert set(both) < set(no_neardup), "the correction is only a correction if the two rules differ"
+    assert summary["sibling_present_suites_with_a_same_template_hit_of_either_class"] == sum(
+        r["near_dup_same_template"] + r["exact_same_template"] > 0 for r in present
     )
+    assert summary["sibling_present_eval_items_with_a_sibling_in_reference"] == sum(
+        r["eval_items_with_a_sibling_in_reference"] for r in present
+    )
+    for row in absent:
+        assert row["eval_items_with_a_sibling_in_reference"] == 0
+    ej = summary["exact_jaccard"]
+    assert ej["near_dup_flags"] == sum(r["near_dup"] for r in rows)
+    assert ej["below_threshold"] == sum(r["near_dup_with_exact_jaccard_below_threshold"] for r in rows)
+    assert ej["sibling_present_neardup_verdicts_resting_only_on_flags_below_threshold"] == sorted(
+        n for n, r in zip(names, present)
+        if r["neardup_verdict"] and r["near_dup_with_exact_jaccard_below_threshold"] == r["near_dup"]
+    )
+    blocks = artifact["gsm_symbolic_blocks"]
+    sens = summary["gsm_symbolic_split_sensitivity"]
+    assert sorted(blocks) == [f"S_block{b}" for b in range(5)]
+    assert sens["near_dup_by_block"] == {k: r["near_dup"] for k, r in sorted(blocks.items())}
+    assert (sens["min"], sens["max"]) == (
+        min(sens["near_dup_by_block"].values()), max(sens["near_dup_by_block"].values())
+    )
+    # Block 4 is the predeclared arm S, scored a second time.
+    assert blocks["S_block4"] == artifact["gsm_symbolic"]["S"] and sens["block4_is_arm_S"] is True
+    for row in blocks.values():
+        assert row["eval_items_with_a_sibling_in_reference"] == row["n_eval"]
+        assert row["near_dup"] == len(row["near_dup_flags"])
     for name, profile in all_profiles().items():
         price = summary["price_of_sibling_present_neardup_verdicts"][name]
         assert price["if_sibling_is_not_a_defect"] == fired * profile.false_alarm
@@ -460,6 +503,16 @@ def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
         train, evals = arms[f"T_fold{f}"]
         assert not {t for _, t, _ in train} & {t for _, t, _ in evals}
     assert {t for _, t, _ in arms["T_fold0"][1]} == {"10", "60"}
+    fifty = [
+        {"original_id": t, "instance": i, "question": f"template {t} instance {i}"}
+        for t in (1, 2) for i in range(50)
+    ]
+    arms = module.gsm_arms(fifty)
+    assert arms["S_block4"] == arms["S"]
+    for b in range(5):
+        train, evals = arms[f"S_block{b}"]
+        assert {i for i, _, _ in evals} == {f"{t}:{i}" for t in (1, 2) for i in range(10 * b, 10 * b + 10)}
+        assert len(train) == 80 and not {i for i, _, _ in train} & {i for i, _, _ in evals}
 
     def entry(qsplit, sentences):
         return {"query-split": qsplit, "sql": [], "variables": [], "sentences": [
@@ -587,8 +640,8 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
 
     text = (ROOT / "docs" / "COVERAGE.md").read_text()
     start = text.index("### Same-template items on natural suites (post hoc, pilot)")
-    end = text.find("\n## ", start)
-    section = " ".join(text[start : end if end != -1 else len(text)].split())
+    end = re.search(r"\n#{2,3} ", text[start + 4 :])
+    section = " ".join(text[start : start + 4 + end.start() if end else len(text)].split())
 
     natural = _artifact("contamination_natural.json")
     gsm, t2s, summary = natural["gsm_symbolic"], natural["text2sql"], natural["summary"]
@@ -605,7 +658,22 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
     order = ("research-run", "production-training", "benchmark-publication", "flat")
     no = [prices[p]["if_sibling_is_not_a_defect"] for p in order]
     yes = [prices[p]["if_sibling_is_the_defect"] for p in order]
-    silent = summary["sibling_present_suites"] - summary["sibling_present_neardup_verdicts"]
+    silent = len(summary["sibling_present_suites_silent_on_both_classes"])
+    (silent_suite,) = summary["sibling_present_suites_silent_on_both_classes"]
+    (exact_only,) = set(summary["sibling_present_suites_without_a_neardup_verdict"]) - {silent_suite}
+    withdrawn = len(summary["sibling_present_suites_without_a_neardup_verdict"])
+    from assay.costs import all_profiles
+    from assay.types import DEFAULT_SEVERITY, DefectClass
+
+    high = DEFAULT_SEVERITY[DefectClass.CONTAMINATION_NEARDUP]
+    old = [withdrawn * all_profiles()[p].cost_of_miss(high) for p in order]
+    ej = summary["exact_jaccard"]
+    (noise_only,) = ej["sibling_present_neardup_verdicts_resting_only_on_flags_below_threshold"]
+    sens = summary["gsm_symbolic_split_sensitivity"]
+    by_block = [sens["near_dup_by_block"][f"S_block{b}"] for b in range(5)]
+    coverage = ", ".join(
+        f"{name} {d['Q']['eval_items_with_a_sibling_in_reference']} of {d['Q']['n_eval']}" for name, d in t2s.items()
+    )
     on_sibling = summary["sibling_present_neardup_verdicts_with_a_same_template_flag"]
     grid = _artifact("contamination_sensitivity.json")["template_control"]
     grid_max = max(c[BASELINE]["mean_flag_rate"] for c in grid["cells"].values())
@@ -620,7 +688,7 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
         f"| {gsm['S']['exact']} | {gsm['S']['near_dup']} | yes |",
         f"templates held out, {len(folds)} folds | {folds[0]['n_eval']:,} per fold | 0 | 0 "
         f"| {sum(f['neardup_verdict'] for f in folds)} of {len(folds)} folds |",
-        f"| text2sql, {len(t2s)} datasets | question split, siblings present | {total(q, 'n_eval'):,} "
+        f"| text2sql, {len(t2s)} datasets | question split, siblings possible | {total(q, 'n_eval'):,} "
         f"| {total(q, 'exact')} | {total(q, 'near_dup')} "
         f"| {sum(r['neardup_verdict'] for r in q)} of {len(t2s)} datasets |",
         f"| text2sql, {len(t2s)} datasets | query split, queries held out | {total(s, 'n_eval'):,} "
@@ -644,13 +712,34 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
         f"the {summary['sibling_present_neardup_verdicts']} verdicts are {summary['sibling_present_neardup_verdicts']} false alarms: "
         f"{no[0]} under `research-run`, {no[1]} under `production-training`, {no[2]} under "
         f"`benchmark-publication`, {no[3]} under `flat`",
-        f"the {silent} silent suites are {silent} HIGH misses: {yes[0]}, {yes[1]}, {yes[2]} and {yes[3]}",
+        f"That is {silent} suite, {silent_suite}, and {silent} HIGH miss: {yes[0]}, {yes[1]}, {yes[2]} and {yes[3]}",
+        f"{exact_only} has no near-duplicate verdict because all {t2s[exact_only]['Q']['exact']} of its eval "
+        "items are exact copies",
+        f"counted it as silent and gave {old[0]}, {old[1]}, {old[2]} and {old[3]} for {withdrawn} suites "
+        "(`docs/RETRACTIONS.md`, entry 27)",
+        f"In {summary['sibling_present_suites_with_a_same_template_hit_of_either_class']} of the "
+        f"{summary['sibling_present_suites']} suites some finding of either class matches a same-template item",
+        f"{total(q, 'eval_items_with_a_sibling_in_reference'):,} of {total(q, 'n_eval'):,} eval items have a "
+        f"same-query item in the reference split: {coverage}.",
+        f"thresholds a {natural['probe_setting']['num_perm']}-permutation estimate. Of the {ej['near_dup_flags']} "
+        f"near-duplicate flags in the table, {ej['below_threshold']} have a true "
+        f"{natural['probe_setting']['shingle_size']}-shingle Jaccard below {natural['probe_setting']['threshold']}",
+        f"The {noise_only} verdict rests only on such flags, so on exact Jaccard "
+        f"{summary['sibling_present_neardup_verdicts'] - 1} of {summary['sibling_present_suites']} "
+        "sibling-present suites would fire",
+        "With each block of ten instances as the eval split in turn, the probe flags "
+        f"{', '.join(map(str, by_block[:-1]))} and {by_block[-1]} items",
+        f"The verdict fires on all {sens['neardup_verdicts']}.",
         f"the {summary['sibling_present_neardup_verdicts'] - on_sibling} verdicts that rest on a different query",
         f"scores {real_eval} held-out items against a sample of {real_train:,} reference items",
     ]
     # Every same-template GSM eval item has the same number of reference siblings.
     assert gsm["S"]["n_reference"] == templates * siblings_each
     assert gsm["S"]["near_dup_same_template"] == gsm["S"]["near_dup"]
+    assert t2s[exact_only]["Q"]["exact"] == t2s[exact_only]["Q"]["n_eval"]
+    assert all(t2s[exact_only]["Q"][k] for k in ("exact_verdict",)) and yes != old
+    assert by_block[-1] == gsm["S"]["near_dup"] == min(by_block), "the doc calls the table's split the lowest"
+    assert sens["neardup_verdicts"] == len(by_block)
     assert total(s, "exact_same_template") == total(s, "near_dup_same_template") == 0
     for sentence in sentences:
         assert sentence in section, f"docs/COVERAGE.md does not say: {sentence}"
@@ -659,3 +748,212 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
     accounted = set(re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(sentences)))
     list_markers = {"1", "2", "3"}
     assert stated <= accounted | list_markers, sorted(stated - accounted - list_markers)
+
+
+# --- round 2: predeclared before computed; the question-overlap measurement --
+
+
+def test_the_round_two_predeclarations_precede_the_code_that_computes_them():
+    """Both files were committed alone, before the script lines they govern."""
+    import subprocess
+
+    def git(*args: str) -> list[str]:
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split()
+
+    if git("rev-parse", "--is-shallow-repository") != ["false"]:
+        pytest.skip("shallow clone: the registration order needs full history")
+    for doc, script, marker in (
+        ("docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md", "scripts/contamination_natural.py",
+         "eval_items_with_a_sibling_in_reference"),
+        ("docs/PREDECLARATION-QA-OVERLAP.md", "scripts/contamination_qa_overlap.py", "question_overlap"),
+    ):
+        commits = git("log", "--format=%H", "--", doc)
+        assert len(commits) == 1, f"{doc} was edited after it was committed"
+        # the commit that first put the marker into the script
+        introduced = git("log", "-S", marker, "--format=%H", "--", script)[-1]
+        assert introduced != commits[0]
+        order = subprocess.run(["git", "merge-base", "--is-ancestor", commits[0], f"{introduced}^"], cwd=ROOT)
+        assert order.returncode == 0, f"{doc} must be committed before {script} computes it"
+
+
+def test_the_question_overlap_artifact_recomputes_and_carries_no_question_text():
+    module = _script("contamination_qa_overlap")
+    artifact = _artifact("contamination_qa_overlap.json")
+    from assay.costs import all_profiles
+    from assay.probes import contamination
+
+    assert artifact["post_hoc"] is True
+    # The plan asked for the owner's acceptance in advance. It was not obtained,
+    # and the artifact may not be edited to say otherwise without a decision.
+    assert artifact["owner_acceptance_in_advance"] is False
+    assert artifact["probe_setting"] == {
+        "shingle_size": contamination.SHINGLE_SIZE,
+        "num_perm": contamination.NUM_PERM,
+        "threshold": contamination.THRESHOLD,
+    }
+    doc = (ROOT / "docs" / "PREDECLARATION-QA-OVERLAP.md").read_text()
+    for name, (url, digest) in module.FILES.items():
+        assert digest in doc, name
+        assert artifact["sources"]["files"][name] == {"url": url, "sha256": digest}
+    assert module.QA_OVERLAP_REV in doc and module.WQ_REV in doc
+    assert f"below {module.PREDICTED['recall_below']} on both" in doc
+    assert f"below {module.PREDICTED['flag_fraction_on_negatives_below']} on both" in doc
+    assert sorted(artifact["datasets"]) == sorted(module.DATASETS)
+
+    for name, d in artifact["datasets"].items():
+        pos, neg = d["by_label"]["question_overlap"], d["by_label"]["no_question_overlap"]
+        assert d["n_eval"] == pos["n"] + neg["n"]
+        flags = d["flags"]
+        for cell, label in ((pos, "question_overlap"), (neg, "no_question_overlap")):
+            mine = [f for f in flags if f["label"] == label]
+            assert cell["flagged"] == len(mine) == cell["exact"] + cell["near_dup"]
+            assert cell["near_dup"] == sum(f["kind"] == "near_dup" for f in mine)
+        for f in flags:
+            # ids only: the annotations are CC BY-NC
+            assert set(f) == {"eval_item", "reference_item", "kind", "estimated_jaccard", "exact_jaccard", "label"}
+            assert f["eval_item"].isdigit() and f["reference_item"][0] == "t" and f["reference_item"][1:].isdigit()
+            if f["kind"] == "near_dup":
+                assert f["estimated_jaccard"] >= contamination.THRESHOLD
+        item = d["item_level"]
+        assert item["recall_on_question_overlap"] == round(pos["flagged"] / pos["n"], 4)
+        assert item["flag_fraction_on_no_question_overlap"] == round(neg["flagged"] / neg["n"], 4)
+        assert item["recall_ci95"] == module.clopper_pearson(pos["flagged"], pos["n"])
+        assert item["flag_fraction_ci95"] == module.clopper_pearson(neg["flagged"], neg["n"])
+        assert item["fisher_p_one_sided"] == module.fisher_one_sided(pos["flagged"], neg["flagged"], pos["n"], neg["n"])
+        assert item["missed_question_overlap_items"] == pos["n"] - pos["flagged"]
+        cls = d["class_level"]
+        assert cls["verdicts"] == {
+            "CONTAMINATION_EXACT": any(f["kind"] == "exact" for f in flags),
+            "CONTAMINATION_NEARDUP": any(f["kind"] == "near_dup" for f in flags),
+        }
+        assert cls["credited"] is any(cls["verdicts"].values())
+        assert cls["flags_on_question_overlap_items"] == pos["flagged"]
+        assert cls["credit_rests_only_on_items_labelled_no_question_overlap"] is (
+            cls["credited"] and pos["flagged"] == 0
+        )
+        high = contamination.DEFAULT_SEVERITY[contamination.DefectClass.CONTAMINATION_NEARDUP]
+        for profile, p in all_profiles().items():
+            assert cls["price_if_the_label_is_the_defect"][profile] == (0.0 if cls["credited"] else p.miss[high])
+        pred = d["predictions"]
+        assert pred["recall_below"] == {
+            "predicted": module.PREDICTED["recall_below"],
+            "held": item["recall_on_question_overlap"] < module.PREDICTED["recall_below"],
+        }
+        assert pred["flag_fraction_on_negatives_below"]["held"] is (
+            item["flag_fraction_on_no_question_overlap"] < module.PREDICTED["flag_fraction_on_negatives_below"]
+        )
+        assert pred["a_verdict_fires"]["held"] is cls["credited"]
+        # Held so the class-level credit cannot be quoted as detection: the
+        # probe does not see most of what the annotators labelled.
+        assert item["recall_ci95"][1] < 0.05 and cls["credited"] is True
+
+
+def test_the_question_overlap_construction_and_statistics_do_what_they_say():
+    """The builders on rows small enough to check by eye; chunking changes nothing."""
+    module = _script("contamination_qa_overlap")
+    annotations = [
+        {"id": 0, "labels": ["total", "answer_overlap", "question_overlap"]},
+        {"id": 1, "labels": ["total", "no_answer_overlap"]},
+        {"id": 2, "labels": ["total", "answer_overlap", "no_question_overlap", "answer_overlap_only"]},
+    ]
+    reference, evals, label = module.build(annotations, ["q zero", "q one", "q two"], ["train a", "train b"])
+    assert reference == [("t0", "train a"), ("t1", "train b")]
+    assert evals == [("0", "q zero"), ("2", "q two")]  # row 1 carries no human judgement
+    assert label == {"0": "question_overlap", "2": "no_question_overlap"}
+
+    base = "the quick brown fox jumps over the lazy dog near the quiet river bank at dawn today"
+    train = [("t0", base), ("t1", "who sang waiting for a girl like you")]
+    evals = [
+        ("0", base + " again"),
+        ("1", "Who sang  waiting for a girl like you?"),
+        ("2", "nothing in common with any of it at all"),
+    ]
+    by_id = lambda fs: sorted(fs, key=lambda f: f["eval_item"])  # noqa: E731
+    whole = by_id(module.score((train, evals)))
+    assert [(f["eval_item"], f["kind"], f["reference_item"]) for f in whole] == [
+        ("0", "near_dup", "t0"), ("1", "exact", "t1"),
+    ]
+    assert whole == by_id([f for e in evals for f in module.score((train, [e]))])
+    summary = module.summarise(
+        whole, {"0": "question_overlap", "1": "no_question_overlap", "2": "question_overlap"}, 2, [17, 8, 9]
+    )
+    assert summary["by_label"]["question_overlap"] == {"n": 2, "exact": 0, "near_dup": 1, "flagged": 1}
+    assert summary["by_label"]["no_question_overlap"] == {"n": 1, "exact": 1, "near_dup": 0, "flagged": 1}
+    assert summary["item_level"]["recall_on_question_overlap"] == 0.5
+
+    # Textbook values: Clopper-Pearson for 0/10, 5/10, 10/10; Fisher for [[3, 1], [1, 3]] is 17/70.
+    assert module.clopper_pearson(0, 10) == [0.0, 0.3085]
+    assert module.clopper_pearson(5, 10) == [0.1871, 0.8129]
+    assert module.clopper_pearson(10, 10) == [0.6915, 1.0]
+    assert module.fisher_one_sided(3, 1, 4, 4) == round(17 / 70, 6)
+    assert module.fisher_one_sided(0, 1, 5, 5) == 1.0
+
+
+def test_every_number_in_the_question_overlap_section_comes_from_the_artifact():
+    import re
+
+    text = (ROOT / "docs" / "COVERAGE.md").read_text()
+    start = text.index("### Human-labelled question overlap (post hoc)")
+    end = re.search(r"\n#{2,3} ", text[start + 4 :])
+    section = " ".join(text[start : start + 4 + end.start() if end else len(text)].split())
+    module = _script("contamination_qa_overlap")
+    artifact = _artifact("contamination_qa_overlap.json")
+    nq, wq = artifact["datasets"]["naturalquestions"], artifact["datasets"]["webquestions"]
+
+    def row(title: str, d: dict) -> str:
+        pos, neg = d["by_label"]["question_overlap"], d["by_label"]["no_question_overlap"]
+        fires = "yes" if d["class_level"]["verdicts"]["CONTAMINATION_NEARDUP"] else "no"
+        return (f"| {title} | {d['n_reference']:,} | {pos['n']} | {pos['flagged']} | {neg['n']} "
+                f"| {neg['flagged']} | {fires} |")
+
+    def both(path: tuple[str, str]):
+        return [d[path[0]][path[1]] for d in (nq, wq)]
+
+    recall, ci = both(("item_level", "recall_on_question_overlap")), both(("item_level", "recall_ci95"))
+    missed = both(("item_level", "missed_question_overlap_items"))
+    fraction = both(("item_level", "flag_fraction_on_no_question_overlap"))
+    fisher = both(("item_level", "fisher_p_one_sided"))
+    prices = {v for d in (nq, wq) for v in d["class_level"]["price_if_the_label_is_the_defect"].values()}
+    (price,) = prices
+    held = [p["held"] for d in (nq, wq) for p in d["predictions"].values()]
+    sentences = [
+        row("Natural Questions", nq),
+        row("WebQuestions", wq),
+        f"recall is {recall[0]} on Natural Questions (95% interval {ci[0]}) and {recall[1]} on WebQuestions ({ci[1]})",
+        f"{missed[0]} and {missed[1]} labelled items are not flagged",
+        f"the priced miss is {price} under every profile",
+        f"flags {fraction[0]} and {fraction[1]} of the items labelled as having no overlap",
+        f"gives p = {fisher[0]} and p = {fisher[1]}",
+        f"All {len(held) // 2} predictions held:** recall below {module.PREDICTED['recall_below']}, flag fraction on "
+        f"the no-overlap items below {module.PREDICTED['flag_fraction_on_negatives_below']}",
+        f"The median question is {float(nq['median_words_per_eval_question'])} and "
+        f"{float(wq['median_words_per_eval_question'])} words, and one changed word removes most "
+        f"{artifact['probe_setting']['shingle_size']}-word shingles",
+    ]
+    assert all(held)
+    assert sum(c["exact"] for d in (nq, wq) for c in d["by_label"].values()) == 0  # "No item ... is an exact copy"
+    assert wq["class_level"]["credit_rests_only_on_items_labelled_no_question_overlap"] is True
+    assert nq["class_level"]["credit_rests_only_on_items_labelled_no_question_overlap"] is False
+    assert artifact["owner_acceptance_in_advance"] is False and "that was not obtained" in section
+    for sentence in sentences:
+        assert sentence in section, f"docs/COVERAGE.md does not say: {sentence}"
+    stated = set(re.findall(r"\d[\d,]*(?:\.\d+)?", section))
+    accounted = set(re.findall(r"\d[\d,]*(?:\.\d+)?", " ".join(sentences)))
+    assert stated <= accounted, sorted(stated - accounted)
+
+
+def test_corpus_splits_refuses_to_write_when_the_registry_is_partial(tmp_path, monkeypatch, capsys):
+    """With one extra missing it used to exit 0 and overwrite the artifact with `n_external: 0`."""
+    module = _script("corpus_splits")
+    full = _artifact("full_run.json")
+    full["per_env"]["not-installed/some-env"] = next(iter(full["per_env"].values()))
+    results, out = tmp_path / "full_run.json", tmp_path / "corpus_splits.json"
+    results.write_text(json.dumps(full))
+    assert "not-installed/some-env" in module.unresolved(full)
+    monkeypatch.setattr(sys, "argv", ["corpus_splits.py", "--results", str(results), "--out", str(out)])
+    assert module.main() == 2
+    assert not out.exists()
+    message = capsys.readouterr().err
+    assert "not-installed/some-env" in message and "--extra sweep --extra openenv --extra tau2" in message

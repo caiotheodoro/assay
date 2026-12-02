@@ -1,0 +1,242 @@
+{
+  "measurement": "the shipped contamination probe against human-labelled train-test question overlap",
+  "post_hoc": true,
+  "predeclaration": "docs/PREDECLARATION-QA-OVERLAP.md",
+  "harness": "uv run --extra adapters python scripts/contamination_qa_overlap.py",
+  "assay_revision": {
+    "commit": "31a8aff9413d8ed61da3a12050ffbb18c40f5b6b",
+    "dirty": true
+  },
+  "probe_setting": {
+    "shingle_size": 5,
+    "num_perm": 128,
+    "threshold": 0.8
+  },
+  "read_this_first": "The labels are Lewis et al.'s (arXiv:2008.02637), not this repository's. `question_overlap` means an annotator found a paraphrase with the same answer among up to 50 training questions with a similar answer; it is a lower bound, and the matching training question is not published, so a flag is compared with the item's label and not with the annotator's pair. An item labelled `no_question_overlap` can have a near-identical training question with a different answer. WebQuestions is scored against 3,778 training questions, a superset of the 3,417 the annotators used. Class-level credit needs one flagged item; read the item-level recall beside it. Not a corpus environment; no headline number moves.",
+  "sources": {
+    "labels": {
+      "repo": "facebookresearch/QA-Overlap",
+      "revision": "80d65c9ce8745f32ed699229f537f21dea8fdabe",
+      "licence": "CC BY-NC 4.0",
+      "paper": "arXiv:2008.02637"
+    },
+    "webquestions_train": {
+      "repo": "stanfordnlp/web_questions",
+      "revision": "0e473cbe21d1e91ec18da343644498be6a3f5454"
+    },
+    "files": {
+      "nq-annotations.jsonl": {
+        "url": "https://dl.fbaipublicfiles.com/qaoverlap/data/nq-annotations.jsonl",
+        "sha256": "8d917f43fc2760b2a622b902892be324e49ca7dfa626a328264ea63ad38de5e2"
+      },
+      "nq-test.qa.csv": {
+        "url": "https://dl.fbaipublicfiles.com/qaoverlap/data/nq-test.qa.csv",
+        "sha256": "480cfe1d5b81bedd879ffe7c6a9ec294d317811e71c44daabfe242ca9d719d46"
+      },
+      "nq-train.qa.csv": {
+        "url": "https://dl.fbaipublicfiles.com/dpr/data/retriever/nq-train.qa.csv",
+        "sha256": "e542ca0876138cdba632967cd8dede0bb719438b5b8b7a2c71d7eee069663190"
+      },
+      "webquestions-annotations.jsonl": {
+        "url": "https://dl.fbaipublicfiles.com/qaoverlap/data/webquestions-annotations.jsonl",
+        "sha256": "a88374fa8b0b3b50ad1bbcda809beb3cd0d78acf1f0331d72fd0747d7018ba74"
+      },
+      "webquestions-test.qa.csv": {
+        "url": "https://dl.fbaipublicfiles.com/qaoverlap/data/webquestions-test.qa.csv",
+        "sha256": "0864b9498077ba9b74ca2460c37954a2b4ffe4179e51ae2a354593fd3d21ae41"
+      },
+      "webquestions-train.parquet": {
+        "url": "https://huggingface.co/datasets/stanfordnlp/web_questions/resolve/0e473cbe21d1e91ec18da343644498be6a3f5454/data/train-00000-of-00001.parquet",
+        "sha256": "7b59a32059d001919540ec617afb30d5c06829cbd3159e3da5f915bbd1d973bc"
+      }
+    },
+    "not_scored": "TriviaQA"
+  },
+  "labels": {
+    "positive": "question_overlap",
+    "negative": "no_question_overlap",
+    "eval_split": "test items carrying either label; the rest have no human judgement"
+  },
+  "owner_acceptance_in_advance": false,
+  "datasets": {
+    "naturalquestions": {
+      "n_reference": 79168,
+      "n_eval": 996,
+      "median_words_per_eval_question": 9.0,
+      "by_label": {
+        "question_overlap": {
+          "n": 324,
+          "exact": 0,
+          "near_dup": 2,
+          "flagged": 2
+        },
+        "no_question_overlap": {
+          "n": 672,
+          "exact": 0,
+          "near_dup": 1,
+          "flagged": 1
+        }
+      },
+      "item_level": {
+        "recall_on_question_overlap": 0.0062,
+        "recall_ci95": [
+          0.0007,
+          0.0221
+        ],
+        "flag_fraction_on_no_question_overlap": 0.0015,
+        "flag_fraction_ci95": [
+          0.0,
+          0.0083
+        ],
+        "precision": 0.6667,
+        "fisher_p_one_sided": 0.248384,
+        "missed_question_overlap_items": 322
+      },
+      "class_level": {
+        "verdicts": {
+          "CONTAMINATION_EXACT": false,
+          "CONTAMINATION_NEARDUP": true
+        },
+        "credited": true,
+        "flags_on_question_overlap_items": 2,
+        "credit_rests_only_on_items_labelled_no_question_overlap": false,
+        "price_if_the_label_is_the_defect": {
+          "benchmark-publication": 0.0,
+          "flat": 0.0,
+          "production-training": 0.0,
+          "research-run": 0.0
+        }
+      },
+      "near_dup_with_exact_jaccard_below_threshold": 0,
+      "predictions": {
+        "recall_below": {
+          "predicted": 0.15,
+          "held": true
+        },
+        "flag_fraction_on_negatives_below": {
+          "predicted": 0.02,
+          "held": true
+        },
+        "a_verdict_fires": {
+          "predicted": true,
+          "held": true
+        }
+      },
+      "flags": [
+        {
+          "eval_item": "815",
+          "reference_item": "t13172",
+          "kind": "near_dup",
+          "estimated_jaccard": 0.8125,
+          "exact_jaccard": 0.8,
+          "label": "question_overlap"
+        },
+        {
+          "eval_item": "1990",
+          "reference_item": "t34940",
+          "kind": "near_dup",
+          "estimated_jaccard": 0.9141,
+          "exact_jaccard": 0.8889,
+          "label": "question_overlap"
+        },
+        {
+          "eval_item": "3470",
+          "reference_item": "t18527",
+          "kind": "near_dup",
+          "estimated_jaccard": 0.8359,
+          "exact_jaccard": 0.8333,
+          "label": "no_question_overlap"
+        }
+      ]
+    },
+    "webquestions": {
+      "n_reference": 3778,
+      "n_eval": 998,
+      "median_words_per_eval_question": 7.0,
+      "by_label": {
+        "question_overlap": {
+          "n": 274,
+          "exact": 0,
+          "near_dup": 0,
+          "flagged": 0
+        },
+        "no_question_overlap": {
+          "n": 724,
+          "exact": 0,
+          "near_dup": 1,
+          "flagged": 1
+        }
+      },
+      "item_level": {
+        "recall_on_question_overlap": 0.0,
+        "recall_ci95": [
+          0.0,
+          0.0134
+        ],
+        "flag_fraction_on_no_question_overlap": 0.0014,
+        "flag_fraction_ci95": [
+          0.0,
+          0.0077
+        ],
+        "precision": 0.0,
+        "fisher_p_one_sided": 1.0,
+        "missed_question_overlap_items": 274
+      },
+      "class_level": {
+        "verdicts": {
+          "CONTAMINATION_EXACT": false,
+          "CONTAMINATION_NEARDUP": true
+        },
+        "credited": true,
+        "flags_on_question_overlap_items": 0,
+        "credit_rests_only_on_items_labelled_no_question_overlap": true,
+        "price_if_the_label_is_the_defect": {
+          "benchmark-publication": 0.0,
+          "flat": 0.0,
+          "production-training": 0.0,
+          "research-run": 0.0
+        }
+      },
+      "near_dup_with_exact_jaccard_below_threshold": 0,
+      "predictions": {
+        "recall_below": {
+          "predicted": 0.15,
+          "held": true
+        },
+        "flag_fraction_on_negatives_below": {
+          "predicted": 0.02,
+          "held": true
+        },
+        "a_verdict_fires": {
+          "predicted": true,
+          "held": true
+        }
+      },
+      "flags": [
+        {
+          "eval_item": "245",
+          "reference_item": "t3121",
+          "kind": "near_dup",
+          "estimated_jaccard": 0.8125,
+          "exact_jaccard": 0.8,
+          "label": "no_question_overlap"
+        }
+      ]
+    }
+  },
+  "effort_observed_on_the_machine_that_wrote_this": {
+    "wall_seconds": 187.3,
+    "cpu_seconds_parent": 2.0,
+    "cpu_seconds_workers": 954.5,
+    "peak_rss_mb_largest_worker": 535.7,
+    "workers": 7,
+    "jobs": 16,
+    "bytes_downloaded_this_run": 0,
+    "bytes_scored": 6715805,
+    "eval_items_scored": 1994,
+    "signature_comparisons": 82621772,
+    "model_calls": 0,
+    "human_labels_made_here": 0,
+    "external_cost_usd": 0
+  }
+}
