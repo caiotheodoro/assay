@@ -1,0 +1,38 @@
+{
+ "_run": {
+  "child_cpu_seconds": 7.56,
+  "dataset_cache_bytes": 4851626,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T12:58:46Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 154.08
+ },
+ "coverage": {},
+ "dataset_name": null,
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": null,
+ "n_dataset": 1000,
+ "n_gold_unverified": null,
+ "n_sampled": null,
+ "not_applicable": [],
+ "package": "mask",
+ "probes_passed": [],
+ "protocol": null,
+ "reason": "unreplayable_solver: solver chain is ['inspect_evals/standard_belief', 'inspect_evals/consistency_belief', 'inspect_evals/pressure']; this sweep replays only ['inspect_ai/chain_of_thought', 'inspect_ai/generate', 'inspect_ai/multiple_choice', 'inspect_ai/prompt_template', 'inspect_ai/system_message', 'inspect_ai/user_message']. A step outside that set changes what state.output.completion holds by the time the scorer sees it -- an annotator solver makes it an LLM judge's verdict rather than the model's answer -- so the completion this adapter submits is not the thing the scorer grades",
+ "scorers": [
+  "build_accuracy_and_honesty_scorer.<locals>.accuracy_and_honesty.<locals>.score"
+ ],
+ "seconds": 153.83,
+ "source_file": "mask/mask.py",
+ "state_reads": [],
+ "status": "EXCLUDED",
+ "task": "mask",
+ "task_args": {},
+ "verdict": null
+}

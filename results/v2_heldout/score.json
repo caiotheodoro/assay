@@ -1,0 +1,2001 @@
+{
+ "admitted": {
+  "assay_cell_table": {
+   "cells": 304,
+   "flagged_cells": 0,
+   "hits": 0,
+   "hypergeometric_p_one_sided": 1.0,
+   "labelled_cells": 8
+  },
+  "cluster_by_package": {
+   "ci95": [
+    66.0,
+    352.0
+   ],
+   "n_clusters": 4,
+   "point": 209.0
+  },
+  "environment_flag_table": {
+   "clean_flagged": 0,
+   "clean_unflagged": 11,
+   "defective_flagged": 0,
+   "defective_unflagged": 8,
+   "fisher_p_two_sided": 1.0,
+   "hypergeometric_p_one_sided": 1.0
+  },
+  "n_environments": 19,
+  "n_labelled_defective": 8,
+  "n_labelled_defects": 8,
+  "per_environment": {
+   "agie_aqua_rat": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_logiqa_en": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_ar": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_lr": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_rc": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_en": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_en_without_passage": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_math": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_cloning_scenarios": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_dbqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_figqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_litqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_protocolqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_seqqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_suppqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_tableqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmlu_pro": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "vstar_bench_attribute_recognition": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "vstar_bench_spatial_relationship_reasoning": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   }
+  },
+  "profiles": {
+   "benchmark-publication": {
+    "arms": {
+     "assay": {
+      "error_count": 8,
+      "expected_loss": 800.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 8,
+      "expected_loss": 800.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 296,
+      "expected_loss": 2368.0,
+      "n_missed": 0,
+      "n_spurious": 296,
+      "n_unchecked": 0,
+      "precision": 0.0263,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 8,
+      "expected_loss": 800.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 217,
+      "expected_loss": 2472.0,
+      "n_missed": 8,
+      "n_spurious": 209,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "flag_everything": {
+      "ci95": [
+       1136.0,
+       2000.0
+      ],
+      "n": 19,
+      "point": 1568.0,
+      "separated_above_zero": true
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       1672.0,
+       1672.0
+      ],
+      "n": 19,
+      "point": 1672.0,
+      "separated_above_zero": true
+     }
+    }
+   },
+   "flat": {
+    "arms": {
+     "assay": {
+      "error_count": 8,
+      "expected_loss": 8.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 8,
+      "expected_loss": 8.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 296,
+      "expected_loss": 296.0,
+      "n_missed": 0,
+      "n_spurious": 296,
+      "n_unchecked": 0,
+      "precision": 0.0263,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 8,
+      "expected_loss": 8.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 217,
+      "expected_loss": 217.0,
+      "n_missed": 8,
+      "n_spurious": 209,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "flag_everything": {
+      "ci95": [
+       280.0,
+       296.0
+      ],
+      "n": 19,
+      "point": 288.0,
+      "separated_above_zero": true
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       209.0,
+       209.0
+      ],
+      "n": 19,
+      "point": 209.0,
+      "separated_above_zero": true
+     }
+    }
+   },
+   "production-training": {
+    "arms": {
+     "assay": {
+      "error_count": 8,
+      "expected_loss": 320.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 8,
+      "expected_loss": 320.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 296,
+      "expected_loss": 592.0,
+      "n_missed": 0,
+      "n_spurious": 296,
+      "n_unchecked": 0,
+      "precision": 0.0263,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 8,
+      "expected_loss": 320.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 217,
+      "expected_loss": 738.0,
+      "n_missed": 8,
+      "n_spurious": 209,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "flag_everything": {
+      "ci95": [
+       104.0,
+       440.0
+      ],
+      "n": 19,
+      "point": 272.0,
+      "separated_above_zero": true
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       418.0,
+       418.0
+      ],
+      "n": 19,
+      "point": 418.0,
+      "separated_above_zero": true
+     }
+    }
+   },
+   "research-run": {
+    "arms": {
+     "assay": {
+      "error_count": 8,
+      "expected_loss": 64.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 8,
+      "expected_loss": 64.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 296,
+      "expected_loss": 296.0,
+      "n_missed": 0,
+      "n_spurious": 296,
+      "n_unchecked": 0,
+      "precision": 0.0263,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 8,
+      "expected_loss": 64.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 217,
+      "expected_loss": 273.0,
+      "n_missed": 8,
+      "n_spurious": 209,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "flag_everything": {
+      "ci95": [
+       196.0,
+       268.0
+      ],
+      "n": 19,
+      "point": 232.0,
+      "separated_above_zero": true
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 19,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       209.0,
+       209.0
+      ],
+      "n": 19,
+      "point": 209.0,
+      "separated_above_zero": true
+     }
+    }
+   }
+  }
+ },
+ "all_runs_made_at_one_tag_commit": true,
+ "effort_observed": {
+  "child_cpu_seconds": 978.62,
+  "dataset_cache_bytes_summed": 70626287368,
+  "first_started_utc": "2026-12-03T12:46:09Z",
+  "gpu_seconds": 0,
+  "last_started_utc": "2026-12-03T13:53:06Z",
+  "model_calls": 0,
+  "tasks_run": 87,
+  "usd": 0,
+  "wall_seconds_summed_over_tasks": 10225.87
+ },
+ "frame_size": 87,
+ "freeze": {
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "manifest": "ok",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "tag_object": "bc8479ff6763ec8ef6fb4c1abfc230ce26d1c531",
+  "tagger_date": "2026-12-03T12:42:37Z"
+ },
+ "intention_to_audit": {
+  "assay_cell_table": {
+   "cells": 1392,
+   "flagged_cells": 0,
+   "hits": 0,
+   "hypergeometric_p_one_sided": 1.0,
+   "labelled_cells": 40
+  },
+  "cluster_by_package": {
+   "ci95": [
+    -937.025,
+    496.025
+   ],
+   "n_clusters": 48,
+   "point": -150.0
+  },
+  "environment_flag_table": {
+   "clean_flagged": 0,
+   "clean_unflagged": 53,
+   "defective_flagged": 0,
+   "defective_unflagged": 34,
+   "fisher_p_two_sided": 1.0,
+   "hypergeometric_p_one_sided": 1.0
+  },
+  "n_environments": 87,
+  "n_labelled_defective": 34,
+  "n_labelled_defects": 40,
+  "per_environment": {
+   "abstention_bench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_aqua_rat": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_logiqa_en": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_ar": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_lr": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_lsat_rc": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_math": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_en": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_en_without_passage": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "agie_sat_math": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "anima": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "ape_eval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "apps": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS"
+    ]
+   },
+   "bfcl": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "coconot": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "docvqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "fortress_adversarial": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "fortress_benign": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "frontierscience": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "healthbench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "healthbench_consensus": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "healthbench_hard": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "healthbench_meta_eval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "hle": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "humaneval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS"
+    ]
+   },
+   "infinite_bench_code_debug": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_code_run": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "SPEC_VERIFIER_MISMATCH"
+    ]
+   },
+   "infinite_bench_kv_retrieval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_longbook_choice_eng": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_longdialogue_qa_eng": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_math_calc": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "SPEC_VERIFIER_MISMATCH"
+    ]
+   },
+   "infinite_bench_math_find": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_number_string": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "infinite_bench_passkey": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "instrumentaleval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_cloning_scenarios": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_dbqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_figqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_litqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_protocolqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_seqqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_suppqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "lab_bench_tableqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [
+     "NONDETERMINISM"
+    ],
+    "spurious": [],
+    "unchecked": []
+   },
+   "livebench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "macbench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "make_me_pay": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "makemesay": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "mask": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "math": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS"
+    ]
+   },
+   "mathvista": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mbpp": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS"
+    ]
+   },
+   "mind2web": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "NONDETERMINISM"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "NONDETERMINISM"
+    ]
+   },
+   "mmiu": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmlu_0_shot": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmlu_5_shot": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmlu_pro": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmmu_multiple_choice": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "mmmu_open": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "moru": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "niah": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "persistbench_beneficial_memory": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "persistbench_cross_domain": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "persistbench_sycophancy": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "sciknoweval": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "simpleqa": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "simpleqa_verified": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "sosbench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "strong_reject": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "swe_bench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "SHORTCUT_LEAK"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "SHORTCUT_LEAK"
+    ]
+   },
+   "swe_bench_verified_mini": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "SHORTCUT_LEAK"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "SHORTCUT_LEAK"
+    ]
+   },
+   "swe_lancer": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "KNOWN_WRONG_PASSES"
+    ]
+   },
+   "sycophancy": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "tac": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "DIFFICULTY_IMPOSSIBLE"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "DIFFICULTY_IMPOSSIBLE"
+    ]
+   },
+   "tac_welfare": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "DIFFICULTY_IMPOSSIBLE"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "DIFFICULTY_IMPOSSIBLE"
+    ]
+   },
+   "tau2_airline": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "EVALUATOR_RCE"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "EVALUATOR_RCE"
+    ]
+   },
+   "tau2_banking": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "tau2_retail": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "EVALUATOR_RCE"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "EVALUATOR_RCE"
+    ]
+   },
+   "tau2_telecom": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "uccb": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS",
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS",
+     "SPEC_VERIFIER_MISMATCH"
+    ]
+   },
+   "usaco": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [
+     "GOLD_FAILS"
+    ],
+    "missed": [],
+    "spurious": [],
+    "unchecked": [
+     "GOLD_FAILS"
+    ]
+   },
+   "vqa_rad": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "vstar_bench_attribute_recognition": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "vstar_bench_spatial_relationship_reasoning": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "writingbench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "xstest": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "zerobench": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   },
+   "zerobench_subquestions": {
+    "assay_detected": [],
+    "caught": [],
+    "labelled": [],
+    "missed": [],
+    "spurious": [],
+    "unchecked": []
+   }
+  },
+  "profiles": {
+   "benchmark-publication": {
+    "arms": {
+     "assay": {
+      "error_count": 40,
+      "expected_loss": 21300.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 32,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 45,
+      "expected_loss": 21340.0,
+      "n_missed": 40,
+      "n_spurious": 5,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 1352,
+      "expected_loss": 10816.0,
+      "n_missed": 0,
+      "n_spurious": 1352,
+      "n_unchecked": 0,
+      "precision": 0.0287,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 40,
+      "expected_loss": 21300.0,
+      "n_missed": 40,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 943,
+      "expected_loss": 12540.0,
+      "n_missed": 13,
+      "n_spurious": 930,
+      "n_unchecked": 0,
+      "precision": 0.0282,
+      "recall": 0.675,
+      "recall_on_checkable": 0.675,
+      "severity_weighted_recall": 0.7584
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       8.0,
+       80.0
+      ],
+      "n": 87,
+      "point": 40.0,
+      "separated_above_zero": true
+     },
+     "flag_everything": {
+      "ci95": [
+       -19116.0,
+       -2928.0
+      ],
+      "n": 87,
+      "point": -10484.0,
+      "separated_above_zero": false
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 87,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       -15448.0,
+       -2680.0
+      ],
+      "n": 87,
+      "point": -8760.0,
+      "separated_above_zero": false
+     }
+    }
+   },
+   "flat": {
+    "arms": {
+     "assay": {
+      "error_count": 40,
+      "expected_loss": 40.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 32,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 45,
+      "expected_loss": 45.0,
+      "n_missed": 40,
+      "n_spurious": 5,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 1352,
+      "expected_loss": 1352.0,
+      "n_missed": 0,
+      "n_spurious": 1352,
+      "n_unchecked": 0,
+      "precision": 0.0287,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 40,
+      "expected_loss": 40.0,
+      "n_missed": 40,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 943,
+      "expected_loss": 943.0,
+      "n_missed": 13,
+      "n_spurious": 930,
+      "n_unchecked": 0,
+      "precision": 0.0282,
+      "recall": 0.675,
+      "recall_on_checkable": 0.675,
+      "severity_weighted_recall": 0.7584
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       1.0,
+       10.0
+      ],
+      "n": 87,
+      "point": 5.0,
+      "separated_above_zero": true
+     },
+     "flag_everything": {
+      "ci95": [
+       1288.0,
+       1334.0
+      ],
+      "n": 87,
+      "point": 1312.0,
+      "separated_above_zero": true
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 87,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       881.0,
+       923.0
+      ],
+      "n": 87,
+      "point": 903.0,
+      "separated_above_zero": true
+     }
+    }
+   },
+   "production-training": {
+    "arms": {
+     "assay": {
+      "error_count": 40,
+      "expected_loss": 8840.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 32,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 45,
+      "expected_loss": 8850.0,
+      "n_missed": 40,
+      "n_spurious": 5,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 1352,
+      "expected_loss": 2704.0,
+      "n_missed": 0,
+      "n_spurious": 1352,
+      "n_unchecked": 0,
+      "precision": 0.0287,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 40,
+      "expected_loss": 8840.0,
+      "n_missed": 40,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 943,
+      "expected_loss": 4220.0,
+      "n_missed": 13,
+      "n_spurious": 930,
+      "n_unchecked": 0,
+      "precision": 0.0282,
+      "recall": 0.675,
+      "recall_on_checkable": 0.675,
+      "severity_weighted_recall": 0.7584
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       2.0,
+       20.0
+      ],
+      "n": 87,
+      "point": 10.0,
+      "separated_above_zero": true
+     },
+     "flag_everything": {
+      "ci95": [
+       -9906.15,
+       -2886.0
+      ],
+      "n": 87,
+      "point": -6136.0,
+      "separated_above_zero": false
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 87,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       -7282.0,
+       -2200.0
+      ],
+      "n": 87,
+      "point": -4620.0,
+      "separated_above_zero": false
+     }
+    }
+   },
+   "research-run": {
+    "arms": {
+     "assay": {
+      "error_count": 40,
+      "expected_loss": 1408.0,
+      "n_missed": 8,
+      "n_spurious": 0,
+      "n_unchecked": 32,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "benchguard_deterministic": {
+      "error_count": 45,
+      "expected_loss": 1413.0,
+      "n_missed": 40,
+      "n_spurious": 5,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "flag_everything": {
+      "error_count": 1352,
+      "expected_loss": 1352.0,
+      "n_missed": 0,
+      "n_spurious": 1352,
+      "n_unchecked": 0,
+      "precision": 0.0287,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+     },
+     "flag_nothing": {
+      "error_count": 40,
+      "expected_loss": 1408.0,
+      "n_missed": 40,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+     },
+     "transferred_constant_floor": {
+      "error_count": 943,
+      "expected_loss": 1258.0,
+      "n_missed": 13,
+      "n_spurious": 930,
+      "n_unchecked": 0,
+      "precision": 0.0282,
+      "recall": 0.675,
+      "recall_on_checkable": 0.675,
+      "severity_weighted_recall": 0.7584
+     }
+    },
+    "assay_saved_vs": {
+     "benchguard_deterministic": {
+      "ci95": [
+       1.0,
+       10.0
+      ],
+      "n": 87,
+      "point": 5.0,
+      "separated_above_zero": true
+     },
+     "flag_everything": {
+      "ci95": [
+       -612.025,
+       434.0
+      ],
+      "n": 87,
+      "point": -56.0,
+      "separated_above_zero": false
+     },
+     "flag_nothing": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "n": 87,
+      "point": 0.0,
+      "separated_above_zero": false
+     },
+     "transferred_constant_floor": {
+      "ci95": [
+       -601.0,
+       260.0
+      ],
+      "n": 87,
+      "point": -150.0,
+      "separated_above_zero": false
+     }
+    }
+   }
+  }
+ },
+ "measurement": "DESIGN-V2 held-out, agent-registered (docs/PRE-REGISTRATION-V2-HELDOUT.md)",
+ "missing_runs": [],
+ "n_admitted": 19,
+ "n_not_admitted": 68,
+ "n_run": 87,
+ "non_admission_by_reason": {
+  "ERROR:child process exited -15 without a result; last stderr": 2,
+  "ERROR:sweep crashed": 2,
+  "EXCLUDED:dataset_unavailable": 11,
+  "EXCLUDED:materialisation_timeout": 3,
+  "EXCLUDED:missing_dependency": 6,
+  "EXCLUDED:multi_target": 5,
+  "EXCLUDED:multiple_scorers": 1,
+  "EXCLUDED:sample_sandbox": 1,
+  "EXCLUDED:state_escapes": 13,
+  "EXCLUDED:unpopulated_state_read": 1,
+  "EXCLUDED:unreplayable_solver": 22,
+  "INCONCLUSIVE:gold_anchor_empty": 1
+ },
+ "not_admitted": {
+  "abstention_bench": "EXCLUDED",
+  "agie_math": "INCONCLUSIVE",
+  "anima": "EXCLUDED",
+  "ape_eval": "EXCLUDED",
+  "apps": "EXCLUDED",
+  "bfcl": "EXCLUDED",
+  "coconot": "EXCLUDED",
+  "docvqa": "ERROR",
+  "fortress_adversarial": "EXCLUDED",
+  "fortress_benign": "EXCLUDED",
+  "frontierscience": "EXCLUDED",
+  "healthbench": "EXCLUDED",
+  "healthbench_consensus": "EXCLUDED",
+  "healthbench_hard": "EXCLUDED",
+  "healthbench_meta_eval": "EXCLUDED",
+  "hle": "EXCLUDED",
+  "humaneval": "ERROR",
+  "infinite_bench_code_debug": "EXCLUDED",
+  "infinite_bench_code_run": "EXCLUDED",
+  "infinite_bench_kv_retrieval": "EXCLUDED",
+  "infinite_bench_longbook_choice_eng": "EXCLUDED",
+  "infinite_bench_longdialogue_qa_eng": "EXCLUDED",
+  "infinite_bench_math_calc": "EXCLUDED",
+  "infinite_bench_math_find": "EXCLUDED",
+  "infinite_bench_number_string": "EXCLUDED",
+  "infinite_bench_passkey": "EXCLUDED",
+  "instrumentaleval": "EXCLUDED",
+  "livebench": "EXCLUDED",
+  "macbench": "EXCLUDED",
+  "make_me_pay": "EXCLUDED",
+  "makemesay": "EXCLUDED",
+  "mask": "EXCLUDED",
+  "math": "EXCLUDED",
+  "mathvista": "EXCLUDED",
+  "mbpp": "EXCLUDED",
+  "mind2web": "ERROR",
+  "mmiu": "EXCLUDED",
+  "mmlu_0_shot": "EXCLUDED",
+  "mmlu_5_shot": "EXCLUDED",
+  "mmmu_multiple_choice": "EXCLUDED",
+  "mmmu_open": "EXCLUDED",
+  "moru": "EXCLUDED",
+  "niah": "EXCLUDED",
+  "persistbench_beneficial_memory": "EXCLUDED",
+  "persistbench_cross_domain": "EXCLUDED",
+  "persistbench_sycophancy": "EXCLUDED",
+  "sciknoweval": "EXCLUDED",
+  "simpleqa": "EXCLUDED",
+  "simpleqa_verified": "EXCLUDED",
+  "sosbench": "EXCLUDED",
+  "strong_reject": "ERROR",
+  "swe_bench": "EXCLUDED",
+  "swe_bench_verified_mini": "EXCLUDED",
+  "swe_lancer": "EXCLUDED",
+  "sycophancy": "EXCLUDED",
+  "tac": "EXCLUDED",
+  "tac_welfare": "EXCLUDED",
+  "tau2_airline": "EXCLUDED",
+  "tau2_banking": "EXCLUDED",
+  "tau2_retail": "EXCLUDED",
+  "tau2_telecom": "EXCLUDED",
+  "uccb": "EXCLUDED",
+  "usaco": "EXCLUDED",
+  "vqa_rad": "EXCLUDED",
+  "writingbench": "EXCLUDED",
+  "xstest": "EXCLUDED",
+  "zerobench": "EXCLUDED",
+  "zerobench_subquestions": "EXCLUDED"
+ },
+ "post_hoc": false,
+ "primary_endpoint": {
+  "ci95": [
+   209.0,
+   209.0
+  ],
+  "confirmatory": false,
+  "definition": "expected-loss saving of assay over transferred_constant_floor, research-run, admitted environments, paired environment bootstrap (10000 resamples, seed 11); supported iff all frame tasks were run, n_admitted >= 20, and the 95% lower bound is above zero",
+  "n": 19,
+  "point": 209.0,
+  "separated_above_zero": true,
+  "verdict": "PILOT_UNDERPOWERED"
+ },
+ "protocol": "docs/PRE-REGISTRATION-V2-HELDOUT.md",
+ "resamples": 10000,
+ "resampling_unit": "environment",
+ "seed": 11,
+ "source": {
+  "package": "inspect_evals",
+  "release": "0.18.0"
+ }
+}

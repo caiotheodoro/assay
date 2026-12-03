@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 8.57,
+  "dataset_cache_bytes": 211982840,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T13:28:46Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 133.85
+ },
+ "coverage": {},
+ "dataset_name": "flaviagiammarino/vqa-rad",
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": null,
+ "n_dataset": 451,
+ "n_gold_unverified": null,
+ "n_sampled": null,
+ "not_applicable": [],
+ "package": "vqa_rad",
+ "probes_passed": [],
+ "protocol": null,
+ "reason": "state_escapes: scorer vqa_rad_graded_scorer.<locals>.score: scorer passes 'state' on as a bare value; this filter reads one function and cannot see what the callee touches",
+ "scorers": [
+  "vqa_rad_graded_scorer.<locals>.score"
+ ],
+ "seconds": 133.13,
+ "source_file": "vqa_rad/vqa_rad.py",
+ "state_reads": [],
+ "status": "EXCLUDED",
+ "task": "vqa_rad",
+ "task_args": {
+  "shuffle": false
+ },
+ "verdict": null
+}

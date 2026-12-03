@@ -1,0 +1,62 @@
+{
+ "_run": {
+  "child_cpu_seconds": 6.03,
+  "dataset_cache_bytes": 902609,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T12:47:45Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 21.05
+ },
+ "coverage": {},
+ "dataset_name": "math_04f12b273da0b53c09729e38feaebef4",
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [
+  {
+   "gold_completion": "268",
+   "passed": false,
+   "reward": 0.0,
+   "sample_id": "agieval_818e2bbc",
+   "target": "268"
+  },
+  {
+   "gold_completion": "-\\frac{24}{25}",
+   "passed": false,
+   "reward": 0.0,
+   "sample_id": "agieval_7abdd236",
+   "target": "-\\frac{24}{25}"
+  },
+  {
+   "gold_completion": "504",
+   "passed": false,
+   "reward": 0.0,
+   "sample_id": "agieval_b7609904",
+   "target": "504"
+  }
+ ],
+ "n_anchored": 0,
+ "n_dataset": 1000,
+ "n_gold_unverified": 25,
+ "n_sampled": 25,
+ "not_applicable": [],
+ "package": "agieval",
+ "probes_passed": [],
+ "protocol": "raw",
+ "reason": "gold_anchor_empty: the declared target was not accepted by this task's own scorer on any of 25 sampled items under protocol 'raw'. A broken eval and a mis-fitted probe are not distinguishable from here, so nothing is reported as a defect",
+ "scorers": [
+  "expression_equivalence.<locals>.score"
+ ],
+ "seconds": 21.04,
+ "source_file": "agieval/agieval_cloze.py",
+ "state_reads": [
+  "state.output.completion"
+ ],
+ "status": "INCONCLUSIVE",
+ "task": "agie_math",
+ "task_args": {},
+ "verdict": null
+}

@@ -1,0 +1,29 @@
+{
+ "what": "every operator intervention during the one run; none was pre-registered, so each is a deviation from docs/PRE-REGISTRATION-V2-HELDOUT.md",
+ "cause": "the machine is shared and had 7.4 GB free at the freeze; two frame tasks download image datasets larger than that, and the registered guard only checks free disk between tasks",
+ "deviations": [
+  {
+   "utc": "2026-12-03T12:56:04Z",
+   "task": "docvqa",
+   "action": "child process group sent SIGTERM by the operator after about 227 s of its 600 s budget, with 2.0 GB free and a 12-15 GB dataset cache still growing",
+   "recorded_status": "ERROR",
+   "effect_on_score": "not admitted; the registered outcome at 600 s could have been SWEPT, EXCLUDED or a timeout and is unknown. docvqa carries no label, so its loss is 0 for assay in every analysis set either way unless it had been admitted and produced a finding"
+  },
+  {
+   "utc": "2026-12-03T13:21:15Z",
+   "task": "mind2web",
+   "action": "child process group sent SIGTERM by a disk watchdog (free < 2.6 GB) at 474 s of its 600 s budget, download at 26 of 27 files",
+   "recorded_status": "ERROR",
+   "effect_on_score": "not admitted; mind2web is labelled NONDETERMINISM and is priced as a miss in the intention-to-audit set. Had it been admitted and the class reported, the admitted-set saving would be higher by one MEDIUM miss"
+  },
+  {
+   "utc": "2026-12-03T13:22:25Z",
+   "task": null,
+   "action": "shard 2/3 stopped itself on the registered 3 GB guard (exit 3) and was restarted; the script skips every task with a run record, so nothing was run twice",
+   "recorded_status": null,
+   "effect_on_score": "none"
+  }
+ ],
+ "watchdog": "while a run is alive: if free disk < 2.6 GB, SIGTERM the frame-task child whose cache directory is largest; started 2026-12-03T12:57Z, after the first manual kill",
+ "not_done": "neither killed task was retried, on a larger disk or otherwise"
+}

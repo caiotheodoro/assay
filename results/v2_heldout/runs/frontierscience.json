@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 6.68,
+  "dataset_cache_bytes": 2018775,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T12:56:21Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 114.35
+ },
+ "coverage": {},
+ "dataset_name": "openai/frontierscience",
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": null,
+ "n_dataset": 160,
+ "n_gold_unverified": null,
+ "n_sampled": null,
+ "not_applicable": [],
+ "package": "frontierscience",
+ "probes_passed": [],
+ "protocol": null,
+ "reason": "state_escapes: scorer frontierscience_scorer.<locals>.score: scorer passes 'state' on as a bare value; this filter reads one function and cannot see what the callee touches",
+ "scorers": [
+  "frontierscience_scorer.<locals>.score"
+ ],
+ "seconds": 114.3,
+ "source_file": "frontierscience/frontierscience.py",
+ "state_reads": [],
+ "status": "EXCLUDED",
+ "task": "frontierscience",
+ "task_args": {
+  "shuffle": false
+ },
+ "verdict": null
+}

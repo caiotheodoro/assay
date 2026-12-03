@@ -275,6 +275,87 @@ over `flag_everything`'s 326.0
 `no-harbor`). The split that used to be a flattering one is now simply a smaller
 one.
 
+### A held-out run, registered before it was made
+
+Everything above was measured on environments this repository chose, built or had already opened. This
+section is the one measurement that was not. The protocol is `docs/PRE-REGISTRATION-V2-HELDOUT.md`; it was
+written by an agent, not the owner, and is a reduced form of `docs/DESIGN-V2.md` parts A, C and D. It was
+committed with the harness and every frozen input at `cd88803`, tagged
+`v2-heldout-freeze-20261203T124237Z`, and the tag was pushed before the first task was built.
+`scripts/v2_heldout.py run` refuses to start unless `src/assay/`, the script, the protocol, `uv.lock` and the
+frozen inputs are byte-identical to that tag, and never runs a task that has a record.
+
+| | |
+|---|---|
+| Frame | 87 tasks in 48 packages: every `inspect_evals` 0.18.0 task the wild sweep's static gate excluded on a `risk_token` rule, none ever built here |
+| Labels | 68 upstream changelog entries from releases 0.19.0 to 0.30.0, coded by a frozen codebook; 21 carry a class; 34 of 87 tasks labelled defective, 40 labels |
+| Admitted (status `SWEPT`) | 19 of 87 |
+| Not admitted | 68: 22 unreplayable solver, 13 scorer passes state on, 11 dataset unavailable (gated, or a client needing an API key), 6 missing dependency, 5 multi-target, 3 timeout at 600 s, 4 errors (two of them operator kills), 4 other |
+| Primary endpoint | saving over `transferred_constant_floor`, `research-run`, admitted set: 209.0, 95% CI [209, 209], n = 19 |
+| Verdict | `PILOT_UNDERPOWERED` (the registration required 20 admitted) |
+
+**The 209.0 is not a detection result.** Assay reported zero findings on all 19 admitted environments. Its
+loss there is 64.0, the price of the eight labels it missed, and `flag_nothing` scores the same 64.0. The floor
+scores 273.0: it misses the same eight labels, because `NONDETERMINISM` is not among its eleven classes, and
+pays 11 false alarms on each of 19 environments. The paired difference is 11 on every environment, which is
+why the interval has no width. Resampling the 4 packages instead gives [66, 352], and that width is only the
+number of tasks per package. Against random flagging the environment-level and cell-level hypergeometric p
+are both 1.0: nothing was flagged, so nothing was hit.
+
+**The eight misses are real misses.** All eight `lab_bench` tasks were admitted, anchored on 25 of 25 sampled
+items, and passed nine probes including `seed_determinism`. Upstream's 0.25.0 changelog records that their
+sample shuffle and answer-choice shuffle had no fixed seed, and the 0.18.0 source confirms it
+(`lab_bench.py`: `shuffle_dataset: bool = True`, `shuffle_choices: bool = True`, no seed). Assay's probe
+re-scores fixed items and never rebuilds the task, so a dataset that is assembled differently on each load is
+outside what it looks at. (This paragraph's source reading is post hoc; the miss itself is the registered
+measurement.)
+
+**On the whole frame Assay loses.** With the 68 non-admitted environments included and every label on them
+priced as a miss, Assay scores 1408.0 under `research-run`, the same as `flag_nothing`; the transferred floor
+scores 1258.0 and `flag_everything` 1352.0. The saving over the transferred floor is -150.0, 95% CI
+[-601, 260]. Under `production-training` it is -4620.0 [-7282, -2200] and under `benchmark-publication`
+-8760.0 [-15448, -2680], both separated on the wrong side. Recall is 0 of 40.
+
+**The published-auditor row hit nothing either.** BenchGuard (arXiv:2604.24955) at commit `ffcbcc5`, run
+through its deterministic check registry only, flagged 5 of 87 tasks (`trivial_agent`, mapped to
+`NOOP_PASSES`), none on a labelled class, and scores 5 worse than Assay on the whole frame. BenchGuard's LLM
+protocols, which are its contribution, were not run; this row is not a comparison with BenchGuard.
+
+**What is wrong with this measurement, in order of weight.**
+
+1. *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
+   any detector that says nothing saves 11 per clean environment. Had 20 been admitted the registered rule
+   would have printed `SUPPORTED` on an interval of zero width with zero findings behind it. The agent that
+   wrote the registration did not see this before the run. A registration that could be believed would also
+   require the saving over `flag_nothing` to be positive; that was not registered, so it is not applied
+   retroactively, and no `SUPPORTED` is claimed anywhere.
+2. *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
+   about 227 s and `mind2web` at 474 s of a 600 s budget, because their image downloads were about to fill a
+   disk shared with other jobs. Neither was retried. `docvqa` is the case that matters for item 1: admitted,
+   it would have been the twentieth.
+3. *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
+   that each defect existed; nobody independent decided what to call it.
+4. *"Clean" means no fix was recorded in twelve releases.* And 32 of the 40 labels sit on tasks Assay cannot
+   admit: LLM-judge parsing, sandboxed execution, custom solvers.
+5. *One suite, one run, no model.* Part B of the design (blind human labels), the owner's predictions, and
+   every model-backed arm remain undone.
+
+Effort, observed: 87 child processes, 978.6 CPU-seconds, 10,226 wall-seconds summed over tasks (about 70 minutes
+elapsed on three shards of a loaded shared machine), 70.6 GB of datasets downloaded and deleted, 0 GPU-seconds,
+0 model calls, 0 USD.
+
+### The three model rows can be replayed, two of them completely
+
+`agent_with_tools`, `direct_prompt` and `assay+auditor` need `qwen3:8b` and `claude-cli:sonnet`, so
+`scripts/full_run.py` without those backends cannot regenerate them. `scripts/replay_model_arms.py` (post
+hoc, `results/model_arm_replay.json`) checks instead that each published row follows from what the model is
+recorded as having said. Re-parsing the stored replies with the arm's own parser reproduces the stored
+detections on 33 of 33 environments for `direct_prompt` and 28 of 33 for `agent_with_tools`; on the other five
+the verdict was cut by the log's 300-character limit and cannot be recovered. Re-applying the 13 logged
+`DEFECT` to `NOT_APPLICABLE` overrides to the deterministic detections reproduces `assay+auditor` on 33 of 33.
+Rescoring gives 2343.0, 2746.0 and 44.0, as published. This is a replay of a transcript: it says nothing about
+a second draw, and `results/gate_reliability.json` already shows one auditor run in seven returning 122.0.
+
 ### Three post hoc checks on the headline (added after `paper-v2.0`)
 
 None of these was registered. Each artifact carries `"post_hoc": true`, and none

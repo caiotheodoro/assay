@@ -270,7 +270,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**868 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The 868 is the 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`; since those were added the suite has only been run without `tectonic`, with that one skip. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**891 passed, 0 skipped, 0 failed, exit 0** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips and the count is one lower with one skip, which is what CI runs. The 891 is the 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`, the eighteen of `tests/test_v2_heldout.py` and the five of `tests/test_model_arm_replay.py`; since those were added the suite has only been run without `tectonic`, with that one skip. The zero-skip figure used to stand here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. That count and the 128 s are
 one measurement of this command on one machine — an earlier revision quoted 594
@@ -279,7 +279,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (868 now, with twenty-one post hoc analysis tests and nineteen gate-policy tests added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 (891 now, with twenty-one post hoc analysis tests, nineteen gate-policy tests, eighteen held-out-run tests and five replay tests added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 
@@ -581,3 +581,28 @@ an hour including model download — about **$0.50**. Nothing else in this guide
 needs it, and the trained adapter is an optional artifact rather than a
 dependency. That price was not re-checked for this pass and is the only
 unverified number left in this file.
+
+## The held-out run (`results/v2_heldout/`)
+
+Registered in `docs/PRE-REGISTRATION-V2-HELDOUT.md` and run once. To check it without re-running anything:
+
+```bash
+git fetch --tags
+uv run --extra adapters --extra sweep python scripts/v2_heldout.py verify --tag v2-heldout-freeze-20261203T124237Z   # frozen inputs, detector and script still match the tag
+uv run --extra adapters --extra sweep --extra dev pytest -q tests/test_v2_heldout.py   # score.json is recomputed from the 87 run records
+uv run python scripts/replay_model_arms.py   # the three model rows, replayed from their stored logs
+```
+
+`run` will not repeat a task that has a record, by design. To repeat the measurement from nothing, check out
+the tag in a fresh clone (where `results/v2_heldout/runs/` does not exist) and run:
+
+```bash
+uv run --extra adapters --extra sweep python scripts/v2_heldout.py run --tag v2-heldout-freeze-20261203T124237Z --approve-all "replication"
+git clone https://github.com/XinmingTu/BenchGuard /tmp/bg && git -C /tmp/bg checkout ffcbcc54166119daab558e29957f8a7a67031cfd
+uv run --extra adapters --extra sweep python scripts/v2_heldout.py benchguard --tag v2-heldout-freeze-20261203T124237Z --benchguard /tmp/bg
+uv run --extra adapters --extra sweep python scripts/v2_heldout.py score --tag v2-heldout-freeze-20261203T124237Z
+```
+
+It needs the network, about 16 CPU-minutes, and at least 20 GB of free disk: the original run had 7.4 GB and two
+downloads were killed (`results/v2_heldout/deviations.json`). Datasets move, so a replication can admit a
+different set of tasks; that would be a finding about the frame, not an error.
