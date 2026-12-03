@@ -287,7 +287,7 @@ frozen inputs are byte-identical to that tag, and never runs a task that has a r
 
 | | |
 |---|---|
-| Frame | 87 tasks in 48 packages: every `inspect_evals` 0.18.0 task the wild sweep's static gate excluded on a `risk_token` rule, none ever built here |
+| Frame | 87 tasks in 48 packages: every `inspect_evals` 0.18.0 task the wild sweep's static gate excluded on a `risk_token` rule; post-run verification found 17 multimodal tasks had been opened in stalled pre-freeze sweep attempts, with no results committed |
 | Labels | 68 upstream changelog entries from releases 0.19.0 to 0.30.0, coded by a frozen codebook; 21 carry a class; 34 of 87 tasks labelled defective, 40 labels |
 | Admitted (status `SWEPT`) | 19 of 87 |
 | Not admitted | 68: 22 unreplayable solver, 13 scorer passes state on, 11 dataset unavailable (gated, or a client needing an API key), 6 missing dependency, 5 multi-target, 3 timeout at 600 s, 4 errors (two of them operator kills), 4 other |
@@ -323,38 +323,48 @@ protocols, which are its contribution, were not run; this row is not a compariso
 
 **What is wrong with this measurement, in order of weight.**
 
-1. *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
+1. *The registered frame premise was wrong for 17 tasks.* Commit `f454490` records two stalled pre-freeze
+   wild-sweep attempts that opened the 17 `risk_token:multimodal` tasks before they were removed from swept
+   scope. No result from those attempts is committed, so what was seen is unknown. The false "never built"
+   premise is corrected here rather than in the frozen protocol; `results/v2_heldout/deviations.json` carries
+   the dated post-run correction. Post hoc sensitivity
+   (`results/v2_heldout/sensitivity_drop_previously_opened.json`), dropping exactly those 17: 9 admitted, 0
+   admitted labelled defects, admitted-set saving 99.0 [99, 99] because there is nothing to hit, and
+   intention-to-audit saving -337.0 [-788, 73]. The substantive result remains negative.
+2. *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
    any detector that says nothing saves 11 per clean environment. Had 20 been admitted the registered rule
    would have printed `SUPPORTED` on an interval of zero width with zero findings behind it. The agent that
    wrote the registration did not see this before the run. A registration that could be believed would also
    require the saving over `flag_nothing` to be positive; that was not registered, so it is not applied
    retroactively, and no `SUPPORTED` is claimed anywhere.
-2. *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
+3. *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
    about 227 s and `mind2web` at 474 s of a 600 s budget, because their image downloads were about to fill a
    disk shared with other jobs. Neither was retried. `docvqa` is the case that matters for item 1: admitted,
    it would have been the twentieth.
-3. *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
+4. *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
    that each defect existed; nobody independent decided what to call it.
-4. *"Clean" means no fix was recorded in twelve releases.* And 32 of the 40 labels sit on tasks Assay cannot
+5. *"Clean" means no fix was recorded in twelve releases.* And 32 of the 40 labels sit on tasks Assay cannot
    admit: LLM-judge parsing, sandboxed execution, custom solvers.
-5. *One suite, one run, no model.* Part B of the design (blind human labels), the owner's predictions, and
+6. *One suite, one run, no model.* Part B of the design (blind human labels), the owner's predictions, and
    every model-backed arm remain undone.
 
 Effort, observed: 87 child processes, 978.6 CPU-seconds, 10,226 wall-seconds summed over tasks (about 70 minutes
 elapsed on three shards of a loaded shared machine), 70.6 GB of datasets downloaded and deleted, 0 GPU-seconds,
 0 model calls, 0 USD.
 
-### The three model rows can be replayed, two of them completely
+### The three model rows can be replayed, one of them completely
 
 `agent_with_tools`, `direct_prompt` and `assay+auditor` need `qwen3:8b` and `claude-cli:sonnet`, so
 `scripts/full_run.py` without those backends cannot regenerate them. `scripts/replay_model_arms.py` (post
-hoc, `results/model_arm_replay.json`) checks instead that each published row follows from what the model is
-recorded as having said. Re-parsing the stored replies with the arm's own parser reproduces the stored
-detections on 33 of 33 environments for `direct_prompt` and 28 of 33 for `agent_with_tools`; on the other five
-the verdict was cut by the log's 300-character limit and cannot be recovered. Re-applying the 13 logged
-`DEFECT` to `NOT_APPLICABLE` overrides to the deterministic detections reproduces `assay+auditor` on 33 of 33.
-Rescoring gives 2343.0, 2746.0 and 44.0, as published. This is a replay of a transcript: it says nothing about
-a second draw, and `results/gate_reliability.json` already shows one auditor run in seven returning 122.0.
+hoc, `results/model_arm_replay.json`) checks instead what follows from what the model is recorded as having
+said. For `direct_prompt`, 29 verdicts are genuinely re-parsed and 4 agree only vacuously (no parseable
+verdict and an empty stored detection set). For `agent_with_tools`, 25 are re-parsed, 3 agree vacuously, and 5
+verdicts were cut by the log's 300-character limit; the loss derivable from transcripts alone is 2778.0, not
+the published 2746.0. Re-applying the 13 logged `DEFECT` to `NOT_APPLICABLE` overrides reproduces
+`assay+auditor` completely on 33 of 33. Rescoring the stored detections gives 2343.0, 2746.0 and 44.0, as
+published, but that part is tautological with `results/full_run.json`. This is a replay of a transcript: it
+says nothing about a second draw, and `results/gate_reliability.json` already shows one auditor run in seven
+returning 122.0.
 
 ### Three post hoc checks on the headline (added after `paper-v2.0`)
 

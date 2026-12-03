@@ -140,8 +140,8 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 242.0, so it loses there. Only 5 of the 54 planted defects carry a label this repository did not decide.
 
 **A held-out run, registered before it was made, found nothing — and that is the result.**
-`docs/PRE-REGISTRATION-V2-HELDOUT.md` froze the detector, a frame of 87 `inspect_evals` 0.18.0 tasks this
-repository had never built, labels taken from upstream's own fixes in the twelve releases that followed, a
+`docs/PRE-REGISTRATION-V2-HELDOUT.md` froze the detector, a frame of 87 `inspect_evals` 0.18.0 tasks the
+wild sweep's static gate had excluded, labels taken from upstream's own fixes in the twelve releases that followed, a
 constant floor transferred from the 33-environment corpus, and one endpoint, at tag
 `v2-heldout-freeze-20261203T124237Z`; each task was then run once
 ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`:
@@ -159,7 +159,12 @@ were coded by one agent from changelog text, two downloads were killed to protec
 ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)), and one of those two, had it been
 admitted, would have turned the label on this result into `SUPPORTED` with nothing else changed — the registered
 endpoint can be met by saying nothing, which is a flaw in the registration and is recorded as one in
-[`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).
+[`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made). After the run, adversarial
+verification also showed that the registration's "never built" premise was false for the 17 multimodal tasks:
+they had been opened in two stalled pre-freeze sweep attempts, although no result was committed. That correction
+is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves the substantive
+result negative (9 admitted, 0 admitted labels, intention-to-audit saving -337.0 [-788, 73],
+`results/v2_heldout/sensitivity_drop_previously_opened.json`).
 
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe

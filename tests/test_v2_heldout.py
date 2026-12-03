@@ -275,3 +275,34 @@ def test_readme_states_the_published_verdict():
         if r["status"] == "ERROR" and "exited -15" in (r.get("reason") or "")
     }
     assert "results/v2_heldout/deviations.json" in readme
+
+
+@needs_score
+def test_previously_opened_sensitivity_is_recomputed_and_disclosed():
+    path = OUT / "sensitivity_drop_previously_opened.json"
+    assert path.exists()
+    published = _read(path)
+    assert published["post_hoc"] is True
+    assert published["excluded_static_rule"] == "risk_token:multimodal"
+    assert len(published["excluded_tasks"]) == 17
+
+    frame_all = _read(FROZEN / "frame.json")["tasks"]
+    frame = [r for r in frame_all if r["static_rule"] != "risk_token:multimodal"]
+    runs = {p.stem: _read(p) for p in sorted((OUT / "runs").glob("*.json"))}
+    again = heldout.score(
+        frame, _read(FROZEN / "labels.json"), _read(FROZEN / "floor.json"), runs,
+        {name: load(name) for name in PROFILES},
+    )
+    again = json.loads(json.dumps(again))
+    for key, value in again.items():
+        assert published[key] == value, key
+
+    assert published["frame_size"] == 70
+    assert published["n_admitted"] == 9
+    assert published["admitted"]["n_labelled_defects"] == 0
+    itt = published["intention_to_audit"]["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"]
+    assert itt["point"] == -337.0
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "sensitivity_drop_previously_opened.json" in readme
+    assert "17 multimodal tasks" in readme
+    assert "-337.0 [-788, 73]" in readme
