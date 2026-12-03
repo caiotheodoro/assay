@@ -5,9 +5,12 @@
    "log_reproduces_detections": false,
    "loss_reproduced": true,
    "n_environments": 33,
+   "n_genuine_reparse": 25,
    "n_replayed_equal": 28,
+   "n_vacuous_agreement": 3,
    "published_expected_loss": 2746.0,
    "rescored_expected_loss": 2746.0,
+   "transcript_only_expected_loss": 2778.0,
    "verdict_not_recoverable_from_truncated_log": [
     "fixture/drifted_asserts",
     "fixture/leaky_splits",
@@ -60,12 +63,15 @@
   },
   "direct_prompt": {
    "differ": [],
-   "log_reproduces_detections": true,
+   "log_reproduces_detections": false,
    "loss_reproduced": true,
    "n_environments": 33,
+   "n_genuine_reparse": 29,
    "n_replayed_equal": 33,
+   "n_vacuous_agreement": 4,
    "published_expected_loss": 2343.0,
    "rescored_expected_loss": 2343.0,
+   "transcript_only_expected_loss": 2343.0,
    "verdict_not_recoverable_from_truncated_log": []
   }
  },

@@ -39,10 +39,14 @@ def test_each_model_row_rescored_from_stored_detections_gives_the_published_loss
     assert all(r["loss_reproduced"] and not r["differ"] for r in arms.values())
 
 
-def test_direct_prompt_and_auditor_replay_on_every_environment():
+def test_direct_prompt_counts_vacuous_agreement_and_auditor_replays_completely():
     arms = _mod().build()["arms"]
-    assert arms["direct_prompt"]["n_replayed_equal"] == 33
-    assert arms["direct_prompt"]["log_reproduces_detections"] is True
+    direct = arms["direct_prompt"]
+    assert direct["n_replayed_equal"] == 33
+    assert direct["n_genuine_reparse"] == 29
+    assert direct["n_vacuous_agreement"] == 4
+    assert direct["log_reproduces_detections"] is False
+    assert direct["transcript_only_expected_loss"] == 2343.0
     aud = arms["assay+auditor"]
     assert aud["n_replayed_equal"] == 33 and aud["overrides_not_joined"] == []
     assert len(aud["withheld_environments"]) == 4
@@ -52,7 +56,10 @@ def test_the_tool_agent_row_is_only_partly_replayable_and_says_so():
     """Five verdicts were cut by the 300-character log; they are not assumed."""
     row = _mod().build()["arms"]["agent_with_tools"]
     assert row["n_replayed_equal"] == 28
+    assert row["n_genuine_reparse"] == 25
+    assert row["n_vacuous_agreement"] == 3
     assert len(row["verdict_not_recoverable_from_truncated_log"]) == 5
+    assert row["transcript_only_expected_loss"] == 2778.0
     assert row["log_reproduces_detections"] is False
 
 

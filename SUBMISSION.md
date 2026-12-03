@@ -82,7 +82,7 @@ the script now finds it in two seconds because the discovery was written down.
 
 ## Before you run it
 
-- The documented command installs every extra it names and gives **891 passed, 0 skipped,
+- The documented command installs every extra it names and gives **892 passed, 0 skipped,
   0 failed** with `tectonic` on PATH (without it the PDF-rebuild test skips). The minimal `uv sync --extra dev` install is honest about what it skips: the
   tests wanting Docker, Ollama, the pinned τ² snapshots and the optional providers announce
   a reason rather than failing.

@@ -85,28 +85,41 @@ def _rescore(arm: str, truth, detections, profile) -> float:
     return result.expected_loss(profile)
 
 
-def replay_llm_arm(payload: dict, arm: str) -> dict:
+def replay_llm_arm(payload: dict, arm: str, profile=None) -> dict:
     stored = _stored(payload, arm)
     logs = payload["arm_logs"][arm]
-    agree, differ, unparseable = [], [], []
+    genuine, vacuous, differ, unparseable = [], [], [], []
+    transcript = {}
     for env in sorted(stored):
         verdicts = [
             raw for raw in logs.get(env, [])
             if (parsed := _extract_json(raw)) and "defects" in parsed
         ]
         if not verdicts:
-            # No stored reply parses to a verdict. The arm then recorded no
-            # detections, or the verdict was cut by the log's truncation.
-            (agree if not stored[env] else unparseable).append(env)
+            # No stored reply parses to a verdict. An empty stored detection set
+            # then agrees only vacuously: the transcript does not contain a
+            # verdict saying so. A nonempty stored set cannot be recovered.
+            transcript[env] = frozenset()
+            (vacuous if not stored[env] else unparseable).append(env)
             continue
         replayed = frozenset(_parse_defects(verdicts[-1]))
-        (agree if replayed == stored[env] else differ).append(env)
-    return {
+        transcript[env] = replayed
+        (genuine if replayed == stored[env] else differ).append(env)
+    row = {
         "n_environments": len(stored),
-        "n_replayed_equal": len(agree),
+        "n_replayed_equal": len(genuine) + len(vacuous),
+        "n_genuine_reparse": len(genuine),
+        "n_vacuous_agreement": len(vacuous),
         "differ": differ,
         "verdict_not_recoverable_from_truncated_log": unparseable,
     }
+    if profile is not None:
+        # Missing/truncated verdicts contribute no detections here. For
+        # agent_with_tools this is the loss supported by the transcript alone,
+        # not the smaller loss obtained by trusting stored detections those
+        # logs cannot reproduce.
+        row["transcript_only_expected_loss"] = _rescore(arm, _truth(payload), transcript, profile)
+    return row
 
 
 def replay_auditor(payload: dict) -> dict:
@@ -148,12 +161,13 @@ def build() -> dict:
     truth = _truth(payload)
     arms = {}
     for arm in (*LLM_ARMS, AUDITOR_ARM):
-        row = replay_auditor(payload) if arm == AUDITOR_ARM else replay_llm_arm(payload, arm)
+        row = replay_auditor(payload) if arm == AUDITOR_ARM else replay_llm_arm(payload, arm, profile)
         row["published_expected_loss"] = payload["arms"][arm]["expected_loss"]
         row["rescored_expected_loss"] = _rescore(arm, truth, _stored(payload, arm), profile)
         row["loss_reproduced"] = row["published_expected_loss"] == row["rescored_expected_loss"]
         row["log_reproduces_detections"] = (
             not row["differ"]
+            and not row.get("n_vacuous_agreement")
             and not row.get("verdict_not_recoverable_from_truncated_log")
             and not row.get("overrides_not_joined")
         )
@@ -191,7 +205,8 @@ def main() -> int:
         print(
             f"{arm}: loss {row['rescored_expected_loss']} (published "
             f"{row['published_expected_loss']}), {row['n_replayed_equal']}/"
-            f"{row['n_environments']} environments replay equal, "
+            f"{row['n_environments']} environments equal ({row.get('n_genuine_reparse', row['n_replayed_equal'])} genuine, "
+            f"{row.get('n_vacuous_agreement', 0)} vacuous), "
             f"{len(row.get('verdict_not_recoverable_from_truncated_log', []))} truncated, "
             f"{len(row['differ'])} differ"
         )
