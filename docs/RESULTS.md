@@ -278,10 +278,11 @@ one.
 ### A held-out run, registered before it was made
 
 Everything above was measured on environments this repository chose, built or had already opened. This
-section is the one measurement that was not. The protocol is `docs/PRE-REGISTRATION-V2-HELDOUT.md`; it was
+section was designed as the one measurement that was not; post-run verification found that premise false for
+17 tasks, which item 1 below corrects. The protocol is `docs/PRE-REGISTRATION-V2-HELDOUT.md`; it was
 written by an agent, not the owner, and is a reduced form of `docs/DESIGN-V2.md` parts A, C and D. It was
 committed with the harness and every frozen input at `cd88803`, tagged
-`v2-heldout-freeze-20261203T124237Z`, and the tag was pushed before the first task was built.
+`v2-heldout-freeze-20261203T124237Z`, and the tag was pushed before the first task of the registered run was built.
 `scripts/v2_heldout.py run` refuses to start unless `src/assay/`, the script, the protocol, `uv.lock` and the
 frozen inputs are byte-identical to that tag, and never runs a task that has a record.
 
@@ -339,7 +340,7 @@ protocols, which are its contribution, were not run; this row is not a compariso
    retroactively, and no `SUPPORTED` is claimed anywhere.
 3. *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
    about 227 s and `mind2web` at 474 s of a 600 s budget, because their image downloads were about to fill a
-   disk shared with other jobs. Neither was retried. `docvqa` is the case that matters for item 1: admitted,
+   disk shared with other jobs. Neither was retried. `docvqa` is the case that matters for item 2: admitted,
    it would have been the twentieth.
 4. *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
    that each defect existed; nobody independent decided what to call it.
