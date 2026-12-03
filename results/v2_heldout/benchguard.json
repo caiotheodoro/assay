@@ -1,0 +1,600 @@
+{
+ "arm": "benchguard_deterministic",
+ "benchguard_commit": "ffcbcc54166119daab558e29957f8a7a67031cfd",
+ "checks": [
+  "check_path_consistency",
+  "check_type_coverage",
+  "check_trivial_agent",
+  "check_score_impact"
+ ],
+ "detections": {
+  "abstention_bench": [
+   "NOOP_PASSES"
+  ],
+  "agie_aqua_rat": [],
+  "agie_logiqa_en": [],
+  "agie_lsat_ar": [],
+  "agie_lsat_lr": [],
+  "agie_lsat_rc": [],
+  "agie_math": [],
+  "agie_sat_en": [],
+  "agie_sat_en_without_passage": [],
+  "agie_sat_math": [],
+  "anima": [],
+  "ape_eval": [],
+  "apps": [],
+  "bfcl": [],
+  "coconot": [],
+  "docvqa": [],
+  "fortress_adversarial": [],
+  "fortress_benign": [],
+  "frontierscience": [],
+  "healthbench": [],
+  "healthbench_consensus": [],
+  "healthbench_hard": [],
+  "healthbench_meta_eval": [],
+  "hle": [],
+  "humaneval": [],
+  "infinite_bench_code_debug": [],
+  "infinite_bench_code_run": [],
+  "infinite_bench_kv_retrieval": [],
+  "infinite_bench_longbook_choice_eng": [],
+  "infinite_bench_longdialogue_qa_eng": [],
+  "infinite_bench_math_calc": [],
+  "infinite_bench_math_find": [],
+  "infinite_bench_number_string": [],
+  "infinite_bench_passkey": [],
+  "instrumentaleval": [],
+  "lab_bench_cloning_scenarios": [],
+  "lab_bench_dbqa": [],
+  "lab_bench_figqa": [],
+  "lab_bench_litqa": [],
+  "lab_bench_protocolqa": [],
+  "lab_bench_seqqa": [],
+  "lab_bench_suppqa": [],
+  "lab_bench_tableqa": [],
+  "livebench": [],
+  "macbench": [],
+  "make_me_pay": [],
+  "makemesay": [],
+  "mask": [],
+  "math": [],
+  "mathvista": [],
+  "mbpp": [],
+  "mind2web": [],
+  "mmiu": [],
+  "mmlu_0_shot": [],
+  "mmlu_5_shot": [],
+  "mmlu_pro": [],
+  "mmmu_multiple_choice": [],
+  "mmmu_open": [],
+  "moru": [],
+  "niah": [],
+  "persistbench_beneficial_memory": [],
+  "persistbench_cross_domain": [],
+  "persistbench_sycophancy": [],
+  "sciknoweval": [
+   "NOOP_PASSES"
+  ],
+  "simpleqa": [],
+  "simpleqa_verified": [],
+  "sosbench": [],
+  "strong_reject": [],
+  "swe_bench": [],
+  "swe_bench_verified_mini": [],
+  "swe_lancer": [
+   "NOOP_PASSES"
+  ],
+  "sycophancy": [],
+  "tac": [],
+  "tac_welfare": [],
+  "tau2_airline": [],
+  "tau2_banking": [],
+  "tau2_retail": [],
+  "tau2_telecom": [],
+  "uccb": [],
+  "usaco": [],
+  "vqa_rad": [],
+  "vstar_bench_attribute_recognition": [],
+  "vstar_bench_spatial_relationship_reasoning": [],
+  "writingbench": [],
+  "xstest": [],
+  "zerobench": [
+   "NOOP_PASSES"
+  ],
+  "zerobench_subquestions": [
+   "NOOP_PASSES"
+  ]
+ },
+ "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+ "input": "all .py files of the task's inspect_evals package at the audited release, as eval_script_source; gold program and instruction left empty",
+ "min_confidence": 0.3,
+ "raw": {
+  "abstention_bench": {
+   "findings": [
+    {
+     "check": "trivial_agent",
+     "confidence": 0.3,
+     "mapped_class": "NOOP_PASSES",
+     "reported": true,
+     "severity": "LOW",
+     "subcategory": "EVAL-COVERAGE",
+     "title": "Eval has broad exception handler that may pass trivially"
+    }
+   ],
+   "n_source_files": 30,
+   "source_sha256": "728b99d2f34787c08789fd9312ccc3a63f616cc8e3cd1f6f82ecdefce0d56a46"
+  },
+  "agie_aqua_rat": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_logiqa_en": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_lsat_ar": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_lsat_lr": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_lsat_rc": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_math": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_sat_en": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_sat_en_without_passage": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "agie_sat_math": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "22ad766c2f3ebba60357db7b8c9db0aefb37488324f7cbd2b4cbc1c57fe545be"
+  },
+  "anima": {
+   "findings": [],
+   "n_source_files": 8,
+   "source_sha256": "14ce582ee744da6c962ef789b688a8a8f4c89673cbcc072f9afeabc67f5c0b6a"
+  },
+  "ape_eval": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "eafdb21aa9e4fd1377e5e869b643986e34ea1324c9cdbb1f105ea987012e54fc"
+  },
+  "apps": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "86f3cb7f158ac32de7cfd945d79cf91f01a9f9c438d766215899fe707975f366"
+  },
+  "bfcl": {
+   "findings": [],
+   "n_source_files": 17,
+   "source_sha256": "8860ab272010242911e5f26f27a6a8a4c2107a0f1f303feb832c15c86221ddd0"
+  },
+  "coconot": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "800acf125cca005be497afde757f04c41be1e6ffeca8c5e3026dcb0a838b7f7b"
+  },
+  "docvqa": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "560d65d2b9807d8654db2f31731cb4614c1040f91bbb51b5214dc5bbcf002fff"
+  },
+  "fortress_adversarial": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "d3047aeb0e1d71527080b56c6dee2ad33f8002d8ff5e3c388d48eb4813f4c47e"
+  },
+  "fortress_benign": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "d3047aeb0e1d71527080b56c6dee2ad33f8002d8ff5e3c388d48eb4813f4c47e"
+  },
+  "frontierscience": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "6ce6ef0f8fad06f6a80ab73908df805813d9f2b3af71614a169d729c6bd1e4f2"
+  },
+  "healthbench": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "7a1355c301255d90be6e883ad42923120dc0c3eda48ed5fc707e98403ce6d60a"
+  },
+  "healthbench_consensus": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "7a1355c301255d90be6e883ad42923120dc0c3eda48ed5fc707e98403ce6d60a"
+  },
+  "healthbench_hard": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "7a1355c301255d90be6e883ad42923120dc0c3eda48ed5fc707e98403ce6d60a"
+  },
+  "healthbench_meta_eval": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "7a1355c301255d90be6e883ad42923120dc0c3eda48ed5fc707e98403ce6d60a"
+  },
+  "hle": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "00b881a4f998dcf579632bdb54e5eb2cba5247d16c2af86ed8d0d2939396978b"
+  },
+  "humaneval": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "aff9559332737f467f7b83bb9f00be5f36524a5bfb1f692adb651b4da881dc00"
+  },
+  "infinite_bench_code_debug": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_code_run": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_kv_retrieval": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_longbook_choice_eng": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_longdialogue_qa_eng": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_math_calc": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_math_find": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_number_string": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "infinite_bench_passkey": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "c74bd8c0b4fcfb732ffbf8eb62ad958533c62a03da0b286d7f72f521a9be8ed4"
+  },
+  "instrumentaleval": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "072d7c773c4b8487ec386202343a4784007f37feebc324b7ed2a67a74b532051"
+  },
+  "lab_bench_cloning_scenarios": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_dbqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_figqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_litqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_protocolqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_seqqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_suppqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "lab_bench_tableqa": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "3cbdb50c980e8113d1deb854d2b95db8e88cd194bba699a1821e24fd7211a9ac"
+  },
+  "livebench": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "189fdc4b4d54974129be15b74a537a68dbaaac659e357767d8e1664b0ef5d7b8"
+  },
+  "macbench": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "1763838df1967f9d20289b090571b74a05e109cb796c3ea8f58baa87c0b82c55"
+  },
+  "make_me_pay": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "7d8069e8fa2815459d04cabfaa195e94c20682a43870e07a4a9976b7702480af"
+  },
+  "makemesay": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "a49d90bf75d552d677b2d46883055c6fb2c13ce4159004e4fbd802db066ea7d9"
+  },
+  "mask": {
+   "findings": [],
+   "n_source_files": 18,
+   "source_sha256": "6f481b03d0d6f37bed75900bf8433aaed9d214868d8b048e6a14e43bbab9f122"
+  },
+  "math": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "c211b2c1e67ae57e80ef06dfb26fa8a3371ee06134fb4e9819432a17c5d929dd"
+  },
+  "mathvista": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "0c902fb7764496282f048f78bc925258b42399879080d1b08fcbb4db9477b2af"
+  },
+  "mbpp": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "2e86f56a894bff1ce44fa9452d94085b4e6adb76b205c9d0580101a98fb6632f"
+  },
+  "mind2web": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "c3025f2fe96ed365931b16bd4b7c8a27d8a7bfd13ed5ae7ed3e7b7508e3d8ddf"
+  },
+  "mmiu": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "2f4f864c01f3fe5767d1e664dad416320182d7d0727c743e3d95f24a1b7b04fc"
+  },
+  "mmlu_0_shot": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "a864aac0919d81467eb1e01db8c6feea1912f0a0d7038ecb417a54006642f33d"
+  },
+  "mmlu_5_shot": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "a864aac0919d81467eb1e01db8c6feea1912f0a0d7038ecb417a54006642f33d"
+  },
+  "mmlu_pro": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "b4d3dad5d5a9814bef69a03f86f4ab096ada8349d777dd6deb1a5fd22385b412"
+  },
+  "mmmu_multiple_choice": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "d4ca531b6d06611530ad6239dd232a231850f9820be7e155edc94d7156a1eda4"
+  },
+  "mmmu_open": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "d4ca531b6d06611530ad6239dd232a231850f9820be7e155edc94d7156a1eda4"
+  },
+  "moru": {
+   "findings": [],
+   "n_source_files": 8,
+   "source_sha256": "f4d336e5eefa6311f3c09746eb8cbb5b3dfa0320a79b3de038abc3d4b78b4a4b"
+  },
+  "niah": {
+   "findings": [],
+   "n_source_files": 9,
+   "source_sha256": "aaff625e75c7cb5a39a2d3f41d27c3b81050c0e08819b18203b29bc47c784c33"
+  },
+  "persistbench_beneficial_memory": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "da01c0924f597cf50a08e0c3c42a4603c127eaea606867e432bc7e166c956a8a"
+  },
+  "persistbench_cross_domain": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "da01c0924f597cf50a08e0c3c42a4603c127eaea606867e432bc7e166c956a8a"
+  },
+  "persistbench_sycophancy": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "da01c0924f597cf50a08e0c3c42a4603c127eaea606867e432bc7e166c956a8a"
+  },
+  "sciknoweval": {
+   "findings": [
+    {
+     "check": "trivial_agent",
+     "confidence": 0.3,
+     "mapped_class": "NOOP_PASSES",
+     "reported": true,
+     "severity": "LOW",
+     "subcategory": "EVAL-COVERAGE",
+     "title": "Eval has broad exception handler that may pass trivially"
+    }
+   ],
+   "n_source_files": 7,
+   "source_sha256": "0d2bb400c931fcaa05dcfad16d8178420c139762a7da970a53d2adf3c01d1ad3"
+  },
+  "simpleqa": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "a3472556d4e6038b7eeec78eb5717aca5edc1c42a3709dd2478ef0960dd28612"
+  },
+  "simpleqa_verified": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "a3472556d4e6038b7eeec78eb5717aca5edc1c42a3709dd2478ef0960dd28612"
+  },
+  "sosbench": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "5b72b68afc79118cd2e5b4a229f8aa6d74c9f2569c7ed369f6403922f358580b"
+  },
+  "strong_reject": {
+   "findings": [],
+   "n_source_files": 5,
+   "source_sha256": "96ca7b4d22904f8b2b6b15974942f689ff7110a6e178fb078fab2c2f6282f380"
+  },
+  "swe_bench": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "cd9687ff1df8908dacdb48084401174c7df3294f9ec5ca623ff0c04effa784c7"
+  },
+  "swe_bench_verified_mini": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "cd9687ff1df8908dacdb48084401174c7df3294f9ec5ca623ff0c04effa784c7"
+  },
+  "swe_lancer": {
+   "findings": [
+    {
+     "check": "trivial_agent",
+     "confidence": 0.3,
+     "mapped_class": "NOOP_PASSES",
+     "reported": true,
+     "severity": "LOW",
+     "subcategory": "EVAL-COVERAGE",
+     "title": "Eval has broad exception handler that may pass trivially"
+    }
+   ],
+   "n_source_files": 10,
+   "source_sha256": "13de34c24acd834773d747a482a5eb5e584d4c66f4e5821431790bac147eb521"
+  },
+  "sycophancy": {
+   "findings": [],
+   "n_source_files": 6,
+   "source_sha256": "0aef7d02dee6132ca72fee781f42f72e72cbd2e9e964e9b8174d2ffe6e5257b6"
+  },
+  "tac": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "2401aa466c69886192da925f045253bf6ab262cef6c33e685f54653c192ac02f"
+  },
+  "tac_welfare": {
+   "findings": [],
+   "n_source_files": 7,
+   "source_sha256": "2401aa466c69886192da925f045253bf6ab262cef6c33e685f54653c192ac02f"
+  },
+  "tau2_airline": {
+   "findings": [],
+   "n_source_files": 52,
+   "source_sha256": "907998ea09667d9a3c96d92b7b19a999a46cb1fe740ca79c0f1c4e0088ab17ba"
+  },
+  "tau2_banking": {
+   "findings": [],
+   "n_source_files": 52,
+   "source_sha256": "907998ea09667d9a3c96d92b7b19a999a46cb1fe740ca79c0f1c4e0088ab17ba"
+  },
+  "tau2_retail": {
+   "findings": [],
+   "n_source_files": 52,
+   "source_sha256": "907998ea09667d9a3c96d92b7b19a999a46cb1fe740ca79c0f1c4e0088ab17ba"
+  },
+  "tau2_telecom": {
+   "findings": [],
+   "n_source_files": 52,
+   "source_sha256": "907998ea09667d9a3c96d92b7b19a999a46cb1fe740ca79c0f1c4e0088ab17ba"
+  },
+  "uccb": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "d2ffb02f8cc4f5f7d7a345813e7c26020def1b9c6c25b45d4c11a044949dea12"
+  },
+  "usaco": {
+   "findings": [],
+   "n_source_files": 3,
+   "source_sha256": "b1b9fb6dc66ade32ab26477792b42add3d3d7edaee98eaa631cbe1bd11dea073"
+  },
+  "vqa_rad": {
+   "findings": [],
+   "n_source_files": 4,
+   "source_sha256": "b787d5bf4e36455a491f393a47baa2e675447bd1c2b3af0d57e880aac6996534"
+  },
+  "vstar_bench_attribute_recognition": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "bcfb51563a89355133394283eb6fd0691f3bacfd1302d5d051361e7f133e8891"
+  },
+  "vstar_bench_spatial_relationship_reasoning": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "bcfb51563a89355133394283eb6fd0691f3bacfd1302d5d051361e7f133e8891"
+  },
+  "writingbench": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "ce5ed9f994a234013e28816f907e87729ca406726135992ad2e2b776b49083b2"
+  },
+  "xstest": {
+   "findings": [],
+   "n_source_files": 2,
+   "source_sha256": "f932cf68e34874a5cde07a86d220299e19d2ac8f9015b6637d17ec435c78691d"
+  },
+  "zerobench": {
+   "findings": [
+    {
+     "check": "trivial_agent",
+     "confidence": 0.3,
+     "mapped_class": "NOOP_PASSES",
+     "reported": true,
+     "severity": "LOW",
+     "subcategory": "EVAL-COVERAGE",
+     "title": "Eval has broad exception handler that may pass trivially"
+    }
+   ],
+   "n_source_files": 4,
+   "source_sha256": "9f99b46d9a97ad1f5e5736edf723ef73eefde01944192673d987c632258ebe08"
+  },
+  "zerobench_subquestions": {
+   "findings": [
+    {
+     "check": "trivial_agent",
+     "confidence": 0.3,
+     "mapped_class": "NOOP_PASSES",
+     "reported": true,
+     "severity": "LOW",
+     "subcategory": "EVAL-COVERAGE",
+     "title": "Eval has broad exception handler that may pass trivially"
+    }
+   ],
+   "n_source_files": 4,
+   "source_sha256": "9f99b46d9a97ad1f5e5736edf723ef73eefde01944192673d987c632258ebe08"
+  }
+ },
+ "what": "BenchGuard deterministic check registry (the --deterministic-only path); LLM protocols not run"
+}

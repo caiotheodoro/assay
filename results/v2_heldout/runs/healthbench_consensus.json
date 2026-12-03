@@ -1,0 +1,38 @@
+{
+ "_run": {
+  "child_cpu_seconds": 7.34,
+  "dataset_cache_bytes": 36921504,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T12:49:51Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 32.28
+ },
+ "coverage": {},
+ "dataset_name": "consensus_ebd5631f37bc2d0c093af1c826d05cf2",
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": null,
+ "n_dataset": 3671,
+ "n_gold_unverified": null,
+ "n_sampled": null,
+ "not_applicable": [],
+ "package": "healthbench",
+ "probes_passed": [],
+ "protocol": null,
+ "reason": "state_escapes: scorer healthbench_scorer.<locals>._scorer.<locals>.score: scorer passes 'state' on as a bare value; this filter reads one function and cannot see what the callee touches",
+ "scorers": [
+  "healthbench_scorer.<locals>._scorer.<locals>.score"
+ ],
+ "seconds": 32.26,
+ "source_file": "healthbench/healthbench.py",
+ "state_reads": [],
+ "status": "EXCLUDED",
+ "task": "healthbench_consensus",
+ "task_args": {},
+ "verdict": null
+}

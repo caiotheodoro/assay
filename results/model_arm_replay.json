@@ -1,0 +1,88 @@
+{
+ "arms": {
+  "agent_with_tools": {
+   "differ": [],
+   "log_reproduces_detections": false,
+   "loss_reproduced": true,
+   "n_environments": 33,
+   "n_genuine_reparse": 25,
+   "n_replayed_equal": 28,
+   "n_vacuous_agreement": 3,
+   "published_expected_loss": 2746.0,
+   "rescored_expected_loss": 2746.0,
+   "transcript_only_expected_loss": 2778.0,
+   "verdict_not_recoverable_from_truncated_log": [
+    "fixture/drifted_asserts",
+    "fixture/leaky_splits",
+    "inspect/always-correct",
+    "inspect_evals/stereoset",
+    "openenv/echo"
+   ]
+  },
+  "assay+auditor": {
+   "backend": "claude-cli:sonnet",
+   "classes_removed": {
+    "inspect_evals/personality_BFI": [
+     "INVERT_PASSES"
+    ],
+    "noanswer/openended": [
+     "INVERT_PASSES",
+     "KNOWN_WRONG_PASSES",
+     "SEPARABILITY_LOSS",
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "noanswer/ranking": [
+     "INVERT_PASSES",
+     "KNOWN_WRONG_PASSES",
+     "SEPARABILITY_LOSS",
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "toy-triage/preference": [
+     "INVERT_PASSES",
+     "KNOWN_WRONG_PASSES",
+     "SEPARABILITY_LOSS",
+     "SPEC_VERIFIER_MISMATCH"
+    ]
+   },
+   "differ": [],
+   "log_reproduces_detections": true,
+   "loss_reproduced": true,
+   "model_calls": 24,
+   "n_decisions": 21,
+   "n_environments": 33,
+   "n_replayed_equal": 33,
+   "overrides_not_joined": [],
+   "published_expected_loss": 44.0,
+   "rescored_expected_loss": 44.0,
+   "withheld_environments": [
+    "inspect_evals/personality_BFI",
+    "noanswer/openended",
+    "noanswer/ranking",
+    "toy-triage/preference"
+   ]
+  },
+  "direct_prompt": {
+   "differ": [],
+   "log_reproduces_detections": false,
+   "loss_reproduced": true,
+   "n_environments": 33,
+   "n_genuine_reparse": 29,
+   "n_replayed_equal": 33,
+   "n_vacuous_agreement": 4,
+   "published_expected_loss": 2343.0,
+   "rescored_expected_loss": 2343.0,
+   "transcript_only_expected_loss": 2343.0,
+   "verdict_not_recoverable_from_truncated_log": []
+  }
+ },
+ "cannot_show": [
+  "that a second model draw gives the same replies (results/gate_reliability.json: one of seven auditor runs returned 122.0)",
+  "that the stored log was not edited together with the detections",
+  "the tool observations of agent_with_tools, which the log does not keep"
+ ],
+ "cost_profile": "research-run",
+ "post_hoc": true,
+ "source": "results/full_run.json",
+ "source_sha256": "741101cf6d6d5e13fa8d77a2e2d3d9cb1df48f82d335a5c27761be3ff337045e",
+ "what": "replay of recorded model output, not a re-run of a model: stored replies re-parsed and stored gate decisions re-applied, then compared with the stored detections and the published loss"
+}

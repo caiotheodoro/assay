@@ -1,0 +1,38 @@
+{
+ "_run": {
+  "child_cpu_seconds": 7.23,
+  "dataset_cache_bytes": 0,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T13:30:40Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 122.27
+ },
+ "coverage": {},
+ "dataset_name": null,
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": null,
+ "n_dataset": 460,
+ "n_gold_unverified": null,
+ "n_sampled": null,
+ "not_applicable": [],
+ "package": "swe_lancer",
+ "probes_passed": [],
+ "protocol": null,
+ "reason": "sample_sandbox: 460 of 460 samples set Sample.sandbox: the task requires a sandbox environment per sample, so any score computed without one is degenerate",
+ "scorers": [
+  "swe_lancer_scorer.<locals>.score_sample"
+ ],
+ "seconds": 122.27,
+ "source_file": "swe_lancer/swe_lancer.py",
+ "state_reads": [],
+ "status": "EXCLUDED",
+ "task": "swe_lancer",
+ "task_args": {},
+ "verdict": null
+}

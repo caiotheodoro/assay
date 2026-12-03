@@ -1,0 +1,39 @@
+{
+ "cause": "the machine is shared and had 7.4 GB free at the freeze; two frame tasks download image datasets larger than that, and the registered guard only checks free disk between tasks",
+ "deviations": [
+  {
+   "action": "child process group sent SIGTERM by the operator after about 227 s of its 600 s budget, with 2.0 GB free and a 12-15 GB dataset cache still growing",
+   "effect_on_score": "not admitted; the registered outcome at 600 s could have been SWEPT, EXCLUDED or a timeout and is unknown. docvqa carries no label, so its loss is 0 for assay in every analysis set either way unless it had been admitted and produced a finding",
+   "recorded_status": "ERROR",
+   "task": "docvqa",
+   "utc": "2026-12-03T12:56:04Z"
+  },
+  {
+   "action": "child process group sent SIGTERM by a disk watchdog (free < 2.6 GB) at 474 s of its 600 s budget, download at 26 of 27 files",
+   "effect_on_score": "not admitted; mind2web is labelled NONDETERMINISM and is priced as a miss in the intention-to-audit set. Had it been admitted and the class reported, the admitted-set saving would be higher by one MEDIUM miss",
+   "recorded_status": "ERROR",
+   "task": "mind2web",
+   "utc": "2026-12-03T13:21:15Z"
+  },
+  {
+   "action": "shard 2/3 stopped itself on the registered 3 GB guard (exit 3) and was restarted; the script skips every task with a run record, so nothing was run twice",
+   "effect_on_score": "none",
+   "recorded_status": null,
+   "task": null,
+   "utc": "2026-12-03T13:22:25Z"
+  }
+ ],
+ "not_done": "neither killed task was retried, on a larger disk or otherwise",
+ "post_run_corrections": [
+  {
+   "correction": "README.md, AGENTS.md, docs/RESULTS.md and the changelog fragment no longer claim the false premise; results/v2_heldout/sensitivity_drop_previously_opened.json recomputes the frozen arithmetic without those 17 tasks and is labelled post hoc",
+   "date": "2026-12-03",
+   "effect_on_registered_result": "none: the frozen inputs, run records and registered score are unchanged; the sensitivity is additional evidence, not a replacement verdict",
+   "evidence": "commit f454490 records two stalled pre-freeze wild-sweep attempts in which those tasks were opened before being removed from swept scope; no results from those attempts are committed",
+   "sensitivity": "70 tasks, 9 admitted, 0 admitted labelled defects, admitted-set saving 99.0 [99, 99], intention-to-audit saving -337.0 [-788, 73] under research-run",
+   "what": "the registered frame premise that all 87 tasks had never been built here was false for the 17 risk_token:multimodal tasks"
+  }
+ ],
+ "watchdog": "while a run is alive: if free disk < 2.6 GB, SIGTERM the frame-task child whose cache directory is largest; started 2026-12-03T12:57Z, after the first manual kill",
+ "what": "every operator intervention during the one run; none was pre-registered, so each is a deviation from docs/PRE-REGISTRATION-V2-HELDOUT.md"
+}

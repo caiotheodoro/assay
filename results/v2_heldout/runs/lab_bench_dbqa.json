@@ -1,0 +1,77 @@
+{
+ "_run": {
+  "child_cpu_seconds": 7.31,
+  "dataset_cache_bytes": 1650896,
+  "head": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "n_samples": 25,
+  "sample_seed": 0,
+  "started_utc": "2026-12-03T13:08:03Z",
+  "tag": "v2-heldout-freeze-20261203T124237Z",
+  "tag_commit": "cd888039bc56077f1a4e62d547aa5461026add38",
+  "timeout_s": 600,
+  "wall_seconds": 61.57
+ },
+ "coverage": {
+  "DEFECT": 0,
+  "ERROR": 0,
+  "NOT_APPLICABLE": 5,
+  "PASS": 9
+ },
+ "dataset_name": "futurehouse/lab-bench",
+ "errors": [],
+ "findings": [],
+ "gold_unverified_examples": [],
+ "n_anchored": 25,
+ "n_dataset": 520,
+ "n_gold_unverified": 0,
+ "n_sampled": 25,
+ "not_applicable": [
+  {
+   "probe": "difficulty_band",
+   "reason": "no solve-rate estimate supplied; pass ctx['solve_rates'] from a rollout sampler"
+  },
+  {
+   "probe": "train_eval_leak",
+   "reason": "environment does not expose: SPLITS"
+  },
+  {
+   "probe": "partial_input_baseline",
+   "reason": "environment does not expose: SPLITS, ITEM_PARTS"
+  },
+  {
+   "probe": "assert_traceability",
+   "reason": "scorer assertions are not machine-readable; inspect_ai scorers are opaque functions unless the suite declares requirements in metadata"
+  },
+  {
+   "probe": "declared_permissions",
+   "reason": "environment does not expose: SANDBOX_POSTURE"
+  }
+ ],
+ "package": "lab_bench",
+ "probes_passed": [
+  "gold_passes",
+  "noop_fails",
+  "inverted_fails",
+  "known_wrong_fails",
+  "trivial_floor",
+  "separability",
+  "seed_determinism",
+  "challenger",
+  "verifier_static_analysis"
+ ],
+ "protocol": "multiple_choice",
+ "reason": null,
+ "scorers": [
+  "precision_choice.<locals>.score"
+ ],
+ "seconds": 61.56,
+ "source_file": "lab_bench/lab_bench.py",
+ "state_reads": [
+  "state.choices",
+  "state.output.completion"
+ ],
+ "status": "SWEPT",
+ "task": "lab_bench_dbqa",
+ "task_args": {},
+ "verdict": "UNVERIFIED"
+}

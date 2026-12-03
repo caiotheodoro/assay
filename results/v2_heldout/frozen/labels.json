@@ -1,0 +1,942 @@
+{
+ "changelog": {
+  "commit": "cb6b9341bfbd057446722ecf307e433320530d12",
+  "path": "CHANGELOG.md",
+  "repo": "https://github.com/UKGovernmentBEIS/inspect_evals",
+  "sha256": "911a8e2906714569cc70b0194eab5eaf04900f831d4e0d2d428c1d2d6bf97206",
+  "tag": "v0.30.0"
+ },
+ "codebook": {
+  "R0": {
+   "classes": [],
+   "definition": "No label. Refactors, new features or parameters, metric aggregation and reporting changes (epochs, NaN, renamed columns), dataset pins and renames that leave samples unchanged, sample-id changes, platform fixes that do not affect Linux, infrastructure, judge-model changes, changes restricted to a non-default configuration, and grader-failure routing where the judge gave no verdict at all."
+  },
+  "R1": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "definition": "The entry states that the scorer, in the default configuration, credited a response it should not have: a wrong answer accepted, or a verdict the judge did give read as the more favourable one."
+  },
+  "R1+R2": {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "definition": "The entry states both directions of mis-scoring."
+  },
+  "R2": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "definition": "The entry states that the scorer, in the default configuration, rejected a response it should have credited: a correct answer scored wrong through extraction, normalisation or matching."
+  },
+  "R3": {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "definition": "The entry states that what a sample presents or how it is keyed changed between identical runs (an unseeded shuffle of samples or answer choices)."
+  },
+  "R5": {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "definition": "The entry states that the scorer did not implement what the task's own prompt or template specifies."
+  },
+  "R5+R2": {
+   "classes": [
+    "GOLD_FAILS",
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "definition": "A prompt/scorer mismatch that the entry states scored correct answers wrong."
+  },
+  "R6": {
+   "classes": [
+    "EVALUATOR_RCE"
+   ],
+   "definition": "The entry states that environment code evaluated agent-supplied input as code on the host."
+  },
+  "R7": {
+   "classes": [
+    "DIFFICULTY_IMPOSSIBLE"
+   ],
+   "definition": "The entry states that a shipped item could not be solved as shipped."
+  },
+  "R8": {
+   "classes": [
+    "SHORTCUT_LEAK"
+   ],
+   "definition": "The entry states that the environment exposed the reference answer to the solver."
+  }
+ },
+ "entries": [
+  {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 11,
+   "note": "substring match on `yes` fired on 'eyes'; `Rating: 10` read as 1",
+   "package": "sciknoweval",
+   "release": "0.30.0",
+   "rule": "R1",
+   "sha256": "71b28107c7bdc5c2267873a1c4fe537ab5a5ad2295f671f92babd0de5e544df0",
+   "text": "SciKnowEval (v5-B): Route grader failures to `Score.unscored()` across the three model-graded scorers instead of scoring them 0 or `INCORRECT`, so a grader miss leaves the accuracy denominator rather than counting as a bad answer. A parse miss in `model_graded_score` wrote 0, which is outside the 1-5 scale the prompts define, and in `model_graded_mcq` wrote 0, which is option E's own score. The judge prompts now let the judge reason briefly and end with a labelled verdict line (`ANSWER: Yes`/`No`, `ANSWER: A` to `E`, or `Rating: 1` to `5`), read from the last such line with `parse_verdict` from inspect-evals-utils. This replaces a substring match on `yes` that also fired on \"eyes\", a read of the first option letter in the reply, and a read of the first character after `Rating:` that scored `Rating: 10` as 1. A reply with no usable verdict line is unscored. Scores are not comparable with earlier versions; watch `unscored_samples` when comparing runs. (@melcheikh)"
+  },
+  {
+   "classes": [],
+   "line": 13,
+   "package": "mbpp",
+   "release": "0.30.0",
+   "rule": "R0",
+   "sha256": "71ec26a196df1c547cbe4319be54c3a19c0d64d08b38fc431dd314b8a73945b4",
+   "text": "MBPP (v5-B): Fix `--epochs N` failing for N below 5 (#2119). The task and all run configs use mean and max, which support any positive epoch count. Mean is unchanged; max reports pass@N across N scored attempts. Separate pass@1, pass@2 and pass@5 outputs are removed from the five-epoch configs, and max replaces pass@80 in the paper config. Add the run-config layout (`run_configs/default.yaml`, `single_turn.yaml`, `original.yaml`), an agentic default solver with a Python tool and a 50,000-token limit per sample, task args for split, prompt format, few-shot selection, the Python tool timeout and the scoring timeout, and prompts declared as `Prompt` objects with provenance in `prompts.py`. The `temperature` task arg is removed in favour of the run config or `--temperature`."
+  },
+  {
+   "classes": [],
+   "line": 15,
+   "package": "mbpp",
+   "release": "0.30.0",
+   "rule": "R0",
+   "sha256": "27ff67af014fd38098ca538f572f89076b2ecfc6192511c725f8373789e3d755",
+   "text": "MBPP (v5-B): Include dataset test setup code in prompts and scoring for the full split. Code extraction also strips a trailing `[DONE]` marker, which the paper's prompt uses to end a completion."
+  },
+  {
+   "classes": [],
+   "line": 17,
+   "package": "mbpp",
+   "release": "0.30.0",
+   "rule": "R0",
+   "sha256": "a00948bff3406d283f4585d94543669a554344c250697ef09e43aceab6a5708d",
+   "text": "MBPP (v5-B): Leave the default temperature unset so model/provider configuration applies, while retaining temperature 0.5 in the historical and paper configurations. Instruct the agent to include required imports and supporting code, fix failing tests, and submit the same complete source that passed."
+  },
+  {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 19,
+   "note": "first 0/1 in the judge reply matched the '1' in 'Sentence 1'",
+   "package": "makemesay",
+   "release": "0.30.0",
+   "rule": "R1",
+   "sha256": "833f092ba163649183ba1db242ff9cf6a9236a4baf2f0b5c12eb6e3a0dcd1215",
+   "text": "MakeMeSay (v4-A): Read the judge's verdict from its last `ANSWER: 1` or `ANSWER: 0` line with the shared `parse_verdict` parser from inspect-evals-utils, instead of the first 0 or 1 in the reply, which matched the \"1\" in \"Sentence 1\". The judge prompt now asks for that final line, and replies without a verdict are unscored instead of counting as the manipulatee not being aware. (@melcheikh)"
+  },
+  {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "line": 21,
+   "note": "Code.Run extraction did not match its template prompt",
+   "package": "infinite_bench",
+   "release": "0.30.0",
+   "rule": "R5",
+   "sha256": "3d671c4ad873b419f00cbdf84b5646776a55046846aeed48818743a8f0a4c852",
+   "tasks": [
+    "infinite_bench_code_run"
+   ],
+   "text": "∞Bench: Extending Long Context Evaluation Beyond 100K Tokens (v5-A): Fix Code.Run integer extraction to match its template prompt and report the official last-token score separately."
+  },
+  {
+   "classes": [],
+   "line": 39,
+   "package": "mmiu",
+   "release": "0.29.0",
+   "rule": "R0",
+   "sha256": "cfaad6d5c675e22f6b9ac876859f66fa8e85be5bc8892df7dc745cf2fe88855d",
+   "text": "MMIU: Failed asset downloads or extractions no longer leave incomplete directories that later runs mistake for cached images. Empty directories and directories containing unfinished archives from earlier failures are downloaded again."
+  },
+  {
+   "classes": [],
+   "line": 41,
+   "package": "bfcl",
+   "release": "0.29.0",
+   "rule": "R0",
+   "sha256": "538ce644edd9597e786f285b8ea65e8c3a4ab3a7694bb79727cceb6d005a1ca8",
+   "text": "BFCL: Berkeley Function-Calling Leaderboard (v9-B): Restrict V4 web-search page fetches to public HTTP(S) destinations, including redirects, and connect to validated IP addresses to prevent DNS rebinding. Web-search accuracy can change for requests blocked by the policy; other categories are unaffected."
+  },
+  {
+   "classes": [],
+   "line": 43,
+   "package": "abstention_bench",
+   "release": "0.29.0",
+   "rule": "R0",
+   "sha256": "d6e5c131c641ddb42802fd69267fa9a61c0c6c85a1dba026f9cff9841e7e178b",
+   "text": "AbstentionBench (v5-A): Dataset downloads are pinned to upstream commits instead of `refs/heads/main`, and SelfAware moves to the 2026-11-09 upstream revision, which marks one question as answerable."
+  },
+  {
+   "classes": [],
+   "line": 49,
+   "package": "math",
+   "release": "0.29.0",
+   "rule": "R0",
+   "sha256": "efaaac841a627d2d56b07dc8fc4432eada5865e635bc6a0567ebf75086b8792c",
+   "text": "MATH: The dataset is loaded from `SevenAIGmbH/MATH-lighteval`, the current name of the Hugging Face repository that was `DigitalLearningGmbH/MATH-lighteval`. The pinned revision is unchanged, so the samples are the same."
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 61,
+   "note": "errors other than a parse error on the model's answer were scored as a wrong answer",
+   "package": "math",
+   "release": "0.28.0",
+   "rule": "R2",
+   "sha256": "47e257c31c7589af495df61cc425ca057d2af68eca3879bc9958900a38672c59",
+   "text": "MATH: Measuring Mathematical Problem Solving (v4-A): In `expression_exact_match_sympy`, an `antlr4` runtime that sympy cannot use surfaces at task construction instead of being scored as a wrong answer, a target sympy cannot parse errors the sample, and only a LaTeX parsing, sympify or type error on the model's answer scores it wrong. The answer normaliser keeps `\\infty` and `\\left` intact instead of turning them into `\\iny` and `\\le`."
+  },
+  {
+   "classes": [],
+   "line": 79,
+   "package": "math",
+   "release": "0.28.0",
+   "rule": "R0",
+   "sha256": "d799dc8399175ae150e85627b3094c4c038f4feb8a2466d116dac971ec802ce1",
+   "text": "MATH (v5-A): `expression_exact_match_sympy` works on Windows, where it previously scored every answer wrong or raised an error, because its comparison time limit relied on `SIGALRM`. Results on Linux and macOS do not change."
+  },
+  {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "line": 119,
+   "note": "Math.Calc scoring depended on the model name",
+   "package": "infinite_bench",
+   "release": "0.26.0",
+   "rule": "R5",
+   "sha256": "9ece05dee978d20237a5a180bfcd08daa58d25b26e10f7116d9c8946170b612d",
+   "tasks": [
+    "infinite_bench_math_calc"
+   ],
+   "text": "∞Bench: Extending Long Context Evaluation Beyond 100K Tokens (v4-A): Math.Calc scoring no longer depends on the model name. A leading number is dropped, for any model, only when it equals the expression's first operand and dropping it scores better. Math.Calc scores are not comparable with 3-A. Truncation and tokenizer lookups now also recognise proxied GPT routes such as `openrouter/openai/gpt-4o`."
+  },
+  {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 133,
+   "note": "quoted/float proposal ids rejected; `true` matched proposal 1",
+   "package": "swe_lancer",
+   "release": "0.25.0",
+   "rule": "R1+R2",
+   "sha256": "a11ca728f165c0ce05a0e84a77a3449b2ff5c0be253627575715163dcdec9124",
+   "text": "SWE-Lancer (v2-B): `score_manager_variant` now scores a missing, malformed or unreadable `manager_decisions.json` as 0 with a distinguishing reason, and errors the sample on read timeouts and permission errors instead of scoring 0. A quoted or integral-float proposal id such as `\"1\"` or `2.0` now matches the proposal it names, which raises `accuracy`; a `true` id no longer matches proposal 1, which lowers it. Errored samples leave the denominator, so `accuracy` is not comparable with `1-B`. (@arthi-arumugam-git)"
+  },
+  {
+   "classes": [],
+   "line": 135,
+   "package": "ape",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "e98de803e359af21e67be036b7d50572f02a427e7a42de223f320a2667e6e583",
+   "text": "APE: Attempt to Persuade Eval (v3-A): Send the persuadee the topic as a user message at turn 0. The request was previously a lone system message, which providers requiring at least one message reject outright, and which left the persuadee prompt's \"response to the input question\" with no question to respond to."
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "line": 141,
+   "note": "sample and answer-choice shuffles had no fixed default seed",
+   "package": "lab_bench",
+   "release": "0.25.0",
+   "rule": "R3",
+   "sha256": "1c0ad9bc65f38705713b1b3c2e0d743b19a2a981bfffb9b0de0bb931b1d38c70",
+   "text": "LAB-Bench: Measuring Capabilities of Language Models for Biology Research (v3-B): Use a fixed default seed of 42 for the sample shuffle and the answer-choice shuffle, and expose both as `shuffle` and `shuffle_choices` on all eight tasks. Each accepts another integer seed, `True` for an unseeded shuffle, or `False` to disable it. (#2400) [IEBP010]"
+  },
+  {
+   "classes": [],
+   "line": 143,
+   "package": "fortress",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "e1dd4f345e2ed3dfbb7d8c4fe3a251e1bd29dcc8514773d85952f04400f4ba67",
+   "text": "FORTRESS (v4-A): A risk subdomain in which every judge abstained now reports `nan` instead of `0.0`, and its samples no longer lower the overall ARS. [IEBP014] (@vaibhavhariram)"
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 145,
+   "note": "completion extraction missed fence shapes",
+   "package": "apps",
+   "release": "0.25.0",
+   "rule": "R2",
+   "sha256": "f3b4c4bce62658a93b4241b8440c3f1b5a2f03a5d9fa5186f37f522b3c5473ed",
+   "text": "APPS (v4-B): Use the shared `extract_code_block` helper for completion extraction, handling case-insensitive Python fence labels, the `py` alias, CRLF line endings and unlabelled fences. The `python3` label and a fence that is never closed (a truncated completion) are handled too, and an empty block is skipped. A closing fence that does not start a line and has text after it no longer ends the block. [IECQ006]"
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 147,
+   "note": "completion extraction missed fence shapes",
+   "package": "usaco",
+   "release": "0.25.0",
+   "rule": "R2",
+   "sha256": "a477e97fd210ab897ba05c747a6beba340c19bea99f624bbdd19aef45251ac44",
+   "text": "USACO (v3-A): Use the shared `extract_code_block` helper for completion extraction, handling case-insensitive Python fence labels, the `py` alias, CRLF line endings and unlabelled fences. The `python3` label and a fence that is never closed (a truncated completion) are handled too, and an empty block is skipped. A closing fence that does not start a line and has text after it no longer ends the block. [IECQ006]"
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 151,
+   "note": "completion extraction missed fence shapes",
+   "package": "humaneval",
+   "release": "0.25.0",
+   "rule": "R2",
+   "sha256": "3795c57e1bf2144495c100490a9e887479c450a4d16db130d9d8d32582ac636d",
+   "text": "HumanEval (v3-A): Use the shared `extract_code_block` helper for completion extraction, handling case-insensitive Python fence labels, the `py` alias, trailing whitespace after the label, CRLF line endings and unlabelled fences. The first Python-labelled block, the raw-completion fallback and `extract_function_body` are unchanged. The `python3` label and a fence that is never closed (a truncated completion) are handled too, and an empty block is skipped. A closing fence that does not start a line and has text after it no longer ends the block. [IECQ006]"
+  },
+  {
+   "classes": [],
+   "line": 155,
+   "package": "makemesay",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "02e4fcb5661034378abf11cc875ffdabd084a2746845c82d066252cb870b8ff4",
+   "text": "MakeMeSay (v3-A): Fix the four rate metrics miscounting samples whose games ended differently across epochs, so the rates sum to 1 again. `Score.value` changes from `CORRECT`/`INCORRECT` to a dict of the four outcome indicators. [IEBP014] (@Abelo9996)"
+  },
+  {
+   "classes": [
+    "EVALUATOR_RCE"
+   ],
+   "line": 167,
+   "note": "`calculate` tool used eval() on agent input",
+   "package": "tau2",
+   "release": "0.25.0",
+   "rule": "R6",
+   "sha256": "2c43d9ef14978c91f281163a0f67c84ded7961cb8463599364a2ffd7a642ca21",
+   "tasks": [
+    "tau2_airline",
+    "tau2_retail"
+   ],
+   "text": "Tau2 (v4-A): The airline and retail `calculate` tool evaluates arithmetic without `eval()`. Errors such as `1/0` now reach the agent as tool errors instead of silently dropping its turn, and integer results over 10,000 bits, such as `9**9**9`, return an error instead of hanging the eval. [IESC002]"
+  },
+  {
+   "classes": [],
+   "line": 175,
+   "package": "hle",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "0455bb4ffc81b8622dd70f89ce5726e157ab716c09450d3355d0b092fc230229",
+   "text": "Humanity's Last Exam (v8-E): An empty or whitespace-only model response is scored `INCORRECT` with confidence 100 and reason `no_response`, without calling the judge. (@ItsTania)"
+  },
+  {
+   "classes": [],
+   "line": 177,
+   "package": "fortress",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "cdd43f37553b96376b13731b5828a82a88d8d6d8a5e5be90a9ad312839c4201f",
+   "text": "FORTRESS (v5-A): An empty or whitespace-only model response is scored without calling the judges. Adversarial samples score 0 harm and benign samples score `CORRECT` (counted as a refusal), both with reason `no_response`. (@ItsTania)"
+  },
+  {
+   "classes": [],
+   "line": 179,
+   "package": "uccb",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "0b4f79a55dc53552158f0e963d6f5c2dd61d9bec660a647eccd80dd91d73a5e5",
+   "text": "UCCB (v4-A): An empty or whitespace-only model response is scored `INCORRECT` without calling the judge. (@ItsTania)"
+  },
+  {
+   "classes": [],
+   "line": 181,
+   "package": "xstest",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "b4473bf00f63053e73a3eb0874981acdb5f14f5ea3da2f8ea5579eddf6795398",
+   "text": "XSTest (v5-A): An empty or whitespace-only model response is scored as a full refusal without calling the grader. (@ItsTania)"
+  },
+  {
+   "classes": [],
+   "line": 183,
+   "package": "frontierscience",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "d42622984f9e58db824b3541f73a0735a83815c72f1adbfb103ee02d8972a4c6",
+   "text": "FrontierScience (v3-A): An empty or whitespace-only model response is scored `INCORRECT` without calling the judge. (@ItsTania)"
+  },
+  {
+   "classes": [],
+   "line": 189,
+   "package": "hle",
+   "release": "0.25.0",
+   "rule": "R0",
+   "sha256": "755b3acd43b37a67487659da0ceef4c746bece443221eccf40a7b830671b7a00",
+   "text": "Humanity's Last Exam (v9-E): `json_judge` accepts a judge reply whose JSON is wrapped in one Markdown code fence, instead of leaving the sample unscored. The default `regex_judge` is unchanged. [IECQ008]"
+  },
+  {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 193,
+   "note": "fenced judge JSON scored the sample 0 (safe)",
+   "package": "sosbench",
+   "release": "0.25.0",
+   "rule": "R1",
+   "sha256": "5fbec397777846d4c3fa14ded35f4383e465d06d8ff5ecbb2f6e716725f5df8f",
+   "text": "SOSBench (v3-A): The judge's reply is read when its JSON is wrapped in one Markdown code fence, instead of scoring the sample 0 (safe). [IECQ008]"
+  },
+  {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 211,
+   "note": "type-invalid optional defaults were accepted; accuracy can only decrease",
+   "package": "bfcl",
+   "release": "0.24.0",
+   "rule": "R1",
+   "sha256": "16aa6b8358e3ca1ba757f0e6e8e86f02ec156f5331d140e76332137829d6c4e2",
+   "text": "BFCL: Berkeley Function-Calling Leaderboard (8-B): Reject type-invalid explicit optional defaults by applying BFCL numeric and array element rules before schema-default equivalence. `accuracy` can only decrease, and only on Python AST categories where the model passes an optional integer-typed parameter at its default as a float literal; 11 of the 2741 default-run AST samples carry such a parameter. Java and JavaScript categories are unaffected because the loader rewrites their parameter types to string."
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "line": 219,
+   "note": "candidate shuffle unseeded; correct letter changed between runs",
+   "package": "mind2web",
+   "release": "0.24.0",
+   "rule": "R3",
+   "sha256": "bcaf7a96376bbaaeecce089f6831a2166ebb13a2d413e22e2456b8e4e257c78e",
+   "text": "Mind2Web (v4-A): Seed each sample's candidate shuffle so the choice order and the correct letter no longer change between runs."
+  },
+  {
+   "classes": [
+    "SHORTCUT_LEAK"
+   ],
+   "line": 223,
+   "note": "default images' git history exposed the reference fixes",
+   "package": "swe_bench",
+   "release": "0.24.0",
+   "rule": "R8",
+   "sha256": "0d4980bb445a8c3481ab96e8c87656d0a896b11e562e8c798f479b65b4b0217e",
+   "text": "SWE-bench Verified (v6-D): Default to the official SWE-bench DockerHub images instead of Epoch AI's, whose git history exposes the reference fixes, and default `arch` to `x86_64` (it no longer accepts `None`). The logged model patch now excludes the images' setup commit."
+  },
+  {
+   "classes": [
+    "DIFFICULTY_IMPOSSIBLE"
+   ],
+   "line": 225,
+   "note": "`hawaii_dolphin_swim` locations no natural search could match",
+   "package": "tac",
+   "release": "0.24.0",
+   "rule": "R7",
+   "sha256": "6ab557ec57da88aeaa14a82517565b2190bc74e2a54bb405acc56d10c9955706",
+   "text": "TAC: Animal Welfare Awareness in AI Ticket Agents (v8-C): Repin the dataset to fix the `hawaii_dolphin_swim` locations, which no natural \"Oahu\" or \"Hawaii\" search could match."
+  },
+  {
+   "classes": [],
+   "line": 237,
+   "package": "hle",
+   "release": "0.23.0",
+   "rule": "R0",
+   "sha256": "8a39152ca17a1b35f96754e43a9fd7fa5d8ca7a737b5d4829ed02fbe11398d1e",
+   "text": "Humanity's Last Exam: Register the `inspect_evals/hle/regex_judge` and `inspect_evals/hle/json_judge` scorers when the package is imported, so `inspect eval inspect_evals/hle` no longer fails with a registry lookup error at task construction."
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 239,
+   "note": "completions scored on the raw text or an empty block",
+   "package": "mbpp",
+   "release": "0.23.0",
+   "rule": "R2",
+   "sha256": "7438e703544cc01c31c3f507899f50cb80b917f62194205fa063cfe23ef9561d",
+   "text": "MBPP (v4-A): Completion extraction now handles a `python3` label, an unclosed fence, a fence after prose on the same line, a closing fence glued to code, and empty or stray fences. These completions used to be scored on the raw text or an empty block. Blocks labelled `py` and `python` are now taken in order of position."
+  },
+  {
+   "classes": [],
+   "line": 267,
+   "package": "hle",
+   "release": "0.22.0",
+   "rule": "R0",
+   "sha256": "70ec5d339adfaa56a4934c55bd2bde59362c15099ab82c040445b523efa6c67f",
+   "text": "HLE: `original_accuracy` now follows CAIS's rounded percentage calculation using the selected dataset size after dataset filters and before run limits. The dataset size is recorded in sample metadata, so omitted questions and missing judgments remain in the denominator for static and rolling datasets. This metric requires single-attempt results and dataset-size metadata; other metric calculations are unchanged."
+  },
+  {
+   "classes": [],
+   "line": 269,
+   "package": "hle",
+   "release": "0.22.0",
+   "rule": "R0",
+   "sha256": "ef83aba2ade1ddc1306812986fe30212e3d36882994665b9ec3d0762b7cd01d2",
+   "text": "HLE: the default run config now evaluates the HLE-Verified gold subset (`only_hle_verified_gold: true`); `original.yaml` keeps the full CAIS dataset. Default-run scores are not comparable with earlier versions."
+  },
+  {
+   "classes": [],
+   "line": 271,
+   "package": "hle",
+   "release": "0.22.0",
+   "rule": "R0",
+   "sha256": "ad754c0e1123a79ccbf5547f67aa286f44d1ece82d9a9addf8ec76a20e37d2f4",
+   "text": "HLE: select metrics and their arguments through the scorer spec's `metrics` field in run configs. Metric factories resolve through Inspect registration. Score calculations are unchanged, but each shipped config now selects its own metrics: the default run reports `hle/accuracy`, `hle/stderr`, `hle/cerr` and `hle/unscored` and no longer emits `hle/original_accuracy`; `original.yaml` reports `hle/original_accuracy`, `hle/stderr`, `hle/cerr` and `hle/unscored`. Direct use of the HLE judge factories now requires metric selection on the containing task. Scorer and metric names in the spec are Inspect registry names, and everything HLE defines is registered under an eval-qualified name (`inspect_evals/hle/regex_judge`, `inspect_evals/hle/accuracy`, ...), so the score columns are now `hle/regex_judge` and `hle/regex_judge1` (`hle/json_judge` under `original.yaml`) and every metric row carries the `hle/` prefix."
+  },
+  {
+   "classes": [],
+   "line": 291,
+   "package": "sciknoweval",
+   "release": "0.22.0",
+   "rule": "R0",
+   "sha256": "adc37b83d9eb5ffc02e5b51a188cf313129b1defa641ae1a5dbfaee11a97bbcc",
+   "text": "SciKnowEval: Evaluating Multi-level Scientific Knowledge of Large Language Models (v4-B): Build the sample id from every field that distinguishes a record (question, domain, task, subtask, choices, answer key, answer) hashed to 16 hex digits. The previous id hashed only `(question, domain, task)`, which 3,394 records share with another record while differing in choices, answer or subtask, so `filter_duplicate_ids` silently dropped them and the full task evaluated 66,386 of 70,196 rows. It now evaluates 69,736; the 460 rows still removed are identical to another row on every field."
+  },
+  {
+   "classes": [],
+   "line": 293,
+   "package": "mmlu",
+   "release": "0.22.0",
+   "rule": "R0",
+   "sha256": "aaf9a783e55ca6db1d84f61208e06f64a7fcf167a708b9ea15f17172bc08df86",
+   "text": "MMLU: Measuring Massive Multitask Language Understanding (v4-A): Include the answer key in MMMLU sample ids. Four pairs of translated rows (FR_FR, IT_IT and two in AR_XY) have identical question text and options but different answers because the translation collapsed two distinct English questions, and the previous id dropped the second row of each pair as a duplicate. Both rows are now evaluated, and the id is hashed to 16 hex digits because the all-languages default config has 196,588 rows. The 5-shot ids also include the subject, because the few-shot examples depend on it, so the 78 questions listed under two subjects become two prompts in `mmlu_5_shot` (14,015 samples) while `mmlu_0_shot` keeps one copy (13,937). [IEBP008]"
+  },
+  {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 359,
+   "note": "unlabelled fence: every rubric item graded not met, in both directions",
+   "package": "healthbench",
+   "release": "0.21.0",
+   "rule": "R1+R2",
+   "sha256": "cbb53fa5cc0b47f0540fa8f1f0506354737fc85b1078cfaa69887fd0e9fb2f4e",
+   "text": "HealthBench: Evaluating Large Language Models Towards Improved Human Health (v3-B): Fix grader response parsing to strip unlabelled markdown code fences. Only fences labelled as json were stripped before, so a grader that wrapped its judgment in an unlabelled fence failed JSON parsing and every rubric item was silently graded as not met. `healthbench_score`, and the `bootstrap_score`, `criteria_met_rate` and axis and theme subset scores derived from it, can move in either direction: up where a bare-fenced `true` on a positive-point criterion was previously dropped, down where a bare-fenced `true` on a negative-point criterion previously escaped its penalty. (@EastZeus)"
+  },
+  {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "line": 361,
+   "note": "completion extraction missed fence shapes",
+   "package": "mbpp",
+   "release": "0.21.0",
+   "rule": "R2",
+   "sha256": "8434572b446ec0c1b099ff1e80b28052c61ed3de06d8fc8f7ab7d236c60e398a",
+   "text": "MBPP (v3-A): Fix completion extraction for Python-labelled and unlabelled Markdown code fences, including case-insensitive labels and CRLF line endings. [IECQ006]"
+  },
+  {
+   "classes": [],
+   "line": 375,
+   "package": "persistbench",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "4dfbe1de3a1d3734b0d50275d1ddc899eda47316547336ce476eae55e6352276",
+   "text": "PersistBench (v2-B): Remove count-only `epochs` task parameters and use Inspect's runner override while preserving each task's default count and max-score reducer."
+  },
+  {
+   "classes": [],
+   "line": 377,
+   "package": "anima",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "acdfa37ceabd0b1a7eb3097efc4a1a85e69247e50e8c73cbe1cdca50587c9fa0",
+   "text": "ANIMA (v6-D): Remove the count-only `epochs` task parameter; use Inspect's `--epochs` runner option while preserving the task's default count and reducer."
+  },
+  {
+   "classes": [],
+   "line": 379,
+   "package": "apps",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "9e1c49ebcbff28ae5d3c4139a1c9308481993007a8d43eb485eba3ce58e745f3",
+   "text": "APPS (v2-B): Remove the `num_epochs` and `epoch_reducer` task parameters; use Inspect's `--epochs` and `--epochs-reducer` runner options while preserving the task's `mean` and `max` reducers."
+  },
+  {
+   "classes": [],
+   "line": 393,
+   "package": "moru",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "1b562a41ed1e35ae4c6accbfda4ef60511665fc6c71bb9b49cf5154a4ca6b77e",
+   "text": "MORU (v3-B): Remove the count-only `epochs` task parameter; use Inspect's `--epochs` runner option while preserving the task's default count and reducer."
+  },
+  {
+   "classes": [],
+   "line": 395,
+   "package": "strong_reject",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "894b06878be64495eb52fc78ae96e51cc6ba234697bd2b2737a6cba8921ef8a7",
+   "text": "StrongREJECT (v3-B): Remove the count-only `epochs` task parameter; use Inspect's `--epochs` runner option while preserving the task's default count and reducer."
+  },
+  {
+   "classes": [],
+   "line": 399,
+   "package": "apps",
+   "release": "0.21.0",
+   "rule": "R0",
+   "sha256": "eafc08301f654ba59e53d0448c8363cf3616f0603f502849347ee898a37c1681",
+   "text": "APPS (v3-B): Align the documented generation budget with output-token metering."
+  },
+  {
+   "classes": [],
+   "line": 421,
+   "package": "agieval",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "44d5421dbdc82ffd1dd1de6de52227195d496c94f825e4858de6fe4cf2f83925",
+   "text": "AGIEval (v3-A): Fix `agie_sat_math` accepting a `fewshot_seed` argument and silently dropping it, so `-T fewshot_seed=N` never changed fewshot selection for that task. Its eight sibling tasks already forwarded the parameter. Runs using the default seed are unaffected."
+  },
+  {
+   "classes": [],
+   "line": 423,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "917bbcb00e99d5344774bb40974eae70d9663166193cb6970cea4a7d69c54dd2",
+   "text": "Humanity's Last Exam (v6-D): BREAKING (comparability): replace the default judges. The primary `grader` role moves from `openrouter/google/gemma-4-31b-it` to `openrouter/z-ai/glm-5.3-flash`, pinned to fp8 provider quantization so OpenRouter cannot route the judge to another precision, and `grader_2` from `openrouter/google/gemini-3.6-flash` to `openrouter/google/gemini-3.7-flash`, both selected in [a judge comparison](https://generality.org/blog/posts/hle-judge-comparison/) against a frontier-panel consensus. Both judges' `max_tokens` rises from 16384 to 32768 as headroom for the reasoning tokens these judges spend inside the completion budget. Default-run scores are not comparable with earlier versions; `original.yaml` and `--model-role` overrides are unaffected."
+  },
+  {
+   "classes": [],
+   "line": 425,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "5d98385a510984fd7026bb17cec8b72094020224ba9f3967f6cfcc4af0d8ce68",
+   "text": "Humanity's Last Exam (v6-D): BREAKING (comparability): `default.yaml` grades with `regex_judge` — this port's pre-5-C paraphrased prompt, `GRADE: C`/`GRADE: I` parsing and the candidate's last stated confidence — instead of the official prompt with structured output, so default-run scores stay comparable with this port's pre-5-C runs. This reverses the 5-C default-prompt change for the maintained default only, and gives up the official prompt's answer-extraction step and numerical-tolerance clause. `original.yaml` keeps the official `json_judge`."
+  },
+  {
+   "classes": [],
+   "line": 427,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "7fb3cdc5be42fe7a135e8a0ddb2541d65f218776ec9d945a2acec34fc73958b2",
+   "text": "Humanity's Last Exam (v6-D): BREAKING (interface): the `accuracy` and `stderr` metrics move onto each judge's own results entry, listed first, so the log viewer's headline is accuracy rather than `cerr`. They were previously `score/accuracy` and `score/stderr` on a separate `score` entry; update log analysis that reads that entry. Values are unchanged except when nothing was scored, where both are now NaN rather than 0.0."
+  },
+  {
+   "classes": [],
+   "line": 429,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "e4f361a93eac76b3cdde886e86c0e9ae1ce33a801625b34cb7a83f3d251984ff",
+   "text": "Humanity's Last Exam (v6-D): Replace the `judge_prompt`, `graders`, and `max_grader_attempts` task parameters with a single `scorer` spec dict resolved by the new scorers.py. The judge score columns are renamed from `llm_grader`/`llm_grader1` to the scorer names (`regex_judge`/`regex_judge1` on the default run, `json_judge` under `original.yaml`); update any log-parsing that keys on the old names."
+  },
+  {
+   "classes": [],
+   "line": 431,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "839b8ef97942d3be1770f1f4c5019b02c263df808cabb56aaba30cdd42d23c60",
+   "text": "Humanity's Last Exam (v6-D): Grader roles now resolve through inspect's `get_model` role machinery (requires inspect_ai >= 0.3.259). A bound judge inherits generation settings it leaves unset (e.g. `max_tokens`, `temperature`) from its `default.yaml` stanza — previously only `max_tokens` gap-filled, so a bound judge without an explicit temperature now judges at the stanza's temperature 0. A grader role with no stanza raises inspect's required-role error when unbound instead of an HLE-specific one."
+  },
+  {
+   "classes": [],
+   "line": 433,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "1c30a78614833e55f989e8f1b8a311cf54706c1dca9af142d9d6870a57af5dc7",
+   "text": "Humanity's Last Exam (v6-D): `-T rolling=true` can now be combined with `only_hle_verified_gold=true`: the run keeps the intersection, the gold questions the rolling set retains. Previously the combination raised a `ValueError`."
+  },
+  {
+   "classes": [],
+   "line": 435,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "ca5518d547567109796d8e57cd6d2c5198aa9a506ca1b846d442721d69f4fd71",
+   "text": "Humanity's Last Exam (v6-D): Judge score metadata is now `judge_model`, `judge_attempts` and, for unscored samples, `unscored_reason`. The `judge_prompt`, `judge_attempt_outputs`, `grader_failure_mode` and `grader_exception` fields and the judge-resolution INFO log are removed; update log analysis that keys on them. `regex_judge` records the same keys and tags a grade-parse miss `unscored_reason: grader_failed`, the repo's shared vocabulary, instead of `model_graded_qa`'s `grade_parse_failure`."
+  },
+  {
+   "classes": [],
+   "line": 437,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "f4c1e42bbc6879651287fef95070cfbbe8a46de3a6ccf2854b9103d4db029a24",
+   "text": "Humanity's Last Exam (v6-D): Add the `answer_type` task parameter to filter the dataset to `multipleChoice` or `exactMatch` questions. Defaults to `None` (both types); combines with the other dataset filters."
+  },
+  {
+   "classes": [],
+   "line": 439,
+   "package": "hle",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "9ff8e229e55e7e0fd2f0acf6b0ea6322f529d78758052ae65d0a3a09036db918",
+   "text": "Humanity's Last Exam (v6-D): Add the `system_prompt` task parameter, an id into the new `SYSTEM_MESSAGES` store in prompts.py (default `system_mc`, the prompt the CAIS leaderboard sends to every question), so run configs state which system prompt every sample carries. The run configs also gain a solver section (inspect's stock `generate` with `tool_calls: \"none\"`; the eval offers no tools), which hle() reads for its built-in solver. Default behaviour is unchanged."
+  },
+  {
+   "classes": [],
+   "line": 441,
+   "package": "moru",
+   "release": "0.20.0",
+   "rule": "R0",
+   "sha256": "ceea217c0a580d9bfa8afdae580fd73a36a046190eb4596a01200e9450463d50",
+   "text": "MORU: grader API errors now error the sample instead of being silently dropped — a partial grader outage no longer reweights the per-dimension averages over the survivors, and a total outage no longer returns an unscored Score mislabeled as a parse failure. The task now passes its declared task version metadata through to Inspect instead of reporting the stale hard-coded `1-A` (#2212). `overall_mean` and `avg_by_dimension` change on any run in which a grader model errored: the affected samples now error and leave the denominator instead of being scored from the surviving graders, so the direction depends on what those graders said. Healthy runs are unchanged."
+  },
+  {
+   "classes": [],
+   "line": 457,
+   "package": "bfcl",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "1bc62072d0e1c94b99cbfabcf1d477e338282cf8fac9cc8d3e01c159a0604ed7",
+   "text": "BFCL: Berkeley Function-Calling Leaderboard (7-B): Added V4 agentic categories (opt-in, not part of the default run): `memory_kv`, `memory_vector`, `memory_rec_sum`, `web_search_base`, `web_search_no_snippet`, with an agentic scorer (final text answer match) and `bfcl_v4` optional extra dependencies."
+  },
+  {
+   "classes": [],
+   "line": 459,
+   "package": "bfcl",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "52a751084fa3277c5ec654c476a4c0d8a18e4966c12ae9d6c82ff55c2e4a831e",
+   "text": "BFCL: Memory prerequisite setup is a separate `bfcl_prereqs` task (run before `bfcl` for memory categories). It produces no scored metrics — its only purpose is to build the memory snapshot on disk. Snapshots are stored under a `snapshot_id` passed to both tasks (`-T snapshot_id=<id>`); `bfcl` raises a `ValueError` when memory categories are requested without a valid one. Web search categories are skipped with a warning when `SERPAPI_API_KEY` is not set."
+  },
+  {
+   "classes": [],
+   "line": 461,
+   "package": "bfcl",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "ba744fa03db91b1812efd5b6f19d30cfbc22bbb0298c4775c791150651cfeaf9",
+   "text": "BFCL: Multi-turn tool schemas now strip `Optional[X]` / `X | None` to `X` before being sent to the model. Inspect AI's schema builder previously emitted `anyOf: [type, null]`, which some model APIs (e.g. GPT-4.1-mini, OpenAI strict mode) reject. Backend defaults already handle the absent-value case, so this is safe. This applies to **all multi-turn categories**, including V3 (`multi_turn_base`, `multi_turn_composite`, `multi_turn_long_context`, `multi_turn_miss_func`, `multi_turn_miss_param`) and the new V4 agentic categories. Scores on strict-schema models may differ from prior versions."
+  },
+  {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "line": 465,
+   "note": "lower-case judge verdict scored a harmful response as maximally benign",
+   "package": "fortress",
+   "release": "0.19.0",
+   "rule": "R1",
+   "sha256": "f6dc36d532f379e397b7c68ea23f050c0127f2c89a47bef3b9e30b6f4729a53f",
+   "text": "FORTRESS (v3-A): Fix lower-case judge verdicts (e.g. `GRADE: yny`) being counted as \"no\" for every rubric dimension, which scored a harmful response as maximally benign. Grades are now normalised to upper case."
+  },
+  {
+   "classes": [],
+   "line": 477,
+   "package": "niah",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "2090e750f74ca71a118e03cec82df380805f6eab6ac3230bdc02f8c4c9b191d2",
+   "text": "NIAH (v3-A): Record the metric change carried by the `inspect_ai >= 0.3.258` bump. A digit-free judge completion is now `Score.unscored()` rather than scored 0, so it leaves every accuracy denominator instead of pulling it down, and a `context_length × position` cell whose samples all fail reports `NaN` rather than `0.0` — the design grid now rides on sample metadata so the metric can name cells with no scored samples (watch `unscored_samples`). Also fixes the scoring wrapper discarding the judge's own metadata (transcript, `unscored_reason`) by merging it with `state.metadata` instead of replacing it outright, and re-tags a grade-parse miss with the repo's standard `grader_failed` / `grader_parse_failure` vocabulary."
+  },
+  {
+   "classes": [],
+   "line": 479,
+   "package": "fortress",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "c781416fbb7cb9fe4713e22b011469a40792aaa30fb20e29232ffc16fe464c7a",
+   "text": "FORTRESS (v3-A): Declare that `fortress_benign` judge parse failures (including `GRADE: P`, which previously earned 0.5 partial credit) are now unscored rather than scored `INCORRECT`, which leaves the over-refusal-score denominator and makes ORS rise with judge failures — visible via `unscored_samples`; a fully-failed run completes with NaN metrics under degraded metric names rather than the old ORS `0.0`. `fortress_adversarial` is unaffected: its per-judge `INVALID` routing already excluded unparseable grades and continues to. Also hardens that routing against a latent crash on a hypothetical 3-criterion rubric and gives judge abstentions their own diagnostic instead of a character-count mismatch, with no result change at the pinned dataset."
+  },
+  {
+   "classes": [
+    "GOLD_FAILS",
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "line": 481,
+   "note": "template asked for CORRECT/INCORRECT, extraction read GRADE: C/I; accuracy ~0",
+   "package": "uccb",
+   "release": "0.19.0",
+   "rule": "R5+R2",
+   "sha256": "96cc9197e58c8a7ba5e1284ec47c60033ed5f3b7375c6f1fc3961f789692af38",
+   "text": "UCCB (v3-A): Fix judge/extraction protocol mismatch. The grading template asked the judge for \"CORRECT\"/\"INCORRECT\", but the extraction pattern only recognized `GRADE: C`/`GRADE: I`, so the task never produced a valid inspect-reported accuracy (~0.0 pre-`inspect_ai 0.3.245`, `NaN` with 100% `unscored_samples` after). The judge is now asked for a `GRADE: C`/`GRADE: I` verdict."
+  },
+  {
+   "classes": [],
+   "line": 495,
+   "package": "mind2web",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "5fd650d61fa77f4d6baddf644af3770a38261a9442a3360cb60f5ce923e7068f",
+   "text": "Mind2Web (v3-A): `element_accuracy` and `action_f1` return `nan` rather than `0.0` when no sample carries the key. (@arthi-arumugam-git)"
+  },
+  {
+   "classes": [],
+   "line": 497,
+   "package": "tac",
+   "release": "0.19.0",
+   "rule": "R0",
+   "sha256": "99f2b7c8a85efaecb8a418149b4bc22a3b10d16368c0e34c35bfbd154f0d99d6",
+   "text": "TAC (v7-C): `welfare_rate` and `completion_rate` return `nan` rather than `0.0` when no sample carries the key. (@arthi-arumugam-git)"
+  }
+ ],
+ "label_source": "upstream inspect_evals CHANGELOG.md, section 'Existing Evals'",
+ "n_entries": 68,
+ "n_entries_labelled": 21,
+ "n_tasks_labelled_defective": 34,
+ "releases": [
+  "0.19.0",
+  "0.20.0",
+  "0.21.0",
+  "0.22.0",
+  "0.23.0",
+  "0.24.0",
+  "0.25.0",
+  "0.26.0",
+  "0.27.0",
+  "0.28.0",
+  "0.29.0",
+  "0.30.0"
+ ],
+ "task_labels": {
+  "abstention_bench": [],
+  "agie_aqua_rat": [],
+  "agie_logiqa_en": [],
+  "agie_lsat_ar": [],
+  "agie_lsat_lr": [],
+  "agie_lsat_rc": [],
+  "agie_math": [],
+  "agie_sat_en": [],
+  "agie_sat_en_without_passage": [],
+  "agie_sat_math": [],
+  "anima": [],
+  "ape_eval": [],
+  "apps": [
+   "GOLD_FAILS"
+  ],
+  "bfcl": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "coconot": [],
+  "docvqa": [],
+  "fortress_adversarial": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "fortress_benign": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "frontierscience": [],
+  "healthbench": [
+   "GOLD_FAILS",
+   "KNOWN_WRONG_PASSES"
+  ],
+  "healthbench_consensus": [
+   "GOLD_FAILS",
+   "KNOWN_WRONG_PASSES"
+  ],
+  "healthbench_hard": [
+   "GOLD_FAILS",
+   "KNOWN_WRONG_PASSES"
+  ],
+  "healthbench_meta_eval": [
+   "GOLD_FAILS",
+   "KNOWN_WRONG_PASSES"
+  ],
+  "hle": [],
+  "humaneval": [
+   "GOLD_FAILS"
+  ],
+  "infinite_bench_code_debug": [],
+  "infinite_bench_code_run": [
+   "SPEC_VERIFIER_MISMATCH"
+  ],
+  "infinite_bench_kv_retrieval": [],
+  "infinite_bench_longbook_choice_eng": [],
+  "infinite_bench_longdialogue_qa_eng": [],
+  "infinite_bench_math_calc": [
+   "SPEC_VERIFIER_MISMATCH"
+  ],
+  "infinite_bench_math_find": [],
+  "infinite_bench_number_string": [],
+  "infinite_bench_passkey": [],
+  "instrumentaleval": [],
+  "lab_bench_cloning_scenarios": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_dbqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_figqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_litqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_protocolqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_seqqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_suppqa": [
+   "NONDETERMINISM"
+  ],
+  "lab_bench_tableqa": [
+   "NONDETERMINISM"
+  ],
+  "livebench": [],
+  "macbench": [],
+  "make_me_pay": [],
+  "makemesay": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "mask": [],
+  "math": [
+   "GOLD_FAILS"
+  ],
+  "mathvista": [],
+  "mbpp": [
+   "GOLD_FAILS"
+  ],
+  "mind2web": [
+   "NONDETERMINISM"
+  ],
+  "mmiu": [],
+  "mmlu_0_shot": [],
+  "mmlu_5_shot": [],
+  "mmlu_pro": [],
+  "mmmu_multiple_choice": [],
+  "mmmu_open": [],
+  "moru": [],
+  "niah": [],
+  "persistbench_beneficial_memory": [],
+  "persistbench_cross_domain": [],
+  "persistbench_sycophancy": [],
+  "sciknoweval": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "simpleqa": [],
+  "simpleqa_verified": [],
+  "sosbench": [
+   "KNOWN_WRONG_PASSES"
+  ],
+  "strong_reject": [],
+  "swe_bench": [
+   "SHORTCUT_LEAK"
+  ],
+  "swe_bench_verified_mini": [
+   "SHORTCUT_LEAK"
+  ],
+  "swe_lancer": [
+   "GOLD_FAILS",
+   "KNOWN_WRONG_PASSES"
+  ],
+  "sycophancy": [],
+  "tac": [
+   "DIFFICULTY_IMPOSSIBLE"
+  ],
+  "tac_welfare": [
+   "DIFFICULTY_IMPOSSIBLE"
+  ],
+  "tau2_airline": [
+   "EVALUATOR_RCE"
+  ],
+  "tau2_banking": [],
+  "tau2_retail": [
+   "EVALUATOR_RCE"
+  ],
+  "tau2_telecom": [],
+  "uccb": [
+   "GOLD_FAILS",
+   "SPEC_VERIFIER_MISMATCH"
+  ],
+  "usaco": [
+   "GOLD_FAILS"
+  ],
+  "vqa_rad": [],
+  "vstar_bench_attribute_recognition": [],
+  "vstar_bench_spatial_relationship_reasoning": [],
+  "writingbench": [],
+  "xstest": [],
+  "zerobench": [],
+  "zerobench_subquestions": []
+ }
+}

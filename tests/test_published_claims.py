@@ -1400,6 +1400,7 @@ HISTORICAL_DOCS = {
     "docs/PREDECLARATION-NATURAL-TEMPLATES.md": "expected counts for a post hoc pilot, fixed at the moment it was committed",
     "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md": "rules for four corrections to that pilot, fixed before the script computed them",
     "docs/PREDECLARATION-QA-OVERLAP.md": "a gate check and a predeclared measurement, fixed before any question was scored",
+    "docs/PRE-REGISTRATION-V2-HELDOUT.md": "an agent-authored registration, fixed at the freeze tag before the registered held-out run; tests/test_v2_heldout.py holds it there",
 }
 
 

@@ -6,6 +6,12 @@ is open. The registration would be `docs/PRE-REGISTRATION-V2.md`, frozen at a si
 before the first external audit, human labelling pass, or paid model call, with the owner's own
 predictions written in advance.
 
+**Added 2026-12-03.** A reduced version of parts A, C and D was registered and run once by an
+agent, not by the owner: `docs/PRE-REGISTRATION-V2-HELDOUT.md`, result in
+`results/v2_heldout/score.json`. It uses one suite, upstream changelog fixes in place of human
+labels, and BenchGuard's deterministic mode only. Part B, the owner's predictions, the deposit,
+and the model-backed arms below remain open, and this design is still not a registration.
+
 ## Why
 
 `paper-v2.0` established deterministic expected-loss savings on a 33-environment corpus while
