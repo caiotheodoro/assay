@@ -151,7 +151,9 @@ def test_heldout_module_is_not_a_corpus_module():
     from assay import corpus
 
     assert not any("heldout" in name or name.startswith("v2") for name in corpus.ground_truth())
-    assert len(corpus.ground_truth()) == 33
+    # No absolute corpus size belongs here: optional ecosystems legitimately
+    # disappear when their extras/runtime are absent, and tests/test_corpus_registry.py
+    # owns availability/provenance accounting. This test is only the namespace guard.
 
 
 def test_frozen_inputs_hash_to_the_manifest():
