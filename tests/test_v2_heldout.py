@@ -262,7 +262,7 @@ def test_readme_states_the_published_verdict():
     rr = admitted["profiles"]["research-run"]
     assert rr["arms"]["assay"]["expected_loss"] == rr["arms"]["flag_nothing"]["expected_loss"]
     assert admitted["assay_cell_table"]["flagged_cells"] == 0
-    assert "indistinguishable from `flag_nothing`" in readme
+    assert "identical to `flag_nothing`" in " ".join(readme.split())
     assert "no finding on any of the 19" in readme
     assert f"0 of {admitted['n_labelled_defects']} on the admitted set" in readme
     assert f"0 of {itt['n_labelled_defects']} on the whole frame" in readme

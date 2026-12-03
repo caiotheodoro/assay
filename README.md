@@ -147,7 +147,7 @@ constant floor transferred from the 33-environment corpus, and one endpoint, at 
 ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`:
 19 of 87 tasks were admitted, one short of the 20 the registration required, so nothing confirmatory is
 claimed. What the pilot shows is unflattering. **Assay reported no finding on any of the 19**, which makes it
-indistinguishable from `flag_nothing` in every row of that file. Eight of the 19 (the `lab_bench` tasks) carry an
+identical to `flag_nothing` in every row of that file. Eight of the 19 (the `lab_bench` tasks) carry an
 upstream-fixed defect, an unseeded sample and answer-choice shuffle, and Assay's `seed_determinism` probe passed
 on all eight: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. The registered saving over the
 transferred floor is 209.0, 95% CI [209, 209], and it is not evidence of detection: it is the floor's 11 false

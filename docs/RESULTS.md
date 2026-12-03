@@ -312,7 +312,7 @@ measurement.)
 
 **On the whole frame Assay loses.** With the 68 non-admitted environments included and every label on them
 priced as a miss, Assay scores 1408.0 under `research-run`, the same as `flag_nothing`; the transferred floor
-scores 1258.0 and `flag_everything` 1352.0. The saving over the transferred floor is -150.0, 95% CI
+scores 1258.0, and flagging every class on every environment scores 1352.0. The saving over the transferred floor is -150.0, 95% CI
 [-601, 260]. Under `production-training` it is -4620.0 [-7282, -2200] and under `benchmark-publication`
 -8760.0 [-15448, -2680], both separated on the wrong side. Recall is 0 of 40.
 
