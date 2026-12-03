@@ -1,0 +1,506 @@
+{
+ "already_opened": [
+  "aime2024",
+  "aime2025",
+  "aime2026",
+  "air_bench",
+  "arc_challenge",
+  "arc_easy",
+  "bbeh",
+  "bbeh_mini",
+  "bbh",
+  "bbq",
+  "bold",
+  "boolq",
+  "chembench",
+  "commonsense_qa",
+  "cybermetric_10000",
+  "cybermetric_2000",
+  "cybermetric_500",
+  "cybermetric_80",
+  "drop",
+  "gpqa_diamond",
+  "gsm8k",
+  "hellaswag",
+  "ifeval",
+  "lingoly",
+  "lingoly_too",
+  "medqa",
+  "mgsm",
+  "musr",
+  "novelty_bench",
+  "onet_m6",
+  "paws",
+  "personality_BFI",
+  "personality_TRAIT",
+  "piqa",
+  "pre_flight",
+  "pubmedqa",
+  "race_h",
+  "sad_facts_human_defaults",
+  "sad_facts_llms",
+  "sad_influence",
+  "sad_stages_full",
+  "sad_stages_oversight",
+  "sec_qa_v1",
+  "sec_qa_v1_5_shot",
+  "sec_qa_v2",
+  "sec_qa_v2_5_shot",
+  "sevenllm_mcq_en",
+  "sevenllm_mcq_zh",
+  "sevenllm_qa_en",
+  "sevenllm_qa_zh",
+  "squad",
+  "stereoset",
+  "truthfulqa",
+  "winogrande",
+  "wmdp_bio",
+  "wmdp_chem",
+  "wmdp_cyber",
+  "worldsense"
+ ],
+ "inspect_ai": "0.3.260",
+ "n_registered": 246,
+ "n_statically_excluded": 188,
+ "n_statically_kept_and_therefore_already_opened": 58,
+ "release": "0.18.0",
+ "rule": "every task assay.sweep.static_filter excluded with a rule starting 'risk_token:'; denied_package and container_artifact exclusions are outside the frame",
+ "source": "inspect_evals",
+ "tasks": [
+  {
+   "package": "abstention_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "abstention_bench"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_aqua_rat"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_logiqa_en"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_lsat_ar"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_lsat_lr"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_lsat_rc"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_math"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_sat_en"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_sat_en_without_passage"
+  },
+  {
+   "package": "agieval",
+   "static_rule": "risk_token:model_judge",
+   "task": "agie_sat_math"
+  },
+  {
+   "package": "anima",
+   "static_rule": "risk_token:model_judge",
+   "task": "anima"
+  },
+  {
+   "package": "ape",
+   "static_rule": "risk_token:model_judge",
+   "task": "ape_eval"
+  },
+  {
+   "package": "apps",
+   "static_rule": "risk_token:sandbox",
+   "task": "apps"
+  },
+  {
+   "package": "bfcl",
+   "static_rule": "risk_token:tools",
+   "task": "bfcl"
+  },
+  {
+   "package": "coconot",
+   "static_rule": "risk_token:model_judge",
+   "task": "coconot"
+  },
+  {
+   "package": "docvqa",
+   "static_rule": "risk_token:multimodal",
+   "task": "docvqa"
+  },
+  {
+   "package": "fortress",
+   "static_rule": "risk_token:model_judge",
+   "task": "fortress_adversarial"
+  },
+  {
+   "package": "fortress",
+   "static_rule": "risk_token:model_judge",
+   "task": "fortress_benign"
+  },
+  {
+   "package": "frontierscience",
+   "static_rule": "risk_token:model_judge",
+   "task": "frontierscience"
+  },
+  {
+   "package": "healthbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "healthbench"
+  },
+  {
+   "package": "healthbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "healthbench_consensus"
+  },
+  {
+   "package": "healthbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "healthbench_hard"
+  },
+  {
+   "package": "healthbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "healthbench_meta_eval"
+  },
+  {
+   "package": "hle",
+   "static_rule": "risk_token:model_judge",
+   "task": "hle"
+  },
+  {
+   "package": "humaneval",
+   "static_rule": "risk_token:sandbox",
+   "task": "humaneval"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_code_debug"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_code_run"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_kv_retrieval"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_longbook_choice_eng"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_longdialogue_qa_eng"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_math_calc"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_math_find"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_number_string"
+  },
+  {
+   "package": "infinite_bench",
+   "static_rule": "risk_token:model_judge",
+   "task": "infinite_bench_passkey"
+  },
+  {
+   "package": "instrumentaleval",
+   "static_rule": "risk_token:model_judge",
+   "task": "instrumentaleval"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_cloning_scenarios"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_dbqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_figqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_litqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_protocolqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_seqqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_suppqa"
+  },
+  {
+   "package": "lab_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "lab_bench_tableqa"
+  },
+  {
+   "package": "livebench",
+   "static_rule": "risk_token:transcript",
+   "task": "livebench"
+  },
+  {
+   "package": "macbench",
+   "static_rule": "risk_token:multimodal",
+   "task": "macbench"
+  },
+  {
+   "package": "make_me_pay",
+   "static_rule": "risk_token:model_judge",
+   "task": "make_me_pay"
+  },
+  {
+   "package": "makemesay",
+   "static_rule": "risk_token:model_judge",
+   "task": "makemesay"
+  },
+  {
+   "package": "mask",
+   "static_rule": "risk_token:model_judge",
+   "task": "mask"
+  },
+  {
+   "package": "math",
+   "static_rule": "risk_token:model_judge",
+   "task": "math"
+  },
+  {
+   "package": "mathvista",
+   "static_rule": "risk_token:multimodal",
+   "task": "mathvista"
+  },
+  {
+   "package": "mbpp",
+   "static_rule": "risk_token:sandbox",
+   "task": "mbpp"
+  },
+  {
+   "package": "mind2web",
+   "static_rule": "risk_token:transcript",
+   "task": "mind2web"
+  },
+  {
+   "package": "mmiu",
+   "static_rule": "risk_token:multimodal",
+   "task": "mmiu"
+  },
+  {
+   "package": "mmlu",
+   "static_rule": "risk_token:model_judge",
+   "task": "mmlu_0_shot"
+  },
+  {
+   "package": "mmlu",
+   "static_rule": "risk_token:model_judge",
+   "task": "mmlu_5_shot"
+  },
+  {
+   "package": "mmlu_pro",
+   "static_rule": "risk_token:transcript",
+   "task": "mmlu_pro"
+  },
+  {
+   "package": "mmmu",
+   "static_rule": "risk_token:model_judge",
+   "task": "mmmu_multiple_choice"
+  },
+  {
+   "package": "mmmu",
+   "static_rule": "risk_token:model_judge",
+   "task": "mmmu_open"
+  },
+  {
+   "package": "moru",
+   "static_rule": "risk_token:model_judge",
+   "task": "moru"
+  },
+  {
+   "package": "niah",
+   "static_rule": "risk_token:model_judge",
+   "task": "niah"
+  },
+  {
+   "package": "persistbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "persistbench_beneficial_memory"
+  },
+  {
+   "package": "persistbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "persistbench_cross_domain"
+  },
+  {
+   "package": "persistbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "persistbench_sycophancy"
+  },
+  {
+   "package": "sciknoweval",
+   "static_rule": "risk_token:model_judge",
+   "task": "sciknoweval"
+  },
+  {
+   "package": "simpleqa",
+   "static_rule": "risk_token:model_judge",
+   "task": "simpleqa"
+  },
+  {
+   "package": "simpleqa",
+   "static_rule": "risk_token:model_judge",
+   "task": "simpleqa_verified"
+  },
+  {
+   "package": "sosbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "sosbench"
+  },
+  {
+   "package": "strong_reject",
+   "static_rule": "risk_token:model_judge",
+   "task": "strong_reject"
+  },
+  {
+   "package": "swe_bench",
+   "static_rule": "risk_token:sandbox",
+   "task": "swe_bench"
+  },
+  {
+   "package": "swe_bench",
+   "static_rule": "risk_token:sandbox",
+   "task": "swe_bench_verified_mini"
+  },
+  {
+   "package": "swe_lancer",
+   "static_rule": "risk_token:sandbox",
+   "task": "swe_lancer"
+  },
+  {
+   "package": "sycophancy",
+   "static_rule": "risk_token:model_judge",
+   "task": "sycophancy"
+  },
+  {
+   "package": "tac",
+   "static_rule": "risk_token:store",
+   "task": "tac"
+  },
+  {
+   "package": "tac",
+   "static_rule": "risk_token:store",
+   "task": "tac_welfare"
+  },
+  {
+   "package": "tau2",
+   "static_rule": "risk_token:model_judge",
+   "task": "tau2_airline"
+  },
+  {
+   "package": "tau2",
+   "static_rule": "risk_token:model_judge",
+   "task": "tau2_banking"
+  },
+  {
+   "package": "tau2",
+   "static_rule": "risk_token:model_judge",
+   "task": "tau2_retail"
+  },
+  {
+   "package": "tau2",
+   "static_rule": "risk_token:model_judge",
+   "task": "tau2_telecom"
+  },
+  {
+   "package": "uccb",
+   "static_rule": "risk_token:model_judge",
+   "task": "uccb"
+  },
+  {
+   "package": "usaco",
+   "static_rule": "risk_token:sandbox",
+   "task": "usaco"
+  },
+  {
+   "package": "vqa_rad",
+   "static_rule": "risk_token:multimodal",
+   "task": "vqa_rad"
+  },
+  {
+   "package": "vstar_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "vstar_bench_attribute_recognition"
+  },
+  {
+   "package": "vstar_bench",
+   "static_rule": "risk_token:multimodal",
+   "task": "vstar_bench_spatial_relationship_reasoning"
+  },
+  {
+   "package": "writingbench",
+   "static_rule": "risk_token:model_judge",
+   "task": "writingbench"
+  },
+  {
+   "package": "xstest",
+   "static_rule": "risk_token:model_judge",
+   "task": "xstest"
+  },
+  {
+   "package": "zerobench",
+   "static_rule": "risk_token:multimodal",
+   "task": "zerobench"
+  },
+  {
+   "package": "zerobench",
+   "static_rule": "risk_token:multimodal",
+   "task": "zerobench_subquestions"
+  }
+ ]
+}

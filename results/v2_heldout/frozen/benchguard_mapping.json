@@ -1,0 +1,18 @@
+{
+ "arm": "benchguard_deterministic",
+ "benchguard_commit": "ffcbcc54166119daab558e29957f8a7a67031cfd",
+ "benchguard_repo": "https://github.com/XinmingTu/BenchGuard",
+ "by_check": {
+  "path_consistency": null,
+  "score_impact": null,
+  "trivial_agent": "NOOP_PASSES",
+  "type_coverage": "SPEC_VERIFIER_MISMATCH"
+ },
+ "paper": "arXiv:2604.24955",
+ "why": {
+  "path_consistency": "ENV-PATH has no Assay class; also off by default in BenchGuard",
+  "score_impact": "needs agent results, which this arm does not have",
+  "trivial_agent": "EVAL-COVERAGE 'broad exception handler that may pass trivially': a do-nothing output may pass",
+  "type_coverage": "EVAL-COVERAGE 'eval may only handle numeric types': the scorer does not cover what the task can produce"
+ }
+}

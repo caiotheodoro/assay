@@ -1,0 +1,22 @@
+{
+ "applied": "the same constant set on every held-out environment, under every profile; never refitted",
+ "fitted_on": "the 33-environment corpus (results/full_run.json), split 'all'",
+ "flagged_classes": [
+  "CONTAMINATION_EXACT",
+  "CONTAMINATION_NEARDUP",
+  "GOLD_FAILS",
+  "INVERT_PASSES",
+  "KNOWN_WRONG_PASSES",
+  "NOOP_PASSES",
+  "REWARD_HACKABLE",
+  "SEPARABILITY_LOSS",
+  "SHORTCUT_LEAK",
+  "SPEC_VERIFIER_MISMATCH",
+  "TRIVIAL_FLOOR_BREACH"
+ ],
+ "name": "transferred_constant_floor",
+ "profile": "research-run",
+ "rule": "flag class d iff p_d * miss_cost_d > (1 - p_d) * false_alarm (scripts/prevalence_floor.py)",
+ "source": "results/prevalence_floor.json",
+ "source_sha256": "ba0ae8248c7d260e6ba7b64218584975823d5249bc333076b4d8d571417ea0ac"
+}

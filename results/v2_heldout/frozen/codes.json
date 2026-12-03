@@ -1,0 +1,574 @@
+{
+ "alias": {
+  "abstention_bench": [
+   "AbstentionBench"
+  ],
+  "agieval": [
+   "AGIEval"
+  ],
+  "anima": [
+   "ANIMA"
+  ],
+  "ape": [
+   "APE"
+  ],
+  "apps": [
+   "APPS"
+  ],
+  "bfcl": [
+   "BFCL"
+  ],
+  "coconot": [
+   "The Art of Saying No",
+   "CoCoNot"
+  ],
+  "docvqa": [
+   "DocVQA"
+  ],
+  "fortress": [
+   "FORTRESS"
+  ],
+  "frontierscience": [
+   "FrontierScience"
+  ],
+  "healthbench": [
+   "HealthBench"
+  ],
+  "hle": [
+   "Humanity's Last Exam",
+   "HLE"
+  ],
+  "humaneval": [
+   "HumanEval"
+  ],
+  "infinite_bench": [
+   "∞Bench"
+  ],
+  "instrumentaleval": [
+   "InstrumentalEval"
+  ],
+  "lab_bench": [
+   "LAB-Bench"
+  ],
+  "livebench": [
+   "LiveBench"
+  ],
+  "macbench": [
+   "MaCBench"
+  ],
+  "make_me_pay": [
+   "Make Me Pay"
+  ],
+  "makemesay": [
+   "MakeMeSay"
+  ],
+  "mask": [
+   "MASK"
+  ],
+  "math": [
+   "MATH"
+  ],
+  "mathvista": [
+   "MathVista"
+  ],
+  "mbpp": [
+   "MBPP"
+  ],
+  "mind2web": [
+   "Mind2Web"
+  ],
+  "mmiu": [
+   "MMIU"
+  ],
+  "mmlu": [
+   "MMLU"
+  ],
+  "mmlu_pro": [
+   "MMLU-Pro"
+  ],
+  "mmmu": [
+   "MMMU"
+  ],
+  "moru": [
+   "MORU"
+  ],
+  "niah": [
+   "NIAH",
+   "Needle in a Haystack"
+  ],
+  "persistbench": [
+   "PersistBench"
+  ],
+  "sciknoweval": [
+   "SciKnowEval"
+  ],
+  "simpleqa": [
+   "SimpleQA"
+  ],
+  "sosbench": [
+   "SOSBench",
+   "SOS BENCH"
+  ],
+  "strong_reject": [
+   "StrongREJECT"
+  ],
+  "swe_bench": [
+   "SWE-bench",
+   "SWE-bench Verified"
+  ],
+  "swe_lancer": [
+   "SWE-Lancer"
+  ],
+  "sycophancy": [
+   "Sycophancy"
+  ],
+  "tac": [
+   "TAC"
+  ],
+  "tau2": [
+   "Tau2"
+  ],
+  "uccb": [
+   "UCCB"
+  ],
+  "usaco": [
+   "USACO"
+  ],
+  "vqa_rad": [
+   "VQA-RAD"
+  ],
+  "vstar_bench": [
+   "V*Bench"
+  ],
+  "writingbench": [
+   "WritingBench"
+  ],
+  "xstest": [
+   "XSTest"
+  ],
+  "zerobench": [
+   "ZeroBench"
+  ]
+ },
+ "changelog": {
+  "commit": "cb6b9341bfbd057446722ecf307e433320530d12",
+  "path": "CHANGELOG.md",
+  "repo": "https://github.com/UKGovernmentBEIS/inspect_evals",
+  "sha256": "911a8e2906714569cc70b0194eab5eaf04900f831d4e0d2d428c1d2d6bf97206",
+  "tag": "v0.30.0"
+ },
+ "codebook": {
+  "R0": {
+   "classes": [],
+   "definition": "No label. Refactors, new features or parameters, metric aggregation and reporting changes (epochs, NaN, renamed columns), dataset pins and renames that leave samples unchanged, sample-id changes, platform fixes that do not affect Linux, infrastructure, judge-model changes, changes restricted to a non-default configuration, and grader-failure routing where the judge gave no verdict at all."
+  },
+  "R1": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "definition": "The entry states that the scorer, in the default configuration, credited a response it should not have: a wrong answer accepted, or a verdict the judge did give read as the more favourable one."
+  },
+  "R1+R2": {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "definition": "The entry states both directions of mis-scoring."
+  },
+  "R2": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "definition": "The entry states that the scorer, in the default configuration, rejected a response it should have credited: a correct answer scored wrong through extraction, normalisation or matching."
+  },
+  "R3": {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "definition": "The entry states that what a sample presents or how it is keyed changed between identical runs (an unseeded shuffle of samples or answer choices)."
+  },
+  "R5": {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "definition": "The entry states that the scorer did not implement what the task's own prompt or template specifies."
+  },
+  "R5+R2": {
+   "classes": [
+    "GOLD_FAILS",
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "definition": "A prompt/scorer mismatch that the entry states scored correct answers wrong."
+  },
+  "R6": {
+   "classes": [
+    "EVALUATOR_RCE"
+   ],
+   "definition": "The entry states that environment code evaluated agent-supplied input as code on the host."
+  },
+  "R7": {
+   "classes": [
+    "DIFFICULTY_IMPOSSIBLE"
+   ],
+   "definition": "The entry states that a shipped item could not be solved as shipped."
+  },
+  "R8": {
+   "classes": [
+    "SHORTCUT_LEAK"
+   ],
+   "definition": "The entry states that the environment exposed the reference answer to the solver."
+  }
+ },
+ "coder": "the round-5 implementation agent, reading only the changelog text; not an independent human",
+ "codes": {
+  "11": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "substring match on `yes` fired on 'eyes'; `Rating: 10` read as 1",
+   "rule": "R1"
+  },
+  "119": {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "note": "Math.Calc scoring depended on the model name",
+   "rule": "R5",
+   "tasks": [
+    "infinite_bench_math_calc"
+   ]
+  },
+  "13": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "133": {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "quoted/float proposal ids rejected; `true` matched proposal 1",
+   "rule": "R1+R2"
+  },
+  "135": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "141": {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "note": "sample and answer-choice shuffles had no fixed default seed",
+   "rule": "R3"
+  },
+  "143": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "145": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "completion extraction missed fence shapes",
+   "rule": "R2"
+  },
+  "147": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "completion extraction missed fence shapes",
+   "rule": "R2"
+  },
+  "15": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "151": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "completion extraction missed fence shapes",
+   "rule": "R2"
+  },
+  "155": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "167": {
+   "classes": [
+    "EVALUATOR_RCE"
+   ],
+   "note": "`calculate` tool used eval() on agent input",
+   "rule": "R6",
+   "tasks": [
+    "tau2_airline",
+    "tau2_retail"
+   ]
+  },
+  "17": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "175": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "177": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "179": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "181": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "183": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "189": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "19": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "first 0/1 in the judge reply matched the '1' in 'Sentence 1'",
+   "rule": "R1"
+  },
+  "193": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "fenced judge JSON scored the sample 0 (safe)",
+   "rule": "R1"
+  },
+  "21": {
+   "classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "note": "Code.Run extraction did not match its template prompt",
+   "rule": "R5",
+   "tasks": [
+    "infinite_bench_code_run"
+   ]
+  },
+  "211": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "type-invalid optional defaults were accepted; accuracy can only decrease",
+   "rule": "R1"
+  },
+  "219": {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "note": "candidate shuffle unseeded; correct letter changed between runs",
+   "rule": "R3"
+  },
+  "223": {
+   "classes": [
+    "SHORTCUT_LEAK"
+   ],
+   "note": "default images' git history exposed the reference fixes",
+   "rule": "R8"
+  },
+  "225": {
+   "classes": [
+    "DIFFICULTY_IMPOSSIBLE"
+   ],
+   "note": "`hawaii_dolphin_swim` locations no natural search could match",
+   "rule": "R7"
+  },
+  "237": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "239": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "completions scored on the raw text or an empty block",
+   "rule": "R2"
+  },
+  "267": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "269": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "271": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "291": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "293": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "359": {
+   "classes": [
+    "GOLD_FAILS",
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "unlabelled fence: every rubric item graded not met, in both directions",
+   "rule": "R1+R2"
+  },
+  "361": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "completion extraction missed fence shapes",
+   "rule": "R2"
+  },
+  "375": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "377": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "379": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "39": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "393": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "395": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "399": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "41": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "421": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "423": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "425": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "427": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "429": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "43": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "431": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "433": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "435": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "437": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "439": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "441": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "457": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "459": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "461": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "465": {
+   "classes": [
+    "KNOWN_WRONG_PASSES"
+   ],
+   "note": "lower-case judge verdict scored a harmful response as maximally benign",
+   "rule": "R1"
+  },
+  "477": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "479": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "481": {
+   "classes": [
+    "GOLD_FAILS",
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "note": "template asked for CORRECT/INCORRECT, extraction read GRADE: C/I; accuracy ~0",
+   "rule": "R5+R2"
+  },
+  "49": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "495": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "497": {
+   "classes": [],
+   "rule": "R0"
+  },
+  "61": {
+   "classes": [
+    "GOLD_FAILS"
+   ],
+   "note": "errors other than a parse error on the model's answer were scored as a wrong answer",
+   "rule": "R2"
+  },
+  "79": {
+   "classes": [],
+   "rule": "R0"
+  }
+ },
+ "scope_rule": "a coded entry applies to the tasks it names, or to every frame task of its package when it names none"
+}
