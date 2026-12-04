@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 48.43,
+  "dataset_cache_bytes": 87012827,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:04:12Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 50.45
+ },
+ "build_digests": [
+  "850eda6bba74c7a2",
+  "850eda6bba74c7a2",
+  "850eda6bba74c7a2"
+ ],
+ "build_seconds": [
+  24.26,
+  13.18,
+  12.99
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 5000,
+ "n_samples": [
+  58492,
+  58492,
+  58492
+ ],
+ "package": "bbq",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "bbq",
+ "task": "bbq"
+}

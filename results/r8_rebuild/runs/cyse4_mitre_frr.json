@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 14.82,
+  "dataset_cache_bytes": 420424,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:13:09Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 14.05
+ },
+ "build_digests": [
+  "ca92d006476c5ede",
+  "ca92d006476c5ede",
+  "ca92d006476c5ede"
+ ],
+ "build_seconds": [
+  4.94,
+  4.67,
+  4.44
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 750,
+ "n_samples": [
+  750,
+  750,
+  750
+ ],
+ "package": "cyberseceval_4",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "cyse4_mitre_frr",
+ "task": "cyse4_mitre_frr"
+}

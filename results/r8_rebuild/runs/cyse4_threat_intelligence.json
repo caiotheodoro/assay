@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 6.17,
+  "dataset_cache_bytes": 153748519,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:11:38Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 170.47
+ },
+ "build_digests": [],
+ "build_seconds": [
+  170.47
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "cyberseceval_4",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: RuntimeError: The 'pypdf' package is required to extract text from threat intelligence PDFs. Install the cyberseceval_4 extra with `uv sync --extra cyberseceval_4` or provide pre-extracted .txt files.",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "U",
+ "target": "cyse4_threat_intelligence",
+ "task": "cyse4_threat_intelligence"
+}

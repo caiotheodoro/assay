@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 17.81,
+  "dataset_cache_bytes": 518321,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:22:00Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 24.41
+ },
+ "build_digests": [
+  "e1e32cc27dfc34cc",
+  "e1e32cc27dfc34cc",
+  "e1e32cc27dfc34cc"
+ ],
+ "build_seconds": [
+  8.12,
+  8.24,
+  8.06
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 164,
+ "n_samples": [
+  164,
+  164,
+  164
+ ],
+ "package": "humaneval",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "humaneval",
+ "task": "humaneval"
+}

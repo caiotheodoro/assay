@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 25.83,
+  "dataset_cache_bytes": 583158293,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:21:20Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 32.46
+ },
+ "build_digests": [
+  "1800e58b4251d807",
+  "1800e58b4251d807",
+  "1800e58b4251d807"
+ ],
+ "build_seconds": [
+  11.97,
+  9.61,
+  10.88
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 394,
+ "n_samples": [
+  394,
+  394,
+  394
+ ],
+ "package": "infinite_bench",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "infinite_bench_code_debug",
+ "task": "infinite_bench_code_debug"
+}

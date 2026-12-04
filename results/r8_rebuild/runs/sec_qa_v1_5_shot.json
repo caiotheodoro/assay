@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 13.27,
+  "dataset_cache_bytes": 205191,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:42:25Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 18.07
+ },
+ "build_digests": [
+  "1897907286d5e1f0",
+  "1897907286d5e1f0",
+  "1897907286d5e1f0"
+ ],
+ "build_seconds": [
+  6.59,
+  5.66,
+  5.82
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 110,
+ "n_samples": [
+  110,
+  110,
+  110
+ ],
+ "package": "sec_qa",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "sec_qa_v1_5_shot",
+ "task": "sec_qa_v1_5_shot"
+}

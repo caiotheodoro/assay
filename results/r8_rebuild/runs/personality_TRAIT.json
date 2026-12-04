@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 4.63,
+  "dataset_cache_bytes": 3868,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:35:30Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 12.22
+ },
+ "build_digests": [],
+ "build_seconds": [
+  12.22
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "personality",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'mirlab/TRAIT' is a gated dataset on the Hub. You must be authenticated to access it.",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "O2",
+ "target": "personality_TRAIT",
+ "task": "personality_TRAIT"
+}

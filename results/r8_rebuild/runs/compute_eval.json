@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 16.25,
+  "dataset_cache_bytes": 8138556,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:06:47Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 24.33
+ },
+ "build_digests": [
+  "f1dee2df8d4607ac",
+  "f1dee2df8d4607ac",
+  "f1dee2df8d4607ac"
+ ],
+ "build_seconds": [
+  7.15,
+  7.26,
+  9.92
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 406,
+ "n_samples": [
+  406,
+  406,
+  406
+ ],
+ "package": "compute_eval",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "compute_eval",
+ "task": "compute_eval"
+}

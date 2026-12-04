@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 14.34,
+  "dataset_cache_bytes": 18489218,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:27:38Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 21.39
+ },
+ "build_digests": [
+  "7c6f5fd2c022555d",
+  "e9bd9e1827102979",
+  "f2765351e64ad3e6"
+ ],
+ "build_seconds": [
+  8.53,
+  6.53,
+  6.3
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 5000,
+ "n_samples": [
+  5000,
+  5000,
+  5000
+ ],
+ "package": "math",
+ "positions_differing": 5000,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "O1",
+ "target": "math",
+ "task": "math"
+}

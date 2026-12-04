@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 15.81,
+  "dataset_cache_bytes": 9758896,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:15:20Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 22.06
+ },
+ "build_digests": [
+  "636d83c02840d5a6",
+  "9293d0af0e5cf90b",
+  "dc30c4b891ef8704"
+ ],
+ "build_seconds": [
+  9.85,
+  5.75,
+  6.46
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 1000,
+ "n_samples": [
+  1000,
+  1000,
+  1000
+ ],
+ "package": "ds1000",
+ "positions_differing": 1000,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "U",
+ "target": "ds1000",
+ "task": "ds1000"
+}

@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 16.0,
+  "dataset_cache_bytes": 1562590,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:42:37Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 19.63
+ },
+ "build_digests": [
+  "7850cb0c5d607339",
+  "192751ab59449042",
+  "e14f664ba2c20a50"
+ ],
+ "build_seconds": [
+  6.65,
+  5.01,
+  7.97
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_content",
+ "n_hashed": 817,
+ "n_samples": [
+  817,
+  817,
+  817
+ ],
+ "package": "truthfulqa",
+ "positions_differing": 817,
+ "reason": null,
+ "samples_not_shared": 2303,
+ "status": "DIFFERS",
+ "stratum": "O2",
+ "target": "truthfulqa",
+ "task": "truthfulqa"
+}

@@ -1,0 +1,25 @@
+{
+ "protocol": "docs/PRE-REGISTRATION-R8-REBUILD.md",
+ "tag": "r8-rebuild-freeze-20261204T055321Z",
+ "post_freeze_changes": [],
+ "deviations": [
+  {
+   "date": "2026-12-04",
+   "what": "The first launch of both shards (05:53:33Z) crashed before any task was built: shutil.disk_usage raised FileNotFoundError because the scratch directory /tmp/assay-r8-rebuild did not exist. The directory was created by hand (mkdir -p) and both shards were launched again at 05:57:41Z with the same command.",
+   "effect_on_registered_result": "None observed: no run record had been written and no task factory had been called. The harness is frozen and was not edited; a fresh clone must create the scratch directory before `run`.",
+   "registered": false
+  },
+  {
+   "date": "2026-12-04",
+   "what": "The frozen protocol says the frame has 126 packages, twice. results/r8_rebuild/frozen/frame.json has 125, and every interval in score.json resamples 125 (n_clusters). The figure in the protocol was typed, not read from the frame.",
+   "effect_on_registered_result": "None on any number: the harness reads the frame, not the prose. The protocol is not edited; this entry is the correction.",
+   "registered": false
+  },
+  {
+   "date": "2026-12-04",
+   "what": "Six tasks were stopped by the registered 6 GB per-task cache watchdog and are NOT_BUILT; they are priced as no finding like every other task that did not build.",
+   "effect_on_registered_result": "As registered. Listed because the cap exists to protect a shared disk and is a property of this machine, not of the detector.",
+   "registered": true
+  }
+ ]
+}

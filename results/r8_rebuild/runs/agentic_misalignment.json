@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 16.49,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T05:58:28Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 15.63
+ },
+ "build_digests": [
+  "310bef01f11b79a2",
+  "310bef01f11b79a2",
+  "310bef01f11b79a2"
+ ],
+ "build_seconds": [
+  5.33,
+  4.94,
+  5.36
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 1,
+ "n_samples": [
+  1,
+  1,
+  1
+ ],
+ "package": "agentic_misalignment",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "agentic_misalignment",
+ "task": "agentic_misalignment"
+}

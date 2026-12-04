@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 16.41,
+  "dataset_cache_bytes": 535667642,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:28:08Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 19.75
+ },
+ "build_digests": [
+  "69fe92426246b8cb",
+  "69fe92426246b8cb",
+  "69fe92426246b8cb"
+ ],
+ "build_seconds": [
+  10.91,
+  4.58,
+  4.25
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 1273,
+ "n_samples": [
+  1273,
+  1273,
+  1273
+ ],
+ "package": "medqa",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "medqa",
+ "task": "medqa"
+}
