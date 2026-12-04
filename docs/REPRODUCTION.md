@@ -143,8 +143,11 @@ Expect exactly this, under `research-run`:
 | flag_nothing | 3232.0 | 0.000 | 0.000 |
 
 Exactly **one** environment is missed corpus-wide — `inspect_evals/boolq`,
-`SHORTCUT_LEAK` — and there are **three** spurious findings, all three on the
-two τ² environments, which is why precision is 0.946 and no longer 1.000. If
+`SHORTCUT_LEAK` — and there are **17** spurious findings: 3 on the two τ²
+environments and 14 on the five environments with no correct answer, where
+every finding is false by construction. That is why precision is 0.7571. This
+paragraph said "three" and 0.946 until 2026-12-04, which was the figure before
+those five environments joined the corpus. If
 you see two Harbor misses instead, you are on a revision before the
 taxonomy-derived policies landed; see `docs/changelog/79-taxonomy-policies.md`.
 
@@ -163,9 +166,11 @@ above. On a one-sided reading it is p ~ 0.13 -- the chance neither
 `NONDETERMINISM` environment is drawn, (26/28)^28.
 
 Expect also that Assay **does** separate from `flag_everything` — paired
-difference **351.0, 95% CI [263, 404]** — and that it now wins all four cost
+difference **417.0, 95% CI [330, 471]** — and that it now wins all four cost
 profiles and separates on all four. Under `--profile production-training` it
-wins 246.0 to 788.0, saving 542.0 on [46, 808]; that row separated only when
+wins 274.0 to 948.0, saving 674.0 on [180, 942] (this paragraph carried the
+figures of a smaller corpus, 351.0 [263, 404] and 246.0 to 788.0, until
+2026-12-04); that row separated only when
 the taxonomy grew to 16 classes, which raised the floor rather than the
 detector. An earlier revision of this guide told you to expect the opposite on
 both counts; it was correct when written, and closing the two Harbor misses is

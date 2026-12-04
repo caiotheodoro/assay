@@ -96,12 +96,14 @@ def _auditor_client(args):
     """The backend the Auditor asks, or None to let it choose.
 
     `--auditor-model` exists because the default order tries ollama first, and
-    `results/semantic_gate.json` (20 environments, k=3) measures qwen3:8b at
-    **6 false overrides in 54 negative runs** against claude-cli's **0 in 54**,
-    with both at 6 of 6 on the positives. A false override hides a real defect,
-    so the column that matters is the second one, and a flag that silently
-    selects the backend the repo's own measurement says gets it wrong is a flag
-    that reports a capability nobody has.
+    `results/semantic_gate.json` (25 environments, k=3) measures
+    `claude-cli:sonnet` only: **2 false overrides in 60 negative runs**, and 14
+    of 15 on the positives. No ollama model is in that measurement. An earlier
+    20-environment run had `qwen3:8b` at 6 false overrides in 54 against
+    claude-cli's 0 in 54; that run is superseded, and its row was removed
+    rather than carried forward. A false override hides a real defect, so a
+    flag that silently selects a backend nobody measured on the current corpus
+    is a flag that reports a capability nobody has.
     """
     name = getattr(args, "auditor_model", None)
     if not name:
@@ -375,10 +377,11 @@ def main(argv: list[str] | None = None) -> int:
         "--auditor-model", metavar="NAME", default=None,
         help="which backend the Auditor asks: an ollama tag, or 'claude' for the "
              "Claude CLI. Worth setting deliberately -- results/semantic_gate.json "
-             "(20 environments, k=3) measures qwen3:8b at 6 false overrides in 54 "
-             "negative runs against claude-cli's 0 in 54, both at 6 of 6 on the "
-             "positives, so the default backend order will silently pick the one "
-             "that hides real defects wherever ollama is running.",
+             "(25 environments, k=3) measures only claude-cli:sonnet: 2 false "
+             "overrides in 60 negative runs, 14 of 15 on the positives. No ollama "
+             "model is in that measurement, and the default backend order tries "
+             "ollama first, so wherever ollama is running the default is a backend "
+             "that was not measured on the current corpus.",
     )
     p.add_argument(
         "--auditor", action="store_true",

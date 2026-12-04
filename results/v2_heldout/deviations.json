@@ -24,6 +24,30 @@
   }
  ],
  "not_done": "neither killed task was retried, on a larger disk or otherwise",
+ "post_freeze_changes": [
+  {
+   "date": "2026-12-04",
+   "effect_on_registered_result": "none: the 87 run records and the registered score were produced by the detector at the freeze tag and are not re-run. A re-run under the changed probe is not the registered run. The eight lab_bench misses are not addressed by this change; they are a rebuild defect that replays cannot see",
+   "path": "src/assay/probes/determinism.py",
+   "what": "REPEATS raised from 3 to 8, with an early stop at the first disagreement and a stated pass bound",
+   "why": "three same-seed replays of openenv/textarena-wordle agree with probability 0.0015, so the probe could pass a nondeterministic environment by chance and one test failed that way in a full-suite run"
+  },
+  {
+   "date": "2026-12-04",
+   "effect_on_registered_result": "none: not imported by the probe battery, the sweep, or scripts/v2_heldout.py",
+   "path": "src/assay/rebuild.py",
+   "what": "new module: fresh-process task rebuild comparison",
+   "why": "written in response to the registered run's eight lab_bench misses; lab_bench is its development set"
+  },
+  {
+   "date": "2026-12-04",
+   "effect_on_registered_result": "none: text only",
+   "path": "src/assay/cli.py",
+   "what": "help text and one docstring for --auditor-model now quote the current semantic-gate measurement",
+   "why": "they quoted a superseded 20-environment run"
+  }
+ ],
+ "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
  "post_run_corrections": [
   {
    "correction": "README.md, AGENTS.md, docs/RESULTS.md and the changelog fragment no longer claim the false premise; results/v2_heldout/sensitivity_drop_previously_opened.json recomputes the frozen arithmetic without those 17 tasks and is labelled post hoc",

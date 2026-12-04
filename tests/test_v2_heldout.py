@@ -245,8 +245,24 @@ def test_frozen_paths_are_untouched_since_the_freeze_tag():
     if not have:
         pytest.skip("freeze commit not in this clone (shallow)")
     mod = _script()
-    moved = subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--", *mod.FROZEN_PATHS], cwd=ROOT).returncode
+    # Until 2026-12-04 this asserted that nothing under `src/assay` differed
+    # from the tag. The detector has since been changed on purpose (the
+    # determinism probe's chance collision), so the assertion is now: every
+    # frozen path other than `src/assay` is byte-identical to the tag, the
+    # scoring module is too, and each `src/assay` file that differs is declared
+    # with a date and a reason in `deviations.json`. The run records are not
+    # re-made under the changed detector and the score is not recomputed from
+    # anything but them.
+    fixed = [p for p in mod.FROZEN_PATHS if p != "src/assay"] + ["src/assay/heldout.py", "src/assay/sweep.py"]
+    moved = subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--", *fixed], cwd=ROOT).returncode
     assert moved == 0, "a frozen path changed after the freeze tag"
+    changed = subprocess.run(
+        ["git", "diff", "--name-only", commit, "HEAD", "--", "src/assay"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    declared = {c["path"]: c for c in _read(OUT / "deviations.json")["post_freeze_changes"]}
+    assert set(changed) <= set(declared), f"undeclared detector change since the freeze: {sorted(set(changed) - set(declared))}"
+    assert all(c["date"] and c["why"] and c["effect_on_registered_result"] for c in declared.values())
 
 
 @needs_score

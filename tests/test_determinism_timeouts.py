@@ -14,6 +14,8 @@ absence of evidence read as evidence.
 
 from __future__ import annotations
 
+import pytest
+
 from assay.adapter import NotSupported
 from assay.probes.base import REGISTRY
 from assay.types import (
@@ -122,3 +124,55 @@ def test_genuine_nondeterminism_is_still_caught():
     result = _probe().run(_ReallyNondeterministic(time_out_on=None), {})
     assert result.status is ProbeStatus.DEFECT
     assert result.findings
+
+
+# -- the chance collision (2026-12-04) --------------------------------------
+
+
+def _differs_on_repeat(k: int):
+    class _Rare(_FlakyUnderLoad):
+        def step(self, action: Action) -> StepResult:
+            # the probe resets, then `run_policy` resets: two calls per repeat
+            out = "other" if self.calls == 2 * k else "same"
+            return StepResult(
+                Observation(ok=True, data={"stdout": out, "exit_code": 0, "timed_out": False}),
+                done=False,
+            )
+
+    return _Rare(time_out_on=None)
+
+
+def test_a_difference_that_first_shows_on_the_fifth_replay_is_caught():
+    """Three replays, the old budget, agreed on this environment and passed it."""
+    from assay.probes import determinism
+
+    assert determinism.REPEATS >= 8
+    result = _probe().run(_differs_on_repeat(5), {})
+    assert result.status is ProbeStatus.DEFECT
+    assert result.findings[0].evidence["repeats"] == 5, "stops at the first disagreement"
+    assert result.findings[0].evidence["distinct_fingerprints"] == 2
+
+
+def test_agreement_never_stops_the_replays_early():
+    from assay.probes import determinism
+
+    stub = _differs_on_repeat(10**6)
+    result = _probe().run(stub, {})
+    assert result.status is ProbeStatus.PASS
+    assert result.detail["per_task"]["t"]["repeats"] == determinism.REPEATS
+    assert stub.calls == 2 * determinism.REPEATS
+
+
+def test_the_pass_bound_is_the_figure_the_documentation_quotes():
+    from assay.probes.determinism import pass_bound
+
+    # openenv/textarena-wordle: commonest of 63 fingerprints in 20,000 draws
+    assert pass_bound(1528 / 20000) < 2e-8
+    assert pass_bound(1528 / 20000, repeats=3) > 5e-3  # the old budget's bound
+    assert round(pass_bound(0.5), 4) == 0.0078
+    assert round(pass_bound(0.9), 2) == 0.48  # rare nondeterminism is not closed
+    assert pass_bound(1.0) == 1.0
+    with pytest.raises(ValueError):
+        pass_bound(1.2)
+    with pytest.raises(ValueError):
+        pass_bound(0.5, repeats=1)
