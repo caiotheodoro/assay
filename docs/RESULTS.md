@@ -353,6 +353,64 @@ Effort, observed: 87 child processes, 978.6 CPU-seconds, 10,226 wall-seconds sum
 elapsed on three shards of a loaded shared machine), 70.6 GB of datasets downloaded and deleted, 0 GPU-seconds,
 0 model calls, 0 USD.
 
+### A second held-out run that silence cannot pass
+
+The run above could be met by reporting nothing. This one cannot. `docs/PRE-REGISTRATION-R8-REBUILD.md` was
+frozen at tag `r8-rebuild-freeze-20261204T055321Z` with a new check, `assay.rebuild`, which builds a task with
+its default arguments in three fresh processes and compares the SHA-256 of each sample's input, choices and
+target in dataset order. It was developed on four packages (`lab_bench`, `gsm8k`, `arc`, `piqa`; 12 tasks),
+which are excluded from the frame. Everything below is `results/r8_rebuild/score.json`, recomputed by
+`scripts/r8_rebuild_heldout.py score` from the 234 run records in `results/r8_rebuild/runs/`.
+
+| | |
+|---|---|
+| Frame | 234 tasks in 125 packages: every registered `inspect_evals` 0.18.0 task outside the development set |
+| Labels | 45 tasks in 32 packages: `inspect-evals-lint` 0.12.0 IEBP010/IEBP011 on the 0.18.0 source, plus five upstream seed-fix commits. None written by this repository |
+| Built | 150 of 234; the other 84 are priced as no finding |
+| Findings | 29 true, 2 spurious; 4 labelled tasks built and passed; 12 labelled tasks not built |
+| Loss (`research-run`) | check 130.0, `flag_nothing` 360.0, `flag_nondeterminism_everywhere` 189.0 |
+| Saving over `flag_nothing` | 230.0, 95% CI [126, 356] |
+| Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66, 167] |
+| Verdict | `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR` (registered as "not support") |
+
+Both known-before-run losses for a silent detector were in the registration: 360.0, the same as
+`flag_nothing`, a saving of 0.0 on [0, 0] and the verdict `NOT_SUPPORTED`.
+
+What is wrong with it, or limits it:
+
+1. *The labels are a cheaper detector's output.* A static lint that takes seconds flags 31 of the 32
+   labelled packages (all but `mind2web`), so it scores 44 of 45 by construction and no dynamic check can beat it on this truth.
+   What the run measures is how many lint findings reproduce as an observable difference between builds: 29
+   of the 33 labelled tasks that built. On the 8 tasks in the 4 packages with an IEBP010 label or an upstream fix commit
+   (`strict_labels`), the check found 2 (`gpqa_diamond`, `truthfulqa`) and could not build the other 6.
+2. *The floor is not beaten.* Flagging every task for nondeterminism costs 189.0, and the interval of the
+   saving over it crosses zero. Under `production-training` the check loses to it by 266.0
+   ([-836, 182]) and under `benchmark-publication` by 104.0 ([-1568, 1100]), because a miss is priced far
+   above a false alarm there and 12 labelled tasks did not build.
+3. *Admission is 64%.* 84 tasks did not build: missing optional dependencies, gated datasets, Docker (refused
+   on purpose), a model or API key at construction time, and 6 stopped by the registered 6 GB cache cap. No
+   dependency was installed and nothing was retried. On the 150 that built, the saving over the floor is 83.0
+   [26, 135]; that is a secondary analysis on a set chosen by the outcome of building and is not the endpoint.
+4. *The never-built stratum is small.* 101 tasks had never been built by this repository; 51 built, 7 carry a
+   label, and the check found 5 of 7, with 2 spurious. Saving over `flag_nothing` 38.0 [-4, 120]. The
+   other 133 tasks were in the 2026-12-03 frame (79) or had been built by the wild sweep with different
+   probes (54).
+5. *The four misses and two spurious findings are not adjudicated.* `mmlu_0_shot` and `mmlu_5_shot` have
+   13,937 samples and the check hashes the first 5,000; `scbench` and `threecb` built identically three times
+   although the lint flags an unseeded shuffle. `cyse2_vulnerability_exploit` (content) and `ds1000` (order)
+   differed between builds and carry no label: either the lint misses them or the difference is harmless.
+   They are counted as spurious.
+6. *The power table said so.* With 300 simulations per cell, the top verdict had probability 0.007 at 70%
+   admission and 70% sensitivity, and 0.15 at 70% and 90% (`results/r8_rebuild/frozen/power.json`). The
+   design could separate from `flag_nothing` and could not be expected to separate from the floor.
+7. *The check is not in the battery.* It is not one of the 11 probe families, no Environment Card carries it,
+   and the headline 417.0 does not include it.
+8. *Deviations* (`results/r8_rebuild/deviations.json`): the first launch crashed on a missing scratch directory
+   before any task was built, and the frozen protocol says 126 packages where the frame has 125.
+
+Effort, observed: 3,474 child CPU-seconds, 5,794 task wall-seconds in two shards over 50 minutes, 52.3 GB of
+dataset cache written and deleted task by task, 0 GPU-seconds, 0 model calls, 0 labels written, 0 USD.
+
 ### The three model rows can be replayed, one of them completely
 
 `agent_with_tools`, `direct_prompt` and `assay+auditor` need `qwen3:8b` and `claude-cli:sonnet`, so

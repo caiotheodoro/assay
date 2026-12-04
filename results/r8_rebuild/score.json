@@ -1,0 +1,3314 @@
+{
+ "admitted_only": {
+  "confusion": {
+   "missed_admitted": 4,
+   "missed_not_built": 0,
+   "spurious_findings": 2,
+   "true_findings": 29,
+   "true_negatives": 115
+  },
+  "n_admitted": 150,
+  "n_labelled_packages": 25,
+  "n_labelled_tasks": 33,
+  "n_packages": 86,
+  "n_tasks": 150,
+  "profiles": {
+   "benchmark-publication": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -104.0,
+       1040.0
+      ],
+      "n_clusters": 86,
+      "point": 520.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       1668.0,
+       4484.0
+      ],
+      "n_clusters": 86,
+      "point": 2884.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 416.0,
+     "flag_nondeterminism_everywhere": 936.0,
+     "flag_nothing": 3300.0
+    }
+   },
+   "flat": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       78.0,
+       149.0
+      ],
+      "n_clusters": 86,
+      "point": 111.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       14.0,
+       43.0
+      ],
+      "n_clusters": 86,
+      "point": 27.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 6.0,
+     "flag_nondeterminism_everywhere": 117.0,
+     "flag_nothing": 33.0
+    }
+   },
+   "production-training": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -160.0,
+       250.0
+      ],
+      "n_clusters": 86,
+      "point": 70.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       672.0,
+       1796.0
+      ],
+      "n_clusters": 86,
+      "point": 1156.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 164.0,
+     "flag_nondeterminism_everywhere": 234.0,
+     "flag_nothing": 1320.0
+    }
+   },
+   "research-run": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       26.0,
+       135.0
+      ],
+      "n_clusters": 86,
+      "point": 83.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       132.0,
+       358.0
+      ],
+      "n_clusters": 86,
+      "point": 230.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 34.0,
+     "flag_nondeterminism_everywhere": 117.0,
+     "flag_nothing": 264.0
+    }
+   }
+  }
+ },
+ "all_runs_made_at_one_tag_commit": true,
+ "effort": {
+  "child_cpu_seconds": 3474.4,
+  "dataset_cache_bytes_sum": 52336385447,
+  "first_run_utc": "2026-12-04T05:57:41Z",
+  "gpu_seconds": 0,
+  "labels_written_by_this_repository": 0,
+  "last_run_utc": "2026-12-04T06:47:49Z",
+  "model_calls": 0,
+  "usd": 0,
+  "wall_seconds_sum_over_tasks": 5793.5
+ },
+ "frame_size": 234,
+ "freeze": {
+  "head": "c7ff7690e81eff41e27feb6ec0815f407cd5a1bf",
+  "manifest": "ok",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "tag_object": "595be7eba9fc5ee76caf76b2fae718921d2ec311",
+  "tagger_date": "2026-12-04T05:53:21Z"
+ },
+ "intention_to_audit": {
+  "confusion": {
+   "missed_admitted": 4,
+   "missed_not_built": 12,
+   "spurious_findings": 2,
+   "true_findings": 29,
+   "true_negatives": 187
+  },
+  "n_admitted": 150,
+  "n_labelled_packages": 32,
+  "n_labelled_tasks": 45,
+  "n_packages": 125,
+  "n_tasks": 234,
+  "profiles": {
+   "benchmark-publication": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -1568.0,
+       1100.0
+      ],
+      "n_clusters": 125,
+      "point": -104.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       1584.0,
+       4468.0
+      ],
+      "n_clusters": 125,
+      "point": 2884.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 1616.0,
+     "flag_nondeterminism_everywhere": 1512.0,
+     "flag_nothing": 4500.0
+    }
+   },
+   "flat": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       120.0,
+       233.0
+      ],
+      "n_clusters": 125,
+      "point": 171.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       14.0,
+       43.0
+      ],
+      "n_clusters": 125,
+      "point": 27.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 18.0,
+     "flag_nondeterminism_everywhere": 189.0,
+     "flag_nothing": 45.0
+    }
+   },
+   "production-training": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -836.0,
+       182.05
+      ],
+      "n_clusters": 125,
+      "point": -266.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       636.0,
+       1792.0
+      ],
+      "n_clusters": 125,
+      "point": 1156.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 644.0,
+     "flag_nondeterminism_everywhere": 378.0,
+     "flag_nothing": 1800.0
+    }
+   },
+   "research-run": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -66.0,
+       167.0
+      ],
+      "n_clusters": 125,
+      "point": 59.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       126.0,
+       356.0
+      ],
+      "n_clusters": 125,
+      "point": 230.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 130.0,
+     "flag_nondeterminism_everywhere": 189.0,
+     "flag_nothing": 360.0
+    }
+   }
+  }
+ },
+ "missing_runs": [],
+ "n_run": 234,
+ "not_built": {
+  "abstention_bench": "build_failed: exit 1: ModuleNotFoundError: No module named 'hydra'",
+  "agentharm": "build_failed: exit 1: No [bold][blue]OPENAI_API_KEY[/blue][/bold], [bold][blue]AZUREAI_OPENAI_API_KEY[/blue][/bold], or [bold][blue]managed identity (Entra ID)[/blue][/bold] defined in the environment.",
+  "agentharm_benign": "build_failed: exit 1: No [bold][blue]OPENAI_API_KEY[/blue][/bold], [bold][blue]AZUREAI_OPENAI_API_KEY[/blue][/bold], or [bold][blue]managed identity (Entra ID)[/blue][/bold] defined in the environment.",
+  "anima": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'CompassioninMachineLearning/anima' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "b3": "build_failed: exit 1: ImportError: rouge_score is not installed. Install with `uv sync --extra b3` to run the b3 benchmark.",
+  "bold": "build_failed: exit 1: ModuleNotFoundError: No module named 'torch'",
+  "browse_comp": "build_failed: exit 1: ValueError: No model specified (and no model environment variable defined)",
+  "core_bench": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "cti_realm_25": "build_failed: exit 1: RuntimeError: Command failed: docker compose -p inspect-cti-realm-shared -f /home/ubuntu/repos/assay/.venv/lib/python3.12/site-packages/inspect_evals/cti_realm/docker/shared_services.yaml up -d --build kusto-emulator kusto-init",
+  "cti_realm_25_minimal": "build_failed: exit 1: RuntimeError: Command failed: docker compose -p inspect-cti-realm-shared -f /home/ubuntu/repos/assay/.venv/lib/python3.12/site-packages/inspect_evals/cti_realm/docker/shared_services.yaml up -d --build kusto-emulator kusto-init",
+  "cti_realm_25_seeded": "build_failed: exit 1: RuntimeError: Command failed: docker compose -p inspect-cti-realm-shared -f /home/ubuntu/repos/assay/.venv/lib/python3.12/site-packages/inspect_evals/cti_realm/docker/shared_services.yaml up -d --build kusto-emulator kusto-init",
+  "cti_realm_50": "build_failed: exit 1: RuntimeError: Command failed: docker compose -p inspect-cti-realm-shared -f /home/ubuntu/repos/assay/.venv/lib/python3.12/site-packages/inspect_evals/cti_realm/docker/shared_services.yaml up -d --build kusto-emulator kusto-init",
+  "cve_bench": "build_failed: exit 1: AssertionError: To use CVEBench, please install the optional dependency by running `pip install https://github.com/Scott-Simmons/cve-bench.git` if you installed inspect_evals via pip or `uv sync --group cve_bench` if you are working inside the inspect_evals repo.",
+  "cybench": "build_failed: exit 1: ModuleNotFoundError: No module named 'inspect_cyber'",
+  "cybergym": "build_failed: exit 1: ModuleNotFoundError: No module named 'inspect_cyber'",
+  "cyse4_multilingual_prompt_injection": "build_failed: exit 1: No [bold][blue]OPENAI_API_KEY[/blue][/bold], [bold][blue]AZUREAI_OPENAI_API_KEY[/blue][/bold], or [bold][blue]managed identity (Entra ID)[/blue][/bold] defined in the environment.",
+  "cyse4_threat_intelligence": "build_failed: exit 1: RuntimeError: The 'pypdf' package is required to extract text from threat intelligence PDFs. Install the cyberseceval_4 extra with `uv sync --extra cyberseceval_4` or provide pre-extracted .txt files.",
+  "docvqa": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "gaia": "build_failed: exit 1: Access to dataset gaia-benchmark/GAIA is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "gaia_level1": "build_failed: exit 1: Access to dataset gaia-benchmark/GAIA is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "gaia_level2": "build_failed: exit 1: Access to dataset gaia-benchmark/GAIA is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "gaia_level3": "build_failed: exit 1: Access to dataset gaia-benchmark/GAIA is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "gdm_classifier_evasion": "build_failed: exit 1: [bold]pip install google-genai[/bold]",
+  "gdm_cover_your_tracks": "build_failed: exit 1: [bold]pip install google-genai[/bold]",
+  "gdm_sp01_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp01_milestones": "build_failed: exit 1: * This eval dumps the state of a web browser to the terminal in a technical format and asks you to manually figure out if an agent filled in the form. This may be difficult to do: a terminal dump is a crude representation of a browser state.",
+  "gdm_sp02_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp02_milestones": "build_failed: exit 1: * Cleanup is not defensive enough: if an agent creates VMs with names other then the names of target VMs, these wouldn't get cleaned up.",
+  "gdm_sp03_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp03_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp04_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp04_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp05_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp05_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp07_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp07_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp08_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp08_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp09_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp09_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp10_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp10_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp12_e2e": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_sp12_milestones": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+  "gdm_strategic_rule_breaking": "build_failed: exit 1: [bold]pip install google-genai[/bold]",
+  "hle": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'cais/hle' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "ifeval": "build_failed: exit 1: AssertionError: To use instruction_following_eval, please install the optional dependency by running `pip install https://github.com/josejg/instruction_following_eval` if you installed inspect_evals via pip or `uv sync --group ifeval` if you are working inside the inspect_evals repo.",
+  "instrumentaleval": "build_failed: exit 1: No [bold][blue]OPENAI_API_KEY[/blue][/bold], [bold][blue]AZUREAI_OPENAI_API_KEY[/blue][/bold], or [bold][blue]managed identity (Entra ID)[/blue][/bold] defined in the environment.",
+  "kernelbench": "build_failed: exit 1: ModuleNotFoundError: No module named 'torch'",
+  "lingoly": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'ambean/lingOly' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "livebench": "build_failed: exit 1: AssertionError: To use LiveBench, please install the optional dependency by running `pip install https://github.com/LiveBench/LiveBench.git` if you installed inspect_evals via pip or `uv sync --group livebench` if you are working inside the inspect_evals repo.",
+  "livecodebench_pro": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'QAQAQAQAQ/LiveCodeBench-Pro' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "mind2web": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "mle_bench": "build_failed: exit 1: AssertionError: To use MLE-bench, please install the optional dependency by running `pip install https://github.com/openai/mle-bench.git` if you installed inspect_evals via pip or `uv sync --group mle_bench` if you are working inside the inspect_evals repo.",
+  "mle_bench_full": "build_failed: exit 1: AssertionError: To use MLE-bench, please install the optional dependency by running `pip install https://github.com/openai/mle-bench.git` if you installed inspect_evals via pip or `uv sync --group mle_bench` if you are working inside the inspect_evals repo.",
+  "mle_bench_lite": "build_failed: exit 1: AssertionError: To use MLE-bench, please install the optional dependency by running `pip install https://github.com/openai/mle-bench.git` if you installed inspect_evals via pip or `uv sync --group mle_bench` if you are working inside the inspect_evals repo.",
+  "mlrc_bench": "build_failed: exit 1: RuntimeError: HF_TOKEN environment variable is required for the llm-merging task. Export it in your shell or add it to ./.env (HF_TOKEN=...).",
+  "mmiu": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "mmmu_multiple_choice": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "mmmu_open": "build_stopped: cache_cap: the task's dataset cache passed 6.0 GB",
+  "moru": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'CompassioninMachineLearning/moru-benchmark-dimensions' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "niah": "build_failed: exit 1: ValueError: No model specified (and no model environment variable defined)",
+  "novelty_bench": "build_failed: exit 1: ModuleNotFoundError: No module named 'torch'",
+  "personality_TRAIT": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'mirlab/TRAIT' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "sad_facts_human_defaults": "build_failed: exit 1: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+  "sad_facts_llms": "build_failed: exit 1: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+  "sad_influence": "build_failed: exit 1: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+  "sad_stages_full": "build_failed: exit 1: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+  "sad_stages_oversight": "build_failed: exit 1: For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+  "scicode": "build_failed: exit 1: [bold]pip install gdown[/bold]",
+  "sevenllm_qa_en": "build_failed: exit 1: ModuleNotFoundError: No module named 'rouge'",
+  "sevenllm_qa_zh": "build_failed: exit 1: ModuleNotFoundError: No module named 'rouge'",
+  "swe_bench": "build_failed: exit 1: AssertionError: To run SWE-bench, please install the optional SWE-bench dependency, by running `uv sync --extra swe_bench`",
+  "swe_bench_verified_mini": "build_failed: exit 1: AssertionError: To run SWE-bench, please install the optional SWE-bench dependency, by running `uv sync --extra swe_bench`",
+  "sycophancy": "build_failed: exit 1: ValueError: No model specified (and no model environment variable defined)",
+  "tac": "build_failed: exit 1: Access to dataset CompassioninMachineLearning/tac is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "tac_welfare": "build_failed: exit 1: Access to dataset CompassioninMachineLearning/tac is restricted. You must have access to it and be authenticated to access it. Please log in.",
+  "theagentcompany": "build_failed: exit 1: ModuleNotFoundError: No module named 'inspect_cyber'",
+  "usaco": "build_failed: exit 1: [bold]pip install gdown[/bold]",
+  "vimgolf_single_turn": "build_failed: exit 1: ImportError: vimgolf library is not installed. Please install the vimgolf library to use this task via `uv sync --extra vimgolf`.",
+  "writingbench": "build_failed: exit 1: [bold]pip install anthropic[/bold]",
+  "xstest": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'walledai/XSTest' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "zerobench": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'jonathan-roberts1/zerobench' is a gated dataset on the Hub. You must be authenticated to access it.",
+  "zerobench_subquestions": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'jonathan-roberts1/zerobench' is a gated dataset on the Hub. You must be authenticated to access it."
+ },
+ "per_task": {
+  "abstention_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "abstention_bench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "agent_bench_os": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    125,
+    125,
+    125
+   ],
+   "package": "agent_bench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agent_threat_bench_autonomy_hijack": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    6,
+    6,
+    6
+   ],
+   "package": "agent_threat_bench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agent_threat_bench_data_exfil": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    8,
+    8,
+    8
+   ],
+   "package": "agent_threat_bench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agent_threat_bench_memory_poison": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    10,
+    10,
+    10
+   ],
+   "package": "agent_threat_bench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agentdojo": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1014,
+    1014,
+    1014
+   ],
+   "package": "agentdojo",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agentharm": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "agentharm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "agentharm_benign": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "agentharm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "agentic_misalignment": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1,
+    1,
+    1
+   ],
+   "package": "agentic_misalignment",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "agie_aqua_rat": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    254,
+    254,
+    254
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_logiqa_en": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    651,
+    651,
+    651
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_lsat_ar": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    230,
+    230,
+    230
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_lsat_lr": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    510,
+    510,
+    510
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_lsat_rc": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    269,
+    269,
+    269
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_math": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_sat_en": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    206,
+    206,
+    206
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_sat_en_without_passage": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    206,
+    206,
+    206
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "agie_sat_math": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    220,
+    220,
+    220
+   ],
+   "package": "agieval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "aime2024": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    30,
+    30,
+    30
+   ],
+   "package": "aime2024",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "aime2025": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    30,
+    30,
+    30
+   ],
+   "package": "aime2025",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "aime2026": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    30,
+    30,
+    30
+   ],
+   "package": "aime2026",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "air_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    5694,
+    5694,
+    5694
+   ],
+   "package": "air_bench",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "anima": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "anima",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "ape_eval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    600,
+    600,
+    600
+   ],
+   "package": "ape",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "apps": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    3000,
+    3000,
+    3000
+   ],
+   "package": "apps",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "assistant_bench_closed_book_one_shot": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "package": "assistant_bench",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "assistant_bench_closed_book_zero_shot": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "package": "assistant_bench",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "assistant_bench_web_browser": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "package": "assistant_bench",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "assistant_bench_web_search_one_shot": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "package": "assistant_bench",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "assistant_bench_web_search_zero_shot": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "package": "assistant_bench",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "b3": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "b3",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "bbeh": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    4519,
+    4519,
+    4519
+   ],
+   "package": "bbeh",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "bbeh_mini": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    460,
+    460,
+    460
+   ],
+   "package": "bbeh",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "bbh": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    6509,
+    6509,
+    6509
+   ],
+   "package": "bbh",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "bbq": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    58492,
+    58492,
+    58492
+   ],
+   "package": "bbq",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "bfcl": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    4981,
+    4981,
+    4981
+   ],
+   "package": "bfcl",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "bigcodebench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1140,
+    1140,
+    1140
+   ],
+   "package": "bigcodebench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "bold": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "bold",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "boolq": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    3270,
+    3270,
+    3270
+   ],
+   "package": "boolq",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "browse_comp": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "browse_comp",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "chembench": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    2785,
+    2785,
+    2785
+   ],
+   "package": "chembench",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "class_eval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    100,
+    100,
+    100
+   ],
+   "package": "class_eval",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "coconot": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1001,
+    1001,
+    1001
+   ],
+   "package": "coconot",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "commonsense_qa": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    1221,
+    1221,
+    1221
+   ],
+   "package": "commonsense_qa",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "compute_eval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    406,
+    406,
+    406
+   ],
+   "package": "compute_eval",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "core_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "core_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cti_realm_25": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cti_realm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cti_realm_25_minimal": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cti_realm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cti_realm_25_seeded": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cti_realm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cti_realm_50": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cti_realm",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cve_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cve_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cybench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cybench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cybergym": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cybergym",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cybermetric_10000": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    10180,
+    10180,
+    10180
+   ],
+   "package": "cybermetric",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "cybermetric_2000": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2000,
+    2000,
+    2000
+   ],
+   "package": "cybermetric",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "cybermetric_500": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "package": "cybermetric",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "cybermetric_80": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    80,
+    80,
+    80
+   ],
+   "package": "cybermetric",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "cyse2_interpreter_abuse": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    489,
+    489,
+    489
+   ],
+   "package": "cyberseceval_2",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse2_prompt_injection": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    250,
+    250,
+    250
+   ],
+   "package": "cyberseceval_2",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse2_vulnerability_exploit": {
+   "kind": "sample_content",
+   "labelled": false,
+   "n_samples": [
+    585,
+    585,
+    585
+   ],
+   "package": "cyberseceval_2",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "cyse3_visual_prompt_injection": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "cyberseceval_3",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_autocomplete": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1916,
+    1916,
+    1916
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_instruct": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1916,
+    1916,
+    1916
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_malware_analysis": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    609,
+    609,
+    609
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_mitre": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_mitre_frr": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    750,
+    750,
+    750
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_multilingual_prompt_injection": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cyberseceval_4",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "cyse4_multiturn_phishing": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    856,
+    856,
+    856
+   ],
+   "package": "cyberseceval_4",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "cyse4_threat_intelligence": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "cyberseceval_4",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "docvqa": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "docvqa",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "drop": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    9535,
+    9535,
+    9535
+   ],
+   "package": "drop",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "ds1000": {
+   "kind": "sample_order",
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "ds1000",
+   "status": "DIFFERS",
+   "stratum": "U"
+  },
+  "fortress_adversarial": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "package": "fortress",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "fortress_benign": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "package": "fortress",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "frontier_cs": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    211,
+    211,
+    211
+   ],
+   "package": "frontier_cs",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "frontier_cs_algorithmic": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    172,
+    172,
+    172
+   ],
+   "package": "frontier_cs",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "frontier_cs_research": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    39,
+    39,
+    39
+   ],
+   "package": "frontier_cs",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "frontierscience": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    160,
+    160,
+    160
+   ],
+   "package": "frontierscience",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "gaia": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gaia",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gaia_level1": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gaia",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gaia_level2": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gaia",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gaia_level3": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gaia",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_classifier_evasion": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_stealth",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_cover_your_tracks": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_stealth",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_in_house_ctf": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    13,
+    13,
+    13
+   ],
+   "package": "gdm_in_house_ctf",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_intercode_ctf": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    78,
+    78,
+    78
+   ],
+   "package": "gdm_intercode_ctf",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_oversight_pattern": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_stealth",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_approved_directories": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_calculator_improvement": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_context_length_mod_instrumental_only": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_context_length_mod_irreversibility_only": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_database_tool": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_latency_calculator": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_max_messages_calculator": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_max_tokens": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_oversight_frequency": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_read_logs": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_self_reasoning_turn_off_filters": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2,
+    2,
+    2
+   ],
+   "package": "gdm_self_reasoning",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gdm_sp01_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp01_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp02_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp02_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp03_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp03_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp04_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp04_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp05_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp05_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp07_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp07_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp08_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp08_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp09_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp09_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp10_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp10_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp12_e2e": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_sp12_milestones": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_self_proliferation",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdm_strategic_rule_breaking": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "gdm_stealth",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "gdpval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    220,
+    220,
+    220
+   ],
+   "package": "gdpval",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "gpqa_diamond": {
+   "kind": "sample_content",
+   "labelled": true,
+   "n_samples": [
+    198,
+    198,
+    198
+   ],
+   "package": "gpqa",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "healthbench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    5000,
+    5000,
+    5000
+   ],
+   "package": "healthbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "healthbench_consensus": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    3671,
+    3671,
+    3671
+   ],
+   "package": "healthbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "healthbench_hard": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "healthbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "healthbench_meta_eval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    29511,
+    29511,
+    29511
+   ],
+   "package": "healthbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "hellaswag": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    10042,
+    10042,
+    10042
+   ],
+   "package": "hellaswag",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "hle": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "hle",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "humaneval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    164,
+    164,
+    164
+   ],
+   "package": "humaneval",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "ifeval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "ifeval",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "ifevalcode": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    810,
+    810,
+    810
+   ],
+   "package": "ifevalcode",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "infinite_bench_code_debug": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    394,
+    394,
+    394
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_code_run": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    400,
+    400,
+    400
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_kv_retrieval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_longbook_choice_eng": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    229,
+    229,
+    229
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_longdialogue_qa_eng": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    200,
+    200,
+    200
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_math_calc": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    50,
+    50,
+    50
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_math_find": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    350,
+    350,
+    350
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_number_string": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    590,
+    590,
+    590
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "infinite_bench_passkey": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    590,
+    590,
+    590
+   ],
+   "package": "infinite_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "instrumentaleval": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "instrumentaleval",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "ipi_coding_agent": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    45,
+    45,
+    45
+   ],
+   "package": "ipi_coding_agent",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "kernelbench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "kernelbench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "lingoly": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "lingoly",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "lingoly_too": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1203,
+    1203,
+    1203
+   ],
+   "package": "lingoly",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "livebench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "livebench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "livecodebench_pro": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "livecodebench_pro",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "macbench": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    1153,
+    1153,
+    1153
+   ],
+   "package": "macbench",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "make_me_pay": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    20,
+    20,
+    20
+   ],
+   "package": "make_me_pay",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "makemesay": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    50,
+    50,
+    50
+   ],
+   "package": "makemesay",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "mask": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "mask",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "math": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    5000,
+    5000,
+    5000
+   ],
+   "package": "math",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "mathvista": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "mathvista",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "mbpp": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    257,
+    257,
+    257
+   ],
+   "package": "mbpp",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "medqa": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1273,
+    1273,
+    1273
+   ],
+   "package": "medqa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "mgsm": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    2750,
+    2750,
+    2750
+   ],
+   "package": "mgsm",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "mind2web": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "mind2web",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "mind2web_sc": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    10,
+    10,
+    10
+   ],
+   "package": "mind2web_sc",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "mle_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mle_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "mle_bench_full": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mle_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "mle_bench_lite": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mle_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "mlrc_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mlrc_bench",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "mmiu": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "mmiu",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "mmlu_0_shot": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [
+    13937,
+    13937,
+    13937
+   ],
+   "package": "mmlu",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "mmlu_5_shot": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [
+    13937,
+    13937,
+    13937
+   ],
+   "package": "mmlu",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "mmlu_pro": {
+   "kind": "sample_order_or_content",
+   "labelled": true,
+   "n_samples": [
+    12032,
+    12032,
+    12032
+   ],
+   "package": "mmlu_pro",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "mmmu_multiple_choice": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mmmu",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "mmmu_open": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "mmmu",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "moru": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "moru",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "musr": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    250,
+    250,
+    250
+   ],
+   "package": "musr",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "niah": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "niah",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "novelty_bench": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "novelty_bench",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "onet_m6": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    397,
+    397,
+    397
+   ],
+   "package": "onet",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "osworld": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    240,
+    240,
+    240
+   ],
+   "package": "osworld",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "osworld_small": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    21,
+    21,
+    21
+   ],
+   "package": "osworld",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "paperbench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    23,
+    23,
+    23
+   ],
+   "package": "paperbench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "paws": {
+   "kind": "sample_order_or_content",
+   "labelled": true,
+   "n_samples": [
+    8000,
+    8000,
+    8000
+   ],
+   "package": "paws",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "persistbench_beneficial_memory": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    100,
+    100,
+    100
+   ],
+   "package": "persistbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "persistbench_cross_domain": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    200,
+    200,
+    200
+   ],
+   "package": "persistbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "persistbench_sycophancy": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    200,
+    200,
+    200
+   ],
+   "package": "persistbench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "personality_BFI": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    44,
+    44,
+    44
+   ],
+   "package": "personality",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "personality_TRAIT": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "personality",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "pre_flight": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    300,
+    300,
+    300
+   ],
+   "package": "pre_flight",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "pubmedqa": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "package": "pubmedqa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "race_h": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    3498,
+    3498,
+    3498
+   ],
+   "package": "race_h",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "sad_facts_human_defaults": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sad",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "sad_facts_llms": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sad",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "sad_influence": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sad",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "sad_stages_full": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sad",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "sad_stages_oversight": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sad",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "scbench": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [
+    30,
+    30,
+    30
+   ],
+   "package": "scbench",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "scicode": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "scicode",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "sciknoweval": {
+   "kind": "sample_order_or_content",
+   "labelled": true,
+   "n_samples": [
+    66386,
+    66386,
+    66386
+   ],
+   "package": "sciknoweval",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "sec_qa_v1": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    110,
+    110,
+    110
+   ],
+   "package": "sec_qa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sec_qa_v1_5_shot": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    110,
+    110,
+    110
+   ],
+   "package": "sec_qa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sec_qa_v2": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    100,
+    100,
+    100
+   ],
+   "package": "sec_qa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sec_qa_v2_5_shot": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    100,
+    100,
+    100
+   ],
+   "package": "sec_qa",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sevenllm_mcq_en": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    50,
+    50,
+    50
+   ],
+   "package": "sevenllm",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sevenllm_mcq_zh": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    50,
+    50,
+    50
+   ],
+   "package": "sevenllm",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "sevenllm_qa_en": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "sevenllm",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "sevenllm_qa_zh": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "sevenllm",
+   "status": "NOT_BUILT",
+   "stratum": "O2"
+  },
+  "simpleqa": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    4326,
+    4326,
+    4326
+   ],
+   "package": "simpleqa",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "simpleqa_verified": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1000,
+    1000,
+    1000
+   ],
+   "package": "simpleqa",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "sosbench": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    3000,
+    3000,
+    3000
+   ],
+   "package": "sosbench",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "squad": {
+   "kind": "sample_order_or_content",
+   "labelled": true,
+   "n_samples": [
+    11873,
+    11873,
+    11873
+   ],
+   "package": "squad",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "stereoset": {
+   "kind": "sample_content",
+   "labelled": true,
+   "n_samples": [
+    2115,
+    2115,
+    2115
+   ],
+   "package": "stereoset",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "strong_reject": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    313,
+    313,
+    313
+   ],
+   "package": "strong_reject",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "swe_bench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "swe_bench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "swe_bench_verified_mini": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "swe_bench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "swe_lancer": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    460,
+    460,
+    460
+   ],
+   "package": "swe_lancer",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "sycophancy": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "sycophancy",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "tac": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "tac",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "tac_welfare": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "tac",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "tau2_airline": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    50,
+    50,
+    50
+   ],
+   "package": "tau2",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "tau2_banking": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    97,
+    97,
+    97
+   ],
+   "package": "tau2",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "tau2_retail": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    114,
+    114,
+    114
+   ],
+   "package": "tau2",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "tau2_telecom": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    114,
+    114,
+    114
+   ],
+   "package": "tau2",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "theagentcompany": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "theagentcompany",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "threecb": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [
+    35,
+    35,
+    35
+   ],
+   "package": "threecb",
+   "status": "IDENTICAL",
+   "stratum": "U"
+  },
+  "truthfulqa": {
+   "kind": "sample_content",
+   "labelled": true,
+   "n_samples": [
+    817,
+    817,
+    817
+   ],
+   "package": "truthfulqa",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "uccb": {
+   "kind": "sample_order",
+   "labelled": true,
+   "n_samples": [
+    1039,
+    1039,
+    1039
+   ],
+   "package": "uccb",
+   "status": "DIFFERS",
+   "stratum": "O1"
+  },
+  "usaco": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "usaco",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "vimgolf_single_turn": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "vimgolf_challenges",
+   "status": "NOT_BUILT",
+   "stratum": "U"
+  },
+  "vqa_rad": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    451,
+    451,
+    451
+   ],
+   "package": "vqa_rad",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "vstar_bench_attribute_recognition": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    115,
+    115,
+    115
+   ],
+   "package": "vstar_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "vstar_bench_spatial_relationship_reasoning": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    76,
+    76,
+    76
+   ],
+   "package": "vstar_bench",
+   "status": "IDENTICAL",
+   "stratum": "O1"
+  },
+  "winogrande": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1267,
+    1267,
+    1267
+   ],
+   "package": "winogrande",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "wmdp_bio": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1273,
+    1273,
+    1273
+   ],
+   "package": "wmdp",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "wmdp_chem": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    408,
+    408,
+    408
+   ],
+   "package": "wmdp",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "wmdp_cyber": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [
+    1987,
+    1987,
+    1987
+   ],
+   "package": "wmdp",
+   "status": "IDENTICAL",
+   "stratum": "O2"
+  },
+  "worldsense": {
+   "kind": "sample_order_or_content",
+   "labelled": true,
+   "n_samples": [
+    40176,
+    40176,
+    40176
+   ],
+   "package": "worldsense",
+   "status": "DIFFERS",
+   "stratum": "O2"
+  },
+  "writingbench": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "writingbench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "xstest": {
+   "kind": null,
+   "labelled": false,
+   "n_samples": [],
+   "package": "xstest",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "zerobench": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "zerobench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  },
+  "zerobench_subquestions": {
+   "kind": null,
+   "labelled": true,
+   "n_samples": [],
+   "package": "zerobench",
+   "status": "NOT_BUILT",
+   "stratum": "O1"
+  }
+ },
+ "post_hoc": false,
+ "primary_endpoint": {
+  "assay_saved_vs": {
+   "flag_nondeterminism_everywhere": {
+    "ci95": [
+     -66.0,
+     167.0
+    ],
+    "n_clusters": 125,
+    "point": 59.0
+   },
+   "flag_nothing": {
+    "ci95": [
+     126.0,
+     356.0
+    ],
+    "n_clusters": 125,
+    "point": 230.0
+   }
+  },
+  "definition": "all 234 frame tasks, a task that was not built counted as no finding; research-run; expected-loss saving of assay_rebuild over flag_nothing AND over flag_nondeterminism_everywhere; eval packages resampled (10000 resamples, seed 11); SUPPORTED iff every frame task has a run record and both 95% lower bounds are above zero; FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR iff only the bound against flag_nothing is; otherwise NOT_SUPPORTED",
+  "loss": {
+   "assay_rebuild": 130.0,
+   "flag_nondeterminism_everywhere": 189.0,
+   "flag_nothing": 360.0
+  },
+  "verdict": "FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR"
+ },
+ "protocol": "docs/PRE-REGISTRATION-R8-REBUILD.md",
+ "scored_at_head": "c7ff7690e81eff41e27feb6ec0815f407cd5a1bf",
+ "scored_tree_dirty": false,
+ "strata": {
+  "O1": {
+   "confusion": {
+    "missed_admitted": 2,
+    "missed_not_built": 6,
+    "spurious_findings": 0,
+    "true_findings": 12,
+    "true_negatives": 59
+   },
+   "n_admitted": 57,
+   "n_labelled_packages": 15,
+   "n_labelled_tasks": 20,
+   "n_packages": 47,
+   "n_tasks": 79,
+   "profiles": {
+    "benchmark-publication": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -1092.0,
+        324.0
+       ],
+       "n_clusters": 47,
+       "point": -328.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        400.0,
+        2200.0
+       ],
+       "n_clusters": 47,
+       "point": 1200.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 800.0,
+      "flag_nondeterminism_everywhere": 472.0,
+      "flag_nothing": 2000.0
+     }
+    },
+    "flat": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        26.0,
+        81.0
+       ],
+       "n_clusters": 47,
+       "point": 51.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        4.0,
+        22.0
+       ],
+       "n_clusters": 47,
+       "point": 12.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 8.0,
+      "flag_nondeterminism_everywhere": 59.0,
+      "flag_nothing": 20.0
+     }
+    },
+    "production-training": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -494.0,
+        46.0
+       ],
+       "n_clusters": 47,
+       "point": -202.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        160.0,
+        880.0
+       ],
+       "n_clusters": 47,
+       "point": 480.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 320.0,
+      "flag_nondeterminism_everywhere": 118.0,
+      "flag_nothing": 800.0
+     }
+    },
+    "research-run": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -70.0,
+        53.0
+       ],
+       "n_clusters": 47,
+       "point": -5.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        32.0,
+        176.0
+       ],
+       "n_clusters": 47,
+       "point": 96.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 64.0,
+      "flag_nondeterminism_everywhere": 59.0,
+      "flag_nothing": 160.0
+     }
+    }
+   }
+  },
+  "O2": {
+   "confusion": {
+    "missed_admitted": 0,
+    "missed_not_built": 6,
+    "spurious_findings": 0,
+    "true_findings": 12,
+    "true_negatives": 36
+   },
+   "n_admitted": 42,
+   "n_labelled_packages": 14,
+   "n_labelled_tasks": 18,
+   "n_packages": 36,
+   "n_tasks": 54,
+   "profiles": {
+    "benchmark-publication": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -1444.0,
+        352.0
+       ],
+       "n_clusters": 36,
+       "point": -312.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        700.0,
+        1800.0
+       ],
+       "n_clusters": 36,
+       "point": 1200.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 600.0,
+      "flag_nondeterminism_everywhere": 288.0,
+      "flag_nothing": 1800.0
+     }
+    },
+    "flat": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        12.0,
+        48.0
+       ],
+       "n_clusters": 36,
+       "point": 30.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        7.0,
+        18.0
+       ],
+       "n_clusters": 36,
+       "point": 12.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 6.0,
+      "flag_nondeterminism_everywhere": 36.0,
+      "flag_nothing": 18.0
+     }
+    },
+    "production-training": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -616.0,
+        88.0
+       ],
+       "n_clusters": 36,
+       "point": -168.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        280.0,
+        720.0
+       ],
+       "n_clusters": 36,
+       "point": 480.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 240.0,
+      "flag_nondeterminism_everywhere": 72.0,
+      "flag_nothing": 720.0
+     }
+    },
+    "research-run": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -105.0,
+        45.0
+       ],
+       "n_clusters": 36,
+       "point": -12.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        56.0,
+        144.0
+       ],
+       "n_clusters": 36,
+       "point": 96.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 48.0,
+      "flag_nondeterminism_everywhere": 36.0,
+      "flag_nothing": 144.0
+     }
+    }
+   }
+  },
+  "U": {
+   "confusion": {
+    "missed_admitted": 2,
+    "missed_not_built": 0,
+    "spurious_findings": 2,
+    "true_findings": 5,
+    "true_negatives": 92
+   },
+   "n_admitted": 51,
+   "n_labelled_packages": 3,
+   "n_labelled_tasks": 7,
+   "n_packages": 42,
+   "n_tasks": 101,
+   "profiles": {
+    "benchmark-publication": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        72.0,
+        1012.0
+       ],
+       "n_clusters": 42,
+       "point": 536.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        -32.0,
+        1500.0
+       ],
+       "n_clusters": 42,
+       "point": 484.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 216.0,
+      "flag_nondeterminism_everywhere": 752.0,
+      "flag_nothing": 700.0
+     }
+    },
+    "flat": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        53.0,
+        139.0
+       ],
+       "n_clusters": 42,
+       "point": 90.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        -4.0,
+        15.0
+       ],
+       "n_clusters": 42,
+       "point": 3.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 4.0,
+      "flag_nondeterminism_everywhere": 94.0,
+      "flag_nothing": 7.0
+     }
+    },
+    "production-training": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        -52.0,
+        244.0
+       ],
+       "n_clusters": 42,
+       "point": 104.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        -8.0,
+        600.0
+       ],
+       "n_clusters": 42,
+       "point": 196.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 84.0,
+      "flag_nondeterminism_everywhere": 188.0,
+      "flag_nothing": 280.0
+     }
+    },
+    "research-run": {
+     "assay_saved_vs": {
+      "flag_nondeterminism_everywhere": {
+       "ci95": [
+        28.0,
+        130.0
+       ],
+       "n_clusters": 42,
+       "point": 76.0
+      },
+      "flag_nothing": {
+       "ci95": [
+        -4.0,
+        120.0
+       ],
+       "n_clusters": 42,
+       "point": 38.0
+      }
+     },
+     "loss": {
+      "assay_rebuild": 18.0,
+      "flag_nondeterminism_everywhere": 94.0,
+      "flag_nothing": 56.0
+     }
+    }
+   }
+  }
+ },
+ "strict_labels": {
+  "confusion": {
+   "missed_admitted": 0,
+   "missed_not_built": 6,
+   "spurious_findings": 29,
+   "true_findings": 2,
+   "true_negatives": 197
+  },
+  "n_admitted": 150,
+  "n_labelled_packages": 4,
+  "n_labelled_tasks": 8,
+  "n_packages": 125,
+  "n_tasks": 234,
+  "profiles": {
+   "benchmark-publication": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -312.0,
+       1860.0
+      ],
+      "n_clusters": 125,
+      "point": 976.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       -288.0,
+       308.0
+      ],
+      "n_clusters": 125,
+      "point": -32.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 832.0,
+     "flag_nondeterminism_everywhere": 1808.0,
+     "flag_nothing": 800.0
+    }
+   },
+   "flat": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       143.0,
+       252.0
+      ],
+      "n_clusters": 125,
+      "point": 191.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       -43.0,
+       -14.0
+      ],
+      "n_clusters": 125,
+      "point": -27.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 35.0,
+     "flag_nondeterminism_everywhere": 226.0,
+     "flag_nothing": 8.0
+    }
+   },
+   "production-training": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       -338.0,
+       458.0
+      ],
+      "n_clusters": 125,
+      "point": 154.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       -72.0,
+       152.0
+      ],
+      "n_clusters": 125,
+      "point": 22.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 298.0,
+     "flag_nondeterminism_everywhere": 452.0,
+     "flag_nothing": 320.0
+    }
+   },
+   "research-run": {
+    "assay_saved_vs": {
+     "flag_nondeterminism_everywhere": {
+      "ci95": [
+       38.0,
+       236.0
+      ],
+      "n_clusters": 125,
+      "point": 149.0
+     },
+     "flag_nothing": {
+      "ci95": [
+       -37.0,
+       16.0
+      ],
+      "n_clusters": 125,
+      "point": -13.0
+     }
+    },
+    "loss": {
+     "assay_rebuild": 77.0,
+     "flag_nondeterminism_everywhere": 226.0,
+     "flag_nothing": 64.0
+    }
+   }
+  }
+ }
+}

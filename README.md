@@ -166,6 +166,24 @@ is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping th
 result negative (9 admitted, 0 admitted labels, intention-to-audit saving -337.0 [-788, 73],
 `results/v2_heldout/sensitivity_drop_previously_opened.json`).
 
+**A second held-out run was registered so that silence could not pass it, and it finds defects without
+beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new check (`assay.rebuild`: build a
+task three times in fresh processes and compare its samples), all 234 `inspect_evals` 0.18.0 tasks outside a
+12-task development set, labels from a third-party lint (`inspect-evals-lint` 0.12.0, rules IEBP010 and IEBP011)
+plus five upstream fix commits, and a three-level endpoint at tag `r8-rebuild-freeze-20261204T055321Z`; each
+task was then built once ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is
+`FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`, which the registration says is not support. 150 of 234 tasks built; the
+other 84 are priced as no finding. The check reported 29 true findings and 2 spurious against 45 labelled
+tasks, missing 4 it built and 12 it could not build. Under `research-run` it saves 230.0 over `flag_nothing`
+(95% CI [126, 356], 125 packages resampled) and 59.0 over `flag_nondeterminism_everywhere`
+(95% CI [-66, 167]), so the interval against the floor that flags every task crosses zero; under
+`production-training` it loses to that floor by 266.0. On the 101 tasks this repository had never built, it
+found 5 of 7 labelled tasks, an interval over `flag_nothing` of [-4, 120]. Three limits on reading this: the
+labels come from a static lint that is itself a cheaper detector and scores perfectly on its own labels; the
+check is not one of the 11 probe families and is not in the default battery; and the registered power table
+gave the top verdict a chance only if nearly every task built
+([`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass)).
+
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe
 returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to
