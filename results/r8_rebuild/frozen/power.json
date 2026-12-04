@@ -1,0 +1,375 @@
+{
+ "bootstrap_resamples_per_simulation": 2000,
+ "cells": [
+  {
+   "admit": 0.5,
+   "false_fire": 0.0,
+   "median_binding_saving": -123.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.723,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.05,
+   "median_binding_saving": -127.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.59,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.0,
+   "median_binding_saving": -83.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.973,
+   "p_supported": 0.0,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.05,
+   "median_binding_saving": -93.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.92,
+   "p_supported": 0.0,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.0,
+   "median_binding_saving": -43.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.0,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.05,
+   "median_binding_saving": -46.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.977,
+   "p_supported": 0.0,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.0,
+   "median_binding_saving": -11.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.01,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.05,
+   "median_binding_saving": -14.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.007,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.0,
+   "median_binding_saving": 5.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.013,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 0.5,
+   "false_fire": 0.05,
+   "median_binding_saving": 5.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.023,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.0,
+   "median_binding_saving": -99.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.927,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.05,
+   "median_binding_saving": -104.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.803,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.0,
+   "median_binding_saving": -43.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.0,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.05,
+   "median_binding_saving": -54.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.99,
+   "p_supported": 0.0,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.0,
+   "median_binding_saving": 5.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.023,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.05,
+   "median_binding_saving": -2.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.007,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.0,
+   "median_binding_saving": 53.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.19,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.05,
+   "median_binding_saving": 51.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.15,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.0,
+   "median_binding_saving": 85.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.33,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 0.7,
+   "false_fire": 0.05,
+   "median_binding_saving": 78.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.347,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.0,
+   "median_binding_saving": -75.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.983,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.05,
+   "median_binding_saving": -81.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.903,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.0,
+   "median_binding_saving": -11.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.0,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.05,
+   "median_binding_saving": -19.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.993,
+   "p_supported": 0.003,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.0,
+   "median_binding_saving": 61.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.197,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.05,
+   "median_binding_saving": 52.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.14,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.0,
+   "median_binding_saving": 125.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.693,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.05,
+   "median_binding_saving": 115.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.623,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.0,
+   "median_binding_saving": 165.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.903,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 0.9,
+   "false_fire": 0.05,
+   "median_binding_saving": 149.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.893,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.0,
+   "median_binding_saving": -59.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.993,
+   "p_supported": 0.003,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.05,
+   "median_binding_saving": -77.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.917,
+   "p_supported": 0.0,
+   "sensitivity": 0.3,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.0,
+   "median_binding_saving": 5.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.033,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.05,
+   "median_binding_saving": 1.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 0.997,
+   "p_supported": 0.003,
+   "sensitivity": 0.5,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.0,
+   "median_binding_saving": 85.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.363,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.05,
+   "median_binding_saving": 75.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.323,
+   "sensitivity": 0.7,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.0,
+   "median_binding_saving": 157.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.9,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.05,
+   "median_binding_saving": 149.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 0.887,
+   "sensitivity": 0.9,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.0,
+   "median_binding_saving": 189.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 1.0,
+   "sensitivity": 1.0,
+   "sims": 300
+  },
+  {
+   "admit": 1.0,
+   "false_fire": 0.05,
+   "median_binding_saving": 181.0,
+   "p_lower_bound_over_flag_nothing_above_zero": 1.0,
+   "p_supported": 1.0,
+   "sensitivity": 1.0,
+   "sims": 300
+  }
+ ],
+ "false_positive_rate_of_the_rule_when_the_probe_is_silent": 0.0,
+ "loss_if_silent": {
+  "assay_rebuild": 360.0,
+  "flag_nondeterminism_everywhere": 189.0,
+  "flag_nothing": 360.0
+ },
+ "n_labelled_tasks": 45,
+ "n_tasks": 234,
+ "simulations_per_cell": 300,
+ "what": "P(verdict == SUPPORTED) by simulation from the frozen frame and labels; no frame task had been built"
+}

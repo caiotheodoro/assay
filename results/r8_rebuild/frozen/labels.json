@@ -1,0 +1,391 @@
+{
+ "class": "NONDETERMINISM",
+ "entries": [
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "assistant_bench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "boolq",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "chembench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "commonsense_qa",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "docvqa",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "frontierscience",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP010"
+   ],
+   "package": "gpqa",
+   "strict": true,
+   "upstream_fixes": [
+    {
+     "commit": "700904ddee2ce14b069f05c941c8e3a6242782dd",
+     "date": "2026-09-10",
+     "package": "gpqa",
+     "subject": "fix(gpqa): seed the answer-choice shuffle so every build is the same exam (#2393)"
+    }
+   ]
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "macbench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "math",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "mathvista",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [],
+   "package": "mind2web",
+   "strict": true,
+   "upstream_fixes": [
+    {
+     "commit": "d619c2a16b6dce997ef15e37899c476c5870513c",
+     "date": "2026-10-08",
+     "package": "mind2web",
+     "subject": "fix(mind2web): seed each sample's candidate shuffle (#2592)"
+    }
+   ]
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "mmiu",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "mmlu",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "mmlu_pro",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "musr",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "novelty_bench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "onet",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "paws",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "race_h",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP010"
+   ],
+   "package": "sad",
+   "strict": true,
+   "upstream_fixes": [
+    {
+     "commit": "064b58829166a4c6c67967ec168847daae2afeb2",
+     "date": "2026-10-09",
+     "package": "sad",
+     "subject": "fix(sad): use fixed default seed (#2405)"
+    },
+    {
+     "commit": "b8e236b21cddf3c4788429573324a3626b17fff3",
+     "date": "2026-10-28",
+     "package": "sad",
+     "subject": "fix(sad): seed the choice shuffle in the dataset helpers by default (#2661)"
+    }
+   ]
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "scbench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "sciknoweval",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "sosbench",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "squad",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "stereoset",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "sycophancy",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "tau2",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "threecb",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP010",
+    "IEBP011"
+   ],
+   "package": "truthfulqa",
+   "strict": true,
+   "upstream_fixes": [
+    {
+     "commit": "d7d083c68c972a066ba4e0963dc22f12c01594f2",
+     "date": "2026-10-09",
+     "package": "truthfulqa",
+     "subject": "fix(truthfulqa): seed answer choice shuffling (#2404)"
+    }
+   ]
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "uccb",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "worldsense",
+   "strict": false,
+   "upstream_fixes": []
+  },
+  {
+   "classes": [
+    "NONDETERMINISM"
+   ],
+   "lint_rules": [
+    "IEBP011"
+   ],
+   "package": "zerobench",
+   "strict": false,
+   "upstream_fixes": []
+  }
+ ],
+ "rule": "a frame package is labelled NONDETERMINISM iff the lint reports IEBP010 or IEBP011 as fail or warn on its 0.18.0 source, or an upstream commit after 0.18.0 seeds a shuffle in it; the label applies to every frame task of the package"
+}
