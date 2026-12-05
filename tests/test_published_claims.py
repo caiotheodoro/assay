@@ -819,11 +819,14 @@ _COUNT_UNIT_AFTER_NUMBER = re.compile(
     re.I,
 )
 # Count syntax separated from the unit by a quantifier or participial adjective:
-# ``150 of 234 tasks`` and ``the 150 built tasks`` are cardinalities of the run,
-# not expected-loss prices. This is deliberately closed to the count units above
+# ``150 of 234 tasks``, ``150 of the 234 tasks``, ``150 out of 234
+# tasks``, ``150 out of the 234 tasks`` and ``the 150 built tasks`` are
+# cardinalities of the run, not
+# expected-loss prices. This is deliberately closed to the count units above
 # rather than a general semantic noun-phrase classifier.
 _COUNT_COMPLEMENT_AFTER_NUMBER = re.compile(
-    r"^\s*(?:of\s+\d+\s+(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b|"
+    r"^\s*(?:(?:of(?:\s+the)?|out\s+of(?:\s+the)?)\s+\d+\s+"
+    r"(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b|"
     r"(?:built|admitted|labelled|labeled|completed|missing|skipped)\s+"
     r"(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b)",
     re.I,
@@ -1132,13 +1135,15 @@ _CI_INTERVAL_MODIFIER = (
 )
 _CI_NEXT_SENTENCE_START = re.compile(
     rf"^\s*(?:"
-    rf"(?:the\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s*(?::|\s+(?:is|was))\s*"
-    rf"|with\s+(?:a\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s+of\s*"
+    rf"(?:(?:the|an)\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s*(?::|\s+(?:is|was))\s*"
+    rf"|with\s+(?:(?:a|an)\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s+of\s*"
     rf")",
     re.I,
 )
 _CI_LEXICAL_BEFORE_BRACKET = re.compile(
-    rf"(?:\bCI\b|confidence[-\s]+interval\b|\binterval\b)\s*"
+    rf"(?:\bCI\b|confidence[-\s]+interval\b"
+    rf"|(?:95(?:%|\s+percent|-percent)\s+(?:bootstrap\s+)?|bootstrap\s+(?:95(?:%|\s+percent|-percent)\s+)?)interval\b"
+    rf"|(?:^|\s)(?:the|a|an)\s+interval\b|^\s*interval\b)\s*"
     rf"(?:of|is|was|:)?\s*\(?\s*$",
     re.I,
 )
@@ -1152,7 +1157,9 @@ _SENTENCE_BOUNDARY = re.compile(r"(?<!\d)\.(?=\s|$)|\n")
 _CONTRAST_BOUNDARY = re.compile(
     rf"\s+and\s+(?=under\s|(?:then\s+)?{_ADVERB_CHAIN}[-+]?\d+(?:\.\d+)?\s+over\s|"
     rf"the\s+(?:saving|margin|interval)\s)"
-    rf"|\s*;\s*(?=and\s|under\s|(?:it|the\s+check|assay)\s+(?:saves|saved)\s|"
+    rf"|\s*;\s*(?=and\s|under\s|(?:it|the\s+check|assay)\s+(?:then\s+)?"
+    + _ADVERB_CHAIN + rf"(?:saves|saved)\s|"
+    rf"(?:it|the\s+check|assay)\s+[^.;]{{0,80}}\b(?:saves|saved)\s|"
     rf"the\s+(?:saving|margin|interval)\s)"
     rf"|\s*,?\s+while\s+(?=the\s+(?:saving|margin|interval)\s)",
     re.I,
@@ -1640,38 +1647,29 @@ def _arm_price_failures(
                 continue  # "290.0 → 316.0" records a move; it does not claim one
             if any(marker in context.lower() for marker in RETIRED):
                 continue
-            # A sentence decomposing the *margin* is not pricing an arm. "Of the
-            # 351.0, 77.0 is arithmetic and 274.0 is the detector" names Assay
-            # and three numbers, none of which is Assay's loss -- and the gate
-            # read it as a stale 43.0. Increments such as "costing Assay 3" are
-            # not arm prices either; paired savings are validated against their
-            # own artifacts rather than being treated as losses here.
-            if re.search(r"\bof the [0-9]", low) or any(
-                # "costing Assay 3" and "added 64 more" describe an increment,
-                # not what the arm costs. They only became visible when two-digit
-                # numbers started counting, and they are decomposition prose of
-                # exactly the kind the first two markers already cover.
-                w in low for w in ("is arithmetic", "margin", "decomposition",
-                                   "costing assay", "added ")
-            ):
-                continue
+            # Decomposition prose is handled by the price-claim grammar itself,
+            # never by suppressing a physical line. A correct count or an
+            # unrelated margin clause on the same line must not launder a wrong
+            # comparator price elsewhere on that line.
             claims = _arm_price_candidates_on(line, context, arm_res, local_frame)
             if number < len(lines):
                 joined = line.strip()
                 joined_any = False
                 # A single sentence can wrap more than once: arm at the end of
                 # one line, phrasal verb at the end of the next, number at the
-                # start of a third. Follow at most three such continuations;
-                # the boundary predicate itself prevents paragraph-wide joining.
-                for lookahead in range(6):
-                    next_index = number + lookahead
-                    if next_index >= len(lines):
-                        break
+                # start of a third. Follow the closed price-token sequence for
+                # as many physical lines as it occupies; there is deliberately
+                # no line-count cap. The boundary predicate itself prevents
+                # paragraph-wide joining: blank lines, headings, tables,
+                # bullets, numbered items and ordinary prose stop it.
+                next_index = number
+                while next_index < len(lines):
                     next_joined = _price_hardwrap_join(joined, lines[next_index], arm_res)
                     if next_joined is None:
                         break
                     joined = next_joined
                     joined_any = True
+                    next_index += 1
                 if joined_any:
                     # `context` ends at the physical line. Replace only that
                     # suffix so match offsets in the parser still point at the
@@ -1745,29 +1743,43 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       adverbs, punctuation inside the chain, chains of four or more tokens, and
       open-ended synonym recognition are excluded. ``then`` is not an
       approximation adverb; it is admitted only immediately after ``and`` in a
-      coordinated numeric ``over`` continuation.
+      coordinated numeric ``over`` continuation, or immediately after the
+      repeated subject in an admitted semicolon contrast.
     * Interval nouns are exactly ``CI``, ``confidence interval`` (space or
       hyphen), and ``interval``. They may carry ``95%`` or spelled-out
       ``95 percent``/``95-percent`` and may carry exactly ``bootstrap`` (not
       the inflected adjective ``bootstrapped``); when both modifiers appear,
       either ``95 percent bootstrap`` or ``bootstrap 95 percent`` order is
       admitted (likewise with the other percentage spellings). Next-sentence
-      forms admitted are ``[The] ... :``, ``[The] ... is/was`` and ``with [a]
-      ... of``; no
-      other tense, modal, passive, or synonym (for example ``percentile
-      interval``) is included.
+      forms admitted are ``[The/An] ... :``, ``[The/An] ... is/was`` and
+      ``with [a/an] ... of``; no other tense, modal, passive, or synonym (for
+      example ``percentile interval``) is included.
     * In the same sentence, a bare bracket attaches only immediately after the
       point or in a punctuation/``and`` continuation of an already attached
-      bracket list; otherwise the bracket must be directly introduced by the
-      closed CI/interval vocabulary. This conservative separation deliberately
-      leaves unrelated brackets such as a diagnostic range outside the CI claim;
-      a bracket behind a new non-CI clause or referential wording such as ``the
-      other one`` is likewise outside unless it uses the CI/interval vocabulary.
+      bracket list; otherwise the bracket must be directly introduced by ``CI``
+      or ``confidence interval``, by ``interval`` carrying ``bootstrap`` or a
+      ``95%``/``95 percent``/``95-percent`` modifier, by exactly ``the
+      interval``/``a interval``/``an interval`` with the article immediately
+      adjacent, or by
+      sentence-initial ``interval``. This deliberately conservative lexical
+      rule means a modified non-CI range such as ``sampling interval`` or
+      ``percentile interval`` is not associated with the saving; the false-
+      positive remainder is exactly an unmodified article/sentence-initial use
+      of ``interval`` that was not intended as a confidence interval. This
+      separation deliberately leaves unrelated brackets such as a diagnostic
+      range outside the CI claim; a bracket behind a new non-CI clause or
+      referential wording such as ``the other one`` is likewise outside unless
+      it uses the admitted CI/interval vocabulary.
     * Contrast punctuation admitted for splitting a second independent contrast
       is exactly ``and`` plus a numeric ``over`` or ``under`` continuation (with
-      the bounded adverb chain and optional ``then``), a semicolon followed by a
-      repeated save/under or saving/margin/interval clause, and ``, while the
+      the bounded adverb chain and optional ``then``), a semicolon followed by
+      ``it``/``the check``/``assay`` plus optional ``then``, the bounded adverb
+      chain, and a repeated save/saved verb; a semicolon followed by ``under``
+      or a saving/margin/interval noun clause; and ``, while the
       saving/margin/interval``. Each side is scanned as its own comparator claim.
+      An unrecognized repeated saving clause after a semicolon is still a
+      boundary: its brackets are not confiscated as intervals for the first
+      comparator merely because they contain brackets.
     * After the point sentence, the scan follows consecutive explicit CI
       sentences and stops at the first sentence that is not one. It does not
       resolve pronouns, jump across a non-CI sentence, or attach an interval
@@ -1778,7 +1790,9 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       ``comes in at`` and ``lands at``. Closed count complements are exactly an
       immediate unit (``tasks``, ``packages``, ``samples``, ``environments``,
       ``findings``, ``labels``, ``workers``, ``GB``, ``MB`` or ``%``),
-      ``<number> of <digits> <task-like unit>``, or ``<number>`` plus one of
+      ``<number> of <digits> <task-like unit>``, ``<number> of the <digits>
+      <task-like unit>``, ``<number> out of <digits> <task-like unit>``,
+      ``<number> out of the <digits> <task-like unit>``, or ``<number>`` plus one of
       ``built``, ``admitted``, ``labelled``, ``labeled``, ``completed``,
       ``missing`` or ``skipped`` and a task-like unit; here task-like units are
       exactly ``tasks``, ``packages``, ``samples``, ``environments``,
@@ -1786,6 +1800,22 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       Modal/future and passive/emphatic forms such as ``will
       return``, ``does score`` and ``is reported at`` remain outside the gate,
       as do arbitrary rewrites and semantic reference resolution.
+    * Hard wrapping is joined only while each physical line ends inside the
+      closed price-token sequence: an arm name; one of the closed price verbs,
+      articles, pricing nouns, ``of``/``for`` pricing-noun completions, or an
+      approximation-adverb token; or a numeric price followed by an
+      ``or``/``and`` alternative continuation. The resulting price grammar
+      admits at most three consecutive approximation adverbs. There is no
+      physical-line-count cap: the join follows that closed token sequence for
+      as many lines as it
+      occupies. Blank lines, headings, tables, quotations, bullets, numbered
+      items and any ordinary-prose line end are block-start/sequence
+      boundaries. Exceeding the three-adverb chain is outside the grammar even
+      when every token is on its own line.
+    * No physical line is suppressed because it contains count, margin,
+      decomposition, arithmetic, increment, or added-cost prose. Those clauses
+      can remove only the specific number they make non-price-like; independent
+      arm-price candidates on the same physical line are still scanned.
     """
     run = json.loads((ROOT / "results" / "full_run.json").read_text())
     current = {name: arm["expected_loss"] for name, arm in run["arms"].items()}
@@ -2176,6 +2206,53 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "alternative almost": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0 or almost 230.0."
         ),
+        "wrong price plus of-count clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0; "
+            "Assay reports 150 of 234 tasks as built."
+        ),
+        "wrong price plus of-the-count clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0; "
+            "Assay reports 150 of the 234 tasks as built."
+        ),
+        "wrong price plus out-of-count clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0; "
+            "Assay reports 150 out of 234 tasks as built."
+        ),
+        "wrong price plus out-of-the-count clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0; "
+            "Assay reports 150 out of the 234 tasks as built."
+        ),
+        "wrong price plus unrelated margin clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
+            "before the margin is calculated."
+        ),
+        "wrong price plus decomposition clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
+            "before the decomposition is discussed."
+        ),
+        "wrong price plus arithmetic clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
+            "before part of that number is arithmetic."
+        ),
+        "wrong price plus costing-assay clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
+            "while costing Assay 3 in the decomposition."
+        ),
+        "wrong price plus added-increment clause": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
+            "before the added environments are counted."
+        ),
+        "hard-wrapped loss chain at closed boundary": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
+            "an\n"
+            "expected\n"
+            "loss\n"
+            "of\n"
+            "only\n"
+            "almost\n"
+            "exactly\n"
+            "230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -2257,10 +2334,40 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
 
     legitimate_result_count_controls = (
         "In `results/r8_rebuild/score.json`, Assay reports 150 of 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, Assay reports 150 of the 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, Assay reports 150 out of 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, Assay reports 150 out of the 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0; "
+        "Assay reports 150 out of 234 tasks as built.\n"
         "In `results/r8_rebuild/score.json`, Assay reports the 150 built tasks."
     )
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + legitimate_result_count_controls + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    correct_deep_hardwrap_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
+        "an\n"
+        "expected\n"
+        "loss\n"
+        "of\n"
+        "only\n"
+        "almost\n"
+        "exactly\n"
+        "360.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_deep_hardwrap_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    # Four approximation adverbs are outside the closed chain regardless of how
+    # many physical lines they occupy. This is the documented hard-wrap grammar
+    # boundary, not a hidden line-count cap.
+    beyond_hardwrap_boundary = correct_deep_hardwrap_control.replace(
+        "only\nalmost\nexactly", "only\njust\nalmost\nexactly"
+    ).replace("360.0", "230.0")
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + beyond_hardwrap_boundary + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
 
     unrelated_count_control = (
@@ -2466,6 +2573,11 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "The interval is [126, 999].",
             "CI [126, 999]",
         ),
+        "indefinite plain interval is": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "An interval is [126, 999].",
+            "CI [126, 999]",
+        ),
         "coordinated wrong point": (
             "In this rebuild frame the check saves 230.0 over `flag_nothing` "
             "(95% CI [126, 356]) and approximately 999.0 over `flag_nothing` "
@@ -2550,6 +2662,18 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "(95% CI [-66, 167]).",
             "point 999",
         ),
+        "semicolon then wrong second point": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]); it then saves 999.0 over `flag_nondeterminism_everywhere` "
+            "(95% CI [-66, 167]).",
+            "point 999",
+        ),
+        "semicolon then wrong second CI": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]); it then saves 59.0 over `flag_nondeterminism_everywhere` "
+            "(95% CI [-66, 999]).",
+            "CI [-66, 999]",
+        ),
         "while contrast wrong second CI": (
             "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
             "while the margin over `flag_nondeterminism_everywhere` is 59.0 [-66, 999].",
@@ -2582,10 +2706,15 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "In this rebuild frame the check saves 230.0 over `flag_nothing` "
         "(95% CI [126, 356]); it saves 59.0 over `flag_nondeterminism_everywhere` "
         "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]); it then saves 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
         "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
         "while the margin over `flag_nondeterminism_everywhere` is 59.0 [-66, 167].\n"
         "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
         "and the diagnostic range is [0, 1].\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
+        "and the sampling interval is [0, 1].\n"
         "In this rebuild frame the margin over `flag_nothing` is 230.0. "
         "The CI is [126, 356]. The CI is [126, 356].\n"
         "In this rebuild frame the margin over `flag_nothing` is 230.0. "
