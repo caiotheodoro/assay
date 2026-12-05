@@ -731,22 +731,22 @@ _PRICE_CONTINUATION = re.compile(
     re.I,
 )
 _COST_VERB_PRICE = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+(?:costs|loses)\s+"
+    rf"^[`\"'*_]{{0,3}}\s+(?:costs|cost|loses|lost)\s+"
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _EXPLICIT_IS_PRICE = re.compile(
-    rf"^[`\"'*_]{{0,3}}(?:\'s)?\s+(?:expected\s+)?(?:loss|price|cost)\s+is\s+"
+    rf"^[`\"'*_]{{0,3}}(?:\'s)?\s+(?:expected\s+)?(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:is|was|were)\s+"
     rf"(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _IS_AFTER_PRICING_NOUN = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+is\s+(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _IS_PRICED_AT = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+is\s+priced\s+(?:at|as)\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+priced\s+(?:at|as)\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _EXPECTED_LOSS_OF_NUMBER = re.compile(
@@ -778,7 +778,36 @@ def _price_values_with_continuations(text: str, first: str, end: int) -> set[str
         pos += continuation.end()
 
 
-def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str, set[str]]:
+_COUNT_UNIT_AFTER_NUMBER = re.compile(
+    r"^\s*(?:(?:tasks?|packages?|samples?|environments?|findings?|labels?|"
+    r"workers?|gb|mb)\b|%)",
+    re.I,
+)
+
+
+def _price_values_or_empty(text: str, first: str, end: int) -> set[str]:
+    """Price values, empty when the number is explicitly a count instead.
+
+    Hard-wrapped prose makes ``<arm> is`` and the number adjacent even when the
+    number's own unit shows it is a count (``is 300 tasks``). Unit-bearing counts
+    are not price claims; numbers without such a unit still have to survive the
+    narrow price syntax before they are candidates.
+    """
+    if _COUNT_UNIT_AFTER_NUMBER.match(text[end:]):
+        return set()
+    return _price_values_with_continuations(text, first, end)
+
+
+_SIGNED_NUMBER = r"-?\d{1,5}(?:\.\d+)?"
+_CI_SUFFIX_IN_VALUE_CELL = re.compile(
+    rf"\s*,?\s*(?:95%\s*CI\s*)?\[\s*{_SIGNED_NUMBER}\s*,\s*{_SIGNED_NUMBER}\s*\]\s*$",
+    re.I,
+)
+
+
+def _arm_price_candidates_on(
+    line: str, context: str, arm_res: dict, frame: str = "corpus"
+) -> dict[str, set[str]]:
     """Loss-shaped numbers syntactically attached to each arm on this line.
 
     The gate's unit is the price claim, not the line. That distinction matters:
@@ -808,7 +837,7 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str
     first_cell = cells[1].lower() if len(cells) > 1 else ""
     is_difference_row = bool(re.search(r"\b(?:saving|saves|saved|over|against|vs)\b", first_cell))
     if len(cells) >= 3 and len(cells[1]) <= 80 and not is_difference_row:
-        value_cell = cells[2].lower()
+        value_cell = _CI_SUFFIX_IN_VALUE_CELL.sub("", cells[2].lower())
         row_arms = [arm for arm, rx in arm_res.items() if rx.search(first_cell)]
         for arm in row_arms:
             if any(other != arm and arm in other and other in row_arms for other in row_arms):
@@ -833,17 +862,17 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str
 
             direct = _DIRECT_PRICE.match(after)
             if direct:
-                add(arm, _price_values_with_continuations(after, direct.group(1), direct.end()))
+                add(arm, _price_values_or_empty(after, direct.group(1), direct.end()))
 
             verb = _COST_VERB_PRICE.match(after)
             if verb:
-                add(arm, _price_values_with_continuations(after, verb.group(1), verb.end()))
+                add(arm, _price_values_or_empty(after, verb.group(1), verb.end()))
 
             explicit_is = _EXPLICIT_IS_PRICE.match(after)
             if explicit_is:
                 add(
                     arm,
-                    _price_values_with_continuations(after, explicit_is.group(1), explicit_is.end()),
+                    _price_values_or_empty(after, explicit_is.group(1), explicit_is.end()),
                 )
 
             # "The expected loss of `arm` is 230.0" puts the pricing noun before
@@ -851,12 +880,12 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str
             # price verb. A bare "arm is 57.0" remains ambiguous and is not a claim.
             before = low[max(0, m.start() - 50) : m.start()]
             pricing_noun_before = re.search(
-                r'(?:expected\s+)?(?:loss|price|cost)\s+(?:of|for)\s*[`"\'*_]{0,3}$',
+                r'(?:expected\s+)?(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for)\s*[`"\'*_]{0,3}$',
                 before,
                 re.I,
             )
             bare_is = _IS_AFTER_PRICING_NOUN.match(after)
-            measurement_price_context = any(
+            measurement_price_context = frame == "rebuild" or any(
                 marker in ctx
                 for marker in (
                     "research-run",
@@ -867,11 +896,11 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str
                 )
             )
             if (pricing_noun_before or measurement_price_context) and bare_is:
-                add(arm, _price_values_with_continuations(after, bare_is.group(1), bare_is.end()))
+                add(arm, _price_values_or_empty(after, bare_is.group(1), bare_is.end()))
 
             priced_at = _IS_PRICED_AT.match(after)
             if priced_at:
-                add(arm, _price_values_with_continuations(after, priced_at.group(1), priced_at.end()))
+                add(arm, _price_values_or_empty(after, priced_at.group(1), priced_at.end()))
 
     # A sentence that says "expected loss" out loud is quoting one whether or not
     # the number sits against the name: `llms.txt` said "Assay scores an expected
@@ -884,7 +913,7 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str
         for expected in _EXPECTED_LOSS_OF_NUMBER.finditer(low):
             add(
                 arm,
-                _price_values_with_continuations(low, expected.group(1), expected.end()),
+                _price_values_or_empty(low, expected.group(1), expected.end()),
             )
 
     # `assay` is a prefix of `assay+auditor`, so a correct row for the agent arm
@@ -975,7 +1004,6 @@ def _measured_loss_strings(
     return measured
 
 
-_SIGNED_NUMBER = r"-?\d{1,5}(?:\.\d+)?"
 _R8_COMPARATORS = r"(flag_nothing|flag_nondeterminism_everywhere)"
 _R8_SAVING_ROW = re.compile(
     rf"\|\s*saving\s+over\s+`?{_R8_COMPARATORS}`?\s*\|\s*"
@@ -984,11 +1012,11 @@ _R8_SAVING_ROW = re.compile(
     re.I,
 )
 _R8_SAVES_OVER = re.compile(
-    rf"\bsaves\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\b(?:saves|saved)\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_SAVING_OVER = re.compile(
-    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+is)?\s+({_SIGNED_NUMBER})",
+    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were))?\s+({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_SAVING_OVER_FLOOR = re.compile(
@@ -997,6 +1025,18 @@ _R8_SAVING_OVER_FLOOR = re.compile(
 )
 _R8_LOSES_TO_FLOOR = re.compile(
     rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_WORSE_THAN_FLOOR = re.compile(
+    rf"\bworse\s+than\s+(?:that\s+floor|the\s+floor|it)\s+by\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_MARGIN_OVER = re.compile(
+    rf"\bmargin\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were)|\s+of)?\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_MARGIN_OF_OVER = re.compile(
+    rf"\bmargin\s+of\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_UNDER_BENCHMARK_BY = re.compile(
@@ -1009,7 +1049,7 @@ _R8_INTERVAL_OVER = re.compile(
     re.I,
 )
 _CI_IMMEDIATELY_AFTER = re.compile(
-    rf"^\s*\(?\s*(?:95%\s*CI\s*)?\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    rf"^\s*\(?\s*(?:,\s*)?(?:95%\s*CI\s*)?\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
 
@@ -1165,6 +1205,22 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
                     doc, line, block, match.start(), "flag_nondeterminism_everywhere",
                     -float(match.group(1)), ci,
                 )
+            for match in _R8_WORSE_THAN_FLOOR.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), "flag_nondeterminism_everywhere",
+                    -float(match.group(1)), ci,
+                )
+            for match in _R8_MARGIN_OVER.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), match.group(1), float(match.group(2)), ci
+                )
+            for match in _R8_MARGIN_OF_OVER.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), match.group(2), float(match.group(1)), ci
+                )
             for match in _R8_UNDER_BENCHMARK_BY.finditer(block):
                 ci = _ci_immediately_after(block, match.end())
                 add_claim(
@@ -1176,6 +1232,81 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
                     doc, line, block, match.start(), match.group(1), None,
                     (float(match.group(2)), float(match.group(3))),
                 )
+    return failures
+
+
+def _r8_required_savings_presence_failures(doc_texts: dict[str, str]) -> list[str]:
+    """Require each registered r8 secondary saving claim in `docs/RESULTS.md`.
+
+    Value validation alone is vacuous when a claim is deleted. These presence
+    checks are therefore tied both to the claim's stratum and to the document
+    that makes it: a matching figure in the README cannot launder the deletion
+    of the detailed RESULTS claim, and one stratum cannot launder another.
+    """
+    text = doc_texts.get("docs/RESULTS.md")
+    if text is None:
+        return ["docs/RESULTS.md is missing, so the r8 savings claims are absent"]
+    blocks = [block for _, block in _rebuild_blocks(text)]
+    failures: list[str] = []
+
+    def require(present: bool, label: str) -> None:
+        if not present:
+            failures.append(f"docs/RESULTS.md: required r8 savings claim missing: {label}")
+
+    for comparator in ("flag_nothing", "flag_nondeterminism_everywhere"):
+        require(
+            any(
+                match.group(1) == comparator
+                for block in blocks
+                for match in _R8_SAVING_ROW.finditer(block)
+            ),
+            f"primary saving row over {comparator}",
+        )
+
+    def kind_matches(pattern: re.Pattern, kind: str, marker: str) -> bool:
+        return any(
+            marker in block.lower()
+            and _r8_claim_kind(block, match.start()) == kind
+            for block in blocks
+            for match in pattern.finditer(block)
+        )
+
+    floor_limit_marker = "the floor is not beaten"
+    require(
+        kind_matches(_R8_LOSES_TO_FLOOR, "production_training", floor_limit_marker)
+        or kind_matches(_R8_WORSE_THAN_FLOOR, "production_training", floor_limit_marker),
+        "production-training loss against the nondeterminism floor",
+    )
+    require(
+        any(
+            floor_limit_marker in block.lower() and _R8_UNDER_BENCHMARK_BY.search(block)
+            for block in blocks
+        ),
+        "benchmark-publication loss against the nondeterminism floor",
+    )
+    require(
+        kind_matches(_R8_SAVING_OVER_FLOOR, "admitted_only", "admission is 64%"),
+        "admitted-only saving over the nondeterminism floor",
+    )
+    never_built_marker = "the never-built stratum is small"
+    never_built_point = any(
+        never_built_marker in block.lower()
+        and match.group(1) == "flag_nothing"
+        and _r8_claim_kind(block, match.start()) == "never_built"
+        for block in blocks
+        for match in _R8_SAVING_OVER.finditer(block)
+    )
+    never_built_interval = any(
+        never_built_marker in block.lower()
+        and match.group(1) == "flag_nothing"
+        and _r8_claim_kind(block, match.start()) == "never_built"
+        for block in blocks
+        for match in _R8_INTERVAL_OVER.finditer(block)
+    )
+    require(
+        never_built_point or never_built_interval,
+        "never-built secondary saving or interval over flag_nothing",
+    )
     return failures
 
 
@@ -1234,6 +1365,58 @@ def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, floa
     return arm_res
 
 
+_PRICE_SYNTAX_AT_LINE_END = re.compile(
+    r"(?:costs?|loses|lost|is|was|were|priced|"
+    r"priced\s+(?:at|as)|expected\s+(?:loss(?:es)?|price(?:s)?|cost(?:s)?)|"
+    r"(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for))"
+    r"\s*[`\"'*_]{0,3}\s*[,;:]?\s*$",
+    re.I,
+)
+_MARKDOWN_BLOCK_START = re.compile(r"^(?:#|\||>|[-*+]\s+|\d+[.)]\s+)")
+
+
+def _ends_with_arm_name(low: str, arm_res: dict) -> bool:
+    """Whether a line ends at an arm name, ignoring markdown quoting."""
+    for rx in arm_res.values():
+        for match in rx.finditer(low):
+            if re.fullmatch(r"[`\"'*_]{0,3}\s*[,;:]?\s*", low[match.end() :]):
+                return True
+    return False
+
+
+def _price_hardwrap_join(line: str, following: str, arm_res: dict) -> str | None:
+    """Join one markdown hard wrap when pricing syntax genuinely crosses it.
+
+    Markdown prose may break after the arm, after the pricing verb, or before an
+    ``or`` alternative. Those breaks do not change the sentence, so the scanner
+    cannot treat them as a launder either. The join is deliberately not a
+    paragraph-wide rewrite: table rows, headings, new bullets, blank lines and
+    unrelated block starts remain separate, which keeps ordinary counts and
+    neighbouring prose out of the price parser.
+    """
+    current = line.strip()
+    continuation = following.strip()
+    if not current or not continuation:
+        return None
+    if current.startswith(("#", "|", ">")) or _MARKDOWN_BLOCK_START.match(continuation):
+        return None
+    low = current.lower()
+    ends_numeric = re.search(rf"{_NUMBER_SHAPE}{_NUMBER_END}[`*_\s]*$", low)
+    continuation_is_alternative = re.match(r"^(?:or|and)\s", continuation, re.I)
+    ends_incomplete_price = bool(_PRICE_SYNTAX_AT_LINE_END.search(low)) or _ends_with_arm_name(low, arm_res)
+    if not (ends_incomplete_price or (ends_numeric and continuation_is_alternative)):
+        return None
+    return current + " " + continuation
+
+
+def _merge_price_claims(
+    claims: dict[str, set[str]], extra: dict[str, set[str]]
+) -> dict[str, set[str]]:
+    for arm, values in extra.items():
+        claims.setdefault(arm, set()).update(values)
+    return claims
+
+
 def _arm_price_failures(
     doc_texts: dict[str, str],
     corpus_losses: dict[str, float],
@@ -1254,7 +1437,8 @@ def _arm_price_failures(
         previous = ""
         section_frame = "corpus"
         local_frame = "corpus"
-        for number, line in enumerate(text.splitlines(), 1):
+        lines = text.splitlines()
+        for number, line in enumerate(lines, 1):
             low = line.lower()
             if low.startswith("#") and ("historical" in low or "superseded" in low):
                 break
@@ -1285,7 +1469,32 @@ def _arm_price_failures(
                                    "costing assay", "added ")
             ):
                 continue
-            claims = _arm_price_candidates_on(line, context, arm_res)
+            claims = _arm_price_candidates_on(line, context, arm_res, local_frame)
+            if number < len(lines):
+                joined = line.strip()
+                joined_any = False
+                # A single sentence can wrap more than once: arm at the end of
+                # one line, phrasal verb at the end of the next, number at the
+                # start of a third. Follow at most three such continuations;
+                # the boundary predicate itself prevents paragraph-wide joining.
+                for lookahead in range(3):
+                    next_index = number + lookahead
+                    if next_index >= len(lines):
+                        break
+                    next_joined = _price_hardwrap_join(joined, lines[next_index], arm_res)
+                    if next_joined is None:
+                        break
+                    joined = next_joined
+                    joined_any = True
+                if joined_any:
+                    # `context` ends at the physical line. Replace only that
+                    # suffix so match offsets in the parser still point at the
+                    # same logical line it is scanning.
+                    joined_context = context[: len(context) - len(line)] + joined
+                    claims = _merge_price_claims(
+                        claims,
+                        _arm_price_candidates_on(joined, joined_context, arm_res, local_frame),
+                    )
             if not claims:
                 continue
             frame = local_frame
@@ -1435,31 +1644,82 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     }
     for misuse in (
         "`flag_nothing` costs 230.0 under the rebuild measurement.",
+        "`flag_nothing` cost 230.0 under the rebuild measurement.",
+        "`flag_nothing` loses 230.0 under the rebuild measurement.",
+        "`flag_nothing` lost 230.0 under the rebuild measurement.",
         "the expected loss of `flag_nothing` is 230.0.",
+        "the expected loss of `flag_nothing` was 230.0.",
+        "the expected price of `flag_nothing` was 230.0.",
+        "the expected cost of `flag_nothing` was 230.0.",
+        "the expected losses of `flag_nothing` were 230.0.",
+        "the expected prices of `flag_nothing` were 230.0.",
+        "the expected costs of `flag_nothing` were 230.0.",
         "`flag_nothing` is 230.0 under research-run.",
         "`flag_nothing` is priced at 230.0.",
-        "`flag_nothing` loses 230.0 under the rebuild measurement.",
+        "`flag_nothing` was priced at 230.0.",
+        "`flag_nothing` were priced at 230.0.",
     ):
         assert _arm_price_candidates_on(misuse, misuse, arm_res) == {
             "flag_nothing": {"230.0"}
         }, misuse
-    # The verb forms are narrow on purpose: a bare copula is ambiguous, and a
-    # task count later in the sentence is not another price.
+    # The verb forms are narrow on purpose: a bare copula is ambiguous outside a
+    # measurement frame, and a task count later in the sentence is not another
+    # price. Inside the rebuild measurement frame the copula is unambiguous.
     ambiguous = "`flag_nothing` is 230.0."
     assert not _arm_price_candidates_on(ambiguous, ambiguous, arm_res)
+    assert _arm_price_candidates_on(ambiguous, ambiguous, arm_res, "rebuild") == {
+        "flag_nothing": {"230.0"}
+    }
     nearby_count = "`flag_nothing` costs 360.0 across 234 tasks."
     assert _arm_price_candidates_on(nearby_count, nearby_count, arm_res) == {
         "flag_nothing": {"360.0"}
     }
+    wrapped_count = "`flag_nothing` is 300 tasks."
+    assert not _arm_price_candidates_on(wrapped_count, wrapped_count, arm_res, "rebuild")
+
+    same_cell_ci_row = "| `flag_nothing` control | 360.0, 95% CI [300, 420] |"
+    assert _arm_price_candidates_on(same_cell_ci_row, same_cell_ci_row, arm_res) == {
+        "flag_nothing": {"360.0"}
+    }
+    wrong_same_cell_point = "| `flag_nothing` control | 230.0, 95% CI [300, 420] |"
+    assert _arm_price_candidates_on(wrong_same_cell_point, wrong_same_cell_point, arm_res) == {
+        "flag_nothing": {"230.0"}
+    }
+
+    assert _price_hardwrap_join("`flag_nothing`", "was priced at 230.0.", arm_res) == (
+        "`flag_nothing` was priced at 230.0."
+    )
+    assert _price_hardwrap_join("`flag_nothing` was priced at", "230.0.", arm_res) == (
+        "`flag_nothing` was priced at 230.0."
+    )
+    assert _price_hardwrap_join("`flag_nothing` 360.0", "or 230.0.", arm_res) == (
+        "`flag_nothing` 360.0 or 230.0."
+    )
+    assert _price_hardwrap_join("| `flag_nothing` | 360.0 |", "230.0", arm_res) is None
 
     # End-to-end mutation harness: run the same scanner over the full live
     # document set with exactly one injected README sentence. No adversarial
     # sentence is written to the repository.
     price_attacks = {
         "terminal punctuation": "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0.",
+        "terminal exclamation": "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0!",
         "correct-number laundering": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0 or 360.0 "
             "under research-run."
+        ),
+        "comma laundering": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0, 360.0 "
+            "under research-run."
+        ),
+        "slash laundering": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0/360.0 "
+            "under research-run."
+        ),
+        "possessive explicit loss": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing`'s expected loss is 230.0."
+        ),
+        "has expected loss": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` has an expected loss of 230.0."
         ),
         "costs verb": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` costs 230.0 "
@@ -1480,11 +1740,96 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "In `results/r8_rebuild/score.json`, `flag_nothing` loses 230.0 "
             "under the rebuild measurement."
         ),
+        "past-tense cost verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost 230.0 "
+            "under the rebuild measurement."
+        ),
+        "past-tense cost with loss unit": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost 230.0 hours "
+            "under the rebuild measurement."
+        ),
+        "explicit was loss": (
+            "In `results/r8_rebuild/score.json`, the expected loss of "
+            "`flag_nothing` was 230.0."
+        ),
+        "explicit was price": (
+            "In `results/r8_rebuild/score.json`, the expected price of "
+            "`flag_nothing` was 230.0."
+        ),
+        "explicit was cost": (
+            "In `results/r8_rebuild/score.json`, the expected cost of "
+            "`flag_nothing` was 230.0."
+        ),
+        "explicit were losses": (
+            "In `results/r8_rebuild/score.json`, the expected losses of "
+            "`flag_nothing` were 230.0."
+        ),
+        "explicit were prices": (
+            "In `results/r8_rebuild/score.json`, the expected prices of "
+            "`flag_nothing` were 230.0."
+        ),
+        "explicit were cost": (
+            "In `results/r8_rebuild/score.json`, the expected costs of "
+            "`flag_nothing` were 230.0."
+        ),
+        "was priced-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` was priced at 230.0."
+        ),
+        "were priced-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` were priced at 230.0."
+        ),
+        "hard-wrap after arm": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing`\n"
+            "was priced at 230.0."
+        ),
+        "hard-wrap direct number after arm": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing`\n"
+            "230.0."
+        ),
+        "hard-wrap after pricing verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` was priced at\n"
+            "230.0."
+        ),
+        "multi-line hard-wrap after arm and pricing verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing`\n"
+            "was priced at\n"
+            "230.0."
+        ),
+        "hard-wrap after cost verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
+            "230.0."
+        ),
+        "hard-wrap before alternative": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0\n"
+            "or 230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
         mutated_docs["README.md"] += "\n" + attack + "\n"
         failures = _arm_price_failures(mutated_docs, current, rebuild_losses)
+        assert any("flag_nothing" in failure and "230.0" in failure for failure in failures), (
+            f"{label} was not caught end to end: {failures}"
+        )
+
+    rebuild_heading = "### A second held-out run that silence cannot pass"
+
+    def inject_into_rebuild_section(injection: str) -> dict[str, str]:
+        mutated = dict(doc_texts)
+        assert rebuild_heading in mutated["docs/RESULTS.md"]
+        mutated["docs/RESULTS.md"] = mutated["docs/RESULTS.md"].replace(
+            rebuild_heading, rebuild_heading + "\n\n" + injection, 1
+        )
+        return mutated
+
+    for label, injection in {
+        "frame-aware bare is": "`flag_nothing` is 230.0.",
+        "frame-aware hard-wrapped bare is": "`flag_nothing`\nis 230.0.",
+        "frame-aware multi-line bare is": "`flag_nothing`\nis\n230.0.",
+    }.items():
+        failures = _arm_price_failures(
+            inject_into_rebuild_section(injection), current, rebuild_losses
+        )
         assert any("flag_nothing" in failure and "230.0" in failure for failure in failures), (
             f"{label} was not caught end to end: {failures}"
         )
@@ -1497,6 +1842,34 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     controlled_docs["README.md"] += "\n" + correct_price_control + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
 
+    correct_alternatives_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0 or 360 under research-run."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_alternatives_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    correct_hardwrap_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` was priced at\n"
+        "360.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_hardwrap_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    unrelated_count_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` is\n"
+        "300 tasks in this illustrative sentence."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + unrelated_count_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    ci_table_control = inject_into_rebuild_section(
+        "| `flag_nothing` control | 360.0, 95% CI [300, 420] |"
+    )
+    assert not _arm_price_failures(ci_table_control, current, rebuild_losses)
+
     # The r8 paired differences are savings claims, not losses. They are
     # therefore absent from the price candidates above and checked here against
     # the rebuild artifact, including their confidence intervals and the
@@ -1504,27 +1877,10 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     savings_failures = _r8_savings_failures(doc_texts, rebuild_score_data)
     assert not savings_failures, "r8 savings drifted from score.json:\n  " + "\n  ".join(savings_failures)
 
-    rebuild_blocks = [
-        block
-        for doc in LIVE_DOCS
-        if doc in doc_texts
-        for _, block in _rebuild_blocks(doc_texts[doc])
-    ]
-    assert any(
-        match.group(1) == "flag_nothing"
-        for block in rebuild_blocks
-        for match in _R8_SAVING_ROW.finditer(block)
-    ), "the primary r8 saving row over flag_nothing is missing, so silence would pass"
-    assert any(
-        match.group(1) == "flag_nondeterminism_everywhere"
-        for block in rebuild_blocks
-        for match in _R8_SAVING_ROW.finditer(block)
-    ), "the primary r8 saving row over the nondeterminism floor is missing"
-    assert any(_R8_SAVING_OVER_FLOOR.search(block) for block in rebuild_blocks), (
-        "the admitted-only secondary r8 saving is missing, so deleting it would pass"
-    )
-    assert any(_R8_INTERVAL_OVER.search(block) for block in rebuild_blocks), (
-        "the never-built secondary r8 interval is missing, so deleting it would pass"
+    presence_failures = _r8_required_savings_presence_failures(doc_texts)
+    assert not presence_failures, (
+        "required r8 savings claims are missing, so silence would pass:\n  "
+        + "\n  ".join(presence_failures)
     )
 
     def mutate_document(doc: str, old: str, new: str) -> dict[str, str]:
@@ -1553,6 +1909,26 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         for failure in _r8_savings_failures(wrong_primary_ci, rebuild_score_data)
     ), "mutating the primary r8 CI was not caught end to end"
 
+    wrong_floor_primary_point = mutate_document(
+        "docs/RESULTS.md",
+        "| Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66, 167] |",
+        "| Saving over `flag_nondeterminism_everywhere` | 999.0, 95% CI [-66, 167] |",
+    )
+    assert any(
+        "point 999" in failure and "flag_nondeterminism_everywhere" in failure
+        for failure in _r8_savings_failures(wrong_floor_primary_point, rebuild_score_data)
+    ), "mutating the primary r8 floor saving was not caught end to end"
+
+    wrong_floor_primary_ci = mutate_document(
+        "docs/RESULTS.md",
+        "| Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66, 167] |",
+        "| Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-999, 167] |",
+    )
+    assert any(
+        "CI [-999, 167]" in failure and "flag_nondeterminism_everywhere" in failure
+        for failure in _r8_savings_failures(wrong_floor_primary_ci, rebuild_score_data)
+    ), "mutating the primary r8 floor-saving CI was not caught end to end"
+
     wrong_admitted_secondary = mutate_document(
         "docs/RESULTS.md",
         "the saving over the floor is 83.0",
@@ -1563,6 +1939,16 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         for failure in _r8_savings_failures(wrong_admitted_secondary, rebuild_score_data)
     ), "mutating the admitted-only secondary r8 saving was not caught end to end"
 
+    wrong_admitted_ci = mutate_document(
+        "docs/RESULTS.md",
+        "the saving over the floor is 83.0\n   [26, 135]",
+        "the saving over the floor is 83.0\n   [26, 999]",
+    )
+    assert any(
+        "CI [26, 999]" in failure and "admitted_only" in failure
+        for failure in _r8_savings_failures(wrong_admitted_ci, rebuild_score_data)
+    ), "mutating the admitted-only secondary r8 CI was not caught end to end"
+
     wrong_benchmark_secondary = mutate_document(
         "docs/RESULTS.md",
         "under `benchmark-publication` by 104.0",
@@ -1572,6 +1958,143 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "point -999" in failure and "benchmark_publication" in failure
         for failure in _r8_savings_failures(wrong_benchmark_secondary, rebuild_score_data)
     ), "mutating the benchmark-publication secondary r8 saving was not caught end to end"
+
+    wrong_benchmark_ci = mutate_document(
+        "docs/RESULTS.md",
+        "([-1568, 1100])",
+        "([-1568, 999])",
+    )
+    assert any(
+        "CI [-1568, 999]" in failure and "benchmark_publication" in failure
+        for failure in _r8_savings_failures(wrong_benchmark_ci, rebuild_score_data)
+    ), "mutating the benchmark-publication secondary r8 CI was not caught end to end"
+
+    wrong_production_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "loses to it by 266.0",
+        "loses to it by 999.0",
+    )
+    assert any(
+        "point -999" in failure and "production_training" in failure
+        for failure in _r8_savings_failures(wrong_production_secondary, rebuild_score_data)
+    ), "mutating the production-training secondary r8 saving was not caught end to end"
+
+    wrong_production_ci = mutate_document(
+        "docs/RESULTS.md",
+        "([-836, 182])",
+        "([-836, 999])",
+    )
+    assert any(
+        "CI [-836, 999]" in failure and "production_training" in failure
+        for failure in _r8_savings_failures(wrong_production_ci, rebuild_score_data)
+    ), "mutating the production-training secondary r8 CI was not caught end to end"
+
+    wrong_never_built_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "Saving over `flag_nothing` 38.0 [-4, 120]",
+        "Saving over `flag_nothing` 999.0 [-4, 120]",
+    )
+    assert any(
+        "point 999" in failure and "never_built" in failure
+        for failure in _r8_savings_failures(wrong_never_built_secondary, rebuild_score_data)
+    ), "mutating the never-built secondary r8 saving was not caught end to end"
+
+    wrong_never_built_ci = mutate_document(
+        "docs/RESULTS.md",
+        "Saving over `flag_nothing` 38.0 [-4, 120]",
+        "Saving over `flag_nothing` 38.0 [-4, 999]",
+    )
+    assert any(
+        "CI [-4, 999]" in failure and "never_built" in failure
+        for failure in _r8_savings_failures(wrong_never_built_ci, rebuild_score_data)
+    ), "mutating the never-built secondary r8 CI was not caught end to end"
+
+    deleted_production_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "the check loses to it by 266.0",
+        "the comparison is unfavourable",
+    )
+    assert any(
+        "production-training loss" in failure
+        for failure in _r8_required_savings_presence_failures(deleted_production_secondary)
+    ), "deleting the production-training r8 figure in RESULTS was not caught end to end"
+
+    deleted_never_built_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "Saving over `flag_nothing` 38.0 [-4, 120]. The",
+        "The",
+    )
+    assert any(
+        "never-built secondary" in failure
+        for failure in _r8_required_savings_presence_failures(deleted_never_built_secondary)
+    ), "deleting the never-built r8 figure in RESULTS was not caught end to end"
+
+    deleted_admitted_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "the saving over the floor is 83.0\n   [26, 135]",
+        "the comparison is numerically unchanged",
+    )
+    assert any(
+        "admitted-only saving" in failure
+        for failure in _r8_required_savings_presence_failures(deleted_admitted_secondary)
+    ), "deleting the admitted-only r8 figure in RESULTS was not caught end to end"
+
+    deleted_benchmark_secondary = mutate_document(
+        "docs/RESULTS.md",
+        " and under `benchmark-publication` by 104.0 ([-1568, 1100])",
+        "",
+    )
+    assert any(
+        "benchmark-publication loss" in failure
+        for failure in _r8_required_savings_presence_failures(deleted_benchmark_secondary)
+    ), "deleting the benchmark-publication r8 figure in RESULTS was not caught end to end"
+
+    # Close paraphrases are still paired-difference claims. "Margin over" is a
+    # positive saving; "worse than the floor by" is a negative saving against
+    # the nondeterminism floor. Both correct controls and wrong mutations are
+    # exercised through the same end-to-end scanner.
+    correct_synonyms = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356].\n"
+        "Under `production-training` the check is worse than the floor by 266.0 ([-836, 182])."
+    )
+    assert not _r8_savings_failures(correct_synonyms, rebuild_score_data)
+
+    wrong_margin_synonym = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is 999.0 [126, 356]."
+    )
+    assert any(
+        "point 999" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_margin_synonym, rebuild_score_data)
+    ), "a wrong margin-over r8 saving was not caught end to end"
+
+    wrong_worse_synonym = inject_into_rebuild_section(
+        "Under `production-training` the check is worse than the floor by 999.0 ([-836, 182])."
+    )
+    assert any(
+        "point -999" in failure and "production_training" in failure
+        for failure in _r8_savings_failures(wrong_worse_synonym, rebuild_score_data)
+    ), "a wrong worse-than-the-floor r8 saving was not caught end to end"
+
+    correct_wrapped_margin = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is\n230.0 [126, 356]."
+    )
+    assert not _r8_savings_failures(correct_wrapped_margin, rebuild_score_data)
+
+    wrong_wrapped_margin = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is\n999.0 [126, 356]."
+    )
+    assert any(
+        "point 999" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_wrapped_margin, rebuild_score_data)
+    ), "a hard-wrapped wrong margin-over r8 saving was not caught end to end"
+
+    wrong_comma_ci_margin = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is 230.0, 95% CI [126, 999]."
+    )
+    assert any(
+        "CI [126, 999]" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_comma_ci_margin, rebuild_score_data)
+    ), "a comma-separated wrong r8 savings CI was not caught end to end"
 
     # Frequency rows are not expected losses, but they are not exempt either:
     # the repeated-run artifact pins the multiset behind ``43.0 x4`` notation.
