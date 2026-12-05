@@ -733,15 +733,15 @@ _PRICE_CONTINUATION = re.compile(
 _COST_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:costs|cost|loses|lost)\s+"
-    rf"(?:(?:exactly|approximately|about|nearly|roughly|around)\s+)?"
+    rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+)?"
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _MEASUREMENT_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
-    rf"(?:(?:scored|returned)\s+|(?:(?:was|were)\s+)?measured\s+(?:at|as)\s+)"
-    rf"(?:(?:exactly|approximately|about|nearly|roughly|around)\s+)?"
+    rf"(?:(?:scored|returned)\s+|(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
+    rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+)?"
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
@@ -1067,14 +1067,10 @@ _R8_INTERVAL_OVER = re.compile(
     re.I,
 )
 _CI_IMMEDIATELY_AFTER = re.compile(
-    rf"^\s*\(?\s*"
-    rf"(?:(?:,\s*)?(?:95%\s*CI\s*)?|"
-    rf"with\s+a\s+95%\s*CI\s+of\s+|"
-    rf"(?:the\s+)?CI\s*(?::|\s+is)\s+)"
+    rf"^\s*\(?\s*[^.\n\[\]]{{0,80}}"
     rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
-
 
 def _ci_immediately_after(text: str, end: int) -> tuple[float, float] | None:
     match = _CI_IMMEDIATELY_AFTER.match(text[end:])
@@ -1388,7 +1384,7 @@ def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, floa
 
 
 _PRICE_SYNTAX_AT_LINE_END = re.compile(
-    r"(?:costs?|loses|lost|scored|returned|measured|is|was|were|priced|"
+    r"(?:costs?|loses|lost|scored|returned|measured|is|was|were|priced|[a-z-]+ly|only|just|also|about|around|"
     r"priced\s+(?:at|as)|expected\s+(?:loss(?:es)?|price(?:s)?|cost(?:s)?)|"
     r"(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for))"
     r"\s*[`\"'*_]{0,3}\s*[,;:]?\s*$",
@@ -1848,6 +1844,15 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "at\n"
             "230.0."
         ),
+        "present-passive measured-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is measured at 230.0."
+        ),
+        "adverb-inside passive measured-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` was independently measured at 230.0."
+        ),
+        "cost-only adverb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost only 230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -2145,6 +2150,10 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "with-CI-of": "with a 95% CI of",
         "CI-colon": "CI:",
         "the-CI-is": "the CI is",
+        "95-percent-CI-colon": "95% CI:",
+        "the-95-percent-CI-is": "the 95% CI is",
+        "with-a-CI-of": "with a CI of",
+        "with-95-percent-CI-of": "with 95% CI of",
     }.items():
         wrong_connected_ci = inject_into_rebuild_section(
             f"In this rebuild frame the margin over `flag_nothing` is 230.0 {connector} [126, 999]."
