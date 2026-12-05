@@ -726,16 +726,24 @@ _LOSS = re.compile(rf"(?<![\w.-])({_NUMBER_SHAPE}){_NUMBER_END}")
 _DIRECT_PRICE = re.compile(
     rf"^[`\"'*_\s:=,—-]{{1,6}}\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}"
 )
+# Bounded approximation-adverb chain shared by the price and paired-difference
+# grammars. ``exactly``/``nearly``/``approximately`` enter through the ``*ly``
+# token; the explicit non-*ly tokens are the complete closed list. The chain is
+# finite (zero to three tokens) so this remains a syntactic gate rather than an
+# attempt at open-ended paraphrase recognition.
+_ADVERB_TOKEN = r"(?:[a-z-]+ly|only|just|also|about|around|almost)"
+_ADVERB_CHAIN = rf"(?:{_ADVERB_TOKEN}\s+){{0,3}}"
 _PRICE_CONTINUATION = re.compile(
-    rf"^(?:\**\s*[,/]\s*|\**\s+(?:or|and)\s+)\**({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"^(?:\**\s*[,/]\s*|\**\s+(?:or|and)\s+)"
+    + _ADVERB_CHAIN +
+    rf"\**({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
-_ADVERB_CHAIN = rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,3}}"
 _COST_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:costs|cost|loses|lost)\s+"
-    + _ADVERB_CHAIN +
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    + _ADVERB_CHAIN +
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
@@ -744,8 +752,8 @@ _MEASUREMENT_VERB_PRICE = re.compile(
     rf"(?:(?:scored|returned|yielded|produced|reported|gave|showed|read)\s+|"
     rf"(?:came\s+in|landed)\s+at\s+|"
     rf"(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
-    + _ADVERB_CHAIN +
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    + _ADVERB_CHAIN +
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
@@ -756,26 +764,28 @@ _MEASUREMENT_PRESENT_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:(?:scores|returns|yields|produces|reports|gives|shows|reads)\s+|"
     rf"(?:comes\s+in|lands)\s+at\s+)"
-    + _ADVERB_CHAIN +
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    + _ADVERB_CHAIN +
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _EXPLICIT_IS_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}(?:\'s)?\s+(?:expected\s+)?(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:is|was|were)\s+"
-    rf"(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"(?:of\s+)?" + _ADVERB_CHAIN + rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _IS_AFTER_PRICING_NOUN = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+(?:of\s+)?"
+    + _ADVERB_CHAIN + rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _IS_PRICED_AT = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+priced\s+(?:at|as)\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"^[`\"'*_]{{0,3}}\s+(?:is|was|were)\s+priced\s+(?:at|as)\s+"
+    + _ADVERB_CHAIN + rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 _EXPECTED_LOSS_OF_NUMBER = re.compile(
-    rf"expected\s+loss\s+of\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    rf"expected\s+loss\s+of\s+" + _ADVERB_CHAIN + rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
 # "assay vs `flag_everything` 351.0" prices the *difference*, not the arm named
@@ -808,6 +818,16 @@ _COUNT_UNIT_AFTER_NUMBER = re.compile(
     r"workers?|gb|mb)\b|%)",
     re.I,
 )
+# Count syntax separated from the unit by a quantifier or participial adjective:
+# ``150 of 234 tasks`` and ``the 150 built tasks`` are cardinalities of the run,
+# not expected-loss prices. This is deliberately closed to the count units above
+# rather than a general semantic noun-phrase classifier.
+_COUNT_COMPLEMENT_AFTER_NUMBER = re.compile(
+    r"^\s*(?:of\s+\d+\s+(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b|"
+    r"(?:built|admitted|labelled|labeled|completed|missing|skipped)\s+"
+    r"(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b)",
+    re.I,
+)
 
 
 def _price_values_or_empty(text: str, first: str, end: int) -> set[str]:
@@ -818,7 +838,7 @@ def _price_values_or_empty(text: str, first: str, end: int) -> set[str]:
     are not price claims; numbers without such a unit still have to survive the
     narrow price syntax before they are candidates.
     """
-    if _COUNT_UNIT_AFTER_NUMBER.match(text[end:]):
+    if _COUNT_UNIT_AFTER_NUMBER.match(text[end:]) or _COUNT_COMPLEMENT_AFTER_NUMBER.match(text[end:]):
         return set()
     return _price_values_with_continuations(text, first, end)
 
@@ -1055,39 +1075,39 @@ _R8_SAVING_ROW = re.compile(
     re.I,
 )
 _R8_SAVES_OVER = re.compile(
-    rf"\b(?:saves|saved)\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\b(?:saves|saved)\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_SAVING_OVER = re.compile(
-    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were))?\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were))?\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_SAVING_OVER_FLOOR = re.compile(
-    rf"\bsaving\s+over\s+the\s+floor\s+is\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bsaving\s+over\s+the\s+floor\s+is\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_LOSES_TO_FLOOR = re.compile(
-    rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_WORSE_THAN_FLOOR = re.compile(
-    rf"\bworse\s+than\s+(?:that\s+floor|the\s+floor|it)\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bworse\s+than\s+(?:that\s+floor|the\s+floor|it)\s+by\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_MARGIN_OVER = re.compile(
-    rf"\bmargin\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were)|\s+of)?\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bmargin\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were)|\s+of)?\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_MARGIN_OF_OVER = re.compile(
-    rf"\bmargin\s+of\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\bmargin\s+of\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_AND_NUMBER_OVER = re.compile(
-    rf"\band\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\band\s+(?:then\s+)?" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_UNDER_BENCHMARK_BY = re.compile(
-    rf"\bunder\s+`?benchmark-publication`?\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
+    rf"\bunder\s+`?benchmark-publication`?\s+by\s+" + _ADVERB_CHAIN + rf"({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_INTERVAL_OVER = re.compile(
@@ -1099,20 +1119,42 @@ _BRACKETED_PAIR = re.compile(
     rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
+# Closed interval vocabulary. The percentage may be the artifact's ``95%`` or
+# spelled-out ``95 percent``/``95-percent``; the artifact's interval type may
+# be named with ``bootstrap``; the copula may be present or past tense
+# (``is``/``was``). These
+# are the whole admitted set -- other interval synonyms and other tense/modal
+# forms are outside the syntactic gate.
+_CI_INTERVAL_NOUN = r"(?:CI|confidence[-\s]+interval|interval)"
+_CI_INTERVAL_MODIFIER = (
+    r"(?:(?:95(?:%|\s+percent|-percent)\s+)?(?:bootstrap\s+)?"
+    r"|bootstrap\s+95(?:%|\s+percent|-percent)\s+)"
+)
 _CI_NEXT_SENTENCE_START = re.compile(
     rf"^\s*(?:"
-    rf"(?:the\s+)?(?:95%\s*)?(?:CI|confidence[-\s]+interval|interval)\s*(?::|\s+is)\s*"
-    rf"|with\s+(?:a\s+)?(?:95%\s*)?(?:CI|confidence[-\s]+interval|interval)\s+of\s*"
+    rf"(?:the\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s*(?::|\s+(?:is|was))\s*"
+    rf"|with\s+(?:a\s+)?{_CI_INTERVAL_MODIFIER}{_CI_INTERVAL_NOUN}\s+of\s*"
     rf")",
+    re.I,
+)
+_CI_LEXICAL_BEFORE_BRACKET = re.compile(
+    rf"(?:\bCI\b|confidence[-\s]+interval\b|\binterval\b)\s*"
+    rf"(?:of|is|was|:)?\s*\(?\s*$",
     re.I,
 )
 _SENTENCE_BOUNDARY = re.compile(r"(?<!\d)\.(?=\s|$)|\n")
 # A coordinated second contrast in the same sentence starts a new claim rather
-# than another interval for the first one: "saves A over X (CI ...) and B over
-# Y (CI ...)". A mere "with a CI of" continuation is not a boundary.
+# than another interval for the first one. The closed punctuation/forms are:
+# ``and`` plus an optionally adverbial numeric ``over`` continuation (including
+# ``and then``), ``and under``, a semicolon followed by a repeated save/under
+# clause, and ``, while the saving/margin/interval ...``. A mere ``with a CI
+# of`` continuation is not a boundary.
 _CONTRAST_BOUNDARY = re.compile(
-    r"\s+and\s+(?=under\s|[-+]?\d+(?:\.\d+)?\s+over\s|the\s+(?:saving|margin|interval)\s)"
-    r"|\s*;\s*(?=and\s|under\s)",
+    rf"\s+and\s+(?=under\s|(?:then\s+)?{_ADVERB_CHAIN}[-+]?\d+(?:\.\d+)?\s+over\s|"
+    rf"the\s+(?:saving|margin|interval)\s)"
+    rf"|\s*;\s*(?=and\s|under\s|(?:it|the\s+check|assay)\s+(?:saves|saved)\s|"
+    rf"the\s+(?:saving|margin|interval)\s)"
+    rf"|\s*,?\s+while\s+(?=the\s+(?:saving|margin|interval)\s)",
     re.I,
 )
 
@@ -1123,20 +1165,41 @@ def _sentence_boundary(text: str) -> int:
 
 
 def _bracketed_pairs(segment: str) -> list[tuple[float, float]]:
-    return [
-        (float(match.group(1)), float(match.group(2)))
-        for match in _BRACKETED_PAIR.finditer(segment)
-    ]
+    """Bracket pairs syntactically associated with the current interval claim.
+
+    A bare bracket is attached to the point only when it is immediate (the
+    ordinary ``230.0 [126, 356]`` form) or when the words directly before it are
+    the closed CI/interval vocabulary. Further bare brackets are attached only
+    when they continue that bracket list with punctuation/``and`` and no new
+    clause. This conservative separation is what keeps an independent diagnostic
+    range such as ``[0, 1]`` from being confiscated as a CI, while a contiguous
+    or explicitly CI-labelled second interval cannot launder a contradiction.
+    """
+    pairs: list[tuple[float, float]] = []
+    previous_end: int | None = None
+    for match in _BRACKETED_PAIR.finditer(segment):
+        prefix = segment[: match.start()] if previous_end is None else segment[previous_end : match.start()]
+        lexical = bool(_CI_LEXICAL_BEFORE_BRACKET.search(prefix))
+        if previous_end is None:
+            immediate = len(prefix) <= 6 and bool(re.fullmatch(r"[\s,;:()\*]*", prefix))
+        else:
+            immediate = bool(re.fullmatch(r"[\s,;()\]]*(?:and\s*)?[(\s]*", prefix, re.I))
+        if immediate or lexical:
+            pairs.append((float(match.group(1)), float(match.group(2))))
+            previous_end = match.end()
+    return pairs
 
 
 def _ci_values_after(text: str, end: int) -> list[tuple[float, float]] | None:
     """Explicit interval candidates attached to a savings point.
 
-    The gate is deliberately syntactic: a bracketed pair in the same sentence
-    is an interval claim, and a following sentence is included only when it
-    introduces itself as a CI/confidence interval. All such pairs are returned,
-    not just the first, so a correct first interval cannot launder a second
-    contradictory one.
+    The gate is deliberately syntactic. In the same sentence it collects only
+    brackets associated by the immediate/lexical rule above, stopping before a
+    contrast boundary so a second contrast is scanned as its own claim. It then
+    follows every consecutive following sentence that introduces itself with the
+    closed CI vocabulary, with no intervening non-CI sentence or new point. All
+    such pairs are returned, not just the first, so a correct first interval
+    cannot launder a second contradictory one.
     """
     tail = text[end:]
     first_stop = _sentence_boundary(tail)
@@ -1146,12 +1209,17 @@ def _ci_values_after(text: str, end: int) -> list[tuple[float, float]] | None:
         first_sentence = first_sentence[: contrast.start()]
     values = _bracketed_pairs(first_sentence[:180])
 
-    if first_stop < len(tail):
-        rest = tail[first_stop + 1 :]
-        second_stop = _sentence_boundary(rest)
-        second_sentence = rest[:second_stop]
-        if _CI_NEXT_SENTENCE_START.match(second_sentence):
-            values.extend(_bracketed_pairs(second_sentence[:180]))
+    pos = first_stop + 1 if first_stop < len(tail) else len(tail)
+    while pos < len(tail):
+        rest = tail[pos:]
+        stop = _sentence_boundary(rest)
+        sentence = rest[:stop]
+        if not _CI_NEXT_SENTENCE_START.match(sentence):
+            break
+        values.extend(_bracketed_pairs(sentence[:180]))
+        if stop >= len(rest):
+            break
+        pos += stop + 1
 
     deduped: list[tuple[float, float]] = []
     for value in values:
@@ -1480,8 +1548,12 @@ def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, floa
 
 
 _PRICE_SYNTAX_AT_LINE_END = re.compile(
-    r"(?:costs?|loses|lost|scored|returned|measured|is|was|were|priced|[a-z-]+ly|only|just|also|about|around|"
-    r"priced\s+(?:at|as)|expected\s+(?:loss(?:es)?|price(?:s)?|cost(?:s)?)|"
+    r"(?:costs?|loses|lost|scored|returned|yielded|produced|reported|gave|showed|read|"
+    r"scores|returns|yields|produces|reports|gives|shows|reads|comes|came|lands|landed|"
+    r"measured|is|was|were|priced|a|an|the|expected|loss|losses|price|prices|"
+    + _ADVERB_TOKEN +
+    r"|priced\s+(?:at|as)|comes\s+in(?:\s+at)?|came\s+in(?:\s+at)?|lands\s+at|landed\s+at|"
+    r"expected\s+(?:loss(?:es)?|price(?:s)?|cost(?:s)?)|"
     r"(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for))"
     r"\s*[`\"'*_]{0,3}\s*[,;:]?\s*$",
     re.I,
@@ -1660,6 +1732,60 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     line the moment the prose says when it was true, using the marker
     list and heading rule the suite-size gate already uses. Whole documents that
     exist to hold old numbers are excluded by not being listed.
+
+    The closed r8 grammar is deliberately enumerable rather than a claim of
+    natural-language understanding:
+
+    * Approximation adverbs are one shared chain of zero to three tokens in the
+      arm-price and paired-difference grammars. The chain sits immediately
+      before the numeric claim, after the closed verb/pricing-noun prefix. A
+      token is either any word ending in ASCII ``ly`` (so ``exactly``,
+      ``nearly`` and ``approximately`` are included) or exactly one of ``only``,
+      ``just``, ``also``, ``about``, ``around`` or ``almost``. Parenthetical
+      adverbs, punctuation inside the chain, chains of four or more tokens, and
+      open-ended synonym recognition are excluded. ``then`` is not an
+      approximation adverb; it is admitted only immediately after ``and`` in a
+      coordinated numeric ``over`` continuation.
+    * Interval nouns are exactly ``CI``, ``confidence interval`` (space or
+      hyphen), and ``interval``. They may carry ``95%`` or spelled-out
+      ``95 percent``/``95-percent`` and may carry exactly ``bootstrap`` (not
+      the inflected adjective ``bootstrapped``); when both modifiers appear,
+      either ``95 percent bootstrap`` or ``bootstrap 95 percent`` order is
+      admitted (likewise with the other percentage spellings). Next-sentence
+      forms admitted are ``[The] ... :``, ``[The] ... is/was`` and ``with [a]
+      ... of``; no
+      other tense, modal, passive, or synonym (for example ``percentile
+      interval``) is included.
+    * In the same sentence, a bare bracket attaches only immediately after the
+      point or in a punctuation/``and`` continuation of an already attached
+      bracket list; otherwise the bracket must be directly introduced by the
+      closed CI/interval vocabulary. This conservative separation deliberately
+      leaves unrelated brackets such as a diagnostic range outside the CI claim;
+      a bracket behind a new non-CI clause or referential wording such as ``the
+      other one`` is likewise outside unless it uses the CI/interval vocabulary.
+    * Contrast punctuation admitted for splitting a second independent contrast
+      is exactly ``and`` plus a numeric ``over`` or ``under`` continuation (with
+      the bounded adverb chain and optional ``then``), a semicolon followed by a
+      repeated save/under or saving/margin/interval clause, and ``, while the
+      saving/margin/interval``. Each side is scanned as its own comparator claim.
+    * After the point sentence, the scan follows consecutive explicit CI
+      sentences and stops at the first sentence that is not one. It does not
+      resolve pronouns, jump across a non-CI sentence, or attach an interval
+      after a new point estimate.
+    * Present-tense result verbs are enabled only inside the explicit rebuild/r8
+      measurement frame. That verb list is exactly ``scores``, ``returns``,
+      ``yields``, ``produces``, ``reports``, ``gives``, ``shows``, ``reads``,
+      ``comes in at`` and ``lands at``. Closed count complements are exactly an
+      immediate unit (``tasks``, ``packages``, ``samples``, ``environments``,
+      ``findings``, ``labels``, ``workers``, ``GB``, ``MB`` or ``%``),
+      ``<number> of <digits> <task-like unit>``, or ``<number>`` plus one of
+      ``built``, ``admitted``, ``labelled``, ``labeled``, ``completed``,
+      ``missing`` or ``skipped`` and a task-like unit; here task-like units are
+      exactly ``tasks``, ``packages``, ``samples``, ``environments``,
+      ``findings`` and ``labels``. Those are cardinalities, not prices.
+      Modal/future and passive/emphatic forms such as ``will
+      return``, ``does score`` and ``is reported at`` remain outside the gate,
+      as do arbitrary rewrites and semantic reference resolution.
     """
     run = json.loads((ROOT / "results" / "full_run.json").read_text())
     current = {name: arm["expected_loss"] for name, arm in run["arms"].items()}
@@ -1991,6 +2117,65 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "cost two adverbs": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` cost only exactly 230.0."
         ),
+        "cost almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost almost 230.0."
+        ),
+        "cost almost exactly": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost almost exactly 230.0."
+        ),
+        "cost nearly": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost nearly 230.0."
+        ),
+        "cost approximately": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost approximately 230.0."
+        ),
+        "cost only approximately": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost only approximately 230.0."
+        ),
+        "cost three-adverb chain": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost only just approximately 230.0."
+        ),
+        "present scores almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores almost 230.0."
+        ),
+        "hard-wrapped present scores almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores\n"
+            "almost 230.0."
+        ),
+        "hard-wrapped yielded almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` yielded\n"
+            "almost 230.0."
+        ),
+        "word-by-word comes-in-at hard-wrap": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` comes\n"
+            "in\n"
+            "at\n"
+            "230.0."
+        ),
+        "hard-wrapped loss-noun adverb chain": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost an expected\n"
+            "loss\n"
+            "of\n"
+            "almost\n"
+            "230.0."
+        ),
+        "hard-wrapped present definite article": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reports the\n"
+            "230.0 loss."
+        ),
+        "explicit is almost": (
+            "In `results/r8_rebuild/score.json`, the expected loss of "
+            "`flag_nothing` is almost 230.0."
+        ),
+        "priced at almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is priced at almost 230.0."
+        ),
+        "expected loss of almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` has an expected loss of almost 230.0."
+        ),
+        "alternative almost": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0 or almost 230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -2051,6 +2236,31 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     )
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + correct_present_tense_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    correct_adverb_price_controls = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` cost almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` cost almost exactly 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` cost nearly 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` cost only approximately 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores\n"
+        "almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, the expected loss of `flag_nothing` is almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` is priced at almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` has an expected loss of almost 360.0.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0 or almost 360.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_adverb_price_controls + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    legitimate_result_count_controls = (
+        "In `results/r8_rebuild/score.json`, Assay reports 150 of 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, Assay reports the 150 built tasks."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + legitimate_result_count_controls + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
 
     unrelated_count_control = (
@@ -2262,6 +2472,89 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "(95% CI [126, 356]).",
             "point 999",
         ),
+        "saves almost": (
+            "In this rebuild frame the check saves almost 999.0 over `flag_nothing` [126, 356].",
+            "point 999",
+        ),
+        "saves almost exactly": (
+            "In this rebuild frame the check saves almost exactly 999.0 over `flag_nothing` [126, 356].",
+            "point 999",
+        ),
+        "saves chained adverbs": (
+            "In this rebuild frame the check saves only just approximately 999.0 over `flag_nothing` [126, 356].",
+            "point 999",
+        ),
+        "margin almost exactly": (
+            "In this rebuild frame the margin over `flag_nothing` is almost exactly 999.0 [126, 356].",
+            "point 999",
+        ),
+        "worse by almost": (
+            "Under `production-training` the check is worse than the floor by almost 999.0 ([-836, 182]).",
+            "point -999",
+        ),
+        "correct first consecutive CI launders wrong second": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The CI is [126, 356]. The CI is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "wrong first consecutive CI before correct second": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The CI is [126, 999]. The CI is [126, 356].",
+            "CI [126, 999]",
+        ),
+        "correct same-sentence and next CI launder wrong third": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356]. "
+            "The CI is [126, 356]. The CI is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "95 percent CI": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The 95 percent CI is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "95 percent confidence interval": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The 95 percent confidence interval is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "plain interval past tense": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The interval was [126, 999].",
+            "CI [126, 999]",
+        ),
+        "confidence interval past tense": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The confidence interval was [126, 999].",
+            "CI [126, 999]",
+        ),
+        "bootstrap confidence interval": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The bootstrap confidence interval is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "coordinated then wrong point": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]) and then 999.0 over `flag_nothing` "
+            "(95% CI [126, 356]).",
+            "point 999",
+        ),
+        "coordinated wrong second CI": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]) and 59.0 over `flag_nondeterminism_everywhere` "
+            "(95% CI [-66, 999]).",
+            "CI [-66, 999]",
+        ),
+        "semicolon contrast wrong second point": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]); it saves 999.0 over `flag_nondeterminism_everywhere` "
+            "(95% CI [-66, 167]).",
+            "point 999",
+        ),
+        "while contrast wrong second CI": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
+            "while the margin over `flag_nondeterminism_everywhere` is 59.0 [-66, 999].",
+            "CI [-66, 999]",
+        ),
     }
     for label, (injection, needle) in savings_attacks.items():
         failures = _r8_savings_failures(
@@ -2275,6 +2568,30 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "In this rebuild frame the check saves 230.0 over `flag_nothing` "
         "(95% CI [126, 356]) and 59.0 over `flag_nondeterminism_everywhere` "
         "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves almost 230.0 over `flag_nothing` [126, 356].\n"
+        "In this rebuild frame the check saves only approximately 230.0 over `flag_nothing` [126, 356].\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]) and approximately 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]) and only approximately 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]) and then 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]); it saves 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
+        "while the margin over `flag_nondeterminism_everywhere` is 59.0 [-66, 167].\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
+        "and the diagnostic range is [0, 1].\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+        "The CI is [126, 356]. The CI is [126, 356].\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+        "The 95 percent confidence interval was [126, 356].\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+        "The bootstrap confidence interval is [126, 356].\n"
         "In this rebuild frame the margin over `flag_nothing` is 230.0. "
         "The confidence interval is [126, 356]."
     )
