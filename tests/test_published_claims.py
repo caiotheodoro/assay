@@ -909,6 +909,72 @@ _COMPARISON_CONTEXT = re.compile(
 )
 
 
+def _canonical_price_hit(segment: str, hit: re.Match) -> bool:
+    """Whether this numeric occurrence is itself inside the arm-price grammar.
+
+    Equality with an accepted value is not enough: repeating the correct number
+    in an unrecognized predicate must still fail closed. The test therefore
+    re-runs the anchored predicate grammar against the exact text before this
+    occurrence. Numeric alternatives are stripped one at a time, and bounded
+    same-subject coordination is tested at the suffix after each connector.
+    """
+
+    def predicate_prefix_is_canonical(prefix: str) -> bool:
+        if re.search(
+            rf"\bexpected\s+loss\s+of\s+{_ADVERB_CHAIN}$",
+            prefix,
+            re.I,
+        ):
+            return True
+        probe = prefix + "0"
+        for pattern in (
+            _DIRECT_PRICE,
+            _COST_VERB_PRICE,
+            _MEASUREMENT_VERB_PRICE,
+            _MEASUREMENT_PRESENT_VERB_PRICE,
+            _EXPLICIT_IS_PRICE,
+            _IS_AFTER_PRICING_NOUN,
+            _IS_PRICED_AT,
+        ):
+            match = pattern.match(probe)
+            if match and match.end() == len(probe):
+                return True
+        return False
+
+    def canonical_from(prefix: str) -> bool:
+        base = prefix
+        # In a short arm-labelled table row the numeric occurrence is the
+        # immediate value cell. The row label may contain ordinary words
+        # (``control`` in the control rows); the pipe structure, not those
+        # words, is the canonical price syntax.
+        if base.count("|") == 1 and re.search(r"\|\s*$", base):
+            return True
+        if base and re.match(r"[A-Za-z0-9]", base[0]):
+            base = " " + base
+        while True:
+            if predicate_prefix_is_canonical(base):
+                return True
+            # For a continuation hit, the prefix ends with the preceding numeric
+            # alternative and its comma/slash/or/and connector. Remove exactly
+            # one such closed alternative tail and retest the predicate prefix.
+            alternative = re.search(
+                rf"{_NUMBER_SHAPE}\s*(?:[,/]\s*|\s+(?:or|and)\s+){_ADVERB_CHAIN}$",
+                base,
+                re.I,
+            )
+            if not alternative:
+                return False
+            base = base[: alternative.start()]
+
+    prefix = segment[: hit.start()]
+    if canonical_from(prefix):
+        return True
+    for coordination in _SAME_SUBJECT_PRICE_COORDINATION.finditer(prefix):
+        if canonical_from(prefix[coordination.end() :]):
+            return True
+    return False
+
+
 def _unsupported_arm_price_prose_on(
     line: str,
     arm_res: dict,
@@ -966,7 +1032,7 @@ def _unsupported_arm_price_prose_on(
             bad_numbers: list[str] = []
             for hit in _LOSS.finditer(segment):
                 number = hit.group(1)
-                if number in accepted:
+                if number in accepted and _canonical_price_hit(segment, hit):
                     continue
                 if not ("." in number or len(number) >= 3 or (small_arm and len(number) == 2)):
                     continue
@@ -2318,9 +2384,12 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       not a whitelist. If the number was not accepted by the canonical parser
       or classified as a count, decomposition, comparison, CI, frequency or
       bracket quantity, the line is unsupported prose and fails even when the
-      number happens to be correct. This conservative false-positive rule is
-      deliberate: correct noncanonical prose must be rewritten to one of the
-      templates above.
+      number happens to be correct. Value equality does not launder position:
+      a correct number repeated in an unrecognized predicate (for example
+      ``costs 360.0 and equals 360.0``) is still unsupported because the
+      occurrence itself is outside the canonical predicate/continuation
+      grammar. This conservative false-positive rule is deliberate: correct
+      noncanonical prose must be rewritten to one of the templates above.
     * Paired-difference templates are exactly the table row ``Saving over
       <comparator> | <point>, 95% CI [<lo>, <hi>]``; ``saves/saved <adv>
       <point> over <comparator>``; ``saving over <comparator> [is/was/were]
@@ -2887,6 +2956,16 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + correct_alternatives_control + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    repeated_correct_noncanonical_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` costs 360.0 and equals 360.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + repeated_correct_noncanonical_control + "\n"
+    assert any(
+        "unsupported noncanonical numeric price prose" in failure
+        for failure in _arm_price_failures(controlled_docs, current, rebuild_losses)
+    ), "value equality must not launder a repeated correct number in noncanonical predicate prose"
 
     correct_hardwrap_control = (
         "In `results/r8_rebuild/score.json`, `flag_nothing` was priced at\n"
