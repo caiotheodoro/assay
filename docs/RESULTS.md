@@ -373,8 +373,8 @@ which are excluded from the frame. Everything below is `results/r8_rebuild/score
 | Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66, 167] |
 | Verdict | `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR` (registered as "not support") |
 
-Both known-before-run losses for a silent detector were in the registration: 360.0, the same as
-`flag_nothing`, a saving of 0.0 on [0, 0] and the verdict `NOT_SUPPORTED`.
+In this rebuild frame `flag_nothing` costs 360.0. Both known-before-run losses for a silent detector
+were in the registration: 360.0, a saving of 0.0 on [0, 0] and the verdict `NOT_SUPPORTED`.
 
 What is wrong with it, or limits it:
 
@@ -392,9 +392,9 @@ What is wrong with it, or limits it:
    dependency was installed and nothing was retried. On the 150 that built, the saving over the floor is 83.0
    [26, 135]; that is a secondary analysis on a set chosen by the outcome of building and is not the endpoint.
 4. *The never-built stratum is small.* 101 tasks had never been built by this repository; 51 built, 7 carry a
-   label, and the check found 5 of 7, with 2 spurious. Saving over `flag_nothing` 38.0 [-4, 120]. The
-   other 133 tasks were in the 2026-12-03 frame (79) or had been built by the wild sweep with different
-   probes (54).
+   label, and the check found 5 of 7, with 2 spurious. In the never-built stratum, the saving over
+   `flag_nothing` is 38.0 [-4, 120]. The other 133 tasks were in the 2026-12-03 frame (79) or had been built
+   by the wild sweep with different probes (54).
 5. *The four misses and two spurious findings are not adjudicated.* `mmlu_0_shot` and `mmlu_5_shot` have
    13,937 samples and the check hashes the first 5,000; `scbench` and `threecb` built identically three times
    although the lint flags an unseeded shuffle. `cyse2_vulnerability_exploit` (content) and `ds1000` (order)

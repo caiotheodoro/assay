@@ -739,6 +739,17 @@ _PRICE_CONTINUATION = re.compile(
     rf"\**({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
+# A coordinated predicate is in scope only inside the same sentence and only
+# when the closed price verb immediately follows the connector. The connector
+# itself is ``and``, ``and then``, or semicolon ellipsis. A repeated subject
+# after the connector (``and the check costs``) is a new clause, not this
+# same-subject canonical form; because the leading subject word is not a price
+# verb, the anchored scan below rejects it rather than guessing at reference.
+_SAME_SUBJECT_PRICE_COORDINATION = re.compile(
+    r"(?:\s*,)?\s+and\s+(?:then\s+)?|\s*;\s*",
+    re.I,
+)
+_PRICE_SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
 _COST_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:costs|cost|loses|lost)\s+"
@@ -800,8 +811,12 @@ def _price_values_with_continuations(text: str, first: str, end: int) -> set[str
     """A scalar price plus numbers explicitly presented as alternatives to it.
 
     ``360.0 or 230.0`` is two price claims, not one correct price with nearby
-    noise. A comma or slash joins only when the next token is itself numeric;
-    ordinary prose after the price does not become a price.
+    noise. A comma, slash, ``or`` or ``and`` joins only when the next token is
+    itself numeric. Every continuation is classified independently: a closed
+    cardinality or decomposition quantity after ``and`` ends the alternative
+    list instead of being confiscated as another price. This is why correct
+    prose such as ``scores 360.0 and 150 out of 234 tasks are built`` is inside
+    the canonical grammar while ``360.0 and 230.0`` remains two price claims.
     """
     values = {first}
     pos = end
@@ -809,8 +824,11 @@ def _price_values_with_continuations(text: str, first: str, end: int) -> set[str
         continuation = _PRICE_CONTINUATION.match(text[pos:])
         if not continuation:
             return values
+        number_end = pos + continuation.end()
+        if _closed_nonprice_quantity_after(text, number_end):
+            return values
         values.add(continuation.group(1))
-        pos += continuation.end()
+        pos = number_end
 
 
 _COUNT_UNIT_AFTER_NUMBER = re.compile(
@@ -831,6 +849,22 @@ _COUNT_COMPLEMENT_AFTER_NUMBER = re.compile(
     r"(?:tasks?|packages?|samples?|environments?|findings?|labels?)\b)",
     re.I,
 )
+# Part-whole decomposition quantities are likewise closed forms, not a semantic
+# judgment. ``64.0 of that/this/the margin`` is the decomposition quantity
+# itself; it is not the expected loss of the arm whose sentence introduces it.
+_DECOMPOSITION_COMPLEMENT_AFTER_NUMBER = re.compile(
+    r"^\s*of\s+(?:that|this|the)\s+"
+    r"(?:margin|saving|difference|decomposition)\b",
+    re.I,
+)
+
+
+def _closed_nonprice_quantity_after(text: str, end: int) -> bool:
+    return bool(
+        _COUNT_UNIT_AFTER_NUMBER.match(text[end:])
+        or _COUNT_COMPLEMENT_AFTER_NUMBER.match(text[end:])
+        or _DECOMPOSITION_COMPLEMENT_AFTER_NUMBER.match(text[end:])
+    )
 
 
 def _price_values_or_empty(text: str, first: str, end: int) -> set[str]:
@@ -841,7 +875,7 @@ def _price_values_or_empty(text: str, first: str, end: int) -> set[str]:
     are not price claims; numbers without such a unit still have to survive the
     narrow price syntax before they are candidates.
     """
-    if _COUNT_UNIT_AFTER_NUMBER.match(text[end:]) or _COUNT_COMPLEMENT_AFTER_NUMBER.match(text[end:]):
+    if _closed_nonprice_quantity_after(text, end):
         return set()
     return _price_values_with_continuations(text, first, end)
 
@@ -851,6 +885,119 @@ _CI_SUFFIX_IN_VALUE_CELL = re.compile(
     rf"\s*,?\s*(?:95%\s*CI\s*)?\[\s*{_SIGNED_NUMBER}\s*,\s*{_SIGNED_NUMBER}\s*\]\s*$",
     re.I,
 )
+
+
+
+# Common numeric-result trigger vocabulary. This list is deliberately wider
+# than the accepted canonical price verbs, but it is only a documented subset:
+# the fail-closed rule below treats any alphabetic predicate text before an
+# otherwise unaccounted loss-shaped number as sufficient trigger text in the
+# rebuild frame. These words therefore do not become accepted syntax by being
+# listed here. Count, cardinality, part-whole decomposition,
+# paired-difference/savings, CI, frequency, and diagnostic-range quantities
+# are separately classified and are not price claims.
+_UNSUPPORTED_PRICE_TRIGGER = re.compile(
+    r"\b(?:is|was|were|has|costs?|loses?|lost|scor(?:e|es|ed)|returns?|"
+    r"yields?|produces?|reports?|gives?|shows?|reads?|comes?|lands?|"
+    r"measures?|measured|prices?|priced|posts?|posted|records?|recorded|"
+    r"registers?|registered|values?|valued|expected\s+loss|loss(?:es)?)\b",
+    re.I,
+)
+_COMPARISON_CONTEXT = re.compile(
+    r"\b(?:saves?|saved|saving|margin|over|against|vs|versus|than|costing)\b",
+    re.I,
+)
+
+
+def _unsupported_arm_price_prose_on(
+    line: str,
+    arm_res: dict,
+    frame: str,
+    claims: dict[str, set[str]],
+    corpus_losses: dict[str, float],
+    rebuild_losses: dict[str, float],
+    line_prefix: str = "",
+) -> list[str]:
+    """Fail closed on noncanonical arm-first numeric price prose.
+
+    The detector is intentionally clause-local. It looks only after an explicit
+    arm mention, stops at the next arm mention or sentence end, considers only
+    numbers loss-shaped for that arm's frame, and treats any alphabetic
+    predicate text between the arm and the number as trigger text. A number
+    already accepted by the canonical parser, or explicitly classified as a
+    count/decomposition/comparison/CI/frequency quantity, is accounted for
+    and therefore not unsupported.
+    """
+    if frame != "rebuild":
+        return []
+    low = line.lower()
+    unsupported: list[str] = []
+    for arm, rx in arm_res.items():
+        for mention in rx.finditer(low):
+            after_start = mention.end()
+            sentence_end = _PRICE_SENTENCE_END.search(low, after_start)
+            stop = sentence_end.start() if sentence_end else len(low)
+            later_arms = [
+                other_match.start()
+                for other_arm, other_rx in arm_res.items()
+                for other_match in other_rx.finditer(low, after_start)
+                if other_match.start() < stop
+            ]
+            if later_arms:
+                stop = min(stop, min(later_arms))
+            segment = low[after_start:stop]
+            prefixed = line_prefix.lower() + low
+            absolute_start = len(line_prefix) + mention.start()
+            before_arm = prefixed[max(0, absolute_start - 90) : absolute_start]
+            named_comparator_context = bool(
+                re.search(
+                    r"(?:saving|margin|interval)\s+over\s*[`*_]{0,3}$",
+                    before_arm,
+                    re.I,
+                )
+            )
+            accepted = claims.get(arm, set())
+            small_arm = (
+                frame == "corpus" and arm in corpus_losses and abs(corpus_losses[arm]) < 100
+            ) or (
+                frame == "rebuild"
+                and rebuild_losses.get("assay_rebuild" if arm == "assay" else arm, 100) < 100
+            )
+            bad_numbers: list[str] = []
+            for hit in _LOSS.finditer(segment):
+                number = hit.group(1)
+                if number in accepted:
+                    continue
+                if not ("." in number or len(number) >= 3 or (small_arm and len(number) == 2)):
+                    continue
+                if named_comparator_context or _COMPARISON_CONTEXT.search(before_arm):
+                    continue
+                if _closed_nonprice_quantity_after(segment, hit.end()):
+                    continue
+                if re.match(r"\s*x\s*\d+\b", segment[hit.end() :], re.I):
+                    continue
+                before_number = segment[: hit.start()]
+                if _COMPARISON_CONTEXT.search(before_number):
+                    continue
+                if re.search(r"\[[^\]]*$", before_number):
+                    continue
+                if re.search(r"\b\d+\s*$", before_number):
+                    # A version or ordinal chain is not loss-shaped prose even
+                    # when a nearby verb appears in the trigger vocabulary.
+                    continue
+                # In the rebuild frame the fail-closed trigger is syntactic,
+                # not semantic: any alphabetic predicate text before an
+                # otherwise unaccounted loss-shaped number is enough. The
+                # explicit trigger vocabulary above is therefore a documented
+                # subset of common price verbs, not a whitelist a synonym can
+                # slip behind.
+                if _UNSUPPORTED_PRICE_TRIGGER.search(before_number) or re.search(r"[A-Za-z]", before_number):
+                    bad_numbers.append(number)
+            for number in sorted(set(bad_numbers)):
+                unsupported.append(
+                    f"unsupported noncanonical numeric price prose for {arm}: {number}"
+                )
+    return unsupported
 
 
 def _arm_price_candidates_on(
@@ -886,6 +1033,25 @@ def _arm_price_candidates_on(
     is_difference_row = bool(re.search(r"\b(?:saving|saves|saved|over|against|vs)\b", first_cell))
     if len(cells) >= 3 and len(cells[1]) <= 80 and not is_difference_row:
         value_cell = _CI_SUFFIX_IN_VALUE_CELL.sub("", cells[2].lower())
+        # One canonical aggregate row is admitted in the rebuild report:
+        # ``Loss (`research-run`) | check <n>, `arm` <n>, ...``. Each entry is
+        # an exact ``label<number>`` pair in the second cell; this is not a
+        # free-form scan for numbers elsewhere in the row. ``check`` is the
+        # published prose label for the arm under test, ``assay``.
+        if re.match(r"loss\s*\(", first_cell):
+            for arm in arm_res:
+                for entry in re.finditer(
+                    rf"(?<![a-z_]){re.escape(arm)}`?\s+({_NUMBER_SHAPE}){_NUMBER_END}",
+                    value_cell,
+                    re.I,
+                ):
+                    add(arm, {entry.group(1)})
+            for entry in re.finditer(
+                rf"(?<![a-z_])check`?\s+({_NUMBER_SHAPE}){_NUMBER_END}",
+                value_cell,
+                re.I,
+            ):
+                add("assay", {entry.group(1)})
         row_arms = [arm for arm, rx in arm_res.items() if rx.search(first_cell)]
         for arm in row_arms:
             if any(other != arm and arm in other and other in row_arms for other in row_arms):
@@ -902,71 +1068,110 @@ def _arm_price_candidates_on(
                 },
             )
 
+    measurement_price_context = frame == "rebuild" or any(
+        marker in ctx
+        for marker in (
+            "research-run",
+            "expected loss",
+            "rebuild measurement",
+            "r8_rebuild",
+            "loss (",
+        )
+    )
+    explicit_rebuild_context = frame == "rebuild" or any(
+        marker in ctx for marker in ("r8_rebuild", "rebuild measurement")
+    )
+
     for arm, rx in arm_res.items():
         for m in rx.finditer(low):
             if not its_own(m):
                 continue
             after = low[m.end() :]
 
-            direct = _DIRECT_PRICE.match(after)
-            if direct:
-                add(arm, _price_values_or_empty(after, direct.group(1), direct.end()))
-
-            verb = _COST_VERB_PRICE.match(after)
-            if verb:
-                add(arm, _price_values_or_empty(after, verb.group(1), verb.end()))
-
-            measurement_price_context = frame == "rebuild" or any(
-                marker in ctx
-                for marker in (
-                    "research-run",
-                    "expected loss",
-                    "rebuild measurement",
-                    "r8_rebuild",
-                    "loss (",
-                )
-            )
-            if measurement_price_context:
-                measured_verb = _MEASUREMENT_VERB_PRICE.match(after)
-                if measured_verb:
-                    add(
-                        arm,
-                        _price_values_or_empty(after, measured_verb.group(1), measured_verb.end()),
-                    )
-            explicit_rebuild_context = frame == "rebuild" or any(
-                marker in ctx for marker in ("r8_rebuild", "rebuild measurement")
-            )
-            if explicit_rebuild_context:
-                present_verb = _MEASUREMENT_PRESENT_VERB_PRICE.match(after)
-                if present_verb:
-                    add(
-                        arm,
-                        _price_values_or_empty(after, present_verb.group(1), present_verb.end()),
-                    )
-
-            explicit_is = _EXPLICIT_IS_PRICE.match(after)
-            if explicit_is:
-                add(
-                    arm,
-                    _price_values_or_empty(after, explicit_is.group(1), explicit_is.end()),
-                )
-
             # "The expected loss of `arm` is 230.0" puts the pricing noun before
-            # the arm, so the after-arm pattern above cannot see why "is" is a
-            # price verb. A bare "arm is 57.0" remains ambiguous and is not a claim.
+            # the arm, so the after-arm pattern below cannot see why "is" is a
+            # price verb. A bare "arm is 57.0" remains ambiguous outside an
+            # explicit measurement frame and is not a claim there.
             before = low[max(0, m.start() - 50) : m.start()]
             pricing_noun_before = re.search(
                 r'(?:expected\s+)?(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for)\s*[`"\'*_]{0,3}$',
                 before,
                 re.I,
             )
-            bare_is = _IS_AFTER_PRICING_NOUN.match(after)
-            if (pricing_noun_before or measurement_price_context) and bare_is:
-                add(arm, _price_values_or_empty(after, bare_is.group(1), bare_is.end()))
 
-            priced_at = _IS_PRICED_AT.match(after)
-            if priced_at:
-                add(arm, _price_values_or_empty(after, priced_at.group(1), priced_at.end()))
+            def add_canonical_price_at(segment: str) -> None:
+                """Add values from one canonical price predicate at ``segment``'s start.
+
+                This is the complete arm-price predicate grammar. It is anchored:
+                a price verb in the middle of an unrecognized clause is not
+                attributed to this arm unless the clause was entered through the
+                same-subject coordination scanner below.
+                """
+                # The grammar is written with the ordinary space that follows an
+                # explicit arm subject. Coordinated predicates start exactly at
+                # the verb, so supply that same canonical leading separation
+                # rather than relaxing every verb pattern into an unanchored one.
+                if segment and re.match(r"[A-Za-z0-9]", segment[0]):
+                    segment = " " + segment
+                direct = _DIRECT_PRICE.match(segment)
+                if direct:
+                    add(arm, _price_values_or_empty(segment, direct.group(1), direct.end()))
+
+                verb = _COST_VERB_PRICE.match(segment)
+                if verb:
+                    add(arm, _price_values_or_empty(segment, verb.group(1), verb.end()))
+
+                if measurement_price_context:
+                    measured_verb = _MEASUREMENT_VERB_PRICE.match(segment)
+                    if measured_verb:
+                        add(
+                            arm,
+                            _price_values_or_empty(segment, measured_verb.group(1), measured_verb.end()),
+                        )
+                if explicit_rebuild_context:
+                    present_verb = _MEASUREMENT_PRESENT_VERB_PRICE.match(segment)
+                    if present_verb:
+                        add(
+                            arm,
+                            _price_values_or_empty(segment, present_verb.group(1), present_verb.end()),
+                        )
+
+                explicit_is = _EXPLICIT_IS_PRICE.match(segment)
+                if explicit_is:
+                    add(
+                        arm,
+                        _price_values_or_empty(segment, explicit_is.group(1), explicit_is.end()),
+                    )
+
+                bare_is = _IS_AFTER_PRICING_NOUN.match(segment)
+                if (pricing_noun_before or measurement_price_context) and bare_is:
+                    add(arm, _price_values_or_empty(segment, bare_is.group(1), bare_is.end()))
+
+                priced_at = _IS_PRICED_AT.match(segment)
+                if priced_at:
+                    add(arm, _price_values_or_empty(segment, priced_at.group(1), priced_at.end()))
+
+            # Parse the predicate immediately after the explicit subject, then
+            # every bounded same-subject coordinated predicate in the same
+            # sentence. The coordination scanner does not recognize subjects,
+            # pronouns or open-ended clauses: it only re-enters the anchored
+            # canonical price grammar after ``,``/``and``, ``and then`` or
+            # semicolon ellipsis. Anything else neither attributes a price nor
+            # resets the arm's subject implicitly.
+            add_canonical_price_at(after)
+            sentence_end = _PRICE_SENTENCE_END.search(after)
+            sentence_after = after[: sentence_end.start()] if sentence_end else after
+            for coordination in _SAME_SUBJECT_PRICE_COORDINATION.finditer(sentence_after):
+                segment = after[coordination.end() :]
+                # Coordinated same-subject price predicates must contain an
+                # explicit canonical verb/copula. A bare ``and <number>`` is
+                # not a second subjectless price predicate: it is either a
+                # numeric alternative already handled by the first price
+                # predicate, a closed count/decomposition quantity, or an
+                # independent numeric clause outside this grammar.
+                if not re.match(r"\s*[A-Za-z]", segment):
+                    continue
+                add_canonical_price_at(segment)
 
     # A sentence that says "expected loss" out loud is quoting one whether or not
     # the number sits against the name: `llms.txt` said "Assay scores an expected
@@ -1156,10 +1361,10 @@ _SENTENCE_BOUNDARY = re.compile(r"(?<!\d)\.(?=\s|$)|\n")
 # of`` continuation is not a boundary.
 _CONTRAST_BOUNDARY = re.compile(
     rf"\s+and\s+(?=under\s|(?:then\s+)?{_ADVERB_CHAIN}[-+]?\d+(?:\.\d+)?\s+over\s|"
-    rf"the\s+(?:saving|margin|interval)\s)"
-    rf"|\s*;\s*(?=and\s|under\s|(?:it|the\s+check|assay)\s+(?:then\s+)?"
-    + _ADVERB_CHAIN + rf"(?:saves|saved)\s|"
-    rf"(?:it|the\s+check|assay)\s+[^.;]{{0,80}}\b(?:saves|saved)\s|"
+    rf"the\s+(?:saving|margin|interval)\s|"
+    rf"[^.;]{{0,80}}\b(?:saves|saved)\s)"
+    rf"|\s*;\s*(?=and\s|under\s|"
+    rf"[^.;]{{0,80}}\b(?:saves|saved)\s|"
     rf"the\s+(?:saving|margin|interval)\s)"
     rf"|\s*,?\s+while\s+(?=the\s+(?:saving|margin|interval)\s)",
     re.I,
@@ -1284,16 +1489,244 @@ def _rebuild_blocks(text: str) -> list[tuple[int, str]]:
     return blocks
 
 
+_R8_KIND_SENTENCE_END = re.compile(r"[.!?][*_`]*(?=\s|$)")
+
+
+def _sentence_scope(text: str, start: int) -> str:
+    """The marker-governing prefix before ``start`` in a flattened block.
+
+    A stratum marker governs only forward within its own clause: it must occur
+    after the most recent sentence boundary or semicolon and before the savings
+    predicate. A prior cross-reference sentence, and a later cost-profile clause
+    in the same compound sentence, therefore cannot reclassify a primary
+    endpoint claim.
+    """
+    left = 0
+    for boundary in _R8_KIND_SENTENCE_END.finditer(text, 0, start):
+        left = boundary.end()
+    semicolon = text.rfind(";", 0, start)
+    if semicolon >= left:
+        left = semicolon + 1
+    return text[left:start].lower()
+
+
 def _r8_claim_kind(block: str, start: int) -> str:
-    """The r8 stratum identified immediately before a savings claim."""
-    before = block[max(0, start - 180) : start].lower()
-    if re.search(r"never[-\s]+built", before) or "101 tasks" in before:
+    """The r8 stratum named in the same sentence as a savings claim.
+
+    The admitted markers are exact and closed: ``never-built``/``never built``
+    or ``101 tasks`` for the never-built stratum; ``150 that built`` or
+    ``admitted-only`` for the admitted-only analysis; and
+    ``production-training`` for that cost profile. No character-window
+    lookbehind, backward attachment, or cross-clause attachment is used.
+    """
+    scope = _sentence_scope(block, start)
+    if re.search(r"never[-\s]+built", scope) or "101 tasks" in scope:
         return "never_built"
-    if "150 that built" in before or "admitted-only" in before:
+    if "150 that built" in scope or "admitted-only" in scope:
         return "admitted_only"
-    if "production-training" in before:
+    if "production-training" in scope:
         return "production_training"
     return "primary"
+
+
+
+_R8_COMPARISON_TRIGGER = re.compile(
+    r"\b(?:saves?|saved|saving|margin|interval|gap|difference|delta|benefit|"
+    r"advantage|improvement|reduction|loses?|lost|worse|under)\b",
+    re.I,
+)
+_R8_CANONICAL_PATTERNS = (
+    "_R8_SAVING_ROW",
+    "_R8_SAVES_OVER",
+    "_R8_SAVING_OVER",
+    "_R8_SAVING_OVER_FLOOR",
+    "_R8_LOSES_TO_FLOOR",
+    "_R8_WORSE_THAN_FLOOR",
+    "_R8_MARGIN_OVER",
+    "_R8_MARGIN_OF_OVER",
+    "_R8_AND_NUMBER_OVER",
+    "_R8_UNDER_BENCHMARK_BY",
+    "_R8_INTERVAL_OVER",
+)
+
+
+
+_CANONICAL_SAVE_VERB_PREFIX = re.compile(
+    rf"(?:(?:the\s+check|it|assay)\s+(?:then\s+)?{_ADVERB_CHAIN}|"
+    rf"[.!?;]\s*|\band\s+)$",
+    re.I,
+)
+
+
+def _canonical_r8_span(pattern_name: str, block: str, match: re.Match) -> bool:
+    """Whether a regex match is inside the exact clause shape documented.
+
+    ``_R8_SAVES_OVER`` is deliberately a value-extraction regex, not the whole
+    clause grammar. This prefix check is the clause boundary: a repeated save
+    verb may be subjectless only after a sentence/semicolon/``and`` boundary,
+    or follow exactly ``it``/``the check``/``assay`` plus optional ``then``
+    and the bounded adverb chain. Other preverbs are unsupported prose rather
+    than canonical claims.
+    """
+    if pattern_name == "_R8_SAVES_OVER":
+        return bool(_CANONICAL_SAVE_VERB_PREFIX.search(block[: match.start()]))
+    if pattern_name in {
+        "_R8_SAVING_OVER",
+        "_R8_MARGIN_OVER",
+        "_R8_MARGIN_OF_OVER",
+        "_R8_INTERVAL_OVER",
+        "_R8_SAVING_OVER_FLOOR",
+    }:
+        # Noun templates may be sentence-initial, follow contrast punctuation,
+        # or carry exactly a short article. They may not be embedded in a
+        # larger noun phrase: ``percentile interval over`` and ``gross margin
+        # over`` are therefore unsupported rather than canonical interval or
+        # margin claims.
+        return bool(
+            re.search(
+                r"(?:^|[.!?;]\s*|\band\s+|\bwhile\s+|\|\s*|\b(?:the|a|an)\s+)$",
+                block[: match.start()],
+                re.I,
+            )
+        )
+    return True
+
+
+def _r8_canonical_spans(block: str) -> list[tuple[int, int]]:
+    """Spans matched by the enumerated r8 paired-difference templates."""
+    spans: list[tuple[int, int]] = []
+    for name in _R8_CANONICAL_PATTERNS:
+        pattern = globals()[name]
+        spans.extend(
+            (match.start(), match.end())
+            for match in pattern.finditer(block)
+            if _canonical_r8_span(name, block, match)
+        )
+    return spans
+
+
+def _unsupported_r8_pairwise_prose(block: str) -> list[str]:
+    """Fail closed on noncanonical numeric comparator prose in a rebuild block.
+
+    A comparator mention is unsupported when its bounded clause window
+    contains a loss-shaped number and alphabetic predicate text, but the
+    mention is neither inside one of the enumerated canonical template spans
+    nor in explicit loss/cost wording owned by the arm-price gate. This is a
+    structural fail-closed rule rather than synonym recognition: numbers with
+    no nearby comparator are outside this gate's claim surface (counts,
+    labels, versions, power values and effort figures), while a
+    comparison-shaped number may not survive merely by using an unlisted
+    synonym or an unrecognized clause shape.
+    """
+    spans = _r8_canonical_spans(block)
+    # The pairwise surface must not confiscate ordinary arm measurements merely
+    # because the arm happens to be a comparator. Account for those numbers
+    # structurally with the arm-price grammar before deciding that a clause
+    # without comparison vocabulary is unsupported comparison prose.
+    probe_arm_res = {
+        arm: re.compile(rf"(?<![a-z_]){re.escape(arm)}`?(?![a-z_])", re.I)
+        for arm in ("flag_nothing", "flag_nondeterminism_everywhere")
+    }
+    probe_claims = _arm_price_candidates_on(block, block, probe_arm_res, "rebuild")
+    unsupported: list[str] = []
+    for comp in re.finditer(_R8_COMPARATORS, block, re.I):
+        if any(start <= comp.start() and comp.end() <= end for start, end in spans):
+            continue
+        sentence_start = 0
+        for boundary in _R8_KIND_SENTENCE_END.finditer(block, 0, comp.start()):
+            sentence_start = boundary.end()
+        end_match = _R8_KIND_SENTENCE_END.search(block, comp.end())
+        sentence_end = end_match.end() if end_match else len(block)
+        # The unsupported-prose test is bounded to a 100-character clause
+        # window around the comparator. It deliberately does not confiscate
+        # counts or measurements elsewhere in a long flattened markdown block.
+        local_start = max(sentence_start, comp.start() - 100)
+        local_end = min(sentence_end, comp.end() + 100)
+        sentence = block[local_start:local_end]
+        # Flattened table rows are cells, not one long clause. When the
+        # comparator is inside a pipe-delimited cell, only that cell can supply
+        # comparison trigger vocabulary; a later ``Saving over`` row cannot
+        # reach backward into the preceding loss row.
+        left_pipe = block.rfind("|", 0, comp.start())
+        right_pipe = block.find("|", comp.end())
+        if left_pipe != -1 and right_pipe != -1 and comp.start() - left_pipe <= 100 and right_pipe - comp.end() <= 100:
+            sentence = block[left_pipe + 1 : right_pipe]
+        # Loss/cost wording is the arm-price gate's surface, not a paired
+        # difference. Everything else with alphabetic clause text and a
+        # loss-shaped number near the comparator is treated as comparison-
+        # shaped in the rebuild frame and must use a canonical span.
+        loss_row_context = bool(
+            re.search(
+                r"\|\s*loss\s*\(",
+                block[max(0, comp.start() - 160) : comp.start()],
+                re.I,
+            )
+        )
+        numeric_hits = [
+            m for m in _LOSS.finditer(sentence)
+            if "." in m.group(1) or len(m.group(1)) >= 3
+        ]
+        comparator_arm = comp.group(1).lower()
+        accepted_numbers = probe_claims.get(comparator_arm, set())
+
+        def arm_measurement_accounted() -> bool:
+            return all(
+                hit.group(1) in accepted_numbers
+                or _closed_nonprice_quantity_after(sentence, hit.end())
+                for hit in numeric_hits
+            )
+
+        if numeric_hits and arm_measurement_accounted():
+            # Count and part-whole decomposition vocabulary may itself contain
+            # the noun ``margin``. When every loss-shaped number in the clause
+            # is already accounted for as the arm's canonical measurement or a
+            # closed count/decomposition quantity, there is no comparator claim
+            # left for this scanner to own.
+            continue
+        if not _R8_COMPARISON_TRIGGER.search(sentence) and (
+            loss_row_context
+            or re.search(r"\b(?:loss(?:es)?|costs?|priced?)\b", sentence, re.I)
+        ):
+            continue
+        numbers = [m.group(1) for m in numeric_hits]
+        if numbers:
+            unsupported.append(
+                f"unsupported noncanonical r8 comparison prose involving {comp.group(1)}: "
+                + ",".join(sorted(set(numbers)))
+            )
+    # An interval noun is part of the comparison claim surface even when its
+    # modifier is outside the accepted CI vocabulary. A small diagnostic range
+    # such as [0, 1] remains non-loss prose, but a loss-shaped bracket attached
+    # to an unrecognized interval construction after comparison wording fails
+    # closed instead of laundering a CI lookalike through a synonym.
+    canonical_spans = _r8_canonical_spans(block)
+    for interval_word in re.finditer(r"\binterval\b", block, re.I):
+        if any(start <= interval_word.start() and interval_word.end() <= end for start, end in canonical_spans):
+            continue
+        sentence_start = 0
+        for boundary in _R8_KIND_SENTENCE_END.finditer(block, 0, interval_word.start()):
+            sentence_start = boundary.end()
+        end_match = _R8_KIND_SENTENCE_END.search(block, interval_word.end())
+        sentence_end = end_match.end() if end_match else len(block)
+        sentence = block[sentence_start:sentence_end]
+        bracket = _BRACKETED_PAIR.search(sentence, interval_word.start() - sentence_start)
+        if not bracket:
+            continue
+        prefix = sentence[: bracket.start()]
+        if _CI_LEXICAL_BEFORE_BRACKET.search(prefix):
+            continue
+        values = [float(bracket.group(1)), float(bracket.group(2))]
+        if not any(abs(value) >= 100 or not float(value).is_integer() for value in values):
+            continue
+        prior = block[max(0, sentence_start - 180) : sentence_start]
+        if _R8_COMPARISON_TRIGGER.search(prior) or _r8_canonical_spans(prior):
+            detail = (
+                "unsupported noncanonical interval prose after an r8 comparison: "
+                f"[{bracket.group(1)}, {bracket.group(2)}]"
+            )
+            if detail not in unsupported:
+                unsupported.append(detail)
+    return unsupported
 
 
 def _r8_expected_saving(score: dict, kind: str, comparator: str) -> dict:
@@ -1361,6 +1794,8 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
         if text is None:
             continue
         for line, block in _rebuild_blocks(text):
+            for detail in _unsupported_r8_pairwise_prose(block):
+                failures.append(f"{doc}:{line}: {detail}  --  {block[:110]}")
             for match in _R8_SAVING_ROW.finditer(block):
                 add_claim(
                     doc, line, block, match.start(), match.group(1),
@@ -1550,7 +1985,7 @@ def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, floa
     arm_names = set(corpus_losses) | set(rebuild_losses)
     arm_res = {a: re.compile(rf"(?<![a-z_]){re.escape(a)}(?![a-z_])") for a in arm_names}
     # Prose calls the arm under test "Assay", which is also the tool's own name.
-    arm_res["assay"] = re.compile(r"(?<![a-z_])assay(?![a-z_])")
+    arm_res["assay"] = re.compile(r"(?<![a-z_])assay(?![a-z_]|\.[A-Za-z])")
     return arm_res
 
 
@@ -1631,6 +2066,7 @@ def _arm_price_failures(
         section_frame = "corpus"
         local_frame = "corpus"
         lines = text.splitlines()
+        unsupported_seen: set[str] = set()
         for number, line in enumerate(lines, 1):
             low = line.lower()
             if low.startswith("#") and ("historical" in low or "superseded" in low):
@@ -1679,6 +2115,24 @@ def _arm_price_failures(
                         claims,
                         _arm_price_candidates_on(joined, joined_context, arm_res, local_frame),
                     )
+            scan_line_for_unsupported = joined if number < len(lines) and joined_any else line
+            scan_context = joined_context if number < len(lines) and joined_any else context
+            scan_prefix = ""
+            if scan_context.endswith(scan_line_for_unsupported):
+                scan_prefix = scan_context[: len(scan_context) - len(scan_line_for_unsupported)]
+            unsupported = _unsupported_arm_price_prose_on(
+                scan_line_for_unsupported,
+                arm_res,
+                local_frame,
+                claims,
+                corpus_losses,
+                rebuild_losses,
+                scan_prefix,
+            )
+            for detail in unsupported:
+                if detail not in unsupported_seen:
+                    unsupported_seen.add(detail)
+                    stale.append(f"{doc}:{number}: {detail}  --  {line.strip()[:90]}")
             if not claims:
                 continue
             frame = local_frame
@@ -1707,6 +2161,21 @@ def _arm_price_failures(
                     f"{doc}:{number}: prices {arm} at {sorted(wrong)}; the measured value "
                     f"in the {frame} frame is {sorted(measured)}  --  {line.strip()[:90]}"
                 )
+
+        # The fail-closed surface is logical-sentence based, not physical-line
+        # based. Rebuild blocks are already flattened hard-wrap-aware units;
+        # scanning them here means an unrecognized verb cannot escape merely
+        # by wrapping before its number. Canonical price validation remains
+        # line/closed-join based above; this pass only rejects unaccounted
+        # numeric prose and is deliberately conservative.
+        for block_line, block in _rebuild_blocks(text):
+            block_claims = _arm_price_candidates_on(block, block, arm_res, "rebuild")
+            for detail in _unsupported_arm_price_prose_on(
+                block, arm_res, "rebuild", block_claims, corpus_losses, rebuild_losses
+            ):
+                if detail not in unsupported_seen:
+                    unsupported_seen.add(detail)
+                    stale.append(f"{doc}:{block_line}: {detail}  --  {block[:90]}")
     return stale
 
 
@@ -1763,13 +2232,19 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       adjacent, or by
       sentence-initial ``interval``. This deliberately conservative lexical
       rule means a modified non-CI range such as ``sampling interval`` or
-      ``percentile interval`` is not associated with the saving; the false-
-      positive remainder is exactly an unmodified article/sentence-initial use
-      of ``interval`` that was not intended as a confidence interval. This
-      separation deliberately leaves unrelated brackets such as a diagnostic
-      range outside the CI claim; a bracket behind a new non-CI clause or
+      ``percentile interval`` is not validated as the saving's CI. If its
+      bracket is non-loss-shaped diagnostic notation such as ``[0, 1]`` it is
+      outside the claim surface; if it is loss-shaped and follows r8 comparison
+      wording, the unsupported-prose rule below fails it closed rather than
+      letting a CI lookalike hide behind the synonym. The false-positive
+      remainder is exactly an unmodified article/sentence-initial use of
+      ``interval`` that was not intended as a confidence interval, plus any
+      legitimate loss-shaped non-CI range in that same narrow position. This
+      separation deliberately leaves unrelated small diagnostic brackets
+      outside the CI claim; a bracket behind a new non-CI clause or
       referential wording such as ``the other one`` is likewise outside unless
-      it uses the admitted CI/interval vocabulary.
+      it uses the admitted CI/interval vocabulary or trips the fail-closed
+      rule just stated.
     * Contrast punctuation admitted for splitting a second independent contrast
       is exactly ``and`` plus a numeric ``over`` or ``under`` continuation (with
       the bounded adverb chain and optional ``then``), a semicolon followed by
@@ -1777,9 +2252,16 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       chain, and a repeated save/saved verb; a semicolon followed by ``under``
       or a saving/margin/interval noun clause; and ``, while the
       saving/margin/interval``. Each side is scanned as its own comparator claim.
-      An unrecognized repeated saving clause after a semicolon is still a
-      boundary: its brackets are not confiscated as intervals for the first
-      comparator merely because they contain brackets.
+      An unrecognized repeated saving clause after either ``and`` or a
+      semicolon is still a boundary: its brackets are not confiscated as
+      intervals for the first comparator merely because they contain brackets.
+      Such a repeated clause is then scanned only through the enumerated
+      paired-difference templates. For a repeated ``saves``/``saved`` verb the
+      admitted preface is exactly the subjectless boundary form or
+      ``it``/``the check``/``assay`` plus optional ``then`` and the bounded
+      adverb chain. Other preverbs (for example ``it in this frame saves``)
+      are outside the narrowed grammar and fail closed as unsupported even
+      when numerically correct; this is an intentional conservative exclusion.
     * After the point sentence, the scan follows consecutive explicit CI
       sentences and stops at the first sentence that is not one. It does not
       resolve pronouns, jump across a non-CI sentence, or attach an interval
@@ -1800,6 +2282,78 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       Modal/future and passive/emphatic forms such as ``will
       return``, ``does score`` and ``is reported at`` remain outside the gate,
       as do arbitrary rewrites and semantic reference resolution.
+    * Arm-price templates are the complete accepted loss surface: a table row
+      whose short first cell is the arm; the aggregate rebuild row exactly of
+      the form ``Loss (`research-run`) | check <n>, `arm` <n>, ...``; direct
+      arm-number adjacency; the closed cost verbs ``costs``, ``cost``,
+      ``loses`` and ``lost``; the closed past measurement verbs ``scored``,
+      ``returned``, ``yielded``, ``produced``, ``reported``, ``gave``,
+      ``showed``, ``read``, ``came in at``, ``landed at`` and bounded
+      ``measured at/as`` forms; the present-tense verbs enumerated below only
+      in the rebuild frame; explicit ``expected loss/price/cost ... is/was/were``;
+      bare ``is/was/were`` only with a pricing noun before the arm or in an
+      explicit measurement frame; and ``is/was/were priced at/as``. Numeric
+      alternatives are comma, slash, ``or`` or ``and`` followed immediately by
+      another number and the bounded adverb chain. Every alternative is
+      classified independently: the closed count and decomposition complements
+      terminate the alternative list rather than becoming prices. Decomposition
+      complements are exactly ``of that/this/the margin``, ``saving``,
+      ``difference`` or ``decomposition``.
+    * Same-subject coordination is bounded and explicit. After an arm mention
+      the scanner parses the first canonical price predicate and then re-enters
+      the same anchored predicate grammar only at ``, and``, ``and``,
+      ``and then`` or semicolon ellipsis inside the same sentence. The
+      continuation must begin with a canonical alphabetic price verb/copula;
+      a repeated subject, bare ``and <number>``, pronoun reference, or any
+      other words are not accepted as a price predicate. Thus ``is the
+      comparator and costs 230.0`` and ``reports <count> and scores 230.0`` are
+      parsed, while the count itself is not a price.
+    * In the explicit rebuild frame, numeric price-shaped prose fails closed.
+      The trigger is syntactic rather than semantic: any alphabetic predicate
+      text between the arm and an otherwise unaccounted loss-shaped number in
+      the same arm-first clause is enough. Copulas, ``has``,
+      cost/loss/price/score/measure/return/yield/produce/report/give/show/
+      read/come/land stems, and the noncanonical result verbs ``post``,
+      ``record``, ``register`` and ``value`` are common documented examples,
+      not a whitelist. If the number was not accepted by the canonical parser
+      or classified as a count, decomposition, comparison, CI, frequency or
+      bracket quantity, the line is unsupported prose and fails even when the
+      number happens to be correct. This conservative false-positive rule is
+      deliberate: correct noncanonical prose must be rewritten to one of the
+      templates above.
+    * Paired-difference templates are exactly the table row ``Saving over
+      <comparator> | <point>, 95% CI [<lo>, <hi>]``; ``saves/saved <adv>
+      <point> over <comparator>``; ``saving over <comparator> [is/was/were]
+      <adv> <point>``; ``saving/margin over the floor`` and floor-loss forms
+      enumerated in the regexes; ``margin over <comparator>``; ``margin of
+      <point> over <comparator>``; coordinated numeric ``over`` continuations;
+      ``under benchmark-publication by``; and ``interval over <comparator> of
+      [<lo>, <hi>]``. In rebuild blocks, comparison trigger vocabulary is
+      deliberately wider: save/saving/margin/interval/gap/difference/delta/
+      benefit/advantage/improvement/reduction/lose/worse/under are common
+      examples, not a whitelist. If alphabetic clause text and a loss-shaped
+      number occur in the bounded 100-character comparator clause window but
+      the comparator mention is neither inside one of the canonical spans nor
+      in explicit loss/cost wording owned by the arm-price gate, the block
+      fails as unsupported noncanonical comparison prose. A clause whose
+      loss-shaped numbers are all already accounted for as that comparator's
+      canonical arm measurement plus closed count/decomposition quantities is
+      excluded first, so correct prose such as ``scores 360.0 and 150 out of
+      234 tasks are built`` or ``scores 360.0 and 64.0 of that margin is
+      arithmetic`` remains measurement prose rather than becoming comparison
+      prose merely because it contains the noun ``margin``. This exclusion is
+      structural and total: one unaccounted loss-shaped number leaves the
+      clause in the fail-closed comparison surface. This is also deliberate
+      and conservative.
+    * Stratum markers have forward clause scope only. ``never-built``/``never
+      built`` or ``101 tasks`` marks ``never_built``; ``150 that built`` or
+      ``admitted-only`` marks ``admitted_only``; ``production-training`` marks
+      that cost profile. The marker must occur after the most recent sentence
+      boundary or semicolon and before the savings predicate. Prior
+      cross-reference sentences, later clauses in the same compound sentence,
+      character windows, and backward attachment have no effect. A stratum
+      claim whose marker is outside that scope is scanned as primary and
+      normally fails as wrong primary prose.
     * Hard wrapping is joined only while each physical line ends inside the
       closed price-token sequence: an arm name; one of the closed price verbs,
       articles, pricing nouns, ``of``/``for`` pricing-noun completions, or an
@@ -1811,7 +2365,12 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
       occupies. Blank lines, headings, tables, quotations, bullets, numbered
       items and any ordinary-prose line end are block-start/sequence
       boundaries. Exceeding the three-adverb chain is outside the grammar even
-      when every token is on its own line.
+      when every token is on its own line. Independently, the fail-closed
+      unsupported-prose pass scans the same hard-wrap-flattened rebuild blocks
+      used by the savings gate, so an unrecognized numeric predicate cannot
+      escape merely by wrapping before its number; if it is outside the
+      canonical join grammar it is rejected as unsupported rather than
+      silently accepted.
     * No physical line is suppressed because it contains count, margin,
       decomposition, arithmetic, increment, or added-cost prose. Those clauses
       can remove only the specific number they make non-price-like; independent
@@ -2242,6 +2801,36 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0 "
             "before the added environments are counted."
         ),
+        "same-subject copula then costs": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is the comparator and costs 230.0."
+        ),
+        "same-subject copula then priced-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is the comparator and is priced at 230.0."
+        ),
+        "same-subject count predicate then scores": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reports 150 out of 234 tasks as built and scores 230.0."
+        ),
+        "same-subject count predicate semicolon ellipsis": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reports 150 out of 234 tasks as built; scores 230.0."
+        ),
+        "same-subject margin predicate then scores": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reports the margin and scores 230.0."
+        ),
+        "same-subject decomposition copula then scores": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is the comparator in the margin decomposition and scores 230.0."
+        ),
+        "unsupported noncanonical valued-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is valued at 230.0."
+        ),
+        "unsupported noncanonical posts": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` posts 230.0."
+        ),
+        "unsupported noncanonical equals": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` equals 230.0."
+        ),
+        "unsupported hard-wrapped noncanonical valued-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is valued\nat 230.0."
+        ),
         "hard-wrapped loss chain at closed boundary": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
             "an\n"
@@ -2339,11 +2928,19 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "In `results/r8_rebuild/score.json`, Assay reports 150 out of the 234 tasks as built.\n"
         "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0; "
         "Assay reports 150 out of 234 tasks as built.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0 and 150 out of 234 tasks are built.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0, and 150 out of 234 tasks are built.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0 and 64.0 of that margin is arithmetic.\n"
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0, and 64.0 of that margin is arithmetic.\n"
         "In `results/r8_rebuild/score.json`, Assay reports the 150 built tasks."
     )
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + legitimate_result_count_controls + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+    # The paired-difference fail-closed scanner must not reclassify these
+    # count/decomposition clauses as comparison prose merely because their
+    # subject is one of the comparators.
+    assert not _r8_savings_failures(controlled_docs, rebuild_score_data)
 
     correct_deep_hardwrap_control = (
         "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
@@ -2368,7 +2965,10 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     ).replace("360.0", "230.0")
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + beyond_hardwrap_boundary + "\n"
-    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+    assert any(
+        "unsupported noncanonical numeric price prose" in failure
+        for failure in _arm_price_failures(controlled_docs, current, rebuild_losses)
+    ), "four-adverb numeric price prose is outside the grammar and must fail closed"
 
     unrelated_count_control = (
         "In `results/r8_rebuild/score.json`, `flag_nothing` is\n"
@@ -2504,8 +3104,8 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
 
     wrong_never_built_secondary = mutate_document(
         "docs/RESULTS.md",
-        "Saving over `flag_nothing` 38.0 [-4, 120]",
-        "Saving over `flag_nothing` 999.0 [-4, 120]",
+        "the saving over\n   `flag_nothing` is 38.0 [-4, 120]",
+        "the saving over\n   `flag_nothing` is 999.0 [-4, 120]",
     )
     assert any(
         "point 999" in failure and "never_built" in failure
@@ -2514,8 +3114,8 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
 
     wrong_never_built_ci = mutate_document(
         "docs/RESULTS.md",
-        "Saving over `flag_nothing` 38.0 [-4, 120]",
-        "Saving over `flag_nothing` 38.0 [-4, 999]",
+        "the saving over\n   `flag_nothing` is 38.0 [-4, 120]",
+        "the saving over\n   `flag_nothing` is 38.0 [-4, 999]",
     )
     assert any(
         "CI [-4, 999]" in failure and "never_built" in failure
@@ -2674,6 +3274,26 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "(95% CI [-66, 999]).",
             "CI [-66, 999]",
         ),
+        "wrong primary laundered by never-built cross-reference": (
+            "The never-built stratum is discussed later. In this rebuild frame the check saves 38.0 over `flag_nothing` [-4, 120].",
+            "point 38",
+        ),
+        "unsupported gap-over comparison noun": (
+            "In this rebuild frame the gap over `flag_nothing` is 230.0 [126, 356].",
+            "unsupported noncanonical r8 comparison prose",
+        ),
+        "unsupported benefit-over comparison noun": (
+            "In this rebuild frame the benefit over `flag_nothing` is 230.0 [126, 356].",
+            "unsupported noncanonical r8 comparison prose",
+        ),
+        "unsupported outperform-by comparison verb": (
+            "In this rebuild frame the check outperforms `flag_nothing` by 230.0 [126, 356].",
+            "unsupported noncanonical r8 comparison prose",
+        ),
+        "unsupported percentile interval CI lookalike": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. The percentile interval is [126, 999].",
+            "unsupported noncanonical interval prose",
+        ),
         "while contrast wrong second CI": (
             "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
             "while the margin over `flag_nondeterminism_everywhere` is 59.0 [-66, 999].",
@@ -2703,6 +3323,11 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "In this rebuild frame the check saves 230.0 over `flag_nothing` "
         "(95% CI [126, 356]) and then 59.0 over `flag_nondeterminism_everywhere` "
         "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]) and then it saves 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "The never-built stratum is discussed later. In this rebuild frame the check saves "
+        "230.0 over `flag_nothing` [126, 356].\n"
         "In this rebuild frame the check saves 230.0 over `flag_nothing` "
         "(95% CI [126, 356]); it saves 59.0 over `flag_nondeterminism_everywhere` "
         "(95% CI [-66, 167]).\n"
@@ -2740,7 +3365,7 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
 
     deleted_never_built_secondary = mutate_document(
         "docs/RESULTS.md",
-        "Saving over `flag_nothing` 38.0 [-4, 120]. The",
+        "In the never-built stratum, the saving over\n   `flag_nothing` is 38.0 [-4, 120]. The",
         "The",
     )
     assert any(
