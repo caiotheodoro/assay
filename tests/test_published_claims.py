@@ -740,10 +740,15 @@ def _arms_priced_on(line: str, context: str, arm_res: dict) -> set[str]:
     cells = [c.strip() for c in line.split("|")] if line.lstrip().startswith("|") else []
     # A table row whose first cell is a short label naming one arm is that arm's
     # row. The length cap is load-bearing: `docs/ARCHITECTURE.md` has a review
-    # table whose first cell is a paragraph that happens to say "Assay".
-    if len(cells) >= 3 and len(cells[1]) <= 80 and " vs " not in cells[1].lower():
+    # table whose first cell is a paragraph that happens to say "Assay". A row
+    # labelled "Saving over <arm>" prices the paired difference, not the arm;
+    # the round-10 union pool hid that distinction because the savings figures
+    # themselves were accepted as losses.
+    first_cell = cells[1].lower() if len(cells) > 1 else ""
+    is_difference_row = bool(re.search(r"\b(?:saving|saves|saved|over|against|vs)\b", first_cell))
+    if len(cells) >= 3 and len(cells[1]) <= 80 and not is_difference_row:
         for arm, rx in arm_res.items():
-            if rx.search(cells[1].lower()):
+            if rx.search(first_cell):
                 priced.add(arm)
     for arm, rx in arm_res.items():
         for m in rx.finditer(low):
@@ -765,6 +770,78 @@ def _arms_priced_on(line: str, context: str, arm_res: dict) -> set[str]:
         if any(other != arm and arm in other and other in priced for other in priced):
             priced.discard(arm)
     return priced
+
+
+_REBUILD_CONTEXT = (
+    "r8_rebuild",
+    "r8-rebuild",
+    "assay.rebuild",
+    "rebuild held-out",
+    "second held-out run",
+)
+
+
+def _loss_strings(value: float) -> set[str]:
+    return {f"{value:.1f}", f"{value:.0f}"}
+
+
+def _section_measurement_frame(line: str, current: str) -> str:
+    """The measurement frame a markdown section is describing.
+
+    The corpus frame is the default. The r8 rebuild measurement has its own
+    comparator prices, and mixing them into one accepted pool made a saving or
+    the check's own loss indistinguishable from a comparator's loss.
+    """
+    low = line.lower()
+    if not low.startswith("#"):
+        return current
+    if "second held-out" in low or "r8" in low or "rebuild-determinism" in low:
+        return "rebuild"
+    return "corpus"
+
+
+def _line_measurement_frame(line: str, context: str, section_frame: str) -> str:
+    text = f"{context} {line}".lower()
+    if any(marker in text for marker in _REBUILD_CONTEXT):
+        return "rebuild"
+    return section_frame
+
+
+def _measurement_frame_state(
+    line: str, context: str, section_frame: str, current_frame: str
+) -> str:
+    """Frame state carried across the wrapped lines of one markdown paragraph.
+
+    README evidence paragraphs are hard-wrapped, so the words identifying the
+    rebuild measurement can be several lines before the price. A blank line or a
+    new heading returns the state to the section's frame; within a paragraph the
+    last explicit measurement frame remains in force.
+    """
+    if not line.strip():
+        return section_frame
+    if _line_measurement_frame(line, context, section_frame) == "rebuild":
+        return "rebuild"
+    return current_frame
+
+
+def _measured_loss_strings(
+    priced: set[str], frame: str, corpus_losses: dict[str, float], rebuild_losses: dict[str, float]
+) -> set[str]:
+    """Measured losses for exactly these arms in exactly this frame.
+
+    `results/r8_rebuild/score.json` calls the checked arm `assay_rebuild` where
+    prose normally calls it Assay or the check. Savings are deliberately absent:
+    230.0 and 59.0 are paired differences, not the price of either comparator.
+    """
+    measured: set[str] = set()
+    for arm in priced:
+        if frame == "rebuild":
+            key = "assay_rebuild" if arm == "assay" else arm
+            if key in rebuild_losses:
+                measured |= _loss_strings(rebuild_losses[key])
+        elif arm in corpus_losses:
+            measured |= _loss_strings(corpus_losses[arm])
+    return measured
 
 
 def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured():
@@ -792,25 +869,25 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     # The corpus arms are not the only registered measurement in the tree.
     # `results/r8_rebuild/score.json` prices `flag_nothing` and
     # `flag_nondeterminism_everywhere` again inside the rebuild held-out frame
-    # (130/189/360 and the savings 59/230), and docs/RESULTS.md's rebuild table
-    # quotes exactly those. A number supported by either current artifact is not
-    # stale; a number supported by neither still fails here. The pairing of the
+    # (losses 130/189/360, plus savings 59/230 that are not arm losses), and
+    # docs/RESULTS.md's rebuild table quotes exactly those. The accepted loss is
+    # therefore arm- and frame-specific: 360.0 is not a corpus-frame price of
+    # `flag_nothing`, 3232.0 is not a rebuild-frame price, and neither savings
+    # figure nor the check's own 130.0 is a comparator price. The pairing of the
     # rebuild figures to their own artifact is held by
     # tests/test_r8_rebuild_heldout.py, which recomputes the score from the run
     # records and pins the README to it.
     rebuild_score = ROOT / "results" / "r8_rebuild" / "score.json"
-    rebuild_measured: set[str] = set()
+    rebuild_losses: dict[str, float] = {}
     if rebuild_score.exists():
         endpoint = json.loads(rebuild_score.read_text())["primary_endpoint"]
-        for value in endpoint["loss"].values():
-            rebuild_measured |= {f"{value:.1f}", f"{value:.0f}"}
-        for saved in endpoint["assay_saved_vs"].values():
-            rebuild_measured |= {f"{saved['point']:.1f}", f"{saved['point']:.0f}"}
+        rebuild_losses = {name: float(loss) for name, loss in endpoint["loss"].items()}
     # re.escape: the arm name goes into a pattern, and `assay+auditor`
     # unescaped compiles to "assa" + one-or-more "y" + "auditor", which
     # matches nothing -- so the agent arm was invisible to this gate while
     # `assay` matched inside its name and read a correct row as stale.
-    arm_res = {a: re.compile(rf"(?<![a-z_]){re.escape(a)}(?![a-z_])") for a in current}
+    arm_names = set(current) | set(rebuild_losses)
+    arm_res = {a: re.compile(rf"(?<![a-z_]){re.escape(a)}(?![a-z_])") for a in arm_names}
     # Prose calls the arm under test "Assay", which is also the tool's own name.
     arm_res["assay"] = re.compile(r"(?<![a-z_])assay(?![a-z_])")
 
@@ -820,14 +897,20 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         if not path.exists():
             continue
         previous = ""
+        section_frame = "corpus"
+        local_frame = "corpus"
         for number, line in enumerate(path.read_text().splitlines(), 1):
             low = line.lower()
             if low.startswith("#") and ("historical" in low or "superseded" in low):
                 break
+            section_frame = _section_measurement_frame(line, section_frame)
+            if low.startswith("#"):
+                local_frame = section_frame
             # Two lines of context, because a sentence that retires its own
             # numbers often wraps before it reaches them, and because a bullet
             # can put "assay vs" on one line and the figure on the next.
             context, previous = f"{previous} {line}", line
+            local_frame = _measurement_frame_state(line, context, section_frame, local_frame)
             if "→" in context:
                 continue  # "290.0 → 316.0" records a move; it does not claim one
             if any(marker in context.lower() for marker in RETIRED):
@@ -869,31 +952,82 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             # exactly the rows that matter, and SUBMISSION.md sat at 43 and "402
             # saved" while the artifact said 44 and 417. Two-digit numbers count
             # when the arm's own measured value is two digits.
-            small_arm = any(abs(current[a]) < 100 for a in priced)
+            frame = local_frame
+            small_arm = any(
+                (frame == "corpus" and a in current and abs(current[a]) < 100)
+                or (
+                    frame == "rebuild"
+                    and rebuild_losses.get("assay_rebuild" if a == "assay" else a, 100) < 100
+                )
+                for a in priced
+            )
             written = {
                 n for n in _LOSS.findall(bare)
                 if "." in n or len(n) >= 3 or (small_arm and len(n) == 2)
             }
             if not written:
                 continue
-            measured = {
-                s for a in priced for s in (f"{current[a]:.1f}", f"{current[a]:.0f}")
-            }
-            if priced & {"flag_nothing", "flag_nondeterminism_everywhere"}:
-                # A line pricing one of the arms the rebuild held-out measurement
-                # also prices may be quoting that frame; both artifacts are
-                # current, so both measurement sets are legitimate here.
-                measured |= rebuild_measured
+            measured = _measured_loss_strings(priced, frame, current, rebuild_losses)
             if written & measured:
                 continue
             stale.append(
                 f"{doc}:{number}: prices {', '.join(sorted(priced))} at "
-                f"{sorted(written)}; the measured value is {sorted(measured)}"
-                f"  --  {line.strip()[:90]}"
+                f"{sorted(written)}; the measured value in the {frame} frame is "
+                f"{sorted(measured)}  --  {line.strip()[:90]}"
             )
     assert not stale, (
-        "live documents quoting an arm value results/full_run.json does not "
-        "support:\n  " + "\n  ".join(stale)
+        "live documents quoting an arm value the current artifact for that frame "
+        "does not support:\n  " + "\n  ".join(stale)
+    )
+
+    # Negative control for the round-10 gate hole. The accepted set must not be
+    # the pool it replaced: the rebuild endpoint's 130.0 check loss, its 230.0
+    # and 59.0 savings, and the other comparator's 189.0 are not prices of
+    # `flag_nothing`; 360.0 and 3232.0 are prices of `flag_nothing` in
+    # different frames and must not be interchangeable.
+    corpus_flag_nothing = _measured_loss_strings({"flag_nothing"}, "corpus", current, rebuild_losses)
+    rebuild_flag_nothing = _measured_loss_strings({"flag_nothing"}, "rebuild", current, rebuild_losses)
+    rebuild_floor = _measured_loss_strings(
+        {"flag_nondeterminism_everywhere"}, "rebuild", current, rebuild_losses
+    )
+
+    assert corpus_flag_nothing == {"3232.0", "3232"}
+    assert rebuild_flag_nothing == {"360.0", "360"}
+    assert rebuild_floor == {"189.0", "189"}
+    assert _measured_loss_strings(
+        {"flag_nondeterminism_everywhere"}, "corpus", current, rebuild_losses
+    ) == set()
+
+    savings_and_other_losses = {"59", "59.0", "130", "130.0", "230", "230.0"}
+    assert savings_and_other_losses.isdisjoint(corpus_flag_nothing)
+    assert savings_and_other_losses.isdisjoint(rebuild_flag_nothing)
+    assert savings_and_other_losses.isdisjoint(rebuild_floor)
+    assert "360.0" not in corpus_flag_nothing
+    assert "3232.0" not in rebuild_flag_nothing
+    assert "189.0" not in rebuild_flag_nothing
+
+    assert _section_measurement_frame(
+        "### A second held-out run that silence cannot pass", "corpus"
+    ) == "rebuild"
+    assert _section_measurement_frame("## The run", "rebuild") == "corpus"
+    assert _line_measurement_frame(
+        "`flag_nothing` 360.0", "in the `results/r8_rebuild/score.json` table", "corpus"
+    ) == "rebuild"
+    frame_state = _measurement_frame_state(
+        "**A second held-out run was registered**", "corpus frame before it", "corpus", "corpus"
+    )
+    assert frame_state == "rebuild"
+    assert _measurement_frame_state(
+        "a later hard-wrapped line with no marker", "previous wrapped line", "corpus", frame_state
+    ) == "rebuild"
+    assert _measurement_frame_state("", "", "corpus", frame_state) == "corpus"
+
+    saving_row = "| Saving over `flag_nothing` | 230.0, 95% CI [126, 356] |"
+    assert not _arms_priced_on(saving_row, saving_row, arm_res)
+    wrong_price = "`flag_nothing` 230.0"
+    assert _arms_priced_on(wrong_price, wrong_price, arm_res) == {"flag_nothing"}
+    assert not {"230.0"} & _measured_loss_strings(
+        {"flag_nothing"}, "rebuild", current, rebuild_losses
     )
 
 

@@ -171,7 +171,8 @@ beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new 
 task three times in fresh processes and compare its samples), all 234 `inspect_evals` 0.18.0 tasks outside a
 12-task development set, labels from a third-party lint (`inspect-evals-lint` 0.12.0, rules IEBP010 and IEBP011)
 plus five upstream fix commits, and a three-level endpoint at tag `r8-rebuild-freeze-20261204T055321Z`; each
-task was then built once ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is
+task was then run once through the registered comparison, normally three fresh-process builds
+([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is
 `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`, which the registration says is not support. 150 of 234 tasks built; the
 other 84 are priced as no finding. The check reported 29 true findings and 2 spurious against 45 labelled
 tasks, missing 4 it built and 12 it could not build. Under `research-run` it saves 230.0 over `flag_nothing`

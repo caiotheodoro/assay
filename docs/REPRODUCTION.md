@@ -4,12 +4,15 @@ Written for someone starting from a clean machine. Every command below is one
 you run; every number the project claims comes from one of them.
 
 Every timing, download size and disk figure in this guide was measured, not
-estimated, by cloning the repository into an empty directory and running the
-commands in order against a cold `uv` cache and a cold Hugging Face cache. The
-machine was an Apple M5, 10 cores, 16 GB, macOS 26.5.2, `uv` 0.11.32, Docker
-Engine 29.2.1. Timings on a slower link or a busier machine will be larger;
-the ones here are what a quiet laptop actually did, and where the same command
-was measured twice under load both numbers are given.
+estimated. Unless a row says otherwise, the measurement came from cloning the
+repository into an empty directory and running the commands in order against a
+cold `uv` cache and a cold Hugging Face cache on an Apple M5, 10 cores, 16 GB,
+macOS 26.5.2, `uv` 0.11.32, Docker Engine 29.2.1. The two costs the rebuild
+held-out work changed — `full_run.py` and the test suite — are instead current
+fresh-clone observations from a shared 8-vCPU Linux VM running other work. Wall
+clock and CPU time are different measurements: wall depends on contention,
+parallelism and Docker startup; CPU time is the closer effort measure, though it
+is still hardware-dependent. Neither is a constant of the repository.
 
 ## What you need
 
@@ -94,9 +97,14 @@ ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --e
 uv run --extra adapters --extra openenv --extra tau2 python scripts/intervals.py --resamples 10000 --seed 11
 ```
 
-**Measured: 15–39 s and about 1 s** on an idle machine, 33–44 s for
-`full_run.py` with other work contending for the Docker daemon. Most of it is
-container startup. `--extra sweep` **is** needed: without it the two `inspect_evals`
+**Measured after the determinism-probe repair: about 11 CPU-minutes for
+`full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone
+verification on a loaded shared 8-vCPU VM, `full_run.py` took 9 min 56 s of wall
+clock with roughly one CPU saturated. Wall clock is not a promised constant: it
+moves with container startup, core contention and how much parallelism the host
+permits, while CPU time is the closer effort measure. The seconds-scale figures
+this paragraph used to carry were measurements of the pre-rebuild corpus and are
+not current. `--extra sweep` **is** needed: without it the two `inspect_evals`
 environments drop out, and `scripts/full_run.py` refuses to write a headline
 from a reduced corpus rather than reporting the flattering smaller number. An
 earlier revision of this guide said the opposite and said it had been checked by
@@ -556,25 +564,34 @@ Challenger cracks it would be train-on-test.
 
 ## Costs
 
-Everything above is free apart from optional model calls. Measured, in order:
+Everything above is free apart from optional model calls. Measured, in order.
+CPU time and wall clock are separated where both were recorded; “not recorded”
+is better than inventing a CPU figure from a wall-clock measurement.
 
-| Step | Wall clock | Network | Disk |
-|---|---|---|---|
-| `uv sync` with all four extras | 52 s | 759 MB | 566 MB venv |
-| `scripts/full_run.py` | 15–39 s | none | — |
-| `scripts/intervals.py` | < 1 s | none | — |
-| the two defect suites | 9 s | none | — |
-| `pytest`, all extras | 49–60 s | none | — |
-| `wild_sweep.py --only paws` | 10–22 s | 26 MB | 26 MB |
-| `wild_sweep.py`, full registry | 415 s | 1.1 GB | 1.1 GB |
-| `challenger_ablation.py --models qwen3:8b --claude` | 840 s | model-dependent | — |
+| Step | CPU time | Observed wall clock | Network | Disk |
+|---|---|---|---|---|
+| `uv sync` with all four extras | not recorded | 52 s, quiet laptop | 759 MB | 566 MB venv |
+| `scripts/full_run.py` | about 11 CPU-minutes | 9 min 56 s on a loaded shared 8-vCPU VM | none | — |
+| `scripts/intervals.py` | under 1 s | under 1 s | none | — |
+| the two defect suites | not recorded | 9 s, quiet laptop | none | — |
+| `pytest`, all extras | at least 21 CPU-minutes in the observed run | 23 min 06 s on a loaded shared 8-vCPU VM | none | — |
+| `wild_sweep.py --only paws` | not recorded | 10–22 s, quiet laptop | 26 MB | 26 MB |
+| `wild_sweep.py`, full registry | not recorded | 415 s, quiet laptop | 1.1 GB | 1.1 GB |
+| `challenger_ablation.py --models qwen3:8b --claude` | not recorded | 840 s, quiet laptop | model-dependent | — |
 
-Roughly **3 minutes and 760 MB** to install and reproduce the headline, the two
-defects and the whole test suite. Every figure in this table was re-measured
-against a second clean clone of this branch, cold cache, after all the fixes
-below landed; `results/full_run.json` and `results/intervals.json` came back
-byte-identical to the committed ones. Add 7 minutes and 1.1 GB for the full wild
-sweep, and 14 minutes for the Challenger ablation.
+On the shared-VM verification path, reproducing the headline, the two defects
+and the whole test suite cost roughly **33–34 minutes of wall clock** before
+installation, or about **35 minutes** if the separately measured 52-second
+install is included; the measured CPU cost of `full_run.py` plus pytest alone is
+at least **32 CPU-minutes**. Those are observations from one loaded shared VM,
+not promises: wall clock moves with contention and available parallelism, while
+CPU time is the better effort measure and still depends on hardware. The 760 MB
+install figure is network, not time. In that fresh verification every
+deterministic arm in `results/full_run.json` and every shared interval in
+`results/intervals.json` matched the committed artifacts exactly; the model rows
+were absent because no model daemon was supplied, as described above. Add 7
+minutes and 1.1 GB for the full wild sweep, and 14 minutes for the Challenger
+ablation, both measured on the quieter laptop rather than the shared VM.
 
 Container startup dominates the audit at roughly four seconds each, which is why
 the sandbox holds one container open per suite rather than starting one per
