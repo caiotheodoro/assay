@@ -12,6 +12,7 @@ import contextlib
 import io
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -716,22 +717,82 @@ RETIRED = (
 
 # A number in the shape a loss is written in. Two digits are not enough to be one
 # of these losses, and one decimal place is as far as any of these documents goes.
-_LOSS = re.compile(r"(?<![\w.])(\d{1,4}(?:\.\d)?)(?![\w.\d])")
-# `flag_everything` **394.0** -- the arm, then punctuation, then its number.
-_QUOTES_IT = re.compile(r"[`*\s:=,—-]{1,4}\*{0,2}\d")
+# Sentence-ending punctuation is not part of the number, but a decimal chain such
+# as ``0.18.0`` is a version, not two loss-shaped numbers; the trailing dot check
+# therefore rejects a digit after the dot while still accepting ``230.0.``.
+_NUMBER_SHAPE = r"\d{1,4}(?:\.\d)?"
+_NUMBER_END = r"(?![\w\d-]|\.[\w\d])"
+_LOSS = re.compile(rf"(?<![\w.-])({_NUMBER_SHAPE}){_NUMBER_END}")
+_DIRECT_PRICE = re.compile(
+    rf"^[`\"'*_\s:=,—-]{{1,6}}\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}"
+)
+_PRICE_CONTINUATION = re.compile(
+    rf"^(?:\**\s*[,/]\s*|\**\s+(?:or|and)\s+)\**({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_COST_VERB_PRICE = re.compile(
+    rf"^[`\"'*_]{{0,3}}\s+(?:costs|loses)\s+"
+    rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_EXPLICIT_IS_PRICE = re.compile(
+    rf"^[`\"'*_]{{0,3}}(?:\'s)?\s+(?:expected\s+)?(?:loss|price|cost)\s+is\s+"
+    rf"(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_IS_AFTER_PRICING_NOUN = re.compile(
+    rf"^[`\"'*_]{{0,3}}\s+is\s+(?:of\s+)?\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_IS_PRICED_AT = re.compile(
+    rf"^[`\"'*_]{{0,3}}\s+is\s+priced\s+(?:at|as)\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_EXPECTED_LOSS_OF_NUMBER = re.compile(
+    rf"expected\s+loss\s+of\s+\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
 # "assay vs `flag_everything` 351.0" prices the *difference*, not the arm named
 # second, and "`check_env` saves 16.0" prices a saving. Neither is a claim about
 # that arm's own expected loss, and reading them as one turns every paired
 # difference table in docs/RESULTS.md into a false alarm.
-_OTHER_HALF = re.compile(r"(?:vs|versus|against|saved|saves|over|than)\W{0,8}$", re.I)
+_OTHER_HALF = re.compile(r"(?:vs|versus|against|saved|saves|over|than|costing)\W{0,8}$", re.I)
 _THE_SAVING = re.compile(r"^[`*\s,]{0,4}(?:saves?|saved)\b", re.I)
 
 
-def _arms_priced_on(line: str, context: str, arm_res: dict) -> set[str]:
-    """Arms this line gives a loss to, as opposed to arms it merely names."""
+def _price_values_with_continuations(text: str, first: str, end: int) -> set[str]:
+    """A scalar price plus numbers explicitly presented as alternatives to it.
+
+    ``360.0 or 230.0`` is two price claims, not one correct price with nearby
+    noise. A comma or slash joins only when the next token is itself numeric;
+    ordinary prose after the price does not become a price.
+    """
+    values = {first}
+    pos = end
+    while True:
+        continuation = _PRICE_CONTINUATION.match(text[pos:])
+        if not continuation:
+            return values
+        values.add(continuation.group(1))
+        pos += continuation.end()
+
+
+def _arm_price_candidates_on(line: str, context: str, arm_res: dict) -> dict[str, set[str]]:
+    """Loss-shaped numbers syntactically attached to each arm on this line.
+
+    The gate's unit is the price claim, not the line. That distinction matters:
+    one correct number elsewhere on a line must not launder a wrong number in
+    ``<arm> 230.0 or 360.0``, while a confidence interval or a savings figure in
+    another cell remains outside the arm's own loss claim.
+    """
     low, ctx = line.lower(), context.lower()
     offset = len(ctx) - len(low)
-    priced: set[str] = set()
+    claims: dict[str, set[str]] = {}
+
+    def add(arm: str, values: set[str]) -> None:
+        if values:
+            claims.setdefault(arm, set()).update(values)
 
     def its_own(m: "re.Match[str]") -> bool:
         before = ctx[max(0, offset + m.start() - 20) : offset + m.start()]
@@ -747,29 +808,99 @@ def _arms_priced_on(line: str, context: str, arm_res: dict) -> set[str]:
     first_cell = cells[1].lower() if len(cells) > 1 else ""
     is_difference_row = bool(re.search(r"\b(?:saving|saves|saved|over|against|vs)\b", first_cell))
     if len(cells) >= 3 and len(cells[1]) <= 80 and not is_difference_row:
-        for arm, rx in arm_res.items():
-            if rx.search(first_cell):
-                priced.add(arm)
+        value_cell = cells[2].lower()
+        row_arms = [arm for arm, rx in arm_res.items() if rx.search(first_cell)]
+        for arm in row_arms:
+            if any(other != arm and arm in other and other in row_arms for other in row_arms):
+                continue
+            add(
+                arm,
+                {
+                    m.group(1)
+                    for m in _LOSS.finditer(value_cell)
+                    if not (
+                        arm == "assay+auditor"
+                        and re.match(r"\s*x\s*\d+\b", value_cell[m.end() :], re.I)
+                    )
+                },
+            )
+
     for arm, rx in arm_res.items():
         for m in rx.finditer(low):
-            if its_own(m) and _QUOTES_IT.match(low[m.end() :]):
-                priced.add(arm)
+            if not its_own(m):
+                continue
+            after = low[m.end() :]
+
+            direct = _DIRECT_PRICE.match(after)
+            if direct:
+                add(arm, _price_values_with_continuations(after, direct.group(1), direct.end()))
+
+            verb = _COST_VERB_PRICE.match(after)
+            if verb:
+                add(arm, _price_values_with_continuations(after, verb.group(1), verb.end()))
+
+            explicit_is = _EXPLICIT_IS_PRICE.match(after)
+            if explicit_is:
+                add(
+                    arm,
+                    _price_values_with_continuations(after, explicit_is.group(1), explicit_is.end()),
+                )
+
+            # "The expected loss of `arm` is 230.0" puts the pricing noun before
+            # the arm, so the after-arm pattern above cannot see why "is" is a
+            # price verb. A bare "arm is 57.0" remains ambiguous and is not a claim.
+            before = low[max(0, m.start() - 50) : m.start()]
+            pricing_noun_before = re.search(
+                r'(?:expected\s+)?(?:loss|price|cost)\s+(?:of|for)\s*[`"\'*_]{0,3}$',
+                before,
+                re.I,
+            )
+            bare_is = _IS_AFTER_PRICING_NOUN.match(after)
+            measurement_price_context = any(
+                marker in ctx
+                for marker in (
+                    "research-run",
+                    "expected loss",
+                    "rebuild measurement",
+                    "r8_rebuild",
+                    "loss (",
+                )
+            )
+            if (pricing_noun_before or measurement_price_context) and bare_is:
+                add(arm, _price_values_with_continuations(after, bare_is.group(1), bare_is.end()))
+
+            priced_at = _IS_PRICED_AT.match(after)
+            if priced_at:
+                add(arm, _price_values_with_continuations(after, priced_at.group(1), priced_at.end()))
+
     # A sentence that says "expected loss" out loud is quoting one whether or not
     # the number sits against the name: `llms.txt` said "Assay scores an expected
-    # loss of 40.0" with six words in between, and nothing caught it.
-    if "expected loss" in low:
-        for arm, rx in arm_res.items():
-            if any(its_own(m) for m in rx.finditer(low)):
-                priced.add(arm)
+    # loss of 40.0" with six words in between, and nothing caught it. With more
+    # than one arm in the sentence the number's owner is ambiguous, so this form
+    # is deliberately narrower than the direct and table forms above.
+    arms_present = [arm for arm, rx in arm_res.items() if any(its_own(m) for m in rx.finditer(low))]
+    if len(arms_present) == 1:
+        arm = arms_present[0]
+        for expected in _EXPECTED_LOSS_OF_NUMBER.finditer(low):
+            add(
+                arm,
+                _price_values_with_continuations(low, expected.group(1), expected.end()),
+            )
+
     # `assay` is a prefix of `assay+auditor`, so a correct row for the agent arm
     # credited the deterministic arm with the agent's number and read as stale.
     # When a line names a longer arm that contains a shorter one, the longer name
     # is the arm being priced -- `| assay+auditor | 43.0 |` is not a claim about
     # `assay`.
-    for arm in list(priced):
-        if any(other != arm and arm in other and other in priced for other in priced):
-            priced.discard(arm)
-    return priced
+    for arm in list(claims):
+        if any(other != arm and arm in other and other in claims for other in claims):
+            del claims[arm]
+    return claims
+
+
+def _arms_priced_on(line: str, context: str, arm_res: dict) -> set[str]:
+    """Arms this line gives a loss to, as opposed to arms it merely names."""
+    return set(_arm_price_candidates_on(line, context, arm_res))
 
 
 _REBUILD_CONTEXT = (
@@ -844,62 +975,286 @@ def _measured_loss_strings(
     return measured
 
 
-def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured():
-    """Every reader-facing document, checked against `results/full_run.json`.
+_SIGNED_NUMBER = r"-?\d{1,5}(?:\.\d+)?"
+_R8_COMPARATORS = r"(flag_nothing|flag_nondeterminism_everywhere)"
+_R8_SAVING_ROW = re.compile(
+    rf"\|\s*saving\s+over\s+`?{_R8_COMPARATORS}`?\s*\|\s*"
+    rf"({_SIGNED_NUMBER})\s*,\s*95%\s*CI\s*"
+    rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    re.I,
+)
+_R8_SAVES_OVER = re.compile(
+    rf"\bsaves\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    re.I,
+)
+_R8_SAVING_OVER = re.compile(
+    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+is)?\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_SAVING_OVER_FLOOR = re.compile(
+    rf"\bsaving\s+over\s+the\s+floor\s+is\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_LOSES_TO_FLOOR = re.compile(
+    rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_UNDER_BENCHMARK_BY = re.compile(
+    rf"\bunder\s+`?benchmark-publication`?\s+by\s+({_SIGNED_NUMBER})",
+    re.I,
+)
+_R8_INTERVAL_OVER = re.compile(
+    rf"\binterval\s+over\s+`?{_R8_COMPARATORS}`?\s+of\s*"
+    rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    re.I,
+)
+_CI_IMMEDIATELY_AFTER = re.compile(
+    rf"^\s*\(?\s*(?:95%\s*CI\s*)?\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    re.I,
+)
 
-    This is the recurring failure in this repository and no person has ever
-    caught it: a measurement moves, the README is corrected, and the documents
-    downstream of it keep the old figure until somebody reads them cold. It
-    happened at 24 -> 26 (`docs/CHANGELOG.md` slice 22f: three claims corrected
-    in one place and left standing in the document people actually read) and
-    again at 26 -> 28, across six documents at once -- including the required
-    improvement changelog and the deployed demo, which was still telling
-    visitors the trivial floor beat the tool outright.
 
-    The rule is narrow on purpose, because a gate that cries wolf gets deleted:
-    a line that puts a loss-shaped number against an arm's name must put the
-    measured one there. It does not police paired differences, per-profile rows
-    or intervals -- those have their own artifacts and their own gates -- and it
-    retires a line the moment the prose says when it was true, using the marker
-    list and heading rule the suite-size gate already uses. Whole documents that
-    exist to hold old numbers are excluded by not being listed.
+def _ci_immediately_after(text: str, end: int) -> tuple[float, float] | None:
+    match = _CI_IMMEDIATELY_AFTER.match(text[end:])
+    if not match:
+        return None
+    return float(match.group(1)), float(match.group(2))
+
+
+def _same_reported_number(written: float, measured: float) -> bool:
+    """Whether a prose rendering can be the artifact's number.
+
+    The r8 prose prints integral endpoints as integers and prints 182.05 as 182;
+    this is publication rounding/truncation, not a licence to drift. The half of
+    the last reported digit here is therefore five hundredths, not a semantic
+    tolerance wide enough to launder a different point estimate.
     """
-    run = json.loads((ROOT / "results" / "full_run.json").read_text())
-    current = {name: arm["expected_loss"] for name, arm in run["arms"].items()}
-    # The corpus arms are not the only registered measurement in the tree.
-    # `results/r8_rebuild/score.json` prices `flag_nothing` and
-    # `flag_nondeterminism_everywhere` again inside the rebuild held-out frame
-    # (losses 130/189/360, plus savings 59/230 that are not arm losses), and
-    # docs/RESULTS.md's rebuild table quotes exactly those. The accepted loss is
-    # therefore arm- and frame-specific: 360.0 is not a corpus-frame price of
-    # `flag_nothing`, 3232.0 is not a rebuild-frame price, and neither savings
-    # figure nor the check's own 130.0 is a comparator price. The pairing of the
-    # rebuild figures to their own artifact is held by
-    # tests/test_r8_rebuild_heldout.py, which recomputes the score from the run
-    # records and pins the README to it.
-    rebuild_score = ROOT / "results" / "r8_rebuild" / "score.json"
-    rebuild_losses: dict[str, float] = {}
-    if rebuild_score.exists():
-        endpoint = json.loads(rebuild_score.read_text())["primary_endpoint"]
-        rebuild_losses = {name: float(loss) for name, loss in endpoint["loss"].items()}
-    # re.escape: the arm name goes into a pattern, and `assay+auditor`
-    # unescaped compiles to "assa" + one-or-more "y" + "auditor", which
-    # matches nothing -- so the agent arm was invisible to this gate while
-    # `assay` matched inside its name and read a correct row as stale.
-    arm_names = set(current) | set(rebuild_losses)
+    return abs(written - measured) <= 0.051
+
+
+def _rebuild_blocks(text: str) -> list[tuple[int, str]]:
+    """Hard-wrap-aware rebuild-frame blocks from one markdown document."""
+    blocks: list[tuple[int, str]] = []
+    current: list[str] = []
+    start_line = 0
+    previous = ""
+    section_frame = "corpus"
+    local_frame = "corpus"
+
+    def flush() -> None:
+        nonlocal current, start_line
+        if current:
+            blocks.append((start_line, " ".join(current)))
+            current = []
+
+    for number, line in enumerate(text.splitlines(), 1):
+        low = line.lower()
+        if low.startswith("#") and ("historical" in low or "superseded" in low):
+            break
+        section_frame = _section_measurement_frame(line, section_frame)
+        if low.startswith("#"):
+            local_frame = section_frame
+        context, previous = f"{previous} {line}", line
+        local_frame = _measurement_frame_state(line, context, section_frame, local_frame)
+        if local_frame == "rebuild" and line.strip() and not low.startswith("#"):
+            if not current:
+                start_line = number
+            current.append(line.strip())
+        else:
+            flush()
+    flush()
+    return blocks
+
+
+def _r8_claim_kind(block: str, start: int) -> str:
+    """The r8 stratum identified immediately before a savings claim."""
+    before = block[max(0, start - 180) : start].lower()
+    if "never built" in before or "101 tasks" in before:
+        return "never_built"
+    if "150 that built" in before or "admitted-only" in before:
+        return "admitted_only"
+    if "production-training" in before:
+        return "production_training"
+    return "primary"
+
+
+def _r8_expected_saving(score: dict, kind: str, comparator: str) -> dict:
+    if kind == "admitted_only":
+        return score["admitted_only"]["profiles"]["research-run"]["assay_saved_vs"][comparator]
+    if kind == "never_built":
+        return score["strata"]["U"]["profiles"]["research-run"]["assay_saved_vs"][comparator]
+    if kind == "production_training":
+        return score["intention_to_audit"]["profiles"]["production-training"]["assay_saved_vs"][comparator]
+    if kind == "benchmark_publication":
+        return score["intention_to_audit"]["profiles"]["benchmark-publication"]["assay_saved_vs"][comparator]
+    return score["primary_endpoint"]["assay_saved_vs"][comparator]
+
+
+def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
+    """Validate r8 paired-difference prose as paired differences.
+
+    Savings are deliberately not arm losses. This scanner is the replacement
+    semantic gate for rows and sentences the arm-pricing gate excludes: the point
+    and interval must be the ones in `results/r8_rebuild/score.json` for the
+    comparator and stratum the prose names.
+    """
+    failures: list[str] = []
+    seen: set[tuple[str, str, float | None, tuple[float, float] | None, str]] = set()
+
+    def add_claim(
+        doc: str,
+        line: int,
+        block: str,
+        start: int,
+        comparator: str,
+        point: float | None,
+        ci: tuple[float, float] | None,
+        kind: str | None = None,
+    ) -> None:
+        kind = kind or _r8_claim_kind(block, start)
+        key = (doc, comparator, point, ci, kind)
+        if key in seen:
+            return
+        seen.add(key)
+        expected = _r8_expected_saving(score, kind, comparator)
+        wrong: list[str] = []
+        if point is not None and not _same_reported_number(point, float(expected["point"])):
+            wrong.append(f"point {point:g}, artifact {float(expected['point']):g}")
+        if ci is not None:
+            lo, hi = ci
+            elo, ehi = (float(x) for x in expected["ci95"])
+            if not _same_reported_number(lo, elo) or not _same_reported_number(hi, ehi):
+                wrong.append(f"CI [{lo:g}, {hi:g}], artifact [{elo:g}, {ehi:g}]")
+        if wrong:
+            failures.append(
+                f"{doc}:{line}: r8 saving over {comparator} in {kind} has "
+                + "; ".join(wrong)
+                + f"  --  {block[:110]}"
+            )
+
+    for doc in LIVE_DOCS:
+        text = doc_texts.get(doc)
+        if text is None:
+            continue
+        for line, block in _rebuild_blocks(text):
+            for match in _R8_SAVING_ROW.finditer(block):
+                add_claim(
+                    doc, line, block, match.start(), match.group(1),
+                    float(match.group(2)), (float(match.group(3)), float(match.group(4))),
+                    "primary",
+                )
+            for match in _R8_SAVES_OVER.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), match.group(2), float(match.group(1)), ci
+                )
+            for match in _R8_SAVING_OVER.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), match.group(1), float(match.group(2)), ci
+                )
+            for match in _R8_SAVING_OVER_FLOOR.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), "flag_nondeterminism_everywhere",
+                    float(match.group(1)), ci,
+                )
+            for match in _R8_LOSES_TO_FLOOR.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), "flag_nondeterminism_everywhere",
+                    -float(match.group(1)), ci,
+                )
+            for match in _R8_UNDER_BENCHMARK_BY.finditer(block):
+                ci = _ci_immediately_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), "flag_nondeterminism_everywhere",
+                    -float(match.group(1)), ci, "benchmark_publication",
+                )
+            for match in _R8_INTERVAL_OVER.finditer(block):
+                add_claim(
+                    doc, line, block, match.start(), match.group(1), None,
+                    (float(match.group(2)), float(match.group(3))),
+                )
+    return failures
+
+
+_FREQUENCY_VALUE = re.compile(
+    rf"(?<![\w.-])({_NUMBER_SHAPE}){_NUMBER_END}\s*x\s*(\d+)\b",
+    re.I,
+)
+
+
+def _auditor_frequency_distribution_failures(
+    doc_texts: dict[str, str], reliability: dict
+) -> tuple[list[str], int]:
+    """Check ``43.0 x4``-style auditor rows against the repeated-run artifact.
+
+    Frequency notation is not an expected-loss price, so the arm-pricing parser
+    leaves it out. This artifact-backed multiset check is the replacement gate
+    for that excluded notation; without it a wrong frequency row could hide
+    behind the correct one-draw value elsewhere in the row.
+    """
+    expected = Counter(
+        float(v) for v in reliability["auditor_arm"]["expected_loss"]["values"]
+    )
+    failures: list[str] = []
+    rows = 0
+    for doc in LIVE_DOCS:
+        text = doc_texts.get(doc)
+        if text is None:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.lstrip().startswith("|") or "assay+auditor" not in line.lower():
+                continue
+            cells = [c.strip() for c in line.split("|")]
+            if len(cells) < 3 or "assay+auditor" not in cells[1].lower():
+                continue
+            entries = _FREQUENCY_VALUE.findall(cells[2].lower())
+            if not entries:
+                continue
+            rows += 1
+            observed = Counter()
+            for value, count in entries:
+                observed[float(value)] += int(count)
+            if observed != expected:
+                failures.append(
+                    f"{doc}:{number}: auditor frequency row is {dict(observed)}; "
+                    f"gate_reliability.json records {dict(expected)}  --  {line.strip()[:90]}"
+                )
+    return failures, rows
+
+
+def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, float]) -> dict:
+    """Compile arm-name patterns once for the pricing scan."""
+    arm_names = set(corpus_losses) | set(rebuild_losses)
     arm_res = {a: re.compile(rf"(?<![a-z_]){re.escape(a)}(?![a-z_])") for a in arm_names}
     # Prose calls the arm under test "Assay", which is also the tool's own name.
     arm_res["assay"] = re.compile(r"(?<![a-z_])assay(?![a-z_])")
+    return arm_res
 
+
+def _arm_price_failures(
+    doc_texts: dict[str, str],
+    corpus_losses: dict[str, float],
+    rebuild_losses: dict[str, float],
+) -> list[str]:
+    """Run the live-document arm-price scan over the supplied document texts.
+
+    Taking the texts as an argument is deliberate: regression tests can mutate
+    one reader-facing document in memory and run the same end-to-end scan the
+    repository gate runs, without writing adversarial prose into the tree.
+    """
+    arm_res = _arm_regexes(corpus_losses, rebuild_losses)
     stale: list[str] = []
     for doc in LIVE_DOCS:
-        path = ROOT / doc
-        if not path.exists():
+        text = doc_texts.get(doc)
+        if text is None:
             continue
         previous = ""
         section_frame = "corpus"
         local_frame = "corpus"
-        for number, line in enumerate(path.read_text().splitlines(), 1):
+        for number, line in enumerate(text.splitlines(), 1):
             low = line.lower()
             if low.startswith("#") and ("historical" in low or "superseded" in low):
                 break
@@ -918,15 +1273,9 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             # A sentence decomposing the *margin* is not pricing an arm. "Of the
             # 351.0, 77.0 is arithmetic and 274.0 is the detector" names Assay
             # and three numbers, none of which is Assay's loss -- and the gate
-            # read it as a stale 43.0. Same for the paired savings the docstring
-            # already says this gate does not police; they were only escaping it
-            # by wording.
-            # "saved " used to skip the line wholesale, which is how
-            # SUBMISSION.md kept "402 saved" against a measured 417. A paired
-            # saving is a real claim; it is checked against
-            # intervals.json:arms[*].loss_saved_vs by
-            # test_a_separation_claimed_in_prose_is_the_one_the_bootstrap_recorded,
-            # so it is skipped here only when the line also decomposes it.
+            # read it as a stale 43.0. Increments such as "costing Assay 3" are
+            # not arm prices either; paired savings are validated against their
+            # own artifacts rather than being treated as losses here.
             if re.search(r"\bof the [0-9]", low) or any(
                 # "costing Assay 3" and "added 64 more" describe an increment,
                 # not what the arm costs. They only became visible when two-digit
@@ -936,45 +1285,86 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
                                    "costing assay", "added ")
             ):
                 continue
-            priced = _arms_priced_on(line, context, arm_res)
-            if not priced:
+            claims = _arm_price_candidates_on(line, context, arm_res)
+            if not claims:
                 continue
-            # A confidence interval is not a price. `| **assay** | 43 | [0, 125] |`
-            # states the point estimate and its interval, and both are correct;
-            # the gate read 125 as the claim because the point estimate 43 is
-            # two digits and the filter below keeps only 3+ digits or decimals.
-            # Strip bracketed spans first -- an interval is always reported
-            # beside a point estimate, never instead of one.
-            bare = re.sub(r"\[[^\]]*\]", " ", line)
-            # The `len(n) >= 3` filter was written when every arm cost hundreds.
-            # The headline arms are now 44, 57 and 43 -- two digits -- so the gate
-            # built to stop documents drifting from artifacts was blind to
-            # exactly the rows that matter, and SUBMISSION.md sat at 43 and "402
-            # saved" while the artifact said 44 and 417. Two-digit numbers count
-            # when the arm's own measured value is two digits.
             frame = local_frame
-            small_arm = any(
-                (frame == "corpus" and a in current and abs(current[a]) < 100)
-                or (
+            for arm, candidates in sorted(claims.items()):
+                # The `len(n) >= 3` filter was written when every arm cost
+                # hundreds. The headline arms are now 44, 57 and 43 -- two
+                # digits -- so two-digit numbers count when the arm's own
+                # measured value is two digits.
+                small_arm = (
+                    frame == "corpus" and arm in corpus_losses and abs(corpus_losses[arm]) < 100
+                ) or (
                     frame == "rebuild"
-                    and rebuild_losses.get("assay_rebuild" if a == "assay" else a, 100) < 100
+                    and rebuild_losses.get("assay_rebuild" if arm == "assay" else arm, 100) < 100
                 )
-                for a in priced
-            )
-            written = {
-                n for n in _LOSS.findall(bare)
-                if "." in n or len(n) >= 3 or (small_arm and len(n) == 2)
-            }
-            if not written:
-                continue
-            measured = _measured_loss_strings(priced, frame, current, rebuild_losses)
-            if written & measured:
-                continue
-            stale.append(
-                f"{doc}:{number}: prices {', '.join(sorted(priced))} at "
-                f"{sorted(written)}; the measured value in the {frame} frame is "
-                f"{sorted(measured)}  --  {line.strip()[:90]}"
-            )
+                written = {
+                    n for n in candidates
+                    if "." in n or len(n) >= 3 or (small_arm and len(n) == 2)
+                }
+                if not written:
+                    continue
+                measured = _measured_loss_strings({arm}, frame, corpus_losses, rebuild_losses)
+                wrong = written - measured
+                if not wrong:
+                    continue
+                stale.append(
+                    f"{doc}:{number}: prices {arm} at {sorted(wrong)}; the measured value "
+                    f"in the {frame} frame is {sorted(measured)}  --  {line.strip()[:90]}"
+                )
+    return stale
+
+
+def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured():
+    """Every reader-facing document, checked against `results/full_run.json`.
+
+    This is the recurring failure in this repository and no person has ever
+    caught it: a measurement moves, the README is corrected, and the documents
+    downstream of it keep the old figure until somebody reads them cold. It
+    happened at 24 -> 26 (`docs/CHANGELOG.md` slice 22f: three claims corrected
+    in one place and left standing in the document people actually read) and
+    again at 26 -> 28, across six documents at once -- including the required
+    improvement changelog and the deployed demo, which was still telling
+    visitors the trivial floor beat the tool outright.
+
+    The rule is narrow on purpose, because a gate that cries wolf gets deleted:
+    a line that puts a loss-shaped number against an arm's name must put the
+    measured one there. It does not price paired differences as arm losses:
+    corpus paired claims have their bootstrap gates, and the r8 rebuild savings
+    are checked as savings against their own artifact below. The rule retires a
+    line the moment the prose says when it was true, using the marker
+    list and heading rule the suite-size gate already uses. Whole documents that
+    exist to hold old numbers are excluded by not being listed.
+    """
+    run = json.loads((ROOT / "results" / "full_run.json").read_text())
+    current = {name: arm["expected_loss"] for name, arm in run["arms"].items()}
+    # The corpus arms are not the only registered measurement in the tree.
+    # `results/r8_rebuild/score.json` prices `flag_nothing` and
+    # `flag_nondeterminism_everywhere` again inside the rebuild held-out frame
+    # (losses 130/189/360, plus savings 59/230 that are not arm losses), and
+    # docs/RESULTS.md's rebuild table quotes exactly those. The accepted loss is
+    # therefore arm- and frame-specific: 360.0 is not a corpus-frame price of
+    # `flag_nothing`, 3232.0 is not a rebuild-frame price, and neither savings
+    # figure nor the check's own 130.0 is a comparator price. The pairing of the
+    # rebuild figures to their own artifact is held by
+    # tests/test_r8_rebuild_heldout.py, which recomputes the score from the run
+    # records and pins the README to it.
+    rebuild_score = ROOT / "results" / "r8_rebuild" / "score.json"
+    rebuild_losses: dict[str, float] = {}
+    rebuild_score_data: dict = {}
+    if rebuild_score.exists():
+        rebuild_score_data = json.loads(rebuild_score.read_text())
+        endpoint = rebuild_score_data["primary_endpoint"]
+        rebuild_losses = {name: float(loss) for name, loss in endpoint["loss"].items()}
+    arm_res = _arm_regexes(current, rebuild_losses)
+    doc_texts = {
+        doc: (ROOT / doc).read_text()
+        for doc in LIVE_DOCS
+        if (ROOT / doc).exists()
+    }
+    stale = _arm_price_failures(doc_texts, current, rebuild_losses)
     assert not stale, (
         "live documents quoting an arm value the current artifact for that frame "
         "does not support:\n  " + "\n  ".join(stale)
@@ -1028,6 +1418,176 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     assert _arms_priced_on(wrong_price, wrong_price, arm_res) == {"flag_nothing"}
     assert not {"230.0"} & _measured_loss_strings(
         {"flag_nothing"}, "rebuild", current, rebuild_losses
+    )
+
+
+    # Direct misuse controls for the round-10 corrective attacks. These are
+    # deliberately written as prose a maintainer would actually type, including
+    # sentence-ending punctuation.
+    assert _LOSS.findall("`flag_nothing` 230.0.") == ["230.0"]
+    assert _LOSS.findall("`inspect_evals` 0.18.0") == []
+    assert _LOSS.findall("version 1.2.3") == []
+    assert _LOSS.findall("`flag_nothing` 230.0...") == ["230.0"]
+
+    laundered = "`flag_nothing` 230.0 or 360.0 under research-run."
+    assert _arm_price_candidates_on(laundered, laundered, arm_res) == {
+        "flag_nothing": {"230.0", "360.0"}
+    }
+    for misuse in (
+        "`flag_nothing` costs 230.0 under the rebuild measurement.",
+        "the expected loss of `flag_nothing` is 230.0.",
+        "`flag_nothing` is 230.0 under research-run.",
+        "`flag_nothing` is priced at 230.0.",
+        "`flag_nothing` loses 230.0 under the rebuild measurement.",
+    ):
+        assert _arm_price_candidates_on(misuse, misuse, arm_res) == {
+            "flag_nothing": {"230.0"}
+        }, misuse
+    # The verb forms are narrow on purpose: a bare copula is ambiguous, and a
+    # task count later in the sentence is not another price.
+    ambiguous = "`flag_nothing` is 230.0."
+    assert not _arm_price_candidates_on(ambiguous, ambiguous, arm_res)
+    nearby_count = "`flag_nothing` costs 360.0 across 234 tasks."
+    assert _arm_price_candidates_on(nearby_count, nearby_count, arm_res) == {
+        "flag_nothing": {"360.0"}
+    }
+
+    # End-to-end mutation harness: run the same scanner over the full live
+    # document set with exactly one injected README sentence. No adversarial
+    # sentence is written to the repository.
+    price_attacks = {
+        "terminal punctuation": "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0.",
+        "correct-number laundering": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` 230.0 or 360.0 "
+            "under research-run."
+        ),
+        "costs verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` costs 230.0 "
+            "under the rebuild measurement."
+        ),
+        "explicit is verb": (
+            "In `results/r8_rebuild/score.json`, the expected loss of "
+            "`flag_nothing` is 230.0."
+        ),
+        "measurement-context is verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is 230.0 "
+            "under research-run."
+        ),
+        "priced-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` is priced at 230.0."
+        ),
+        "loses verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` loses 230.0 "
+            "under the rebuild measurement."
+        ),
+    }
+    for label, attack in price_attacks.items():
+        mutated_docs = dict(doc_texts)
+        mutated_docs["README.md"] += "\n" + attack + "\n"
+        failures = _arm_price_failures(mutated_docs, current, rebuild_losses)
+        assert any("flag_nothing" in failure and "230.0" in failure for failure in failures), (
+            f"{label} was not caught end to end: {failures}"
+        )
+
+    correct_price_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0; "
+        "the frame uses `inspect_evals` 0.18.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_price_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    # The r8 paired differences are savings claims, not losses. They are
+    # therefore absent from the price candidates above and checked here against
+    # the rebuild artifact, including their confidence intervals and the
+    # secondary strata and cost-profile figures quoted in prose.
+    savings_failures = _r8_savings_failures(doc_texts, rebuild_score_data)
+    assert not savings_failures, "r8 savings drifted from score.json:\n  " + "\n  ".join(savings_failures)
+
+    rebuild_blocks = [
+        block
+        for doc in LIVE_DOCS
+        if doc in doc_texts
+        for _, block in _rebuild_blocks(doc_texts[doc])
+    ]
+    assert any(
+        match.group(1) == "flag_nothing"
+        for block in rebuild_blocks
+        for match in _R8_SAVING_ROW.finditer(block)
+    ), "the primary r8 saving row over flag_nothing is missing, so silence would pass"
+    assert any(
+        match.group(1) == "flag_nondeterminism_everywhere"
+        for block in rebuild_blocks
+        for match in _R8_SAVING_ROW.finditer(block)
+    ), "the primary r8 saving row over the nondeterminism floor is missing"
+    assert any(_R8_SAVING_OVER_FLOOR.search(block) for block in rebuild_blocks), (
+        "the admitted-only secondary r8 saving is missing, so deleting it would pass"
+    )
+    assert any(_R8_INTERVAL_OVER.search(block) for block in rebuild_blocks), (
+        "the never-built secondary r8 interval is missing, so deleting it would pass"
+    )
+
+    def mutate_document(doc: str, old: str, new: str) -> dict[str, str]:
+        mutated = dict(doc_texts)
+        assert old in mutated[doc], f"mutation target missing from {doc}: {old}"
+        mutated[doc] = mutated[doc].replace(old, new, 1)
+        return mutated
+
+    wrong_primary_point = mutate_document(
+        "docs/RESULTS.md",
+        "| Saving over `flag_nothing` | 230.0, 95% CI [126, 356] |",
+        "| Saving over `flag_nothing` | 999.0, 95% CI [126, 356] |",
+    )
+    assert any(
+        "point 999" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_primary_point, rebuild_score_data)
+    ), "mutating the primary r8 saving to 999.0 was not caught end to end"
+
+    wrong_primary_ci = mutate_document(
+        "docs/RESULTS.md",
+        "| Saving over `flag_nothing` | 230.0, 95% CI [126, 356] |",
+        "| Saving over `flag_nothing` | 230.0, 95% CI [126, 999] |",
+    )
+    assert any(
+        "CI [126, 999]" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_primary_ci, rebuild_score_data)
+    ), "mutating the primary r8 CI was not caught end to end"
+
+    wrong_admitted_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "the saving over the floor is 83.0",
+        "the saving over the floor is 999.0",
+    )
+    assert any(
+        "point 999" in failure and "admitted_only" in failure
+        for failure in _r8_savings_failures(wrong_admitted_secondary, rebuild_score_data)
+    ), "mutating the admitted-only secondary r8 saving was not caught end to end"
+
+    wrong_benchmark_secondary = mutate_document(
+        "docs/RESULTS.md",
+        "under `benchmark-publication` by 104.0",
+        "under `benchmark-publication` by 999.0",
+    )
+    assert any(
+        "point -999" in failure and "benchmark_publication" in failure
+        for failure in _r8_savings_failures(wrong_benchmark_secondary, rebuild_score_data)
+    ), "mutating the benchmark-publication secondary r8 saving was not caught end to end"
+
+    # Frequency rows are not expected losses, but they are not exempt either:
+    # the repeated-run artifact pins the multiset behind ``43.0 x4`` notation.
+    reliability = json.loads((ROOT / "results" / "gate_reliability.json").read_text())
+    frequency_failures, frequency_rows = _auditor_frequency_distribution_failures(
+        doc_texts, reliability
+    )
+    assert frequency_rows == 1, "the auditor frequency row this replacement gate covers is missing"
+    assert not frequency_failures, "\n".join(frequency_failures)
+    wrong_frequency = mutate_document(
+        "docs/RESULTS.md",
+        "122.0 x1",
+        "999.0 x1",
+    )
+    assert _auditor_frequency_distribution_failures(wrong_frequency, reliability)[0], (
+        "mutating an auditor frequency-row value was not caught end to end"
     )
 
 
