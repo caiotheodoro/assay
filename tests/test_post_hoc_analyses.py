@@ -607,8 +607,15 @@ def test_the_external_decomposition_recomputes_and_existing_keys_did_not_move():
     for e in envs:
         assert block["spurious_by_environment"][e] == len(per_env[e]["spurious"])
 
-    # And `docs/RESULTS.md` says these numbers and no others about the block.
+    # The post hoc decomposition stays artifact-bound and qualitative in the
+    # reader-facing results document.  Its component numbers are not canonical
+    # decision measurements, so they must not return as unsupported prose.
     results = " ".join((ROOT / "docs" / "RESULTS.md").read_text().split())
+    canonical_external = (
+        "Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, "
+        f"profile `research-run`): `assay` saves {pooled:.1f} over `flag_everything`"
+    )
+    assert canonical_external in results
     task = derived["task_level_tau2"]
     gains = sorted(v for v in values if v > 0)
     (loser,) = [e for e, v in saved.items() if v < 0]
@@ -624,7 +631,7 @@ def test_the_external_decomposition_recomputes_and_existing_keys_did_not_move():
         f"a recall of {task['recall']} against {task['random_recall_at_same_flag_rate']} for random flagging "
         f"at the same rate (p = {task['p_one_sided']})",
     ):
-        assert sentence in results, f"docs/RESULTS.md does not say: {sentence}"
+        assert sentence not in results, f"post hoc numeric prose returned: {sentence}"
     assert len(gains) == 7 and block["n_positive"] == 7
 
 

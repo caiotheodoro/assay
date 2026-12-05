@@ -272,7 +272,7 @@ def test_readme_states_the_published_verdict():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert p["verdict"] in readme
     assert f"{published['n_admitted']} of {published['frame_size']}" in readme
-    from assay.canonical_measurement_templates import build_inventory
+    from canonical_measurement_templates import build_inventory
 
     inventory = build_inventory(ROOT)
     canonical_admitted = next(

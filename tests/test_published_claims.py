@@ -2253,7 +2253,7 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     normalized equality matches a template rendered from the committed artifacts.
     Detection can only trigger rejection; it never validates a number.
     """
-    from assay.canonical_measurement_templates import (
+    from canonical_measurement_templates import (
         CANONICAL_DOCS,
         build_inventory,
         required_canonical_presence_failures,
@@ -2274,6 +2274,21 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         mutated[doc] += "\n" + addition + "\n"
         return validate_canonical_measurements(ROOT, mutated)
 
+    def all_failures_for(mutated: dict[str, str]) -> list[str]:
+        return validate_canonical_measurements(ROOT, mutated) + required_canonical_presence_failures(ROOT, mutated)
+
+    def failures_replacing(doc: str, old: str, new: str) -> list[str]:
+        mutated = dict(doc_texts)
+        assert old in mutated[doc], old
+        mutated[doc] = mutated[doc].replace(old, new, 1)
+        return all_failures_for(mutated)
+
+    def failures_injecting_after(doc: str, anchor: str, addition: str) -> list[str]:
+        mutated = dict(doc_texts)
+        assert anchor in mutated[doc], anchor
+        mutated[doc] = mutated[doc].replace(anchor, anchor + "\n" + addition, 1)
+        return all_failures_for(mutated)
+
     # Positive in-memory control: a complete exact canonical sentence is the
     # only shape accepted.  Presence is separately required above so deletion
     # cannot satisfy the gate.
@@ -2283,6 +2298,15 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         and dict(instance.binding)["comparator"] == "flag_nothing"
         and dict(instance.binding)["profile"] == "research-run"
     )
+    # Correct exact templates pass whether or not another copy is present.
+    # Self-describing sentences may be repeated; rows cannot, because rows are
+    # valid only inside their one ordered canonical table.  The deletion control
+    # below removes every copy rather than relying on a no-duplication rule.
+    canonical_profile = next(
+        instance.text for instance in inventory.by_id("corpus-profile-paired-saving-sentence")
+        if dict(instance.binding)["profile"] == "production-training"
+    )
+    assert failures_with(canonical_profile) == []
     assert failures_with(canonical_r8) == []
 
     # The six corrective-9 real-file attacks, now permanent canonical-node
@@ -2315,6 +2339,88 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         failures = failures_with(attack)
         assert any("unsupported numeric decision-measurement prose" in failure for failure in failures), attack
 
+    # Corrective-10 real-file false negatives are permanent structural
+    # regressions.  These mutations exercise the real table text rather than a
+    # parser fixture: contradictory rows, row relocation, wrong-stratum rows,
+    # generic comparator prose, and mutation of the production-training saving.
+    agents_first_row = next(
+        instance.text for instance in inventory.by_id("corpus-loss-row-plain")
+        if dict(instance.binding)["arm"] == "flag_nothing"
+    )
+    assert failures_injecting_after(
+        "AGENTS.md", agents_first_row, "| `flag_nothing` | 99.0 |"
+    ), "an additive contradictory plain loss row must fail"
+
+    readme_first_row = next(
+        instance.text for instance in inventory.by_id("corpus-loss-row-ci")
+        if dict(instance.binding)["arm"] == "flag_nothing"
+    )
+    assert failures_injecting_after(
+        "README.md", readme_first_row, "| `flag_nothing` | 99.0 | [99.0, 99.0] |"
+    ), "an additive contradictory CI loss row must fail"
+    assert failures_with("| flag_nothing | plain mention | 99.0 |"), (
+        "a numeric row naming a known arm without backticks must fail closed"
+    )
+
+    profile_table = inventory.tables_by_id("results-every-profile-table")[0]
+    research_profile_row = next(line for line in profile_table.lines if line.startswith("| `research-run` |"))
+    assert failures_replacing(
+        "docs/RESULTS.md", research_profile_row, research_profile_row.replace("| 417.0 |", "| 999.0 |")
+    ), "mutating the research-run saved cell must fail"
+    assert failures_replacing(
+        "docs/RESULTS.md", research_profile_row, research_profile_row.replace("**57.0**", "**99.0**")
+    ), "mutating the research-run assay loss cell must fail"
+
+    r8_rows = inventory.by_id("r8-paired-saving-row")
+    primary_fn_row = next(
+        instance.text for instance in r8_rows
+        if dict(instance.binding)["stratum"] == "primary"
+        and dict(instance.binding)["profile"] == "research-run"
+        and dict(instance.binding)["comparator"] == "flag_nothing"
+    )
+    primary_fne_row = next(
+        instance.text for instance in r8_rows
+        if dict(instance.binding)["stratum"] == "primary"
+        and dict(instance.binding)["profile"] == "research-run"
+        and dict(instance.binding)["comparator"] == "flag_nondeterminism_everywhere"
+    )
+    production_fn_row = next(
+        instance.text for instance in r8_rows
+        if dict(instance.binding)["stratum"] == "intention-to-audit"
+        and dict(instance.binding)["profile"] == "production-training"
+        and dict(instance.binding)["comparator"] == "flag_nothing"
+    )
+    assert failures_injecting_after(
+        "docs/RESULTS.md", primary_fne_row, production_fn_row
+    ), "an exact production-training row inserted in the primary table must fail"
+
+    relocated = dict(doc_texts)
+    relocated["docs/RESULTS.md"] = relocated["docs/RESULTS.md"].replace(primary_fn_row, production_fn_row, 1)
+    relocated["docs/RESULTS.md"] += "\n" + primary_fn_row + "\n"
+    assert all_failures_for(relocated), "a correct row elsewhere cannot repair a wrong-stratum primary table"
+
+    assert failures_with(
+        "In the research-run frame the system saves 999.0 over the floor [330, 471]."
+    ), "generic system/floor paired-saving prose must fail closed"
+    assert failures_with("In the research-run frame the system saves 999.0."), (
+        "numeric saves prose must fail closed even with a generic subject and no comparator"
+    )
+    assert failures_with("`assay` saves 999.0."), (
+        "numeric saves prose must fail closed even with a missing comparator"
+    )
+    assert failures_with("In the research-run frame the system saves 999.0 vs the floor."), (
+        "numeric saves/vs prose must fail closed"
+    )
+    assert failures_with("In the research-run frame, `assay` is 999.0."), (
+        "an elliptical known-arm numeric assignment in a cost frame must fail closed"
+    )
+    assert failures_with("In the research-run frame, the expected loss is 999.0."), (
+        "a generic numeric expected-loss assignment must fail closed"
+    )
+    assert failures_replacing(
+        "docs/RESULTS.md", canonical_profile, canonical_profile.replace("saves 674.0", "saves 999.0")
+    ), "mutating the canonical production-training separation prose must fail"
+
     # Deleting a required canonical instance is not silent.
     without_headline = dict(doc_texts)
     headline = next(
@@ -2322,10 +2428,41 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         if dict(instance.binding)["arm"] == "assay"
         and dict(instance.binding)["comparator"] == "flag_everything"
     )
-    without_headline["README.md"] = without_headline["README.md"].replace(headline, "", 1)
+    without_headline["README.md"] = without_headline["README.md"].replace(headline, "")
     assert any(
         "required canonical measurement missing" in failure
         for failure in required_canonical_presence_failures(ROOT, without_headline)
+    )
+
+    # Cost sensitivity, external split, and v2 measurements are presence-gated
+    # rather than merely value-gated when present.
+    cost_sentence = inventory.by_id("cost-sensitivity-sentence")[0].text
+    without_cost = dict(doc_texts)
+    without_cost["README.md"] = without_cost["README.md"].replace(cost_sentence, "", 1)
+    without_cost["docs/RESULTS.md"] = without_cost["docs/RESULTS.md"].replace(cost_sentence, "", 1)
+    assert any(
+        "cost sensitivity" in failure
+        for failure in required_canonical_presence_failures(ROOT, without_cost)
+    )
+    external_sentence = next(
+        instance.text for instance in inventory.by_id("corpus-split-paired-saving-sentence")
+        if dict(instance.binding)["split"] == "external-envs"
+    )
+    without_external = dict(doc_texts)
+    without_external["README.md"] = without_external["README.md"].replace(external_sentence, "", 1)
+    assert any(
+        "external split" in failure
+        for failure in required_canonical_presence_failures(ROOT, without_external)
+    )
+    v2_sentence = next(
+        instance.text for instance in inventory.by_id("v2-paired-saving-sentence")
+        if dict(instance.binding)["stratum"] == "admitted"
+    )
+    without_v2 = dict(doc_texts)
+    without_v2["README.md"] = without_v2["README.md"].replace(v2_sentence, "", 1)
+    assert any(
+        "v2 admitted" in failure
+        for failure in required_canonical_presence_failures(ROOT, without_v2)
     )
 
     # Exact-unit equality blocks prefix negation/cross-reference laundering even
@@ -2353,6 +2490,7 @@ def test_the_agent_measurements_are_gated_like_every_other_number():
     """
     gate = json.loads((ROOT / "results" / "semantic_gate.json").read_text())
     synth = json.loads((ROOT / "results" / "policy_synthesis.json").read_text())
+    reliability = json.loads((ROOT / "results" / "gate_reliability.json").read_text())
 
     backends = [b for b in gate["backends"].values() if "rows" in b]
     assert backends, "semantic_gate.json carries no measured backend"
@@ -2393,6 +2531,8 @@ def test_the_agent_measurements_are_gated_like_every_other_number():
                 # `k of k runs` is a per-environment claim -- "qwen labels it
                 # correct in 3 of 3 runs" -- not a denominator over the set.
                 allowed = measured_neg | measured_pos | {str(gate.get("k"))}
+                if "gate_reliability.json" in line:
+                    allowed.add(str(reliability["n_runs"]))
                 if total_ not in allowed:
                     bad.append(
                         f"{name}: 'of {total_} runs' matches no measured denominator; "

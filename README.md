@@ -59,10 +59,10 @@ without them the `tau2` provider reports itself unavailable and every arm's loss
 |---|---|---|
 | `flag_nothing` | 3232.0 | [2080.0, 4560.0] |
 | `check_env` | 3216.0 | [2056.0, 4552.0] |
-| `agent_with_tools` | 2746.0 | [1701.0, 3887.0] |
-| `stratified_random` | 2838.0 | [1741.0, 4103.0] |
-| `direct_prompt` | 2343.0 | [1422.0, 3416.0] |
-| `always_modal_defect` | 2055.0 | [1292.0, 2957.0] |
+| `agent_with_tools` | 2746.0 | [1752.95, 3883.025] |
+| `stratified_random` | 2838.0 | [1767.0, 4071.025] |
+| `direct_prompt` | 2343.0 | [1451.0, 3366.025] |
+| `always_modal_defect` | 2055.0 | [1315.0, 2909.025] |
 | `flag_everything` | 474.0 | [453.0, 492.0] |
 | `assay` | 57.0 | [8.0, 142.0] |
 | `assay+auditor` | 44.0 | [1.0, 126.0] |
@@ -78,7 +78,9 @@ real planted defects along with the false ones.
 
 **One run in seven, and it dominates the average.** Six runs look alike and the seventh is catastrophic, so the agent row is a distribution rather than a point estimate.
 `results/gate_reliability.json` publishes both, and the mean is the one that belongs in a
-headline about expected loss, because expected loss is an expectation. The failure mode is
+headline about expected loss, because expected loss is an expectation.
+Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The failure mode is
 the bad kind: rare and catastrophic rather than common and mild. Six runs look like a clean win and would pass any casual check; the seventh hides
 real CRITICAL-class findings, which is the outcome this tool exists to prevent.
 `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named a criterion for exactly
@@ -120,8 +122,8 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
    recovers those and leaves the three τ² findings standing, which is the right answer on all
    seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer.
 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean
-   environment added moves the floor by +16 and the deterministic arm by 0 to 4, so self-authored
-   environments carry most of the 417.0 margin. Provenance is declared in the registry before the
+   environment added moves the floor mechanically while the deterministic arm need not move, so self-authored
+   environments carry most of the headline margin. Provenance is declared in the registry before the
    corpus grows, and every expansion is pre-registered first. Three of the five no-answer
    environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting
    the result that rests on them.
@@ -132,6 +134,7 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 | genuinely external | 8 | 45.0 | 121.0 |
 | our content, third-party format | 10 | 0.0 | 132.0 |
 | in-process fixtures | 15 | 12.0 | 221.0 |
+| self-authored | 25 | 12.0 | 353.0 |
 
 **The external row is the one to read.** Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]).
 Its interval crosses zero, and under `production-training` the floor wins there. Only 5 of the 54 planted defects carry a label this repository did not decide.

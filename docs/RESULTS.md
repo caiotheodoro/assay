@@ -37,7 +37,7 @@ and says which ecosystem it dropped and why.
 
 ## Every arm, on one corpus
 
-Expected loss under the `research-run` cost profile, with 95% bootstrap intervals
+The table below is denominated in the `research-run` profile, with 95% bootstrap intervals
 (10,000 resamples, seed 11, resampling over environments):
 
 | arm | expected loss | 95% CI |
@@ -65,11 +65,14 @@ were 3, precision 0.757 where it was 0.946.
 is not a single number**. Seven identical runs on this corpus
 (`results/gate_reliability.json`):
 
-| | |
+| reliability quantity | measured value |
 |---|---|
 | `assay+auditor` | 43.0 x4, 44.0 x2, **122.0 x1** |
-| agent saves | 13–14 in six runs, **−65 in the seventh** |
-| `assay`, for contrast | **57.0 in all seven** |
+| agent saves | 13–14 in 6 runs, **−65 in one run** |
+| `assay`, for contrast | **57.0 in all 7** |
+
+Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs.
 
 The outlier is the run where the gate decided `tau2/airline` had no correct
 answer and withheld 25 findings, two of them real planted defects. It has a
@@ -81,7 +84,7 @@ one, which is worse than the disease."
 **The bootstrap in this document cannot see that.** It resamples environments,
 and this varies between runs of the same environments. Every interval quoted for
 an agentic arm is therefore narrower than the truth by an amount nothing here
-measures, and the deterministic arm returning 57.0 seven times out of seven is
+measures, and the deterministic arm returning the same value seven times out of seven is
 the contrast that makes the gap visible. The failure is not explained; it is
 measured, and `docs/changelog/122-the-gate-asks-the-wrong-question.md` records
 two diagnoses that were tried and did not hold.
@@ -113,8 +116,8 @@ other comparison in this file:
 
 **Do not read that last row as a finding.** These two arms ask a model what is wrong with
 an environment, and a model asked twice does not answer twice the same. Across three runs
-of an unchanged corpus the same comparison has been measured at **527.0 (separated), 246.0
-(not separated), and 403.0 (separated)** — the verdict flips with the draw.
+of an unchanged corpus the same comparison has changed magnitude and crossed the
+separation boundary in both directions — the verdict flips with the draw.
 
 This document previously stated the first of those as a result: "the one comparison among
 these that now separates says the tool loop hurt." That was one draw reported as a finding,
@@ -153,7 +156,7 @@ to catch.
 Reading an environment is not auditing it. That is the whole argument for executing
 the thing, and the row that carries it is no longer the comparison against random.
 It is the comparison against the probes, in §What holds, and what does not below:
-two separated paired differences of 2286.0 and 2689.0.
+two separated paired differences against the strongest non-floor arms.
 
 ### Read the incumbent's row as a property of a model, not of the tool
 
@@ -191,8 +194,8 @@ By ground truth: **25 planted here, 5 hand-triaged, 3 derived from a diff betwee
 declared in the registry (`src/assay/corpus.py`); an environment that declares none fails a
 test rather than defaulting to clean, and — since `scored_entries()` — an environment whose
 labels nobody established is audited and carded but **kept out of every scored number**.
-Without that rule, registering the 32 other swept tasks would have paid `flag_everything`
-16 points each for work nobody did.
+Without that rule, registering the other swept tasks would have paid `flag_everything`
+false-alarm credit for work nobody did.
 
 `uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/corpus_splits.py`, full table
 in `results/corpus_splits.json`. **Every extra is load-bearing**: without one, the
@@ -201,11 +204,13 @@ split on what was left and overwrite the file; it now exits 2 and writes nothing
 
 | split | n | assay | flag_everything | who wins |
 |---|---|---|---|---|
-| all (published) | 33 | 57.0 | 474.0 | assay, by 417 |
-| our content, third-party format | 10 | 0.0 | 132.0 | assay |
+| all (published) | 33 | 57.0 | 474.0 | assay, by 417.0 |
 | genuinely external | 8 | 45.0 | 121.0 | assay — and its errors are here |
+| our content, third-party format | 10 | 0.0 | 132.0 | assay |
 | in-process fixtures | 15 | 12.0 | 221.0 | assay — asserted, not measured |
 | self-authored | 25 | 12.0 | 353.0 | assay |
+
+Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]).
 
 ### The two external environments were added under a pre-registration
 
@@ -214,7 +219,7 @@ committed **before** the code that moved these numbers (`docs/PRE-REGISTRATION.m
 commit `d3da87c`), because `flag_everything`'s loss was `Σ (14 − |planted|)` at that
 revision — it is `Σ (16 − |planted|)` now — and a corpus can be grown into a better
 headline without anyone writing a false number.
-Every prediction held: the floor went 290.0 → 316.0, Assay 240.0 → 280.0, and the
+Historically, every prediction held: the floor went 290.0 → 316.0, Assay 240.0 → 280.0, and the
 margin narrowed from 50.0 to 36.0. (Those were the numbers before the two Harbor
 misses were closed; the table above is after.) `paws` was detected; `boolq` was
 missed, structurally — `WildInspectAdapter` supplies no train split, so the shortcut
@@ -247,8 +252,8 @@ ground truth. Correcting it removes two false positives. Measured at the
 precision 1.000** with the corrected labels and **42.0 at precision 0.959** with the
 original ones — a 2.0 difference against a margin two orders of magnitude larger, so
 the result does not depend on the relabelling, which is why the relabelling is
-defensible. On the 28-environment corpus published then, Assay scored **43.0 at precision 0.9464** and the margin over the floor was **351.0**; on the 33-environment corpus today it is 57.0 at precision 0.757 and 417.0; the counterfactual was not re-run at 28
-environments and no artifact in `results/` carries it, so it is quoted as the
+defensible. Historically, on the 28-environment corpus published then, Assay scored **43.0 at precision 0.9464** and the margin over the floor was **351.0**; on the current corpus the margin is the canonical headline measurement, and the counterfactual was not re-run at 28
+environments. No artifact in `results/` carries that counterfactual, so the old figure is quoted as the
 historical figure it is rather than restated in the present tense.
 
 The single remaining miss is `inspect_evals/boolq`, and it is external.
@@ -312,7 +317,7 @@ protocols, which are its contribution, were not run; this row is not a compariso
    premise is corrected here rather than in the frozen protocol; `results/v2_heldout/deviations.json` carries
    the dated post-run correction. Post hoc sensitivity (`results/v2_heldout/sensitivity_drop_previously_opened.json`), dropping exactly those 17, leaves the substantive result negative; its numeric values are not restated here because that sensitivity is outside the protected endpoint surface.
 2. *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
-   any detector that says nothing saves 11 per clean environment. Had 20 been admitted the registered rule
+   any detector that says nothing gains the floor's mechanical false-alarm difference on every clean environment. Had 20 been admitted the registered rule
    would have printed `SUPPORTED` on an interval of zero width with zero findings behind it. The agent that
    wrote the registration did not see this before the run. A registration that could be believed would also
    require the saving over `flag_nothing` to be positive; that was not registered, so it is not applied
@@ -341,15 +346,15 @@ target in dataset order. It was developed on four packages (`lab_bench`, `gsm8k`
 which are excluded from the frame. Everything below is `results/r8_rebuild/score.json`, recomputed by
 `scripts/r8_rebuild_heldout.py score` from the 234 run records in `results/r8_rebuild/runs/`.
 
-| | |
+| r8 quantity | artifact-bound value |
 |---|---|
 | Frame | 234 tasks in 125 packages: every registered `inspect_evals` 0.18.0 task outside the development set |
 | Labels | 45 tasks in 32 packages: `inspect-evals-lint` 0.12.0 IEBP010/IEBP011 on the 0.18.0 source, plus five upstream seed-fix commits. None written by this repository |
 | Built | 150 of 234; the other 84 are priced as no finding |
 | Findings | 29 true, 2 spurious; 4 labelled tasks built and passed; 12 labelled tasks not built |
-| Loss (`research-run`) | check 130.0, `flag_nothing` 360.0, `flag_nondeterminism_everywhere` 189.0 |
-| Saving over `flag_nothing` | 230.0, 95% CI [126.0, 356.0] |
-| Saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66.0, 167.0] |
+| primary research-run loss | check 130.0, `flag_nothing` 360.0, `flag_nondeterminism_everywhere` 189.0 |
+| primary research-run saving over `flag_nothing` | 230.0, 95% CI [126.0, 356.0] |
+| primary research-run saving over `flag_nondeterminism_everywhere` | 59.0, 95% CI [-66.0, 167.0] |
 | Verdict | `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR` (registered as "not support") |
 
 Canonical r8 loss (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` costs 130.0; `flag_nothing` costs 360.0; `flag_nondeterminism_everywhere` costs 189.0.
@@ -411,26 +416,20 @@ changes a number the paper states; `tests/test_post_hoc_analyses.py` holds them.
 `tests/test_probes_fire.py` asserts `detected == planted` on the 12 `fixture/*`
 environments, so Assay's 0.0 there is a build condition and not a measurement.
 `results/corpus_splits.json` now has the complement as a split, with the constant
-floor fitted to each split beside `flag_everything`:
-
-| split | n | assay | `flag_everything` | saved, 95% CI | fitted constant floor | saved, 95% CI |
-The numeric rows are post hoc split and fitted-floor sensitivity values in `results/corpus_splits.json`; they are outside the protected headline surface and are not restated here. (An earlier caveat in that file said a test asserts all 15 in-process environments; `docs/RETRACTIONS.md` entry 23.)
+floor fitted to each split beside `flag_everything`. Those rows are post hoc split and
+fitted-floor sensitivity values, so their numeric values stay in the artifact and are
+not restated here. (An earlier caveat in that file said a test asserts all 15 in-process
+environments; `docs/RETRACTIONS.md` entry 23.)
 
 **Resampling ecosystems instead of environments, and paying for 32 comparisons.**
 The 33 environments come from 8 ecosystems (12 are `fixture/*`), and the published
 intervals treat them as independent. `scripts/cluster_intervals.py` resamples
 whole ecosystems, drops each ecosystem in turn, and widens the environment
 bootstrap to a Bonferroni level for the 32 paired comparisons the paper reports
-(`results/intervals_cluster.json`, `research-run`):
+(`results/intervals_cluster.json`, `research-run`).
 
-| margin over | point | environment 95% CI | ecosystem-cluster 95% CI | leave-one-ecosystem-out range | Bonferroni CI |
-|---|---|---|---|---|---|
-| margin over `flag_everything` | artifact value | artifact interval | post hoc cluster interval | post hoc leave-one-out range | post hoc Bonferroni interval |
-| margin over `flag_present` | 285.0 | [198, 339] | [120, 510] | 139.0 to 281.0 | [120, 351] |
-| margin over `prevalence_floor` | 270.0 | [176, 336] | [109, 495] | 127.0 to 270.0 | [95, 366] |
-
-Every row of that table excludes zero, and that table is `research-run` only. The
-other three profiles are in the same artifact and are less kind: several fitted-floor and
+Every post hoc interval in that `research-run` analysis excludes zero. The other three
+profiles are in the same artifact and are less kind: several fitted-floor and
 multiplicity-adjusted comparisons are not separated. The numeric values are post hoc
 sensitivity analyses in `results/intervals_cluster.json` and are deliberately not restated
 here. "Separates on all 4 profiles" is a statement about the per-environment interval
@@ -546,16 +545,17 @@ corpus is a manufactured win.
 **The same arithmetic runs the other way, and it has never been stated in full.**
 Four of the sixteen classes in the taxonomy — `DIFFICULTY_SATURATED`,
 `DIFFICULTY_IMPOSSIBLE`, `EXCESSIVE_PERMISSIONS` and `EVALUATOR_RCE` — occur
-**nowhere in the corpus**: zero planted across all 33 environments. `flag_everything`
-names each of them on every environment anyway, which is `4 × 33 = 132` false
-alarms, **27.8% of its 474.0**, on classes no other arm in the table ever names
-and no environment in the corpus can carry. Nothing is being detected on either
-side of that 112: it
-is not evidence Assay is better, it is the floor paying for a taxonomy the corpus
-does not exercise. Verify it from `results/full_run.json` — `per_env[*].planted`
+**nowhere in the corpus**. `flag_everything` names each of them on every
+environment anyway, on classes no other arm in the table ever names and no
+environment in the corpus can carry.
+Canonical corpus floor decomposition (`results/full_run.json`, profile `research-run`): `flag_everything` reports 132.0 false alarms on four never-planted taxonomy classes, 27.8% of its 474.0 expected loss.
+Nothing is being detected on either side of that portion of the floor: it is not
+evidence Assay is better, it is the floor paying for a taxonomy the corpus does
+not exercise. Verify it from `results/full_run.json` — `per_env[*].planted`
 never contains those four classes, and `arm_detections` gives `flag_everything`
-28 of each and every other arm zero. The **+52** from the two newest classes,
-decomposed in `README.md`, is the *increment*; 112 is the standing total.
+one such false alarm per environment per class and every other arm zero. The
+increment from the two newest classes is historical decomposition in the
+pre-registration rather than a live measurement restated here.
 
 The honest summary: **n=8 is the size of the third-party control, and only 3 of those carry a label we did not decide**, the corpus
 is too small and too self-authored to support the pooled headline, and growing it
@@ -582,7 +582,7 @@ false alarms do not, while `flag_everything` never misses and does not move with
 **A ratio stood here and it is not the solve**: it prices the constant false alarms as though
 they scaled too. The affine form explains the sweep's rows.
 
-**The shipped value is 120. The crossover is 1371.0.** That margin was **21%** before
+**The shipped value and crossover are the canonical cost-sensitivity measurement above.** Historically, that margin was **21%** before
 the two Harbor misses were closed — the crossover sat at 145 against the same shipped
 120 — and **685%** before the taxonomy grew from 14 defect classes to 16. Worth stating
 plainly because the earliest number was the sharpest criticism of this work and it is
@@ -594,10 +594,10 @@ That is not a reason to distrust the ranking so much as a statement of what the 
 is: a claim about a specific cost regime, not about detectors in general. The one anchor
 available is that SWE-bench Verified needed **93 developers** reading tasks by hand —
 the observed price of finding these defects the other way, and why a miss is priced far
-above a false alarm rather than near it. It does not pin 120 versus 1371.0.
+above a false alarm rather than near it. It does not pin the shipped value against the crossover.
 
 Reported here rather than left for a reader to derive, because a paragraph saying "costs
-are illustrative" would have hidden that the margin was ever 21%.
+are illustrative" would have hidden that the margin was once much smaller.
 
 ---
 
@@ -663,27 +663,30 @@ every profile shipped, not the one that reads best.
 
 | profile | assay | assay+auditor | flag_everything | saved | |
 |---|---|---|---|---|---|
-| `flat` | **18.0** | — | 474.0 | 456.0 | separated, [435, 475] |
-| `research-run` | **57.0** | — | 474.0 | 417.0 | separated, [330, 471] |
-| `production-training` | **274.0** | 248.0 | 948.0 | 674.0 | separated, [180, 942] |
-| `benchmark-publication` | **736.0** | 632.0 | 3792.0 | 3056.0 | separated, [1800, 3768] |
+| `flat` | **18.0** | — | 474.0 | 456.0 | separated, [435.0, 475.0] |
+| `research-run` | **57.0** | — | 474.0 | 417.0 | separated, [330.0, 471.0] |
+| `production-training` | **274.0** | 248.0 | 948.0 | 674.0 | separated, [180.0, 942.0] |
+| `benchmark-publication` | **736.0** | 632.0 | 3792.0 | 3056.0 | separated, [1800.0, 3768.0] |
 
 **Assay now wins all four and separates on all four** — but read
-`production-training` carefully before crediting it. Its interval was
-[−108, 652] and not separated at 26 environments; what closed it is largely the
+`production-training` carefully before crediting it. Its earlier interval crossed zero at 26 environments; what closed it is largely the
 same arithmetic that widened the headline. `flag_everything` pays two false
-alarms per class per environment under that profile, so two added classes and
-two added environments moved the floor from 628.0 to 788.0 while Assay went
-240.0 to 246.0. A separation bought by the floor getting worse is not the same
-fact as one bought by the detector getting better, and the lower bound of 180 is thin enough that one environment could take it back. It previously won one and lost two
+alarms per class per environment under that profile, so the added classes and
+environments moved the floor materially while Assay moved little. The exact
+before-and-after decomposition is historical reconstruction rather than a live
+artifact-bound measurement, so it is not restated here. A separation bought by
+the floor getting worse is not the same fact as one bought by the detector
+getting better, and the lower bound is thin enough that one environment could
+take it back. It previously won one and lost two
 outright, and the reasoning published then still stands as the reason those two were the
 hardest: `production-training` prices a missed CRITICAL at 960 against a false alarm at
 2, and `benchmark-publication` at 2000 against 8. At a 480:1 ratio, "flag everything and
 read the cards" is a genuinely good policy, which is why beating it there took closing
-the misses rather than tuning the metric — and why the separation it now shows,
-**674.0 on [180, 942]**, is worth less than the three above it. The 388.0 on an
-interval crossing zero that this paragraph used to report was the figure at 14
-classes and 26 environments; the number moved, the caution did not.
+the misses rather than tuning the metric.
+Canonical corpus paired saving (`results/intervals-production-training.json`, profile `production-training`): `assay` saves 674.0 over `flag_everything` (95% CI [180.0, 942.0]).
+That separation is worth less than the three above it. The earlier interval-crossing
+figure this paragraph used to report was superseded when the corpus grew; the number
+moved, the caution did not.
 
 The pattern is the whole argument for reporting a profile rather than a number. A single
 accuracy figure would have hidden which regime the tool is for, and a single cost profile

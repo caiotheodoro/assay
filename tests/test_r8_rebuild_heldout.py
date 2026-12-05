@@ -231,7 +231,7 @@ def test_readme_states_the_published_verdict_and_both_comparators():
     p = published["primary_endpoint"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "results/r8_rebuild/score.json" in readme and p["verdict"] in readme
-    from assay.canonical_measurement_templates import build_inventory
+    from canonical_measurement_templates import build_inventory
 
     inventory = build_inventory(ROOT)
     for c in ("flag_nothing", "flag_nondeterminism_everywhere"):

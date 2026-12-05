@@ -39,13 +39,11 @@ to find more defects than the field; it claims to price them.
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
 Wins 4 of 4 cost profiles and separates on all 4.
 
-**Turning the agent on saves 13-14 in six runs of seven, and loses 65 in the
-seventh.** `results/gate_reliability.json`: `assay+auditor` returns 43-44 across
-seven identical runs and once returns 122.0, because the gate decided
-`tau2/airline` had no correct answer and deleted two real planted defects with
-the false ones. The paired bootstrap resamples environments and cannot see this;
-the deterministic arm returned 57.0 every time. Do not quote the agent row as a
-point estimate. Five
+Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The gate decided
+`tau2/airline` had no correct answer in the catastrophic run and deleted two real planted defects with
+the false ones. The paired bootstrap resamples environments and cannot see this.
+Do not quote the agent row as a point estimate. Five
 environments with no correct answer now sit in the corpus, so the deterministic battery
 pays 16 false positives where it used to pay 3, and the semantic gate recovers 13 of
 them while leaving the 3 τ² findings standing — the right answer on all 16.
@@ -79,6 +77,7 @@ carries a `"why"` field saying so.
 - **The one held-out run registered before it was made found nothing.** `results/v2_heldout/score.json`: 87 statically excluded `inspect_evals` tasks, labels from upstream's later fixes, frozen at tag `v2-heldout-freeze-20261203T124237Z`. Verdict `PILOT_UNDERPOWERED` (19 of 87 admitted, 20 required). Assay reported no finding on any admitted task and equals `flag_nothing`; recall 0 of 8 there and 0 of 40 overall.
 Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `admitted`, profile `research-run`): `assay` saves 209.0 over `transferred_constant_floor` (95% CI [209.0, 209.0]).
 Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `research-run`): `assay` saves -150.0 over `transferred_constant_floor` (95% CI [-601.0, 260.0]).
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay` saves -4620.0 over `transferred_constant_floor` (95% CI [-7282.0, -2200.0]).
 The registered admitted-set saving is the floor's false alarms, not detection. Agent-registered and agent-labelled; post-run verification corrected the false "never built" premise for 17 multimodal tasks, and `docs/RESULTS.md` lists what is wrong with it.
 - **A second held-out run, built so that silence cannot pass, finds defects and does not beat the cheapest floor.** `results/r8_rebuild/score.json`: `assay.rebuild` (three fresh-process builds, samples compared) on 234 `inspect_evals` 0.18.0 tasks, labels from a third-party lint, frozen at tag `r8-rebuild-freeze-20261204T055321Z`. Verdict `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 built, 29 true findings and 2 spurious against 45 labelled tasks. Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 230.0 over `flag_nothing` (95% CI [126.0, 356.0]). Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 59.0 over `flag_nondeterminism_everywhere` (95% CI [-66.0, 167.0]). The labels are a static lint's, which is a cheaper detector than the check; the check is outside the default battery and the 11 probe families.
 - The GRPO-trained Challenger **does not beat the scripted floor** — a negative
