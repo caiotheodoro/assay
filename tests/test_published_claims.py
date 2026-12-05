@@ -731,7 +731,17 @@ _PRICE_CONTINUATION = re.compile(
     re.I,
 )
 _COST_VERB_PRICE = re.compile(
-    rf"^[`\"'*_]{{0,3}}\s+(?:costs|cost|loses|lost)\s+"
+    rf"^[`\"'*_]{{0,3}}\s+"
+    rf"(?:costs|cost|loses|lost)\s+"
+    rf"(?:(?:exactly|approximately|about|nearly|roughly|around)\s+)?"
+    rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+_MEASUREMENT_VERB_PRICE = re.compile(
+    rf"^[`\"'*_]{{0,3}}\s+"
+    rf"(?:(?:scored|returned)\s+|(?:(?:was|were)\s+)?measured\s+(?:at|as)\s+)"
+    rf"(?:(?:exactly|approximately|about|nearly|roughly|around)\s+)?"
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
@@ -868,6 +878,24 @@ def _arm_price_candidates_on(
             if verb:
                 add(arm, _price_values_or_empty(after, verb.group(1), verb.end()))
 
+            measurement_price_context = frame == "rebuild" or any(
+                marker in ctx
+                for marker in (
+                    "research-run",
+                    "expected loss",
+                    "rebuild measurement",
+                    "r8_rebuild",
+                    "loss (",
+                )
+            )
+            if measurement_price_context:
+                measured_verb = _MEASUREMENT_VERB_PRICE.match(after)
+                if measured_verb:
+                    add(
+                        arm,
+                        _price_values_or_empty(after, measured_verb.group(1), measured_verb.end()),
+                    )
+
             explicit_is = _EXPLICIT_IS_PRICE.match(after)
             if explicit_is:
                 add(
@@ -885,16 +913,6 @@ def _arm_price_candidates_on(
                 re.I,
             )
             bare_is = _IS_AFTER_PRICING_NOUN.match(after)
-            measurement_price_context = frame == "rebuild" or any(
-                marker in ctx
-                for marker in (
-                    "research-run",
-                    "expected loss",
-                    "rebuild measurement",
-                    "r8_rebuild",
-                    "loss (",
-                )
-            )
             if (pricing_noun_before or measurement_price_context) and bare_is:
                 add(arm, _price_values_or_empty(after, bare_is.group(1), bare_is.end()))
 
@@ -1049,7 +1067,11 @@ _R8_INTERVAL_OVER = re.compile(
     re.I,
 )
 _CI_IMMEDIATELY_AFTER = re.compile(
-    rf"^\s*\(?\s*(?:,\s*)?(?:95%\s*CI\s*)?\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    rf"^\s*\(?\s*"
+    rf"(?:(?:,\s*)?(?:95%\s*CI\s*)?|"
+    rf"with\s+a\s+95%\s*CI\s+of\s+|"
+    rf"(?:the\s+)?CI\s*(?::|\s+is)\s+)"
+    rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
 
@@ -1109,7 +1131,7 @@ def _rebuild_blocks(text: str) -> list[tuple[int, str]]:
 def _r8_claim_kind(block: str, start: int) -> str:
     """The r8 stratum identified immediately before a savings claim."""
     before = block[max(0, start - 180) : start].lower()
-    if "never built" in before or "101 tasks" in before:
+    if re.search(r"never[-\s]+built", before) or "101 tasks" in before:
         return "never_built"
     if "150 that built" in before or "admitted-only" in before:
         return "admitted_only"
@@ -1366,7 +1388,7 @@ def _arm_regexes(corpus_losses: dict[str, float], rebuild_losses: dict[str, floa
 
 
 _PRICE_SYNTAX_AT_LINE_END = re.compile(
-    r"(?:costs?|loses|lost|is|was|were|priced|"
+    r"(?:costs?|loses|lost|scored|returned|measured|is|was|were|priced|"
     r"priced\s+(?:at|as)|expected\s+(?:loss(?:es)?|price(?:s)?|cost(?:s)?)|"
     r"(?:loss(?:es)?|price(?:s)?|cost(?:s)?)\s+(?:of|for))"
     r"\s*[`\"'*_]{0,3}\s*[,;:]?\s*$",
@@ -1477,7 +1499,7 @@ def _arm_price_failures(
                 # one line, phrasal verb at the end of the next, number at the
                 # start of a third. Follow at most three such continuations;
                 # the boundary predicate itself prevents paragraph-wide joining.
-                for lookahead in range(3):
+                for lookahead in range(6):
                     next_index = number + lookahead
                     if next_index >= len(lines):
                         break
@@ -1803,6 +1825,29 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             "In `results/r8_rebuild/score.json`, `flag_nothing` 360.0\n"
             "or 230.0."
         ),
+        "measured-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` measured at 230.0."
+        ),
+        "was-measured-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` was measured at 230.0."
+        ),
+        "scored verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scored 230.0."
+        ),
+        "returned verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` returned 230.0."
+        ),
+        "adverb-interrupted hard-wrap": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost\n"
+            "exactly 230.0."
+        ),
+        "word-by-word hard-wrap": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing`\n"
+            "was\n"
+            "priced\n"
+            "at\n"
+            "230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -2095,6 +2140,37 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "CI [126, 999]" in failure and "flag_nothing" in failure
         for failure in _r8_savings_failures(wrong_comma_ci_margin, rebuild_score_data)
     ), "a comma-separated wrong r8 savings CI was not caught end to end"
+
+    for label, connector in {
+        "with-CI-of": "with a 95% CI of",
+        "CI-colon": "CI:",
+        "the-CI-is": "the CI is",
+    }.items():
+        wrong_connected_ci = inject_into_rebuild_section(
+            f"In this rebuild frame the margin over `flag_nothing` is 230.0 {connector} [126, 999]."
+        )
+        assert any(
+            "CI [126, 999]" in failure and "flag_nothing" in failure
+            for failure in _r8_savings_failures(wrong_connected_ci, rebuild_score_data)
+        ), f"a wrong r8 savings CI using {label} was not caught end to end"
+
+    correct_connected_ci = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is 230.0 with a 95% CI of [126, 356]."
+    )
+    assert not _r8_savings_failures(correct_connected_ci, rebuild_score_data)
+
+    correct_hyphenated_never_built = inject_into_rebuild_section(
+        "In the never-built stratum, the margin over `flag_nothing` is 38.0 [-4, 120]."
+    )
+    assert not _r8_savings_failures(correct_hyphenated_never_built, rebuild_score_data)
+
+    laundered_hyphenated_never_built = inject_into_rebuild_section(
+        "In the never-built stratum, the margin over `flag_nothing` is 230.0 [126, 356]."
+    )
+    assert any(
+        "point 230" in failure and "artifact 38" in failure and "never_built" in failure
+        for failure in _r8_savings_failures(laundered_hyphenated_never_built, rebuild_score_data)
+    ), "a primary saving laundered as a hyphenated never-built claim was not caught end to end"
 
     # Frequency rows are not expected losses, but they are not exempt either:
     # the repeated-run artifact pins the multiset behind ``43.0 x4`` notation.
