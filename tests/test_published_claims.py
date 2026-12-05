@@ -740,7 +740,8 @@ _COST_VERB_PRICE = re.compile(
 )
 _MEASUREMENT_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
-    rf"(?:(?:scored|returned)\s+|(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
+    rf"(?:(?:scored|returned|yielded|produced|reported|gave|showed|read)\s+|"
+    rf"(?:came\s+in|landed)\s+at\s+|(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
     rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+)?"
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
@@ -1067,13 +1068,23 @@ _R8_INTERVAL_OVER = re.compile(
     re.I,
 )
 _CI_IMMEDIATELY_AFTER = re.compile(
-    rf"^\s*\(?\s*[^.\n\[\]]{{0,80}}"
+    rf"^\s*\(?\s*[^.\n\[\]]{{0,100}}?"
     rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+    re.I,
+)
+
+_CI_NEXT_SENTENCE = re.compile(
+    rf"^\s*\.\s*(?:"
+    rf"(?:the\s+)?(?:95%\s*)?CI\s*(?::|\s+is)\s*|"
+    rf"with\s+(?:a\s+)?(?:95%\s*)?CI\s+of\s*"
+    rf")\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
 
 def _ci_immediately_after(text: str, end: int) -> tuple[float, float] | None:
     match = _CI_IMMEDIATELY_AFTER.match(text[end:])
+    if not match:
+        match = _CI_NEXT_SENTENCE.match(text[end:])
     if not match:
         return None
     return float(match.group(1)), float(match.group(2))
@@ -1853,6 +1864,21 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "cost-only adverb": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` cost only 230.0."
         ),
+        "yielded verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` yielded 230.0."
+        ),
+        "produced verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` produced 230.0."
+        ),
+        "reported verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reported 230.0."
+        ),
+        "came-in-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` came in at 230.0."
+        ),
+        "landed-at verb": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` landed at 230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -2167,6 +2193,14 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "In this rebuild frame the margin over `flag_nothing` is 230.0 with a 95% CI of [126, 356]."
     )
     assert not _r8_savings_failures(correct_connected_ci, rebuild_score_data)
+
+    wrong_period_separated_ci = inject_into_rebuild_section(
+        "In this rebuild frame the margin over `flag_nothing` is 230.0. The CI is [126, 999]."
+    )
+    assert any(
+        "CI [126, 999]" in failure and "flag_nothing" in failure
+        for failure in _r8_savings_failures(wrong_period_separated_ci, rebuild_score_data)
+    ), "a wrong r8 savings CI in the next sentence was not caught end to end"
 
     correct_hyphenated_never_built = inject_into_rebuild_section(
         "In the never-built stratum, the margin over `flag_nothing` is 38.0 [-4, 120]."
