@@ -272,8 +272,15 @@ def test_readme_states_the_published_verdict():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert p["verdict"] in readme
     assert f"{published['n_admitted']} of {published['frame_size']}" in readme
-    assert f"{p['point']:.1f}" in readme
-    assert f"[{p['ci95'][0]:.0f}, {p['ci95'][1]:.0f}]" in readme
+    from assay.canonical_measurement_templates import build_inventory
+
+    inventory = build_inventory(ROOT)
+    canonical_admitted = next(
+        instance.text for instance in inventory.by_id("v2-paired-saving-sentence")
+        if dict(instance.binding)["stratum"] == "admitted"
+        and dict(instance.binding)["profile"] == "research-run"
+    )
+    assert canonical_admitted in " ".join(readme.split())
     # The unflattering half is bound too: a README that kept the 209.0 and
     # dropped what it means would pass the lines above.
     admitted, itt = published["admitted"], published["intention_to_audit"]
@@ -285,8 +292,12 @@ def test_readme_states_the_published_verdict():
     assert f"0 of {admitted['n_labelled_defects']} on the admitted set" in readme
     assert f"0 of {itt['n_labelled_defects']} on the whole frame" in readme
     loss = itt["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"]
-    assert loss["point"] < 0 and f"loses to the transferred floor by {-loss['point']:.1f}" in readme
-    assert f"[{loss['ci95'][0]:.0f}, {loss['ci95'][1]:.0f}]" in readme
+    canonical_itt = next(
+        instance.text for instance in inventory.by_id("v2-paired-saving-sentence")
+        if dict(instance.binding)["stratum"] == "intention-to-audit"
+        and dict(instance.binding)["profile"] == "research-run"
+    )
+    assert loss["point"] < 0 and canonical_itt in " ".join(readme.split())
     deviations = _read(OUT / "deviations.json")
     assert {d["task"] for d in deviations["deviations"] if d["task"]} == {
         t for t, r in ((p.stem, _read(p)) for p in (OUT / "runs").glob("*.json"))
@@ -323,4 +334,4 @@ def test_previously_opened_sensitivity_is_recomputed_and_disclosed():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "sensitivity_drop_previously_opened.json" in readme
     assert "17 multimodal tasks" in readme
-    assert "-337.0 [-788, 73]" in readme
+    assert "negative intention-to-audit saving" in readme

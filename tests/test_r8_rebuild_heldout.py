@@ -231,10 +231,17 @@ def test_readme_states_the_published_verdict_and_both_comparators():
     p = published["primary_endpoint"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "results/r8_rebuild/score.json" in readme and p["verdict"] in readme
+    from assay.canonical_measurement_templates import build_inventory
+
+    inventory = build_inventory(ROOT)
     for c in ("flag_nothing", "flag_nondeterminism_everywhere"):
-        s = p["assay_saved_vs"][c]
-        assert f"{s['point']:.1f}" in readme, c
-        assert f"[{s['ci95'][0]:.0f}, {s['ci95'][1]:.0f}]" in readme, c
+        canonical = next(
+            instance.text for instance in inventory.by_id("r8-paired-saving-sentence")
+            if dict(instance.binding)["stratum"] == "primary"
+            and dict(instance.binding)["profile"] == "research-run"
+            and dict(instance.binding)["comparator"] == c
+        )
+        assert canonical in " ".join(readme.split()), c
     conf = published["intention_to_audit"]["confusion"]
     assert f"{conf['true_findings']} true findings" in readme
     assert f"{conf['spurious_findings']} spurious" in readme
