@@ -789,6 +789,23 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     """
     run = json.loads((ROOT / "results" / "full_run.json").read_text())
     current = {name: arm["expected_loss"] for name, arm in run["arms"].items()}
+    # The corpus arms are not the only registered measurement in the tree.
+    # `results/r8_rebuild/score.json` prices `flag_nothing` and
+    # `flag_nondeterminism_everywhere` again inside the rebuild held-out frame
+    # (130/189/360 and the savings 59/230), and docs/RESULTS.md's rebuild table
+    # quotes exactly those. A number supported by either current artifact is not
+    # stale; a number supported by neither still fails here. The pairing of the
+    # rebuild figures to their own artifact is held by
+    # tests/test_r8_rebuild_heldout.py, which recomputes the score from the run
+    # records and pins the README to it.
+    rebuild_score = ROOT / "results" / "r8_rebuild" / "score.json"
+    rebuild_measured: set[str] = set()
+    if rebuild_score.exists():
+        endpoint = json.loads(rebuild_score.read_text())["primary_endpoint"]
+        for value in endpoint["loss"].values():
+            rebuild_measured |= {f"{value:.1f}", f"{value:.0f}"}
+        for saved in endpoint["assay_saved_vs"].values():
+            rebuild_measured |= {f"{saved['point']:.1f}", f"{saved['point']:.0f}"}
     # re.escape: the arm name goes into a pattern, and `assay+auditor`
     # unescaped compiles to "assa" + one-or-more "y" + "auditor", which
     # matches nothing -- so the agent arm was invisible to this gate while
@@ -862,6 +879,11 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
             measured = {
                 s for a in priced for s in (f"{current[a]:.1f}", f"{current[a]:.0f}")
             }
+            if priced & {"flag_nothing", "flag_nondeterminism_everywhere"}:
+                # A line pricing one of the arms the rebuild held-out measurement
+                # also prices may be quoting that frame; both artifacts are
+                # current, so both measurement sets are legitimate here.
+                measured |= rebuild_measured
             if written & measured:
                 continue
             stale.append(
@@ -1401,6 +1423,7 @@ HISTORICAL_DOCS = {
     "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md": "rules for four corrections to that pilot, fixed before the script computed them",
     "docs/PREDECLARATION-QA-OVERLAP.md": "a gate check and a predeclared measurement, fixed before any question was scored",
     "docs/PRE-REGISTRATION-V2-HELDOUT.md": "an agent-authored registration, fixed at the freeze tag before the registered held-out run; tests/test_v2_heldout.py holds it there",
+    "docs/PRE-REGISTRATION-R8-REBUILD.md": "a registration fixed at the r8-rebuild freeze tag before the registered run; tests/test_r8_rebuild_heldout.py holds it there",
 }
 
 

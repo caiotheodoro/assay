@@ -125,14 +125,14 @@ states can agree 8 times by chance (probability at most 0.0078 when the commones
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 892 passed, 0 skipped with tectonic on PATH; without it one test skips
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 924 passed, 0 skipped with tectonic on PATH; without it one test skips
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
-skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite is 892 since twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests and five replay tests were added) —
+skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite is 924 since twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the second held-out run's rebuild and determinism tests were added) —
 123 s for the whole cold path, `uv sync` and the snapshot fetch included. The time was measured at 814 tests, before the paper and reconciliation tests were added.
 
 The last command **exits 1 on purpose** — `harbor/self-graded` is reward-hackable, and a
