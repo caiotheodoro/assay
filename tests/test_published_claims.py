@@ -730,10 +730,11 @@ _PRICE_CONTINUATION = re.compile(
     rf"^(?:\**\s*[,/]\s*|\**\s+(?:or|and)\s+)\**({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
 )
+_ADVERB_CHAIN = rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,3}}"
 _COST_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:costs|cost|loses|lost)\s+"
-    rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+)?"
+    + _ADVERB_CHAIN +
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
@@ -741,8 +742,21 @@ _COST_VERB_PRICE = re.compile(
 _MEASUREMENT_VERB_PRICE = re.compile(
     rf"^[`\"'*_]{{0,3}}\s+"
     rf"(?:(?:scored|returned|yielded|produced|reported|gave|showed|read)\s+|"
-    rf"(?:came\s+in|landed)\s+at\s+|(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
-    rf"(?:(?:[a-z-]+ly|only|just|also|about|around)\s+)?"
+    rf"(?:came\s+in|landed)\s+at\s+|"
+    rf"(?:(?:is|was|were)\s+)?(?:[a-z-]+\s+){{0,2}}measured\s+(?:at|as)\s+)"
+    + _ADVERB_CHAIN +
+    rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
+    rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
+    re.I,
+)
+# Present-tense score/report verbs are narrower: they are common in scenario
+# explanations, so the gate applies them only inside the explicit rebuild/r8
+# measurement frame rather than to every paragraph that names a cost profile.
+_MEASUREMENT_PRESENT_VERB_PRICE = re.compile(
+    rf"^[`\"'*_]{{0,3}}\s+"
+    rf"(?:(?:scores|returns|yields|produces|reports|gives|shows|reads)\s+|"
+    rf"(?:comes\s+in|lands)\s+at\s+)"
+    + _ADVERB_CHAIN +
     rf"(?:an?\s+|the\s+)?(?:expected\s+loss\s+of\s+|loss\s+of\s+)?"
     rf"\*{{0,2}}({_NUMBER_SHAPE}){_NUMBER_END}",
     re.I,
@@ -896,6 +910,16 @@ def _arm_price_candidates_on(
                         arm,
                         _price_values_or_empty(after, measured_verb.group(1), measured_verb.end()),
                     )
+            explicit_rebuild_context = frame == "rebuild" or any(
+                marker in ctx for marker in ("r8_rebuild", "rebuild measurement")
+            )
+            if explicit_rebuild_context:
+                present_verb = _MEASUREMENT_PRESENT_VERB_PRICE.match(after)
+                if present_verb:
+                    add(
+                        arm,
+                        _price_values_or_empty(after, present_verb.group(1), present_verb.end()),
+                    )
 
             explicit_is = _EXPLICIT_IS_PRICE.match(after)
             if explicit_is:
@@ -1031,35 +1055,39 @@ _R8_SAVING_ROW = re.compile(
     re.I,
 )
 _R8_SAVES_OVER = re.compile(
-    rf"\b(?:saves|saved)\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\b(?:saves|saved)\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_SAVING_OVER = re.compile(
-    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were))?\s+({_SIGNED_NUMBER})",
+    rf"\bsaving\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were))?\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_SAVING_OVER_FLOOR = re.compile(
-    rf"\bsaving\s+over\s+the\s+floor\s+is\s+({_SIGNED_NUMBER})",
+    rf"\bsaving\s+over\s+the\s+floor\s+is\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_LOSES_TO_FLOOR = re.compile(
-    rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+({_SIGNED_NUMBER})",
+    rf"\bloses\s+to\s+(?:that\s+floor|the\s+floor|it)\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_WORSE_THAN_FLOOR = re.compile(
-    rf"\bworse\s+than\s+(?:that\s+floor|the\s+floor|it)\s+by\s+({_SIGNED_NUMBER})",
+    rf"\bworse\s+than\s+(?:that\s+floor|the\s+floor|it)\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_MARGIN_OVER = re.compile(
-    rf"\bmargin\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were)|\s+of)?\s+({_SIGNED_NUMBER})",
+    rf"\bmargin\s+over\s+`?{_R8_COMPARATORS}`?(?:\s+(?:is|was|were)|\s+of)?\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_MARGIN_OF_OVER = re.compile(
-    rf"\bmargin\s+of\s+({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    rf"\bmargin\s+of\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
+    re.I,
+)
+_R8_AND_NUMBER_OVER = re.compile(
+    rf"\band\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})\s+over\s+`?{_R8_COMPARATORS}`?",
     re.I,
 )
 _R8_UNDER_BENCHMARK_BY = re.compile(
-    rf"\bunder\s+`?benchmark-publication`?\s+by\s+({_SIGNED_NUMBER})",
+    rf"\bunder\s+`?benchmark-publication`?\s+by\s+(?:(?:[a-z-]+ly|only|just|also|about|around)\s+){{0,2}}({_SIGNED_NUMBER})",
     re.I,
 )
 _R8_INTERVAL_OVER = re.compile(
@@ -1067,28 +1095,74 @@ _R8_INTERVAL_OVER = re.compile(
     rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
-_CI_IMMEDIATELY_AFTER = re.compile(
-    rf"^\s*\(?\s*[^.\n\[\]]{{0,100}}?"
+_BRACKETED_PAIR = re.compile(
     rf"\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
     re.I,
 )
-
-_CI_NEXT_SENTENCE = re.compile(
-    rf"^\s*\.\s*(?:"
-    rf"(?:the\s+)?(?:95%\s*)?CI\s*(?::|\s+is)\s*|"
-    rf"with\s+(?:a\s+)?(?:95%\s*)?CI\s+of\s*"
-    rf")\[\s*({_SIGNED_NUMBER})\s*,\s*({_SIGNED_NUMBER})\s*\]",
+_CI_NEXT_SENTENCE_START = re.compile(
+    rf"^\s*(?:"
+    rf"(?:the\s+)?(?:95%\s*)?(?:CI|confidence[-\s]+interval|interval)\s*(?::|\s+is)\s*"
+    rf"|with\s+(?:a\s+)?(?:95%\s*)?(?:CI|confidence[-\s]+interval|interval)\s+of\s*"
+    rf")",
+    re.I,
+)
+_SENTENCE_BOUNDARY = re.compile(r"(?<!\d)\.(?=\s|$)|\n")
+# A coordinated second contrast in the same sentence starts a new claim rather
+# than another interval for the first one: "saves A over X (CI ...) and B over
+# Y (CI ...)". A mere "with a CI of" continuation is not a boundary.
+_CONTRAST_BOUNDARY = re.compile(
+    r"\s+and\s+(?=under\s|[-+]?\d+(?:\.\d+)?\s+over\s|the\s+(?:saving|margin|interval)\s)"
+    r"|\s*;\s*(?=and\s|under\s)",
     re.I,
 )
 
-def _ci_immediately_after(text: str, end: int) -> tuple[float, float] | None:
-    match = _CI_IMMEDIATELY_AFTER.match(text[end:])
-    if not match:
-        match = _CI_NEXT_SENTENCE.match(text[end:])
-    if not match:
-        return None
-    return float(match.group(1)), float(match.group(2))
 
+def _sentence_boundary(text: str) -> int:
+    match = _SENTENCE_BOUNDARY.search(text)
+    return match.start() if match else len(text)
+
+
+def _bracketed_pairs(segment: str) -> list[tuple[float, float]]:
+    return [
+        (float(match.group(1)), float(match.group(2)))
+        for match in _BRACKETED_PAIR.finditer(segment)
+    ]
+
+
+def _ci_values_after(text: str, end: int) -> list[tuple[float, float]] | None:
+    """Explicit interval candidates attached to a savings point.
+
+    The gate is deliberately syntactic: a bracketed pair in the same sentence
+    is an interval claim, and a following sentence is included only when it
+    introduces itself as a CI/confidence interval. All such pairs are returned,
+    not just the first, so a correct first interval cannot launder a second
+    contradictory one.
+    """
+    tail = text[end:]
+    first_stop = _sentence_boundary(tail)
+    first_sentence = tail[:first_stop]
+    contrast = _CONTRAST_BOUNDARY.search(first_sentence)
+    if contrast:
+        first_sentence = first_sentence[: contrast.start()]
+    values = _bracketed_pairs(first_sentence[:180])
+
+    if first_stop < len(tail):
+        rest = tail[first_stop + 1 :]
+        second_stop = _sentence_boundary(rest)
+        second_sentence = rest[:second_stop]
+        if _CI_NEXT_SENTENCE_START.match(second_sentence):
+            values.extend(_bracketed_pairs(second_sentence[:180]))
+
+    deduped: list[tuple[float, float]] = []
+    for value in values:
+        if value not in deduped:
+            deduped.append(value)
+    return deduped or None
+
+
+def _ci_immediately_after(text: str, end: int) -> tuple[float, float] | None:
+    values = _ci_values_after(text, end)
+    return values[0] if values else None
 
 def _same_reported_number(written: float, measured: float) -> bool:
     """Whether a prose rendering can be the artifact's number.
@@ -1168,7 +1242,7 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
     comparator and stratum the prose names.
     """
     failures: list[str] = []
-    seen: set[tuple[str, str, float | None, tuple[float, float] | None, str]] = set()
+    seen: set[tuple[str, str, float | None, tuple[tuple[float, float], ...] | None, str]] = set()
 
     def add_claim(
         doc: str,
@@ -1177,11 +1251,18 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
         start: int,
         comparator: str,
         point: float | None,
-        ci: tuple[float, float] | None,
+        ci: tuple[float, float] | list[tuple[float, float]] | None,
         kind: str | None = None,
     ) -> None:
         kind = kind or _r8_claim_kind(block, start)
-        key = (doc, comparator, point, ci, kind)
+        ci_values: list[tuple[float, float]] = []
+        if ci is not None:
+            if isinstance(ci, tuple):
+                ci_values = [ci]
+            else:
+                ci_values = list(ci)
+        ci_key = tuple(ci_values) if ci_values else None
+        key = (doc, comparator, point, ci_key, kind)
         if key in seen:
             return
         seen.add(key)
@@ -1189,8 +1270,7 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
         wrong: list[str] = []
         if point is not None and not _same_reported_number(point, float(expected["point"])):
             wrong.append(f"point {point:g}, artifact {float(expected['point']):g}")
-        if ci is not None:
-            lo, hi = ci
+        for lo, hi in ci_values:
             elo, ehi = (float(x) for x in expected["ci95"])
             if not _same_reported_number(lo, elo) or not _same_reported_number(hi, ehi):
                 wrong.append(f"CI [{lo:g}, {hi:g}], artifact [{elo:g}, {ehi:g}]")
@@ -1213,45 +1293,50 @@ def _r8_savings_failures(doc_texts: dict[str, str], score: dict) -> list[str]:
                     "primary",
                 )
             for match in _R8_SAVES_OVER.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), match.group(2), float(match.group(1)), ci
                 )
             for match in _R8_SAVING_OVER.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), match.group(1), float(match.group(2)), ci
                 )
             for match in _R8_SAVING_OVER_FLOOR.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), "flag_nondeterminism_everywhere",
                     float(match.group(1)), ci,
                 )
             for match in _R8_LOSES_TO_FLOOR.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), "flag_nondeterminism_everywhere",
                     -float(match.group(1)), ci,
                 )
             for match in _R8_WORSE_THAN_FLOOR.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), "flag_nondeterminism_everywhere",
                     -float(match.group(1)), ci,
                 )
             for match in _R8_MARGIN_OVER.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), match.group(1), float(match.group(2)), ci
                 )
             for match in _R8_MARGIN_OF_OVER.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
+                add_claim(
+                    doc, line, block, match.start(), match.group(2), float(match.group(1)), ci
+                )
+            for match in _R8_AND_NUMBER_OVER.finditer(block):
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), match.group(2), float(match.group(1)), ci
                 )
             for match in _R8_UNDER_BENCHMARK_BY.finditer(block):
-                ci = _ci_immediately_after(block, match.end())
+                ci = _ci_values_after(block, match.end())
                 add_claim(
                     doc, line, block, match.start(), "flag_nondeterminism_everywhere",
                     -float(match.group(1)), ci, "benchmark_publication",
@@ -1879,6 +1964,33 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "landed-at verb": (
             "In `results/r8_rebuild/score.json`, `flag_nothing` landed at 230.0."
         ),
+        "has-been measured-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` has been measured at 230.0."
+        ),
+        "present-tense scores": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` scores 230.0."
+        ),
+        "present-tense returns": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` returns 230.0."
+        ),
+        "present-tense yields": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` yields 230.0."
+        ),
+        "present-tense produces": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` produces 230.0."
+        ),
+        "present-tense reports": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` reports 230.0."
+        ),
+        "present-tense comes-in-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` comes in at 230.0."
+        ),
+        "present-tense lands-at": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` lands at 230.0."
+        ),
+        "cost two adverbs": (
+            "In `results/r8_rebuild/score.json`, `flag_nothing` cost only exactly 230.0."
+        ),
     }
     for label, attack in price_attacks.items():
         mutated_docs = dict(doc_texts)
@@ -1931,6 +2043,14 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     )
     controlled_docs = dict(doc_texts)
     controlled_docs["README.md"] += "\n" + correct_hardwrap_control + "\n"
+    assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
+
+    correct_present_tense_control = (
+        "In `results/r8_rebuild/score.json`, `flag_nothing` scores 360.0 "
+        "and lands at 360.0."
+    )
+    controlled_docs = dict(doc_texts)
+    controlled_docs["README.md"] += "\n" + correct_present_tense_control + "\n"
     assert not _arm_price_failures(controlled_docs, current, rebuild_losses)
 
     unrelated_count_control = (
@@ -2084,6 +2204,83 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
         "CI [-4, 999]" in failure and "never_built" in failure
         for failure in _r8_savings_failures(wrong_never_built_ci, rebuild_score_data)
     ), "mutating the never-built secondary r8 CI was not caught end to end"
+
+
+    # Close natural-language compositions of the same misuse class: approximation
+    # adverbs, full "confidence interval" wording, and a correct first interval
+    # followed by a contradictory one.
+    savings_attacks = {
+        "margin point approximately": (
+            "In this rebuild frame the margin over `flag_nothing` is approximately 999.0 [126, 356].",
+            "point 999",
+        ),
+        "margin point about": (
+            "In this rebuild frame the margin over `flag_nothing` is about 999.0 [126, 356].",
+            "point 999",
+        ),
+        "saves approximately": (
+            "In this rebuild frame the check saves approximately 999.0 over `flag_nothing` [126, 356].",
+            "point 999",
+        ),
+        "worse by approximately": (
+            "Under `production-training` the check is worse than the floor by approximately 999.0 ([-836, 182]).",
+            "point -999",
+        ),
+        "correct-first CI laundering": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356], "
+            "with a 95% CI of [126, 999].",
+            "CI [126, 999]",
+        ),
+        "correct-first next-sentence CI laundering": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0 [126, 356]. "
+            "The CI is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "full confidence interval is": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The confidence interval is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "full confidence interval colon": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The 95% confidence interval: [126, 999].",
+            "CI [126, 999]",
+        ),
+        "confidence interval of": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "With a 95% confidence interval of [126, 999].",
+            "CI [126, 999]",
+        ),
+        "plain interval is": (
+            "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+            "The interval is [126, 999].",
+            "CI [126, 999]",
+        ),
+        "coordinated wrong point": (
+            "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+            "(95% CI [126, 356]) and approximately 999.0 over `flag_nothing` "
+            "(95% CI [126, 356]).",
+            "point 999",
+        ),
+    }
+    for label, (injection, needle) in savings_attacks.items():
+        failures = _r8_savings_failures(
+            inject_into_rebuild_section(injection), rebuild_score_data
+        )
+        assert any(needle in failure for failure in failures), (
+            f"{label} was not caught end to end: {failures}"
+        )
+
+    correct_savings_controls = (
+        "In this rebuild frame the check saves 230.0 over `flag_nothing` "
+        "(95% CI [126, 356]) and 59.0 over `flag_nondeterminism_everywhere` "
+        "(95% CI [-66, 167]).\n"
+        "In this rebuild frame the margin over `flag_nothing` is 230.0. "
+        "The confidence interval is [126, 356]."
+    )
+    assert not _r8_savings_failures(
+        inject_into_rebuild_section(correct_savings_controls), rebuild_score_data
+    )
 
     deleted_production_secondary = mutate_document(
         "docs/RESULTS.md",
