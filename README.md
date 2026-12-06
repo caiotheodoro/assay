@@ -90,8 +90,8 @@ the disease" — and that criterion fired.
 The paired bootstrap cannot see it. It resamples *environments*; the model is asked once
 per environment per run and does not always answer the same. **An interval from one run
 of an agentic arm is narrower than the truth by an unknown amount**, and that is a
-limitation of the method, not of this run. The deterministic arm returned 57.0 every
-single time.
+limitation of the method, not of this run. The deterministic arm returned the same
+value every single time.
 
 Read the arms in the right order. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
 Beating `check_env` proves almost nothing because that interval includes zero. The arm that had to be beaten is

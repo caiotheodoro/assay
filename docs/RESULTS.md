@@ -247,7 +247,7 @@ probe in the loop, pinned in `tests/test_harbor_ground_truth.py`.
 **One label changed, and it flattered us, so here is the number both ways.** Closing
 the misses showed that both environments also pay full marks to an input-ignoring
 policy, which is a trivial-floor breach by definition and was missing from their
-ground truth. Correcting it removes two false positives. Measured at the
+ground truth. Correcting it removes two false positives. In the non-current
 26-environment revision where the relabelling landed, Assay scored **40.0 at
 precision 1.000** with the corrected labels and **42.0 at precision 0.959** with the
 original ones — a 2.0 difference. That difference is small relative to a margin two orders of magnitude
@@ -392,7 +392,7 @@ What is wrong with it, or limits it:
    admission and 70% sensitivity, and 0.15 at 70% and 90% (`results/r8_rebuild/frozen/power.json`). The
    design could separate from `flag_nothing` and could not be expected to separate from the floor.
 7. *The check is not in the battery.* It is not one of the 11 probe families, no Environment Card carries it,
-   and the headline 417.0 does not include it.
+   and the canonical headline saving does not include it.
 8. *Deviations* (`results/r8_rebuild/deviations.json`): the first launch crashed on a missing scratch directory
    before any task was built, and the frozen protocol says 126 packages where the frame has 125.
 

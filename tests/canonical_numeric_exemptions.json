@@ -1,0 +1,2949 @@
+[
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "15cfbe4cd5a6b3958e6b394b3bbcac0baace0a60cd2eee1f72d3d32a0b2d3900",
+    "source_line": 8,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "9f182216fa15d927e830c5a7bf10d72ec76681b036e34c8a20c512138d050ef2",
+    "source_line": 8,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "b54dffaafb986c229cecd71fa7c0bd450b85838c5941e7fbd2bca898950096a5",
+    "source_line": 8,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "8f618dae4f3358e79604498ac050c1edbed86952aa7d638a29de14de0a5c24e4",
+    "source_line": 15,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "heading",
+    "sha256": "bd4f3be4717bc13a2df041a1f86c9f27a967cf01bc3240eb45fcdeb421fad286",
+    "source_line": 20,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "92fee690751ccac73189b957e382161a69707aada8cce67288bad7bf1796711c",
+    "source_line": 39,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "30b48ebe83612f3d776670adf15021c9c1f553af6a498c6ec3039de213d86a3f",
+    "source_line": 42,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "83c5404824632c689e8c28749349c342e76aae8b3388e7b16255497066e1502b",
+    "source_line": 42,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "ad583a351b5d963c44ca0488e8595c5153fa6287d46bf6c39b78f338dd77c9c5",
+    "source_line": 51,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "3da3e7eafc9ce652eede457feb29e1a6f8c6eeafc1b5974ae954ed02e13b567d",
+    "source_line": 57,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "0030f80e5b9319abb072a3b5a28439f2139af989636003f208a16b12a0b4286b",
+    "source_line": 63,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "75ce31c358072a6f28efa5ceb9bafe621bafadd35904345f7738a6d321342a8b",
+    "source_line": 63,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "04103bfeb6a5b31ecd213954befcffaa2405cb6fd2e2ffb55b7947f734f7f8cc",
+    "source_line": 65,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "52d02b3a5202cd55c03c9f7872f24ca79f7c977be2d49bed369f0d9d37ce15b3",
+    "source_line": 70,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "65d28db01ee647dde2eb36149ebbf2956c5182ffa009bf5b7765bb03578f987c",
+    "source_line": 72,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "137df57becdc60e6565102798255a893665fc363e6722ad19b5359279ce06f5a",
+    "source_line": 74,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d979dd8c897b31f55d1ec72e9640825db0f4491accd1319d8ea52f5f810ba6ef",
+    "source_line": 75,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "4058f544953b63525e80120c48d9fb42a9c0cc4931666caafdb4757c228774b9",
+    "source_line": 76,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "4bf021a7558eea0402892e24b9798768aba4b6efaa512361667094668272df51",
+    "source_line": 77,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "4dd325de0be24517e34fefe4ff9a0910e0c77ea36ad41003fe9c0de0d2ba0603",
+    "source_line": 77,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "b636445492ffde137f710c9509f30157cbed16554f5a35404db86b6480e41925",
+    "source_line": 77,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "b86a3484bc0c9b462e19ecc7f3f536f7f0cd54e3d30a67a0605da3718a3b7f32",
+    "source_line": 77,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "c5b8569fe9ea6626cb5927d2f6542e9d8ef806c75116933902efb0321005bb0a",
+    "source_line": 77,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "1588264a1433ae0c514fcca5faf70dd5836ce7f1dea0966d05d23ad3442ea3d4",
+    "source_line": 82,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "52a5ade831b0307c6ce6b3931cd9aca8ee03bcc6d5cfb96497d4150472ad9e1d",
+    "source_line": 82,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "a7f3779e6493d2467c60c2c73fc29d1ffd085d7773864634a7c4f1923099dd26",
+    "source_line": 82,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "e714e8338fd5f03f26250147b2ad56a1a15984ec990cdad212a2390ef44231bb",
+    "source_line": 82,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d2e797278715671eb646a232d439ffaaebea4ae2ec250465a19cb0047ae20ebc",
+    "source_line": 83,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "8ec863c243f294f721ac72058c32d2d16becdf76848433595ef11138ef4023a0",
+    "source_line": 85,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "b9bd3706fa0dbb9213561d68a9f5488fcfdfc739a93cece3b848cf2098d7e165",
+    "source_line": 85,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "036fd5c2ffaba15ef28fc748143b47dbeaa7473572146239f60432b780749481",
+    "source_line": 90,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "331eff8ab15610078975c7531e68742e0c8134749c346bf2b93c06ea2a29c45c",
+    "source_line": 96,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "f3c02b4c7700db22a5d1adf5accf921709d8b25a80bd83a574d12e8e847fb706",
+    "source_line": 96,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d0a3db8a341b33630256c072ffe979e8e512472db7adb83e04dc387c56a97d06",
+    "source_line": 99,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "06c37ea97b11e93d5b4572dc424de55ea41cb2eb8869750ca9e28991e6006b8e",
+    "source_line": 105,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "314e986167a7488de5d25d09d6df5677915d3c9e496dc41354b0cfd2e851e5a2",
+    "source_line": 105,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "4baafd03363e6a8f6f383ebe6a8fb3c62574815fc6fa6c31d4963df5ca2dc9c9",
+    "source_line": 105,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d36c0fe8696198da8c25d9939aa5636604d7838010cbbae38c4c09363a675c32",
+    "source_line": 105,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "e82aa23e6eb61fe894411d017df6a0211ad9175a2c88158321e7e4534a58786e",
+    "source_line": 105,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "fence",
+    "sha256": "14dcc4f920c220963dedb49aa3176bb0b3f87bd683777c9ebe9fa499c249f6c9",
+    "source_line": 125,
+    "reason": "exact numeric command/output fence present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "5b831106dd2755410b7eb2a095ce3b55c0529f36d4b2943413ec4c04fae85959",
+    "source_line": 133,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "8f7d5cba94984120e264296fccbe0ac3d484f00f223ba5efca09679d3d6b7cff",
+    "source_line": 133,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "bd1d602a6f9340f8cf1a158d949789dec04ef352b335e2ee8e44fdbef0b2b32a",
+    "source_line": 133,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "7c671f2478f8e86ae2f1fff310079dd8e8156a483f52dbb3dbcaecb7ba60319f",
+    "source_line": 138,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "3e5731a1e3b106263c50e8b1f4db86930e4392f91cde7578d5664b337a0348bc",
+    "source_line": 144,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "48d599f9ea2996bf2b783720d2e46ba08d330ebccac4f6e35a713791beb09408",
+    "source_line": 144,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d1d0b8f6e24e9fab6a7babf02f351f0a4a427116ff1934926b6293e98b08745e",
+    "source_line": 144,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "AGENTS.md",
+    "kind": "sentence",
+    "sha256": "d915a0e4e4820084b054db2795eccc0e291d82969a74d30490836817c72faf23",
+    "source_line": 162,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2cb799c9f2662a3a6cc7b73dbcfef0d57454af8ebfac56e146a167b48e46e708",
+    "source_line": 9,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "9e99fcc96c5dd2c9cdd2aca85a9d89f0191fba3fb85121387a08a134a5a82b8d",
+    "source_line": 9,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "b54dffaafb986c229cecd71fa7c0bd450b85838c5941e7fbd2bca898950096a5",
+    "source_line": 9,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "0169734f30757211df1a4a299bdf76fb19b919ac0bb7a381454ee030ef3341cd",
+    "source_line": 19,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "f82b419de628eb32316ac97d59927c21d4075bdef469d47209e33eadc6a34e68",
+    "source_line": 29,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "1654c4eee0d0d6fe15ac84055e524f686af9bbc05adfb6624684d07f6a2568b4",
+    "source_line": 36,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "fence",
+    "sha256": "c6897a2d4a01997557d0b9d799047ac40f48212e298616b2387523913005ca35",
+    "source_line": 44,
+    "reason": "exact numeric command/output fence present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "129ccbb5e1b15828d01afe101d7633360bb246f4a4e28deabc03afb831e2f04b",
+    "source_line": 52,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "3e2c7f2e4a8d9346d6aed8afeeb90a28f5d90efbf34a8447d4704f2f733e9e40",
+    "source_line": 52,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "922ee6b51f3ebce71a4c23be3ce4d8d539164b674d7a47c7adcefb26b6cf2bf2",
+    "source_line": 70,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "927edfdde6957b555896fc4a7527393fde0642d91decef4a44544acf4a586efb",
+    "source_line": 73,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "d9d49f625b902ff8e656afbb57c995148a94628665c8cba301161dede3d1a4b9",
+    "source_line": 73,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "693aad8358d3f4aafc314af93acb757dcce16ba00f8dce9eaca01bcbfa9f7a8e",
+    "source_line": 79,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "7e9b450cc9b2f84f6928535be781c539f81a3006dc1ad0764d0064990be0a82e",
+    "source_line": 79,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "8d6bdf91e33f38f422bf1f8a83ff031ad8c09593be7218147c9b404349b15ede",
+    "source_line": 79,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a9a074cbda41c7d43778479e87cbd41ea12b27f555d32841caaa66e31e5174f3",
+    "source_line": 79,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "bd2a8230bf3afcc11ef888abff1b0ad3632136db0b99fbea86ed2db9d58d060d",
+    "source_line": 79,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "762c89ab517b1c8d54ed87d58ada8f3ef39e4cff623bb468b557054b4c2a5487",
+    "source_line": 90,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a793033162a0002a328a6ede23c77053eb1fb58abd8ea12e07c3e16f13631f9d",
+    "source_line": 90,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "d053d33cd047b3da7d42365cdf0bbdce9ce067a4f78a63987d441ec158ecdb46",
+    "source_line": 96,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "3990a54a991d88a78f7bed86e7fca4c73bf44ce97237165ac50d43c061b417a5",
+    "source_line": 101,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "0bf4cc901638f6345300478eecee231469e4a6a01ab16b56a891b392f39aa509",
+    "source_line": 110,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "7a236b7e62a663ce19945b738f1b4074e4bb43c9bebdab3e208e361b52d70a7a",
+    "source_line": 110,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c5f8960d0ddd4fd5e16275ac09f2554f9d1147ccb9a6ab578ffaa70f6bbfa4a3",
+    "source_line": 114,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "98ab2c7367684fc558c44e67d9b9f7e0f14f849b670b4f67f93ed1bf1128d2ef",
+    "source_line": 116,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "960d51abb12ba61cead061572005c9ddcc834e4c3626a095192d64570e652c9c",
+    "source_line": 119,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "e2dba357133317811f18a418d797f85d5370c8c357c86e911e13d5db025fb20f",
+    "source_line": 119,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ebaca15115a9567eadb017997b65c7781a8d59777db79edcdf815ef1789b009e",
+    "source_line": 119,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "fbd99c6e6b30a79c66c7b9067add0d68dff956066db3dd77ecccd3be3776607c",
+    "source_line": 119,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "100d4878286eea60d5f7910aaba9fbefae00eb11cede61fab855e695b8685632",
+    "source_line": 124,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "1407eeb661993244bfab774d0b5dd7d2629b7c576130b18b4d43dc83bb468f37",
+    "source_line": 124,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6c05e04ec8adf1ad5de92390d990c2e96b2161cd2c9f6d5fc6732bdd5ac22d5d",
+    "source_line": 124,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "5f4d825d3b431b92572f7d76125b06f96f1a68e76f00c794b2f371a9a89b2161",
+    "source_line": 139,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "8010546016b82c7469642e0d89ab2c17914d2ff0c8d729949941c21c89d0300c",
+    "source_line": 139,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ce85d4b664e006faf2c9ded0062080331ad6464748c61772fe85bcc55df1c314",
+    "source_line": 139,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "0200975bda02fe20d944462dc0606bd306c171a445491d0a6353821a9b702c69",
+    "source_line": 142,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "0fa26663b7921fea175f5ecba8e492d3a8157f8f57f2894765f7b80eb0e3eb3b",
+    "source_line": 142,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2d9a9234af9729496ed9d1d0c14a295dcdae4dd34429318aa212bc665f9034cf",
+    "source_line": 142,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "48280c0cf008ca643b1c8093a1c9b559f9ee7a05b9f9f6b9875c3a0061637668",
+    "source_line": 142,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "51bcad7bb466016071cbf0662733b5aa8f64b6bd27315d63dc7249cc8ee10785",
+    "source_line": 142,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a29aca0cd2db018a84ba3376173ab5dfe028c0a86ec0c3208feec1961986c82b",
+    "source_line": 142,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "b8124af4d6dba7bc4b222dff7bc09a2c1b5efed62166468aa4d3e078f60733c8",
+    "source_line": 142,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c3f3878984b00d49d4294c747c15b8ca48eb8860574022da19580eb0e76c7a55",
+    "source_line": 142,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "e381b5721cf10141de8d27b185f057fe051e5f2613080146dce30eb8781a0a24",
+    "source_line": 142,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "01f8f0dd48f3dc7e74da0a310683dff46c5556a952aa7b1312491bae78ab3a2a",
+    "source_line": 170,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "36f4a7381fed6a5b09e2c4dd5321faf9e6b60e1035765de7bff9ee5d87216731",
+    "source_line": 170,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "58230c6cd8b3b185e323d1ecaf3276dfbe15e9b04518bbe1fa95a33e0f2a17f8",
+    "source_line": 170,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "665acd46f0082dbfe5c96c2e2f42327cf6670d287a7c7a5876bc36767a799d02",
+    "source_line": 170,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "79e78e6826d86d2ad4bdfc03ada0b38be4560cd1fbfc1b0de11ebe8a1c106a8e",
+    "source_line": 170,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a6fe9bf663114f625b04019fbf7da46d15074ae2a585c11da9f90cb02a7a6673",
+    "source_line": 170,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c808d58b85b141768437b331d4b984d570d7333632ca5ff4f5c8db9bf7415252",
+    "source_line": 170,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "1f247a65f005cec8d998ae80fa06f926243e5d08e17f5fc4874c080a84d35687",
+    "source_line": 192,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "54919bac624d1b0f7e55cffef3461364701b160ab3dad385e64dcc2ba9716786",
+    "source_line": 192,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "98a4151cc96b26e762a32f1b6444765872e321fa136741dd4355dc0dc73477e7",
+    "source_line": 192,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "3511786fc41af8f36f1bcdbb02c71024b363a9903b35dc0eddb4727898bb58f0",
+    "source_line": 201,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "heading",
+    "sha256": "f37b1bb8f61ae1b510294c14725e67885079f64ee4fcd53112b0df7bbf62a4ba",
+    "source_line": 209,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6a17d5794b186a28040144632e2f198dbad4505038ffb7ddce3afc1ceb983558",
+    "source_line": 211,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "8d52d8ec46c1c1ec399b87ed00ff06a13658e94d6c64d37c7f7d4f918a762da3",
+    "source_line": 211,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "909d6b63bacc453d02a05ecd784c5839d8b31abdfb2abbae7af909e780cfb5c2",
+    "source_line": 211,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "4c116fbbc9fcda231a9a50bd2441a5e43bbbdee11e2fb28189fbf98a72555a7c",
+    "source_line": 216,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6fb8cc582fe8841b3bc4f48036adedd8c389986f0d7f007c1dd887127596cc07",
+    "source_line": 216,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ec9bbe0eaddc4e7eecfcc44859ee56d868eecc0046eb59d0c75b87a0abde0fc0",
+    "source_line": 216,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "740778b3fa4b1eca236437272be2a630b634583d8e03ff6ade92cfaa6391c8a0",
+    "source_line": 221,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "e69533af629dc88f066b3e72ea2aa30a048fadbd62329660eb45cbc11c1afb6e",
+    "source_line": 221,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6c24f805bfbacae2570ec51a0ea74797769b4480a2a0efaaed4c808d4a7f2b39",
+    "source_line": 225,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c7f8cacfa5791bff7a381c14427ff57a194474561e6cdcfbc519c60ce3a966cc",
+    "source_line": 225,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c3f64132d1b39b874dd7e100ff30803a935332b9dd70f5baa9be9f8e0491b6bd",
+    "source_line": 242,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "d3c9f0bd864cb9d6b8784332f37e7baf833497113fa83f119cee7ad62a1fd42f",
+    "source_line": 242,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "dad814db67529add77075065e7c1705e4999c9ff6ea190c54fc2d5f9591dec27",
+    "source_line": 242,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2014c8b73234821b2ae944564458011801887d7ea57206dd733fd1d9ad31ea78",
+    "source_line": 252,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "e8e4f9716010cec7cbdfa551bff26a6d230e3ab6d6e8f18011f8f8913526b469",
+    "source_line": 252,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "35cf9608aef6085c59f884d85d7b6a8857d319171b3cb4247629ebcef1665b0f",
+    "source_line": 255,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "9e73ef26ac80036dcf90b2877b2b9e737245e1fb3ce3764c806096a00c8c1e55",
+    "source_line": 255,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "b59f66c95b5b90e5425340d69c02d2cf83f29d4bc92ad9282057878ead6340ed",
+    "source_line": 255,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "0b3a48c3c6ea7c7099b35c8e06a6ac17384fd3a1e62240b8fb110b1d395bd345",
+    "source_line": 262,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "5d8eaee59e5030adb0822dabad6613c7e38554a582cd1c498641bf3b7f7095cc",
+    "source_line": 262,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "b9f47666db7ed5bab003a872971365700df6be0ac22c016bc41663c5a12efcce",
+    "source_line": 262,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "48d72c46ad6a726451379a7f511c17a79c7bbfd2272e9acf6ed6b5511a84d0a8",
+    "source_line": 269,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "c4b3d3bc7884ed666d20d141fc07838c7a8fe51af5c354afd32ee3b3157fec27",
+    "source_line": 269,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ce23534290654fc5d1688660c7670e84a164e6bd61d316f8a0e7ae55ca2f320b",
+    "source_line": 269,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "90cbea5b41e20b0c1a7a84e9a88ca73014f5f629523b1b3c7bab15ab5f225ad5",
+    "source_line": 279,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "af01ac7038723fa76e277b2fdf95b26ee3db2652b8e37dd79d49781650e1e17c",
+    "source_line": 279,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2ea4d59d1bb588f19142314faff76d8484c4f2a25e82abc356a5e253a78d8a87",
+    "source_line": 285,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "3e324b4e579c21329edc5c97a7248ea71c1f9b3a19cc9cdf4f4e6bd4a9c39b0a",
+    "source_line": 285,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "76db20c3ad47b1b4f665c61ffc003ad6df28991da770bed4d7c65e70c5779ba8",
+    "source_line": 285,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "879af8d7fc59a98959e1696b3992a0d98f8a19512538cbbc28720e9f0329feec",
+    "source_line": 289,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "82d7b3e70fc76830b0b7695a638d090cdf96428b24102c81e8350c76b36ce5e9",
+    "source_line": 295,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "15361c40f88a4c1e6fca59d685882f987939562213757a9ace2d3d6887270b24",
+    "source_line": 299,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "efa297b26349572c9eea80eab4ad6273435f498888f23305e0470d5fbf731f09",
+    "source_line": 299,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6c28ca3e1c05c1339c393e543ba058509ef83bc737ee47e0c8a99685725d4378",
+    "source_line": 306,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "cc16207d639bdfb75eeefaccfc7754e13b7c02c4e17df5a86f6cce00bef3d244",
+    "source_line": 306,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "fence",
+    "sha256": "d155bccd3ba6d17c77fc72106d4795f21b3b838640d1ea62f51bb7592ff659a3",
+    "source_line": 318,
+    "reason": "exact numeric command/output fence present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "30ef4b665c77235275cf45d6e7bab36914c6fd08b72dd5eb93c90ecdd2686f33",
+    "source_line": 326,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "fca5ff10d3efc65e1119d6655f3e2065f8795dcf1a274f2ef683eace259a7396",
+    "source_line": 329,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "94a8c585c258098bf104d11c298f5860422c581073b17c41124d7634d90cb6a8",
+    "source_line": 337,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "af7fdc07517dfc68d2dd8357024e80d1691f07ded51f6c3fa66f1def03568277",
+    "source_line": 337,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "183c68886f22e85ab1d4d1e340c5cc57d4ac9493f463d6ebe59ea41cb73f49e2",
+    "source_line": 341,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a958b9e98a3945d991e9da55ad357e9e7aae898b00de9d2f77d0418b5748d956",
+    "source_line": 341,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "f3da3b913be6bd025e7a5f4735f4eade938faf0f9bf9612859dfae9ae61ba836",
+    "source_line": 341,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "33d7a28bc7b8f31375da3ee71f7e96728fec7c15cff8cd8dd2cc18b6990882fb",
+    "source_line": 348,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a27c1ecc85740b54bc6fd38537c307c3419c672d0d718dd10643d40bd1f34259",
+    "source_line": 367,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "b0b31bee1b625386f998466b58814159be3af8d4cf3770cbc6912a6c7ff3053d",
+    "source_line": 367,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ba508f7aaec6d2f363b42ffcfae60c5d896ed40dd79972f7cd3b0d872acdf96f",
+    "source_line": 367,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2bdb6e22bf50981bd40dba8d3bebae7279252643a9dfb3882cee80811b813673",
+    "source_line": 372,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "83b984503b014d2944dd51daac5308f1b5ef46ab16a56484247f0d18c07429dc",
+    "source_line": 372,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "13dbd97a2f5e0e9c0194ea4a1ccfdf0ef6158da3baece42b8b8974b5f691d2fb",
+    "source_line": 386,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "9c8116a79580bee2a8ecbfe80c95538757e2e9aa08a3fecf89db4e45d625004f",
+    "source_line": 386,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "8821cfc8b97bc8d7efed4569c400ffa3d9eec8711d8a584c0adb754f1b840ff5",
+    "source_line": 397,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "2ff9ff9ab445f6b490ae4f20e8a4b7c3b69112478c657f4914209937cd2e3d41",
+    "source_line": 401,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "84f1cb5c052806d269fe95be24ef4b0ef38fd6ae5a6043c1090d96ce5794bb70",
+    "source_line": 401,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ba97ff2822b2b5a118df6eade23f3c63f047591a028cd1d2459d588990b03e4c",
+    "source_line": 401,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "81710cad74aa7ad6de40ec8c7e1e85ea74ef26936ee0c8fa037b4cc9d1f8503d",
+    "source_line": 409,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ac95ac29cb40a0e276def1fe98c0e069b0fb8e61d4d973b3aeb3fdb0010ec5fa",
+    "source_line": 417,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "ad9962d4000d14f0bde82ea27f5138806f20b8c9849cd239de918bd8d72ffb09",
+    "source_line": 417,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "a8390361e4551222fdf8f1ab0f4edca0c00cc56c0fb192bbc1b5417047cd847a",
+    "source_line": 425,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "6ff97387070aa265babc064cccb7a60f888140cf8432a4d5217ca2f6f52cc893",
+    "source_line": 446,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "831f86392c8dde4d4c7b0498d6a55d09241c389065eeab0665211a9625009232",
+    "source_line": 446,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "bc7ce410b1287bb34485b0afd4d4798f71039b2101a61c45bde7af758fb462c5",
+    "source_line": 455,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "d534a1e8ee31d6d8543bce5c7a8091f0e0af08d9287b80134bad393ac9267457",
+    "source_line": 455,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "de6df377049b6ef39657c95569fbee77e0b90df1af4dea79d8b8a61f57b68269",
+    "source_line": 455,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "e86708d2662fa7774e97cc939549d05e08b3fedaf3f0b3284c1bbed3d0c79d53",
+    "source_line": 455,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "4200e960dbb117a1a9553e94f1509b3eb91154852f1fe56bf7b7fa9cd55040c6",
+    "source_line": 461,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "README.md",
+    "kind": "sentence",
+    "sha256": "11d3aac90ee7558e3d5aa6669be3db079a34da3ba57f941f3f0d3afa114512da",
+    "source_line": 467,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b3c8d9d5e12f9642b032130a137ac73e33bfb76ba861ea26644f5f8e1778371d",
+    "source_line": 3,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c216b4a59155d6327dbdfa37b69fbc3e445a83c959c1f100eb5db0b6746d1c9a",
+    "source_line": 7,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "55e62a105f1108265ed8c0c2539e271e49c7b5ede7e0765737315f7cf84f2210",
+    "source_line": 16,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "fence",
+    "sha256": "b5acfd050a39d3ef50709b36959e498f2ccc7acc0d5e57c78a5b6eb86ba02b02",
+    "source_line": 19,
+    "reason": "exact numeric command/output fence present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0d208c0cb4362b45f7284c28abc76079295a0532d98f04ccd6d4ec3fc11c5ba9",
+    "source_line": 25,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "641d27bebf9df3c16ff7b3021e47fc238c400b03a8509675d3fb409950b91045",
+    "source_line": 25,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9e45e9d34331e132b87abadc3bbca21284ffd052b692eae9bc633d6a78119d35",
+    "source_line": 25,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a80802d54b5d4f61000a36bc27122210eee355773e5a28cc063b1580bce12698",
+    "source_line": 25,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "278e92dbb9b35a2b5589f56d0424b67eec4d6120068274e72c97d9f19ef31dd6",
+    "source_line": 38,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "919a853649987907056e1c4ba1fdafdbd74dd8e715350c1dc07278bd70e573db",
+    "source_line": 40,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "616f38d015cfe225d6f4dab9e98b4c99d56e92a3ae8b5f6556332b6edb7e179a",
+    "source_line": 55,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "803181f476c1263898aab8911e7fecfe67b54f92f9ee7a69dbcabe47575bc0a5",
+    "source_line": 55,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a321af9f1c2e908d690691a38d8ffd75d1ff0cffebf07c2062d8cbb09ef340c8",
+    "source_line": 59,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "e10a5829a07d324528ed4c2a82d50a398e3c5be0c99affd7d99218a6afbeb054",
+    "source_line": 59,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a952fd50f1b2bfcf860753e1da95158bce2311a62839938dc9092af7f582fb48",
+    "source_line": 64,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "94dc65f37fbdb6003a9342f377df42e59cfe075005e72d15ad8ba78f15b549f8",
+    "source_line": 77,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a70a24e287862f5175ae5cd02f666be92f3a99fa60cc57f2276cd08163c9fc42",
+    "source_line": 77,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "2c9db9e4efb3ec04099e9d66730b8c52610db85794b2db5cedfd1030ece83c56",
+    "source_line": 84,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b7dde52ed04e4a3ae8d3d0ce4fd5e37de65b151ede084d171088179196ae4dd7",
+    "source_line": 84,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "e2c9a381fa74fce48ab44f48f5b8e8c03dd861ccda6dce842913f10c2d8fec53",
+    "source_line": 92,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4894dd63613b3edfbf5a7e190893ebc78ccc666456a77a6081fe9d9334d862c6",
+    "source_line": 94,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "599b6caa1066f513e51fdb8ccc2badb7e5cde9ae039bbf5ce9a8c798a23a48c3",
+    "source_line": 103,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a73a53a99a0ec3861c3041cb27a88bd09f95a34b76de822499cc4702520a5475",
+    "source_line": 105,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "887e1e7d05ea779979aa8c3e6dc0e5548f15ea1020ddcd24208a3369f1b2e5ab",
+    "source_line": 117,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "dfc096b1ebd149e5621a636a86be4e1f26d8678add2d3bd21c18caf4b395519e",
+    "source_line": 117,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "74110c3e23eae2e56718859536df3d450366615fd8990a8fd7b48b83e86fb240",
+    "source_line": 122,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f7b4becac30f28df529528d40a125266720c2dfb37e4799c96444287ab543f1e",
+    "source_line": 122,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b49417125d86fe6de8b43fc37eb5bb85e1ee70da2e9df4b4c2cab8c288703f79",
+    "source_line": 128,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "dac81de2239d26f659e13d1d09ac47939e79a6007aa4db61f5743ed4998d50b8",
+    "source_line": 128,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1b6fb392f22243256f2457d799472ab494c0d5cadc417b0a1b9c9d2c39ea6e6b",
+    "source_line": 134,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5482a5a867286eead52825f16810c1a811c089910af26091768c1a7a72174a62",
+    "source_line": 134,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7f2e708129402cbb6ee4def8971e352bd7f3f9fe1310d381bced14d74aab84d3",
+    "source_line": 143,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "82ce8ebecbeae8e351657c2171e31a2cb94681308e00ac761cce4ef055cff47d",
+    "source_line": 149,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d20d2abd24cb0179973210567de19c9dcdf5fd9c31af5b1904a0742de1d99ecf",
+    "source_line": 149,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "81c5f28afc72b4f3c5d91ae3a77deca84d03a6f533a501af98f50c7fde6da387",
+    "source_line": 156,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "08f40f7a2fa82d9cce8206c1fcce1801567337d153c24e8a6aaede1c81dc60db",
+    "source_line": 163,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a81af57b970d09ead16c1a8ea01a2f1ce87c43ceccefde7d0495195853c36ebc",
+    "source_line": 163,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "273d83b9d9da737df9416bdceb75d456caa71e357bd954451a8204aab2375788",
+    "source_line": 169,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "96f91ee1bb0fa55c064fe9ace53a59d058078989fc93d0e406dd284ce2c40de4",
+    "source_line": 169,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ba844113eb3689a062fb68591b0ee0249b86e5a1699caaca48c9a0a427fdb992",
+    "source_line": 169,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "daf491706e10fcdd5c29a27717095b72583c0839ca931730c5a5207c3c8d89d6",
+    "source_line": 169,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d8d24a979fbebcf70c190ba2db1fd9de584bc8a91c66af7ad3eadb7753d073b3",
+    "source_line": 182,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6e9984ff2012e5571420c973eeebcd415983058335ab6f989d398e7b58288868",
+    "source_line": 193,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "784dafbebcac552700c207bc7777a7921effdffaa9d53f87a13d87aa370a8fbc",
+    "source_line": 193,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "baae43b7eef5a8dc39858b46157be07b0a16841d8355fc50eba1cb881da8e6ee",
+    "source_line": 193,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "3870ee9418a0ceec8f013e506b3d2da22b6330b4abd36e4f07a4e41ab437a99a",
+    "source_line": 200,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7b99764f442ac59b2bc87f8f63d1a12f13b5756e91f66ec74fbca73d62fc4b7c",
+    "source_line": 200,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "861b1e1ebd50c728abd6dbb0271b55d3b150ae5b031743594430969e8298ecb0",
+    "source_line": 200,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "44eeee92632594b325e0fe8e7f5913a31a274c5bf978e1fcfb86624c18ddc6a7",
+    "source_line": 215,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6030672a3099e7149731f5779b43ce7e920fd78f1ddaae5cd0a93e08d30b9474",
+    "source_line": 217,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7fe14b07fdc0cf31b8296aed55cc932379293a4d6c531bf2e4aeb5f958245948",
+    "source_line": 217,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "92b59b31dd0c4aed35c1043ce3cfa3c529c03035ed2ca478b22acc18eb125022",
+    "source_line": 217,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7893181acbba309b91b6488dc0af095be31e31aba08ccfc801ce32aa58013cf8",
+    "source_line": 232,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ba81453c896c5e453c52ea5a92ca702aad1270b1529fe280c039ea539730043d",
+    "source_line": 232,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f0213b3d5360c1c6a670db3d6a15136afbe00dec1507952b7931c84ddf3c5e2d",
+    "source_line": 232,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f1d162631f16084c1686dbde044249edf4d33b531346a70b451b26891c68260b",
+    "source_line": 232,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6f167c2f32bf402b5dfefe9cf32922e7bba1b822d74a9a11ea10046243ca8864",
+    "source_line": 240,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ba3ea544e062e2278af0711a4fb7b0a1a24000099ff6ac459707a82211b63a17",
+    "source_line": 240,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "e634744e297a5d19cdc65fbc7967e27be8dbfb21fe11be9425a7ef6d86fe4d9d",
+    "source_line": 240,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6d81acc87587f72e6a36cedde0ee5dc750b1751f86af658888e83a0e054a1f3b",
+    "source_line": 247,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "73238766bb5f76e826b99cadcbdb7ee5df8e9068edc87eb3a0e3541c95f4141b",
+    "source_line": 247,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "735a4edccfabb47403bb713d1801e06b710f7507b0f7776aaae2df00468c5435",
+    "source_line": 247,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "cf5f16b3a6d2d24f0c08b11cbeb0a9d912d12dae0cc0a33b63c3d32daedca051",
+    "source_line": 247,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d6f90076acb61ea23812732ca3ed06be73658786bf5d590af7dfa5fafb188454",
+    "source_line": 247,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0caf22b2ec224134dfd70e85219c6d2f60bc4b48a298e3767684d2f7a56a5eeb",
+    "source_line": 263,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "71584f3cfb4c993e67c8135113b314fc96ace8e918a5035c3e4e48c1204c0302",
+    "source_line": 272,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "748ca4c9e074504f345a68722b13b6e511fe099fe737483218fa841288191b7d",
+    "source_line": 272,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "91fc290d92e80d81c4d23badb583535317201384d071300b493205977455560b",
+    "source_line": 272,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "dda2af3085c7d20b160ab0e17ba0450fa456f15c34f942e1678ee9c07dc3d6c9",
+    "source_line": 272,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5d2b5e0f2995cc80630de3112d05f7fd5f580ed05af97f1065f776e93818e7af",
+    "source_line": 290,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b4972484201a080ca90111f7eebe8bb5590aa3cc0db8801000c7c53716fde2c6",
+    "source_line": 294,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c662b2f993b176f83e780f30012b3b0734b27fe1574ac91f783be118ec2b6eec",
+    "source_line": 294,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f74808347fda10d6fe7be8f5b966e900b68dd643fe3661eb551eeca1eb6c3dad",
+    "source_line": 294,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "41b220fe534c99040a1a59bb97de95804b93232871fdd27fc55ce7134b5f2894",
+    "source_line": 302,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "fa8e0807d758602a71be5798b5397be01e89cf81a74303f5ddbe6915edfdea76",
+    "source_line": 307,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "01a818736ff91a356b0602511a64c2f61e6a1ac6612ce890549a4ca12e642016",
+    "source_line": 314,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "41bfb6318b324270a1aee0c9758eb23a89500950ab4156d287c65269e3a4e2a9",
+    "source_line": 314,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "cb93c3aaf8e62db945f70630666cfb7f69f772be02c11477a83340376718eaf9",
+    "source_line": 314,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "e3e06cd9ced5a2fcd40aab1782988427a0b08167a46ee283fe99a69bd4fcd329",
+    "source_line": 314,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "58f4d95216f50cab592d564152dc95b66871faab18504ada021bd0e0fd2edfb6",
+    "source_line": 319,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a70745a41630b9f6d2d114fe8408f285434c8d7f1ee2c0f6e864b04c2bc0bb8b",
+    "source_line": 319,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "057dac8c0c9576873d2efe0e96f69f092cb4eef7482afc3e49e3543cf8fddfd1",
+    "source_line": 325,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6d5349e0d02f1547c4aaba1517eeca5c8109a9a9d1d9d3ac5ac5a918dc9098d7",
+    "source_line": 325,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f4d9b46346358cc4cf47c98048ab1d32fe604008eca2086914e1459b7b339b58",
+    "source_line": 325,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b2b0dce8ffa7dab664b42c7970a218df43c311089b5f2d82d92c7ef3b36a632f",
+    "source_line": 329,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1715d04d942ddd3e71cc131aeaa9a41817d0089e657953cca74161a5453b6dfb",
+    "source_line": 331,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5411e3d48bb05dd20673e6de1d1256aab35fbd07c0b0fcb7bd7617e5a12aa3f8",
+    "source_line": 331,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1ddfa3d64123b318f1fb3d3111002135d00a46316db8d475f244217ceeeeb87e",
+    "source_line": 333,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ca83b190da13031bdaf0181d3a41fba60d9357ad73689a97971388e0b4431271",
+    "source_line": 336,
+    "reason": "exact observed effort/runtime numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "e9de20ab4011ceb602a4fe288cd65d635d9b27d91f8adcb61360aeca61946fdb",
+    "source_line": 340,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1e573b72ccb884ea7a1ccb47891d49d049917bc1cdfc88e9f790a8cba29c6f2e",
+    "source_line": 342,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "879ab392a2dc040bb77140cc3bb9bb567205d3ba5fffa6997da2ee2d566f75a6",
+    "source_line": 342,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "8fc19bf0ca6e86adb93a0f467e607d159bb15dcdc7fee96db4c79f877560051c",
+    "source_line": 342,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9f7174668cf5a15e307f8a0033b7437344f64da2a42220c92704c5019490e72e",
+    "source_line": 342,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0d22ea71263475c28b700e2febdbdab979ef2a32dd90b24bf08a8e0d4fa0268e",
+    "source_line": 367,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f2677e824b33905d9be352d0e19e4917be7e46a85cb53fcc70ff83d8cb1e4a51",
+    "source_line": 367,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f2feab5e96195938ab0d9de45b70d7a74b08f95346f3fdb851ee62aa7890ee3d",
+    "source_line": 367,
+    "reason": "exact observed effort/runtime numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "063c6944957ecc6f28bccbf29312cf62818f495a04dba0d01faee33bcac3a09a",
+    "source_line": 372,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d97e07e6f5c2f30ae1b279a6bbfe47bd9319aaa8fefa9f82de154c358a9213b2",
+    "source_line": 372,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1d14f2aaf051ef7eb6ad6efdec20e63f6363f31f03dcf3a24b5dc8366993303c",
+    "source_line": 376,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4390112d84a27e0505aaaa3ea8c70fb394458aebf8d718051fb03a76d2c425cb",
+    "source_line": 376,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "042e80af0dd042ef4fb9c57bd480d3ff9a88a37e050a3fd5fd6c2a94974867f9",
+    "source_line": 381,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "39f4afb322dc9f237c9656caa0409badb1ae93b27503948bacb1f3e20fa42846",
+    "source_line": 381,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "09494cc626b1163ba796bd19a179a67b1721c934aae772a94eea1b200c6d11e5",
+    "source_line": 386,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "90f44017d2c1aa89c3a4299e297df2e4ae8594d61e335dbd739c5da542fdc996",
+    "source_line": 386,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f029e56125c5a6d4a76a66c9bb16672a5fda5198a075a04e64cfc89f1e738afa",
+    "source_line": 386,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0e92ae12eb4b4867a1067ef26cecadc39ef03c4afe817797e038102e22469c0b",
+    "source_line": 391,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d625f78b117d308bcd4f52168c0cf73503a5c980181a3621efca04d4a01c590f",
+    "source_line": 394,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "3880984155a522855b887ec6a64f916ada047168ce6a97eb9367e6e5457de72e",
+    "source_line": 396,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4a5a211a6a4c3b4ec58d2268d444a91384e32037add635823d0ca95490437a0f",
+    "source_line": 399,
+    "reason": "exact observed effort/runtime numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "8c47fe25e8e3dcecc3f7e38ae72c64b8d8588e886ed8b7ef1c1512a89bfb885d",
+    "source_line": 402,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7cd55dfcaa9875abda537376173a9634f9b7bca23466703112c8442af4253209",
+    "source_line": 404,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c5de92fb757208a12f0c9a3116a89f5d4ca2836ba52f78da8c7217e6efab67a1",
+    "source_line": 404,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ce003f59117beca7e66b1c9883f633663d386a9b12b45c5646bc1db0695072e9",
+    "source_line": 404,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "96dd6513471e403fcaffc23523ccad342fa40235186d765a120962cc607f9c89",
+    "source_line": 410,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ac7aaa567ed9289a8c9095e9bfffa063c050a6e97cab1feecb147b8d0d1e9753",
+    "source_line": 415,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "fd702ac1b71a745ee69b898abebb3c508d0b59d2f3e940d6e4bc8b61954599fc",
+    "source_line": 415,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "06603177d87a086ba881c91c5860c33b74dfa52d90184c194562a5cea928ac4a",
+    "source_line": 424,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1110648129a4692665a5aaa62e55b604205279ca03b2f114312e75c7ae9c21fe",
+    "source_line": 424,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "dd78823d8a59e6bd39d0b13771e5fb3faa0b9498fb0b8ed65d12336b8195d384",
+    "source_line": 424,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "248f294d92a3f6b6fc9900d1247a900387697dea4b2ca0e3b9fb23b4818c3b8a",
+    "source_line": 431,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "2681d0e4f23943f1584e10c15da40e3eacd50d294b75fd9bf9557be477622cdf",
+    "source_line": 431,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7d3fbefdfa5b1fc8e0d5e223f87b8001e58d7b5d0d1160e01bf2244bcad92314",
+    "source_line": 431,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d6a1d59062a7f26cb19c9f2237f9225e6fc726adb94de1361e39bd10c6ae8f8c",
+    "source_line": 431,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4091f960c18c5d3d0c2ebe9876547e498741a21d4ab97ac8f8ca3baeab68254b",
+    "source_line": 440,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9581f391f61a08135e5b2fb17863ddf82155ae659769dadc690b022a579366f3",
+    "source_line": 440,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c0cb0e4975c41ed9c67727625bb994aa49a5e6eb22e42aed8da175f753c32595",
+    "source_line": 440,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "34fa1b2868a7e9ead826d12d2a1860dea24588b391016f7dc2643d64d951981a",
+    "source_line": 448,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a1b6bc935c7326bb46dccbdf303e92a0fa0e83b55230ad4aa4f47751132a1fb7",
+    "source_line": 448,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "629f71c49d7992404df34e633ce810b2fbea75cdca17fc752e8b0d104e2792ca",
+    "source_line": 465,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "66015299c2bea9409075fea25cb2351c1623eb134bfbfc26a10f99dd338ded94",
+    "source_line": 465,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "85780f72d3a420c14637870d98d439646dc72ddd579c224b7bf42b09fd7fed84",
+    "source_line": 465,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "aa8e6c5805d44c54d5a44e467fd5e034428eb48c30cf76b0e4f27a1b5b89bcd8",
+    "source_line": 465,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c4bc643953f5dad1a4876a3a8878f8ad31d32b8321566ec370ead8ca70a96869",
+    "source_line": 479,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4ccb0a09a42a064620c5b6e7ed687c65e4137e5b9a7ad9f4b069b7f37f56b366",
+    "source_line": 500,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9a5ea96c79e387a05e59f305b1a10e331bbfdd8ec13496f4f5321d02219666d5",
+    "source_line": 500,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a4b096337d28870c442101d40a61fc299987960ae615aa115fdbef5c152547f0",
+    "source_line": 500,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "811f0ea197405db79a13a089cebd834d3a0e32686c0a63ecc04f27b618dfde32",
+    "source_line": 509,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "55e72b65acd04886469316ab55d3c1e93af4b7f28c59aaf9f645ebbaf3a834f3",
+    "source_line": 514,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ca3814deb23208a42fbeab93ac41afddc3423f2139d99517576d77d269bca2ed",
+    "source_line": 518,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "aafea506310c755b5622377476e5eee2983e1c4287f28850a914036eacb0dfcb",
+    "source_line": 523,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "32a254074804bd2ce05abe40e52a44921671336114b33df3a112b0861ffb2d3a",
+    "source_line": 527,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "579a8dd1c040a1b50819589e63b8efd7ae7f73559853c9a219c3bfd73c77589b",
+    "source_line": 527,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "23de1ef69d6c2bec58c00e8a6a2a46b91dd11d075696dd6ed5bba484499c6c50",
+    "source_line": 532,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "28543a29b4e58f8aeebc085f989eed6a74fb352bab23ecd51e8a7b5f70c85194",
+    "source_line": 535,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1a43a71e68e082d7b0e19c877e69886140d6a50b4cfda9e306c0d9b0320f2f57",
+    "source_line": 545,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "54e183a410363e9ac79c6beb455daf40f84d16a4f20c8046cae604015a31ec9e",
+    "source_line": 545,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "86540afbb99ba1ea7b10d1edbc32d82da09fb01fb3d48bbb9df8384c98ab1e4b",
+    "source_line": 545,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "15618899b4ab1ba9db7d2146ec5d841635d994a4191fa67aafd719dc1a34b2c8",
+    "source_line": 560,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "6cc2a7e23fb2dea4a6c77aae085331cc5b11f0391a037d706710f095c9c380e9",
+    "source_line": 566,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0cecc5ed95f50303fed1867a5f62fe538b1829b2134135757633c3925120eb12",
+    "source_line": 585,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "455ea081d3dcbb9296f77c3593d17c8dec565b95326253946b68a2a184c0e6e3",
+    "source_line": 585,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "27a39df2ff0a4e1e3089ce371c3ff7c4e0f392db3c829e4417350848e5a04b1b",
+    "source_line": 593,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "18ec9c99a58ef2b2c1360dd20cd2c0bae62b23d9597dd260530e877eae1771e2",
+    "source_line": 599,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "6023896564dc2b0ffca4837f96eef8512615e436ac23061f793814d4e193bbb4",
+    "source_line": 606,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1e1d225b3f11bc01330d91ee96885cd959bd583a7b2f4276eaa8750a4a8a3d01",
+    "source_line": 622,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "20cfb6d1f2f8084765d15ad5b1541bf9ae0fcd469647cdf983703a9b6ab78232",
+    "source_line": 625,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ddd6c8ca177c2559e13678084559e53da17fff7f4145a3b566b423da988454ab",
+    "source_line": 625,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "1ed2891754caf13d9fe075e5445d23d5ca4b2582f5d5499a97d80d1dc03d65a2",
+    "source_line": 630,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "3434167d4bd705d58acb9256238b70c00f7483dfd438697f9d6dfdb08ed78630",
+    "source_line": 632,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d926c5806afe8306f64908ce6525f07bf2e00a32f8137a6eaff34dcd9a00f09b",
+    "source_line": 632,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "fe9ff406ebd77c545b86399b0772ac00caea3b33b6338f7a988639b7ef86bac8",
+    "source_line": 632,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "848befbc214ec852180fb665215ed60dd9177eb6fbeabb6331ca3961081369d7",
+    "source_line": 645,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "3b4a3973d934ec74cb3b68c8fff8c6ae14b797ec2d1dc502d60c9b02db1fa055",
+    "source_line": 647,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4f2f3935fb634c64de4c72b5679cd218c1cb93d186d2bf4b98997aca1518aa75",
+    "source_line": 650,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "509bcb8df56870a7b5aa4795aa2580cc072bd749895c0ed3816fd9549d1f761f",
+    "source_line": 650,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "af1851ae077d4265e76560bca28982da904c53e8f10fcf21592029e739b19db1",
+    "source_line": 650,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "e358beaf94a56182ae59b6879cd69a3bfeb7232068013ab5c84dfe1657d6ffd8",
+    "source_line": 661,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "060038b81cdca3ec9324a74d5eafdd75c0168b24f1e65f78a927726df8d433cd",
+    "source_line": 671,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0b94ad907dd368c221bcd1c288b6cb6c125f1f31384cdf0bba60dd15c18a47f6",
+    "source_line": 671,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1e341e6b94a87cff9f57191dd0bb9e02597921fec588b11df1635b10b5bff61c",
+    "source_line": 671,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "2a0479ecc0e037cf2f3f614c7ca9ed7a4b75efcb7d88a419aaf7bd993b5fc1dd",
+    "source_line": 671,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a09afd9efdfd5ec24cf758bb3b046875ddee3a1b1168508ac8df41053fb4e0d0",
+    "source_line": 671,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c04e83397ac2a680bb085f58195ec55149d4e72a4df6d239e7b28eae6711beb3",
+    "source_line": 671,
+    "reason": "exact explicitly non-current historical numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "f87de068e4478f366b0796440e02d879163710fa6b588629e9fff2fc73bcb479",
+    "source_line": 671,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "974aae68a9d8edc47c90c3ef019cf20dda45639736a67421bb381358b1173a79",
+    "source_line": 695,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ae2b943b86e208285ac9c9699f33e68f4421d193beafd5abbed6cfea57464859",
+    "source_line": 695,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0b5276939cf5afbf644a614a6d7b40d5ae0d132f21e9990dfb3ced5921820d1f",
+    "source_line": 704,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "7787d3c3e7836317edafec1861db30d00e9d06b81110ab65e8b0ac76ccdfd4bb",
+    "source_line": 704,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "641e52e75e51359f59554b5073e706805ef27d5ffc99d918a5e35e55e4df038d",
+    "source_line": 711,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b3215e5acae4ca4b19faa0bf73bdb2a353de9caceb90ed48764d816e1c0a7f1e",
+    "source_line": 711,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "15b54de68e6e84a2f095b60e867a6d68342d2817bfa3f1a43e6df96ec9d4c617",
+    "source_line": 726,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d1b60fc95bc05ee66ab7735fc1b88deed2aebdba7549009626b9afb2138d90df",
+    "source_line": 726,
+    "reason": "exact observed effort/runtime numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ede1ac5560ef31c61206db62facd34455864a376ac23fa559ea8d0db3c6ec192",
+    "source_line": 726,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0c340fb6c279d26891a47b08034be5b184ffe3e6eec88d14dcc56f74f0d23450",
+    "source_line": 732,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "10fbf76e64d15c8de8ddf6c95f3599c2539ae6341c88e7fc79ac0b9b6d013c16",
+    "source_line": 740,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4485af642e78fba2f773523e2e1da0b29bb9e73df5c50083780627894e4c5583",
+    "source_line": 744,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "8f5b61fa9828122779b4cb8a1118e2dea72bb01d1c0303efe0bae3ff5b3f6563",
+    "source_line": 744,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "81fa74588f53d8fabbbb5981bdaa6ab8ec818c6dc37c0947e4d9d5584cba85b8",
+    "source_line": 747,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a391703b17a360a949d98fef286cd68fc09412ffac63277296d78834700fb9c7",
+    "source_line": 753,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "cf582e0e242c73fc6615aeadc325755a8f885e7d498a28c23dbaa06d602f9270",
+    "source_line": 753,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "56062a181441adbc335b378da4156f92392588bf62d696c6964d988751b9ba72",
+    "source_line": 757,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c4a4ac6a904955d96f4f1e3207aede9352617712958cc6ebc4ed616cbae38082",
+    "source_line": 769,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c6f714d8564811fb04d89e1c35aad0c46a13ccb4181d25e5d73b28a73d407517",
+    "source_line": 769,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0d7f91907686dd124642fa640cd2300ca4eab40a1c17447027ef27d9491e0c14",
+    "source_line": 777,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "22ec9286777bdc23135ef375548209a4c98a2b4202ca13244b7e39f60dd29c16",
+    "source_line": 777,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "3b934370a6996c8ba9057f59888f3de4cba72155909e95aaa7f3a3213c8a63c6",
+    "source_line": 777,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "68982131f1a9876c3409a9e7b4221f78894e2813bbcb718c401c3de012ffbbed",
+    "source_line": 785,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b83c1f1759c58f9c361ebd8b377fc909a26e4745c68c552e7bc6eb349c020510",
+    "source_line": 785,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0d0ea202ee6c8b38e279ac431b2dd38ec4b1c3cb2d053d5b65d204673b5c810b",
+    "source_line": 796,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "b1dda0b9f9637f04d8f65e4b7f20331a26370b025eae790bcc9ad4e616fe78a4",
+    "source_line": 800,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "704e1a5ba35e7853b2b10624cc432308bc75b89705f55df79d6a12856a87d755",
+    "source_line": 802,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d9a205044e1c2ed511b756dc4908cd4365b16f9507994824bab6cd407dfa2189",
+    "source_line": 802,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "40228d0bbef372b8c6ae9a9129ba0481caec864b23c756c307ab083e32b65356",
+    "source_line": 807,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9215a2fe105d22a163af6ecd75c0a3a32ecab245f4eb5b344cae0ec00123b60c",
+    "source_line": 807,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1e85f9578980d0fc1de2213ddc3737c85dd1b082ef6685fab66119d537cdc49f",
+    "source_line": 818,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "53d51ac0b4619c7c7d4edf8845ed059215a807201649068b74ebe8c2a74589b4",
+    "source_line": 818,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c13b366593c5e47149ab4208e1392a9c4d71e7ff6b04acddd6914fd800eeeea1",
+    "source_line": 818,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d2d5af6d0ff60687493b4447d3c750085072deddeed5fa5af3e2298190233a9d",
+    "source_line": 823,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d72709c9361a21138ffc08268567aff629e80a86fa89774557e6dead3d76f9b2",
+    "source_line": 823,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "29d9a935335dbcde90ea7d50ce001d092210b12c134ebebe89cb121efb2626ea",
+    "source_line": 827,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5ab85731364f040d47552d5265beeabfa60bf1351dbcd5a209fcf11fea059626",
+    "source_line": 838,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9eb1f435d2b313504a2189ec83a3956dd32334324522fa23a5957b4e41e1f409",
+    "source_line": 838,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "18db52843c690a2a6e87c9a2b07f257cb6d73e69cc45a889900a75ef2ec5fc20",
+    "source_line": 843,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1d65e7be13ec705ea921d50c46d6e31ba79ee31035978f2c9059ba802375f09a",
+    "source_line": 843,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "67f0b975863e8308e2f24b040b517185e0f1c772ca338acb086515d550b113c5",
+    "source_line": 843,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "heading",
+    "sha256": "bf51365e39fff23b232573b1b2124b63022d9ea36ca1d22f2930182bacfe3cb0",
+    "source_line": 851,
+    "reason": "exact numeric heading present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "95b54920afac8e2f7a733dd01076a01fec704408d66283936b505791d0cb5a28",
+    "source_line": 853,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "afce7d80b5cda628ddc83d0c7d360a3ebc06fa42188c1b6e9c9dcc5e73f5955e",
+    "source_line": 857,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d10788e43f9b49460bd098546f9beaaadd49065fa237f5d29208342587c94ace",
+    "source_line": 857,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "dc8d0ac58bd338c4cdf3a6f989a2e9c957385b7403a6c64ca9667ae0955f271a",
+    "source_line": 860,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "fb5b0a983be86cbf2a0800be804066c649158fff4a334cce29dba46f1e7aa80b",
+    "source_line": 860,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "aa654a25c27ee2960f3abfd3e3d1cb51d7a35b4c7497d0dfabdf5ad363b18563",
+    "source_line": 867,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "20ea8f7e4de464f05e9d8b63e7d1655ed44078e4c25c3f230f4a59cf699b30ad",
+    "source_line": 869,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "2560080cf2a038b712e33ef384734b0a9577011c040b3644f439499f0a66fef8",
+    "source_line": 871,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "59bcd25f7dca3fd4131251d12b93f455c115df41233cf103726d3b45f253959d",
+    "source_line": 876,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "961945754ecafb7f7321fc67736048be8ab3c7e2b694a363c86ed60ea39547c8",
+    "source_line": 876,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1a419385746ecc5a38f280ea2343053d97c6e4609f69083e893d8f2cae1d1ba1",
+    "source_line": 885,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c64de0c9a91411a545414cbc2562210931e7074402b53ccfd249ed77d6ecf099",
+    "source_line": 894,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "66d870342dfc6ff0db3cc041ac2733d67c745c99fe695823e03b718d77de6f63",
+    "source_line": 903,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "1cfc3cdca743d530b1c13960e4dbbefa5f65c67b7e0f168ff36a46294afcad9a",
+    "source_line": 906,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "67d1e59b47275456d6f7f1bc84f5060c2b6ec0b346f18b802651ab21c8097402",
+    "source_line": 910,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "c209e96d1f948248169a9a187e4cc6fd3e7494a0489874cbdad85446ce78ab34",
+    "source_line": 910,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "ccd6ad6990a46a9f740cec859325a7403fc0ebd445140762c232816dda12dd4e",
+    "source_line": 910,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "a1c957bc583667939f8914fea51250558970d6bc2e1268592d7cc7c4e3a7f6b0",
+    "source_line": 927,
+    "reason": "exact census/count/provenance numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "e90e04a4e79cc581c0683f27ebf4305ff49a775113f420f968d1474394cae7e6",
+    "source_line": 927,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "8be622c353c25f3126cdf2b29c110109e8e70267a575cfc1fcb054634025c112",
+    "source_line": 931,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "eec27260d3dff2c6d74aab80aa6861cfce66a6e9fbf2964c64d97a330934369e",
+    "source_line": 938,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0bc61cc30266a1830109ac26d5bbc218bee4eb289b711a69d1f951b384a17dd5",
+    "source_line": 941,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "75c713ebe17530a0e659c4e30a5ed8f2de283adc96838491de7567edc2f2b834",
+    "source_line": 944,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5b4d35682c811857f4af3dcd3830ba98a8c00d5f468a802f612be733b64e4de7",
+    "source_line": 947,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "5664e5c03a27b82cb3ace7332094b0b7d6acb117610ff673d44f4501ed8e8a7e",
+    "source_line": 954,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "9d75a25d01f579bc279e271f2305b0e0e879b779ce7909531d5558aad3253ef7",
+    "source_line": 954,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "cd45ddcb96dbd02c86f9fbd193977a5d44de2a244f895c984d1339380e7fce04",
+    "source_line": 954,
+    "reason": "exact literature/version/reference numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "b023ca28895291a5ccbe8471ac8c566e071bb2a3ac7932764e58c5daad3fc75c",
+    "source_line": 961,
+    "reason": "exact detection-quality or benchmark-outcome numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "4703a793eea134d3487383c0f23dbe6eaab97e248782500b65ef0d106df148a5",
+    "source_line": 964,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "031c079d47d52cae1387a77a16b5172eb2cb24154a857ffe9ed101f5da2eb576",
+    "source_line": 966,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "0c830884c28aaa2c6269d0f0bfbc37a30871a046dab7be92fd491473eae0f781",
+    "source_line": 969,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "57ff5f99befb834313d2fa10edb59cd813f2a8f4f2293e0927613b4ded8f1eed",
+    "source_line": 977,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  },
+  {
+    "doc": "docs/RESULTS.md",
+    "kind": "sentence",
+    "sha256": "d163540ee6fbe2c1cc47fbbaaff9ca443cc566104289e9176365c7ca9a43c1c9",
+    "source_line": 982,
+    "reason": "exact non-decision numeric prose present in the protected file"
+  }
+]

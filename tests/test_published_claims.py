@@ -2246,11 +2246,13 @@ def _arm_price_failures(
 
 
 def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured():
-    """The measurement surface is closed exact artifact-bound templates, not parsing.
+    """The protected numeric surface is exact-whitelist/fail-closed, not parsing.
 
-    Corrective-10 replaces the former parser-like numeric grammar in this node.
-    A complete logical sentence or table row is valid only when whitespace-
-    normalized equality matches a template rendered from the committed artifacts.
+    Decision-measurement sentences and rows are valid only when whitespace-
+    normalized equality matches a template rendered from the committed artifacts
+    (a row only inside its complete ordered canonical table).  Every other
+    digit-like or written-out numeric logical unit in the protected Markdown/HTML
+    surface, fenced code included, must be a complete exact file-backed exemption.
     Detection can only trigger rejection; it never validates a number.
     """
     from canonical_measurement_templates import (
@@ -2470,9 +2472,13 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     laundered = "It is not the case that " + canonical_r8
     assert failures_with(laundered), "a negated exact substring must not count as the complete unit"
 
-    # Nonmeasurement numeric prose remains outside the protected surface only
-    # when it has no decision-measurement cue.
-    assert failures_with("The frame contains 234 tasks and 45 labels.") == []
+    # Numeric prose is exact-whitelist-or-reject even when it looks like a
+    # harmless count.  A count that is genuinely part of the protected
+    # documentation must be added as a complete exact structural exemption;
+    # an arbitrary unlisted numeric sentence is unknown syntax and fails.
+    assert failures_with("The frame contains 234 tasks and 45 labels."), (
+        "an unlisted numeric sentence must fail closed even when it looks like a count"
+    )
 
 
 def test_corrective12_real_file_comparison_and_table_closure_regressions():
@@ -2575,6 +2581,93 @@ the floor | 999.0""",
     )
     failures = validate_canonical_measurements(ROOT, mutated)
     assert any("numeric table outside the exact canonical measurement inventory" in failure for failure in failures)
+
+def test_corrective13_exact_numeric_whitelist_closure_regressions():
+    """Real-doc regressions for the corrective-12 wrong-direction accepts.
+
+    The corrective-13 boundary is structural rather than a measurement-regex
+    contest: any digit-like or written-out numeric logical unit must be an
+    exact artifact-rendered canonical unit, an exact canonical/exempt table,
+    or one exact file-backed numeric exemption.  The attacks below are the
+    previously invisible forms: inverse relational prose, historical-prefix
+    residue, fences, elliptical arm/interval prose, frameless cost
+    assignments, and written-out numbers.
+    """
+
+    from canonical_measurement_templates import CANONICAL_DOCS, validate_canonical_measurements
+
+    doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
+
+    def failures_with(addition: str, doc: str = "README.md") -> list[str]:
+        mutated = dict(doc_texts)
+        mutated[doc] += "\n" + addition + "\n"
+        return validate_canonical_measurements(ROOT, mutated)
+
+    attacks = [
+        # Ordinary inverse/relational decision syntax, not only save/margin lemmas.
+        "In the research-run frame the system is 999.0 lower than the floor.",
+        "In the research-run frame the system outperforms the floor by 999.0.",
+        "In the research-run frame the difference is 999.0 between the system and the floor.",
+        "In the research-run frame the floor is 999.0 higher than the system.",
+        "In the research-run frame the system improves by 999.0 compared with the floor.",
+        # A historical marker owns no residual independent clause.  Changing
+        # the complete unit makes the exact historical exemption inapplicable.
+        "Superseded historical record: the floor was 474.0; in the research-run frame the system saves 999.0 over the floor.",
+        "Superseded historical record: the floor was 474.0, and in the research-run frame the system saves 999.0 over the floor.",
+        "This superseded historical record is retained only for provenance: the old floor was 474.0; `assay` costs 999.0 in the research-run frame.",
+        # Fenced code is scanned as protected surface, both for prose and for
+        # Markdown table syntax inside the fence.
+        "```text\nIn the research-run frame, `assay` saves 999.0 over `flag_everything`.\n```",
+        "```text\n`assay` costs 999.0 in the research-run frame.\n```",
+        "```markdown\n| arm | cost |\n|---|---|\n| the floor | 999.0 |\n```",
+        # Elliptical and frameless numeric measurement assignments are unknown syntax.
+        "`assay` 999.0 [330.0, 471.0].",
+        "the system costs 999.0.",
+        "cost: 999.0",
+        "arm: the floor\ncost: 999.0",
+        # Written-out quantities are numeric surface too.
+        "In the research-run frame the system saves nine hundred ninety-nine over the floor.",
+        "In the research-run frame `assay` costs nine hundred ninety-nine.",
+        "```text\n`assay` costs nine hundred ninety-nine.\n```",
+        "```assay costs 999.0\n```",
+        "`assay` costs 999th.",
+        "| arm | cost |\n|---|---|\n| the floor | nine hundred ninety-nine |",
+    ]
+    for attack in attacks:
+        assert failures_with(attack), attack
+
+    # Injection into an already-whitelisted command fence is not covered by
+    # that fence's digest: the complete ordered block changes and fails closed.
+    fence_injected = dict(doc_texts)
+    fence_anchor = '  --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json\n```'
+    assert fence_anchor in fence_injected["README.md"]
+    fence_injected["README.md"] = fence_injected["README.md"].replace(
+        fence_anchor,
+        '  --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json\n'
+        'In the research-run frame, `assay` saves 999.0 over `flag_everything`.\n```',
+        1,
+    )
+    assert validate_canonical_measurements(ROOT, fence_injected)
+
+    # A supposedly benign numeric sentence that is not in the exact explicit
+    # inventory is unknown numeric syntax.  This is deliberately conservative:
+    # count prose can be admitted, but only as a complete file-backed exact
+    # exemption rather than through a shape pattern.
+    assert failures_with("The frame contains 234 tasks and 45 labels.")
+
+    # Exact exemptions are justified by real units.  Deleting this real count
+    # sentence makes its inventory entry orphaned, which is itself a failure;
+    # stale exemptions cannot accumulate into a parallel attack surface.
+    count_sentence = (
+        "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap "
+        "resamples over environments, seed 11."
+    )
+    assert count_sentence in doc_texts["README.md"]
+    orphaned = dict(doc_texts)
+    orphaned["README.md"] = orphaned["README.md"].replace(count_sentence, "The corpus frame is documented.", 1)
+    orphan_failures = validate_canonical_measurements(ROOT, orphaned)
+    assert any("unused exact numeric exemption" in failure for failure in orphan_failures)
+
 
 def test_the_agent_measurements_are_gated_like_every_other_number():
     """The one row that most needed a gate was the one row without one.
