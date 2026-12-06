@@ -20,16 +20,40 @@ English written-out number sequence must be one of exactly three things:
    ``tests/canonical_numeric_exemptions.json``, keyed by owning document,
    structural unit kind, and sha256 of the complete normalized unit.
 
-Everything else rejects.  Consequently inverse/passive/relational comparison
+Everything else rejects.  Exact equality is necessary for admission, not a
+license for concealment: a unit whose source is exact but whose AST canonical
+text assembles an additional hidden finite-lexicon written-number token still
+fails closed.  Consequently inverse/passive/relational comparison
 phrasing, superseded/historical prefixes with independent trailing clauses,
 bare arm-plus-point-plus-bracket prose, frameless cost assignments, paired
 saving/cost statements, numeric tables, and measurement prose inside fences do
 not need individually enumerated ownership regexes: if the complete numeric
 unit is not exact, it is unknown syntax and fails.  Detection can only force
 exact equality or rejection; it never validates, repairs, or infers a numeric
-value.  Written-out numbers are detection input in exactly the same way.  The
-written-number lexicon is finite English cardinal/ordinal vocabulary, not a
-general multilingual number parser.
+value.  Written-out numbers are detection input in exactly the same way, both
+in source-normalized text and in canonical text recovered from the Markdown
+inline AST (so emphasis/link/HTML structure that disappears in rendering cannot
+split a number word for the scanner while remaining contiguous for a reader).
+Inline AST recovery is unit-local but uses reference-link definitions collected
+from the whole document, because that part of Markdown is document-global.
+Block unitization remains the structural table/paragraph/fence scanner rather
+than browser layout.  The inline Markdown surface is finite too: ASCII escapes,
+code spans, emphasis/strong/strikethrough containers, inline/reference links,
+autolinks, inline HTML tags/comments/processing instructions/declarations/CDATA,
+and entities -- not arbitrary browser/JavaScript behavior or every nonstandard
+Markdown extension.  Unicode detection normalization also removes the whole
+structural classes of format controls and combining marks, because those code
+points contribute no English letters of their own; this is not an infinite list
+of invisible-character synonyms.  Script/style/template element content is
+elided because those elements do not render it as ordinary text; other
+browser-layout or fallback-content semantics remain outside that finite
+boundary.  AST canonical text can only make the detector more conservative;
+admission still requires exact source-unit equality.
+
+The written-number lexicon is finite English cardinal/ordinal vocabulary, not a
+general multilingual number parser; Roman numerals, non-English number words,
+and informal quantity phrases remain outside this gate's declared finite
+boundary.
 
 Exact numeric exemptions are finite, structural, and justified by real files.
 The validator consumes an exemption only when the identical complete unit is
@@ -42,8 +66,9 @@ canonical sentence is redundant but not contradictory; deletion controls remove
 every copy.  Canonical rows are valid only inside their one ordered artifact-
 bound table and section.
 
-Known scope boundary: logical units are punctuation-only and the gate does not
-resolve cross-sentence references or rhetorical framing.  It closes numeric
+Known scope boundary: logical units are punctuation-only apart from
+nonrendered inline markup, and the gate does not resolve cross-sentence
+references or rhetorical framing.  It closes numeric
 syntax, not every possible misuse of words around an exact correct statement.
 Nonnumeric prose is outside this gate.  Correct but noncanonical numeric prose
 can reject; that conservative cost is deliberate.
@@ -58,9 +83,9 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
-
 
 CANONICAL_DOCS = ("README.md", "AGENTS.md", "docs/RESULTS.md")
 
@@ -767,6 +792,7 @@ def build_inventory(root: Path) -> RenderedInventory:
             "corpus-floor-decomposition-sentence",
             "corpus-paired-saving-row",
             "corpus-paired-saving-sentence",
+            "corpus-profile-paired-saving-sentence",
             "corpus-split-loss-row",
             "corpus-split-paired-saving-sentence",
             "r8-loss-row",
@@ -802,6 +828,7 @@ _NUMBER_WORD_SEQUENCE = re.compile(
     rf"(?<![\w-])(?:{_NUMBER_WORD_TOKEN})(?:[\s-]+(?:{_NUMBER_WORD_TOKEN}|and|point))*(?![\w-])",
     re.I,
 )
+_NUMBER_WORD = re.compile(rf"(?<![\w-])(?:{_NUMBER_WORD_TOKEN})(?![\w-])", re.I)
 _NUMERIC_EXEMPTIONS_PATH = Path("tests/canonical_numeric_exemptions.json")
 
 
@@ -834,17 +861,100 @@ def _written_number_text(text: str) -> bool:
     return bool(_NUMBER_WORD_SEQUENCE.search(text))
 
 
-def _contains_numeric_quantity(text: str) -> bool:
-    """Numeric content after rendering normalization, digit or written out.
+def _rendered_numeric_sources(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> tuple[str, ...]:
+    """Rendered canonical-text inputs for detection, never for admission.
+
+    The first source parses one isolated logical unit.  The second parses the
+    same unit as inline Markdown with the enclosing document's reference-link
+    definitions, so document-global Markdown linkage cannot be invisible merely
+    because validation works one logical unit at a time.  The third is the
+    conservative delimiter-elided companion for nested/ambiguous emphasis.  No
+    neighboring sentence or table cell is concatenated into the unit.
+    """
+
+    conservative_spelling = _markdown_formatting_elided_text(text)
+    sources = (
+        _markdown_ast_canonical_text(text),
+        _markdown_ast_inline_canonical_text(text, reference_data),
+        _markdown_ast_inline_canonical_text(conservative_spelling, reference_data),
+    )
+    return tuple(dict.fromkeys(sources))
+
+
+def _numeric_source_written_text(text: str) -> str:
+    """Written-word scan of source characters without markup elision.
+
+    Entities, invisibles, tags, comments, links, and emphasis markers all stay
+    present here; only compatibility spelling is normalized.  This is the
+    baseline for proving that rendering created a written-number token rather
+    than merely finding one that source already showed contiguously.
+    """
+
+    return unicodedata.normalize("NFKC", text).replace("−", "-")
+
+
+def _numeric_scan_texts(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> tuple[tuple[str, str], ...]:
+    """Independent source/rendering scans used only to trigger fail-closed review.
+
+    Each pair is ``(digit scan, written-word scan)``.  The first written-word
+    scan is source-without-markup-elision, the concealment baseline.  The
+    second is the legacy markupless source scan; rendered scans follow.
+    Compatibility normalization is applied only to written-word scans.  Digit
+    detection uses entity/markup-normalized but otherwise original characters
+    so a numeric modifier embedded in a name (notably the superscript in
+    ``τ²``) keeps the deliberately narrow standalone-numeral treatment
+    documented for ``_digitlike_text`` instead of becoming an ordinary ASCII
+    digit through NFKC.
+    """
+
+    raw_digit_scan = _numeric_markupless_text(text)
+    scans = [
+        (raw_digit_scan, _numeric_source_written_text(text)),
+        (raw_digit_scan, _numeric_scan_text(text)),
+    ]
+    for source in _rendered_numeric_sources(text, reference_data):
+        digit_scan = _numeric_markupless_text(source)
+        written_scan = _numeric_scan_text(source)
+        scans.append((digit_scan, written_scan))
+    return tuple(dict.fromkeys(scans))
+
+
+def _contains_numeric_quantity(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> bool:
+    """Numeric content after source/rendering normalization, digit or written out.
 
     This is intentionally over-inclusive for quantity words such as "one" used
     as a pronoun.  Conservative rejection of unlisted prose is the documented
     cost of making the boundary structural instead of a measurement-regex
     contest.  Exact nonmeasurement uses are finite file-backed exemptions.
+    The Markdown AST scan cannot validate a value; it can only expose numeric
+    text that normal rendering makes contiguous for a reader.
     """
 
-    rendered = _numeric_scan_text(text)
-    return _digitlike_text(text) or _written_number_text(rendered)
+    return any(
+        _digitlike_text(digit_scan) or _written_number_text(written_scan)
+        for digit_scan, written_scan in _numeric_scan_texts(text, reference_data)
+    )
+
+
+def _numeric_scan_numbers(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> list[str]:
+    """Digit spellings found in any detection scan, for diagnostics only."""
+
+    found: list[str] = []
+    for _, written_scan in _numeric_scan_texts(text, reference_data):
+        found.extend(_NUMBER.findall(written_scan))
+    return sorted(set(found))
 
 
 def _numeric_unit_digest(unit: str) -> str:
@@ -909,6 +1019,87 @@ def _strip_blockquote_marker(raw: str) -> str:
     return stripped
 
 
+def _markdown_nonvisible_inline_mask(text: str) -> list[bool]:
+    """Positions inside inline markup that does not render as ordinary text.
+
+    Sentence unitization is still punctuation-only, but punctuation inside a
+    link destination/title, HTML tag/comment/processing instruction/CDATA, or
+    nonrendered raw-text element is not reader-visible sentence punctuation.
+    The helpers are defined below; Python resolves them when validation runs.
+    Over-marking cannot concatenate neighboring units because their source text
+    is still never mutated for admission.
+    """
+
+    mask = [False] * len(text)
+
+    def mark(start: int, end: int) -> None:
+        for position in range(max(0, start), min(len(text), end)):
+            mask[position] = True
+
+    index = 0
+    while index < len(text):
+        if text.startswith("<!--", index):
+            close = text.find("-->", index + 4)
+            if close != -1:
+                mark(index, close + 3)
+                index = close + 3
+                continue
+        if text.startswith("<?", index):
+            close = text.find("?>", index + 2)
+            if close != -1:
+                mark(index, close + 2)
+                index = close + 2
+                continue
+        if text.startswith("<![CDATA[", index):
+            close = text.find("]]>", index + 9)
+            if close != -1:
+                mark(index, close + 3)
+                index = close + 3
+                continue
+        if text.startswith("<!", index) and not text.startswith("<!--", index):
+            close = text.find(">", index + 2)
+            if close != -1:
+                mark(index, close + 1)
+                index = close + 1
+                continue
+        tag_end = _html_tag_end(text, index) if text[index] == "<" else -1
+        if tag_end != -1:
+            end = tag_end
+            raw_text_element = re.match(r"<(script|style|template)(?=[\s>/])", text[index:], re.I)
+            if raw_text_element:
+                tag_name = raw_text_element.group(1).lower()
+                close_start = text.lower().find("</" + tag_name, tag_end)
+                if close_start == -1:
+                    end = len(text)
+                else:
+                    close_end = _html_tag_end(text, close_start)
+                    end = close_end if close_end != -1 else len(text)
+            mark(index, end)
+            index = max(end, index + 1)
+            continue
+
+        image = text.startswith("![", index)
+        bracket = index + 1 if image else index
+        if bracket < len(text) and text[bracket] == "[":
+            close = _find_closing_bracket(text, bracket)
+            if close != -1:
+                after = close + 1
+                if after < len(text) and text[after] == "(":
+                    destination_end = _find_closing_parenthesis(text, after)
+                    if destination_end != -1:
+                        mark(after, destination_end + 1)
+                        index = destination_end + 1
+                        continue
+                if after < len(text) and text[after] == "[":
+                    reference_end = _find_closing_bracket(text, after)
+                    if reference_end != -1:
+                        mark(after, reference_end + 1)
+                        index = reference_end + 1
+                        continue
+        index += 1
+    return mask
+
+
 def _markdown_units(text: str) -> list[tuple[int, str, str]]:
     """Return ``(line, kind, normalized-text)`` for every scannable logical unit.
 
@@ -916,7 +1107,8 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
     bullets, numbered items, headings, blank lines and fenced code are hard
     boundaries: a marker in one bullet cannot classify text in another.
     Sentence splitting is punctuation-only and never resolves references or
-    scope.  Fenced code is scanned as one complete ordered block rather than
+    scope, but punctuation inside nonrendered inline markup is not a boundary.
+    Fenced code is scanned as one complete ordered block rather than
     skipped; exact legitimate command/output blocks must be inventoried as
     whole blocks, so appending a measurement sentence or table inside a fence
     changes the block and fails closed.  Headings are units too.
@@ -937,7 +1129,10 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
         start = paragraph_start
         paragraph = []
         sentence_start = 0
+        nonvisible = _markdown_nonvisible_inline_mask(flattened)
         for match in re.finditer(r"[.!?][*_`]*(?=\s|$)", flattened):
+            if match.start() < len(nonvisible) and nonvisible[match.start()]:
+                continue
             end = match.end()
             piece = flattened[sentence_start:end].strip()
             if piece:
@@ -1070,6 +1265,535 @@ def _table_digest(lines: list[str]) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
+# The inline parser below is deliberately small and test-local.  It is an AST
+# parser for the finite Markdown constructs that can hide or expose text in the
+# protected documents; it is not a browser and not a claim to implement every
+# CommonMark edge case.  Formatting nodes contribute no characters of their
+# own, so adjacent visible leaves concatenate exactly as they do for a reader.
+@dataclass(frozen=True)
+class _MarkdownInlineNode:
+    kind: str
+    text: str = ""
+    children: tuple["_MarkdownInlineNode", ...] = ()
+
+
+_ASCII_PUNCTUATION = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+_AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)>")
+_EMAIL_AUTOLINK = re.compile(r"<([^<>\s@]+@[^<>\s@]+)>")
+_EMPHASIS_CHARACTERS = "*_~"
+
+
+def _html_tag_end(text: str, start: int) -> int:
+    """End of an inline HTML tag with quoted attributes, or -1.
+
+    The ``>`` terminator inside a single- or double-quoted attribute value is
+    not markup.  This small scanner covers that structural HTML rule without
+    attempting browser tag-soup recovery.
+    """
+
+    if start + 1 >= len(text):
+        return -1
+    cursor = start + 1
+    if text[cursor] == "/":
+        cursor += 1
+    if cursor >= len(text) or not text[cursor].isalpha():
+        return -1
+    quote = ""
+    while cursor < len(text):
+        char = text[cursor]
+        if quote:
+            if char == quote:
+                quote = ""
+        elif char in {'"', "'"}:
+            quote = char
+        elif char == ">":
+            return cursor + 1
+        cursor += 1
+    return -1
+
+
+def _unescape_ascii_punctuation(text: str) -> str:
+    """Markdown backslash-unescaped text for reference-label identity only."""
+
+    pieces: list[str] = []
+    index = 0
+    while index < len(text):
+        if text[index] == "\\" and index + 1 < len(text) and text[index + 1] in _ASCII_PUNCTUATION:
+            pieces.append(text[index + 1])
+            index += 2
+            continue
+        pieces.append(text[index])
+        index += 1
+    return "".join(pieces)
+
+
+def _reference_key(text: str) -> str:
+    """Normalized Markdown reference label key.
+
+    Continuation lines of a definition inside a blockquote or list carry
+    container markers that are not part of the label.  Removing those leading
+    markers here is detection-only and conservative; it cannot admit a value.
+    """
+
+    lines: list[str] = []
+    for line in text.strip().splitlines():
+        stripped = line.lstrip()
+        changed = True
+        while changed:
+            changed = False
+            while stripped.startswith(">"):
+                stripped = stripped[1:].lstrip()
+                changed = True
+            list_marker = re.match(r"(?:[-+*]|\d{1,9}[.)])(?:\s+|$)", stripped)
+            if list_marker:
+                stripped = stripped[list_marker.end():].lstrip()
+                changed = True
+        lines.append(stripped)
+    return re.sub(r"\s+", " ", _unescape_ascii_punctuation(" ".join(lines))).casefold()
+
+
+@lru_cache(maxsize=256)
+def _markdown_reference_data(text: str) -> tuple[str, ...]:
+    """Reference-link labels collected from a whole Markdown document.
+
+    Reference definitions are document-global, unlike the sentence/table-row
+    units validated one at a time.  This finite extractor recognizes labels at
+    the first bracket of a line, including backslash-escaped brackets and
+    labels inside block containers.  A destination or title may continue
+    afterward; existence of the label is all the inline detector needs, and
+    treating a malformed or merely bracket-leading line as a definition is
+    conservative rather than admitting.
+    """
+
+    references: set[str] = set()
+    # Definitions begin in a block container (including list items and
+    # blockquotes).  Rather than reimplementing nested container indentation,
+    # inspect the first bracket on each line; treating a nondefinition as a
+    # reference is conservative because reference structure is detection input
+    # only.  Labels themselves may wrap to the next line before the colon.
+    for line_match in re.finditer(r"(?m)^[^\n\[]*(?=\[)", text):
+        start = line_match.end()
+        close = _find_closing_bracket(text, start)
+        if close != -1 and close + 1 < len(text) and text[close + 1] == ":":
+            references.add(_reference_key(text[start + 1:close]))
+    return tuple(sorted(references))
+
+
+def _is_escaped(text: str, index: int) -> bool:
+    """Whether index is preceded by an odd-length backslash run."""
+
+    backslashes = 0
+    cursor = index - 1
+    while cursor >= 0 and text[cursor] == "\\":
+        backslashes += 1
+        cursor -= 1
+    return bool(backslashes % 2)
+
+
+def _find_closing_bracket(text: str, start: int) -> int:
+    """Closing bracket for a nested inline label, or -1."""
+
+    depth = 0
+    index = start
+    while index < len(text):
+        char = text[index]
+        if char == "\\" and index + 1 < len(text):
+            index += 2
+            continue
+        if char == "[":
+            depth += 1
+        elif char == "]":
+            depth -= 1
+            if depth == 0:
+                return index
+        index += 1
+    return -1
+
+
+def _find_closing_parenthesis(text: str, start: int) -> int:
+    """Closing parenthesis for a bounded inline destination, or -1.
+
+    Markdown inline destinations are lexical, not merely balanced text: quote
+    characters are ordinary destination bytes unless a title starts after
+    whitespace, while quoted titles may themselves contain parentheses.  This
+    scanner covers angle-bracket destinations, balanced-parenthesis bare
+    destinations, backslash escapes, and the three title delimiter forms.  It
+    remains a bounded inline scanner, not browser tag-soup recovery.
+    """
+
+    def skip_whitespace(index: int) -> int:
+        while index < len(text) and text[index].isspace():
+            index += 1
+        return index
+
+    index = skip_whitespace(start + 1)
+    if index >= len(text):
+        return -1
+
+    if text[index] == "<":
+        index += 1
+        while index < len(text):
+            char = text[index]
+            if char == "\\" and index + 1 < len(text):
+                index += 2
+                continue
+            if char == ">":
+                index += 1
+                break
+            if char in "\n<":
+                return -1
+            index += 1
+        else:
+            return -1
+    else:
+        nested = 0
+        while index < len(text):
+            char = text[index]
+            if char == "\\" and index + 1 < len(text):
+                index += 2
+                continue
+            if char.isspace():
+                break
+            if char == "(":
+                nested += 1
+            elif char == ")":
+                if nested == 0:
+                    break
+                nested -= 1
+            index += 1
+        if nested:
+            return -1
+
+    index = skip_whitespace(index)
+    if index < len(text) and text[index] == ")":
+        return index
+
+    if index >= len(text) or text[index] not in {'"', "'", "("}:
+        return -1
+    if text[index] == "(":
+        close_title = _find_unescaped(text, ")", index + 1)
+        if close_title == -1:
+            return -1
+        index = close_title + 1
+    else:
+        quote = text[index]
+        close_title = _find_unescaped(text, quote, index + 1)
+        if close_title == -1:
+            return -1
+        index = close_title + 1
+
+    index = skip_whitespace(index)
+    if index < len(text) and text[index] == ")":
+        return index
+    return -1
+
+
+def _find_closing_backtick_run(text: str, run_length: int, start: int) -> int:
+    """Start of the next exactly matching code-span delimiter run."""
+
+    index = start
+    while index < len(text):
+        if text[index] != "`":
+            index += 1
+            continue
+        end = index
+        while end < len(text) and text[end] == "`":
+            end += 1
+        if end - index == run_length:
+            return index
+        index = end
+    return -1
+
+
+def _find_unescaped(text: str, needle: str, start: int) -> int:
+    """First unescaped occurrence at or after start."""
+
+    index = text.find(needle, start)
+    while index != -1:
+        if not _is_escaped(text, index):
+            return index
+        index = text.find(needle, index + 1)
+    return -1
+
+
+def _parse_link_node(
+    text: str,
+    start: int,
+    references: frozenset[str],
+) -> tuple[_MarkdownInlineNode, int] | None:
+    """Parse one inline/reference/shortcut link or image at start.
+
+    Image alt text is retained even though a successfully loaded image replaces
+    it visually.  That over-inclusion is deliberate: canonical text is detection
+    input only and can never admit a number.
+    """
+
+    image = text.startswith("![", start)
+    bracket = start + 1 if image else start
+    if bracket >= len(text) or text[bracket] != "[":
+        return None
+    close = _find_closing_bracket(text, bracket)
+    if close == -1:
+        return None
+    label = text[bracket + 1:close]
+    after = close + 1
+    valid = False
+    end = after
+
+    if after < len(text) and text[after] == "(":
+        destination_end = _find_closing_parenthesis(text, after)
+        if destination_end != -1:
+            valid = True
+            end = destination_end + 1
+    elif after < len(text) and text[after] == "[":
+        reference_end = _find_closing_bracket(text, after)
+        if reference_end != -1:
+            explicit = text[after + 1:reference_end]
+            key = _reference_key(explicit or label)
+            if key in references:
+                valid = True
+                end = reference_end + 1
+    elif _reference_key(label) in references:
+        valid = True
+        end = after
+
+    if not valid:
+        return None
+    children = _parse_markdown_inline_nodes(label, references)
+    return _MarkdownInlineNode("link", children=children), end
+
+
+def _parse_markdown_inline_nodes(
+    text: str,
+    references: frozenset[str] = frozenset(),
+) -> tuple[_MarkdownInlineNode, ...]:
+    """Parse the bounded inline Markdown surface into a small AST.
+
+    This parser is intentionally conservative rather than a full CommonMark
+    implementation.  In particular, uncertain emphasis runs are parsed as
+    emphasis only when an unescaped closing run exists.  That can reject some
+    literal punctuation prose, a documented cost; it cannot validate a mutated
+    measurement because formatting structure is never used for admission.
+    """
+
+    nodes: list[_MarkdownInlineNode] = []
+    plain: list[str] = []
+    index = 0
+
+    def flush_plain() -> None:
+        if plain:
+            nodes.append(_MarkdownInlineNode("text", "".join(plain)))
+            plain.clear()
+
+    while index < len(text):
+        char = text[index]
+
+        # Backslash-escaped ASCII punctuation is literal text.  In particular
+        # escaped asterisks never become emphasis delimiters.
+        if char == "\\" and index + 1 < len(text) and text[index + 1] in _ASCII_PUNCTUATION:
+            plain.append(text[index + 1])
+            index += 2
+            continue
+
+        # Code-span contents are visible literally, while their backtick
+        # delimiters are not.  Variable-width closing runs are supported.
+        if char == "`":
+            run_end = index
+            while run_end < len(text) and text[run_end] == "`":
+                run_end += 1
+            delimiter = text[index:run_end]
+            close = _find_closing_backtick_run(text, len(delimiter), run_end)
+            if close != -1 and close > run_end:
+                flush_plain()
+                content = text[run_end:close].replace("\n", " ")
+                # CommonMark removes one bounding space from a code span when
+                # both are present and the span also contains a non-space.
+                if len(content) > 1 and content.startswith(" ") and content.endswith(" ") and content.strip():
+                    content = content[1:-1]
+                nodes.append(_MarkdownInlineNode("text", content))
+                index = close + len(delimiter)
+                continue
+            plain.append(text[index:run_end])
+            index = run_end
+            continue
+
+        # HTML comments and tags contribute no text.  Their contents remain to
+        # be scanned as ordinary visible text; autolinks contribute their URL.
+        if text.startswith("<!--", index):
+            close = text.find("-->", index + 4)
+            if close != -1:
+                flush_plain()
+                index = close + 3
+                continue
+        if text.startswith("<?", index):
+            close = text.find("?>", index + 2)
+            if close != -1:
+                flush_plain()
+                index = close + 2
+                continue
+        if text.startswith("<![CDATA[", index):
+            close = text.find("]]>", index + 9)
+            if close != -1:
+                flush_plain()
+                index = close + 3
+                continue
+        if text.startswith("<!", index) and not text.startswith("<!--", index):
+            close = text.find(">", index + 2)
+            if close != -1:
+                flush_plain()
+                index = close + 1
+                continue
+        autolink = _AUTOLINK.match(text, index) or _EMAIL_AUTOLINK.match(text, index)
+        if autolink:
+            flush_plain()
+            nodes.append(_MarkdownInlineNode("text", autolink.group(1)))
+            index = autolink.end()
+            continue
+        tag_end = _html_tag_end(text, index) if char == "<" else -1
+        if tag_end != -1:
+            flush_plain()
+            raw_text_element = re.match(r"<(script|style|template)(?=[\s>/])", text[index:], re.I)
+            if raw_text_element:
+                tag_name = raw_text_element.group(1).lower()
+                close_start = text.lower().find("</" + tag_name, tag_end)
+                if close_start == -1:
+                    index = len(text)
+                else:
+                    close_end = _html_tag_end(text, close_start)
+                    index = close_end if close_end != -1 else len(text)
+            else:
+                index = tag_end
+            continue
+
+        # Links and images are structural containers.  Their destination and
+        # brackets vanish in rendering; their label/alt text remains visible.
+        if char == "[" or text.startswith("![", index):
+            parsed_link = _parse_link_node(text, index, references)
+            if parsed_link is not None:
+                flush_plain()
+                node, index = parsed_link
+                nodes.append(node)
+                continue
+
+        # Emphasis, strong emphasis, emphasis+strong, and GFM strikethrough
+        # are containers.  The bounded parser accepts intraword asterisks and
+        # is deliberately conservative for ambiguous delimiter runs.
+        if char in _EMPHASIS_CHARACTERS and not _is_escaped(text, index):
+            run_end = index
+            while run_end < len(text) and text[run_end] == char:
+                run_end += 1
+            run_length = run_end - index
+            parsed = False
+            for length in range(run_length, 0, -1):
+                delimiter = char * length
+                close = _find_unescaped(text, delimiter, index + length)
+                if close == -1 or close == index + length:
+                    continue
+                flush_plain()
+                inner = text[index + length:close]
+                children = _parse_markdown_inline_nodes(inner, references)
+                nodes.append(_MarkdownInlineNode("formatting", children=children))
+                index = close + length
+                parsed = True
+                break
+            if parsed:
+                continue
+
+        plain.append(char)
+        index += 1
+
+    flush_plain()
+    return tuple(nodes)
+
+
+def _render_markdown_inline_nodes(nodes: Iterable[_MarkdownInlineNode]) -> str:
+    """Reader-visible text of an inline AST, with structure elided."""
+
+    pieces: list[str] = []
+    for node in nodes:
+        if node.kind == "text":
+            pieces.append(node.text)
+        else:
+            pieces.append(_render_markdown_inline_nodes(node.children))
+    return "".join(pieces)
+
+
+def _markdown_formatting_elided_text(text: str) -> str:
+    """Detection-only spelling with every unescaped formatting delimiter elided.
+
+    Full CommonMark delimiter resolution is intentionally not a numeric-policy
+    surface.  Nested or ambiguous emphasis that the small AST does not resolve
+    can still render contiguously for a reader, so this conservative companion
+    treats unescaped asterisk/underscore/tilde runs as formatting structure.
+    Backslash-escaped punctuation is preserved with its escape and therefore
+    remains literal when the inline AST parses the result.  This companion is
+    an additional scan, never a replacement for raw or strict AST scans, so its
+    deliberate over-elision cannot remove those independent detection surfaces
+    or make a mutated value exact.
+    """
+
+    pieces: list[str] = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == "\\" and index + 1 < len(text) and text[index + 1] in _ASCII_PUNCTUATION:
+            pieces.append(text[index:index + 2])
+            index += 2
+            continue
+        if char in _EMPHASIS_CHARACTERS:
+            index += 1
+            continue
+        pieces.append(char)
+        index += 1
+    return "".join(pieces)
+
+
+def _markdown_ast_inline_canonical_text(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> str:
+    """Canonical inline-AST text with document reference labels applied.
+
+    This remains detection input only.  It preserves logical-unit boundaries
+    while honoring the document-global half of Markdown reference syntax.
+    """
+
+    references = frozenset(reference_data)
+    nodes = _parse_markdown_inline_nodes(text, references)
+    return _norm(html.unescape(_render_markdown_inline_nodes(nodes)))
+
+
+def _markdown_ast_canonical_text(text: str) -> str:
+    """Canonical inline-AST text for one isolated logical unit.
+
+    Block unitization (paragraphs, rows, headings, fences) is performed by the
+    structural scanners above.  Within one unit this finite inline AST removes
+    formatting containers and applies the whitespace rules of code spans.  It
+    is detection input only, never a validation spelling.
+    """
+
+    return _markdown_ast_inline_canonical_text(text)
+
+
+def _numeric_markupless_text(text: str) -> str:
+    """Entity/markup-normalized text without compatibility normalization."""
+
+    unescaped = html.unescape(text)
+    # Unicode format controls and combining marks do not contribute English
+    # letters of their own.  Removing them is detection-only rendering
+    # normalization: it covers the whole structural class (zero-width and
+    # bidi controls, soft hyphens, variation selectors, accents, and other
+    # combining marks) instead of maintaining an endless invisible-character
+    # synonym list.  Exact admission never uses this spelling.
+    unescaped = "".join(
+        char
+        for char in unescaped
+        if unicodedata.category(char) != "Cf" and not unicodedata.category(char).startswith("M")
+    )
+    unescaped = re.sub(r"<!--.*?-->", "", unescaped, flags=re.S)
+    return re.sub(r"</?[A-Za-z][^>]*>", "", unescaped)
+
+
 def _numeric_scan_text(text: str) -> str:
     """Rendering-normalized text for numeric detection only, never validation.
 
@@ -1080,11 +1804,7 @@ def _numeric_scan_text(text: str) -> str:
     exact-template comparison still uses the uninterpreted Markdown text.
     """
 
-    unescaped = html.unescape(text)
-    for invisible in ("\u200b", "\u200c", "\u200d", "\ufeff"):
-        unescaped = unescaped.replace(invisible, "")
-    unescaped = re.sub(r"<!--.*?-->", "", unescaped, flags=re.S)
-    unescaped = re.sub(r"</?[A-Za-z][^>]*>", "", unescaped)
+    unescaped = _numeric_markupless_text(text)
     rendered = unicodedata.normalize("NFKC", unescaped).replace("−", "-")
     # Opening/closing underscore emphasis is markup; interior underscores in
     # identifiers such as flag_everything and assay_rebuild have alphanumerics
@@ -1093,10 +1813,49 @@ def _numeric_scan_text(text: str) -> str:
     return re.sub(r"(?<=[A-Za-z0-9])_+(?![A-Za-z0-9])", "", rendered)
 
 
-def _has_numeric_rendering(text: str) -> bool:
+def _written_number_token_counts(text: str) -> Counter:
+    """Finite-lexicon written-number tokens visible in one detection spelling."""
+
+    return Counter(match.group(0).lower() for match in _NUMBER_WORD.finditer(text))
+
+
+def _scan_texts_have_hidden_written_number(
+    scan_texts: tuple[tuple[str, str], ...],
+) -> bool:
+    """Hidden-written-number check over precomputed detection scans."""
+
+    source_counts = _written_number_token_counts(scan_texts[0][1])
+    for _, written_scan in scan_texts[1:]:
+        rendered_counts = _written_number_token_counts(written_scan)
+        if any(count > source_counts.get(word, 0) for word, count in rendered_counts.items()):
+            return True
+    return False
+
+
+def _has_hidden_rendered_written_number(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> bool:
+    """Whether rendering creates a written-number token absent from source.
+
+    Whole number words surrounded by emphasis are visible in source and do not
+    count as hidden.  The attack class is intraword or link-mediated assembly:
+    the reader receives a contiguous finite-lexicon token such as ``nine``
+    while the raw logical unit contains no such token.  Token counts are
+    compared rather than sequence phrases so legitimate emphasis around one
+    word in a multiword number is not treated as concealment.
+    """
+
+    return _scan_texts_have_hidden_written_number(_numeric_scan_texts(text, reference_data))
+
+
+def _has_numeric_rendering(
+    text: str,
+    reference_data: Iterable[str] = (),
+) -> bool:
     """Numeric content after Markdown/HTML entity rendering as well as in source."""
 
-    return _contains_numeric_quantity(text)
+    return _contains_numeric_quantity(text, reference_data)
 
 
 # Finite explicit nonmeasurement numeric tables.  The digest is over the complete
@@ -1254,6 +2013,7 @@ def validate_canonical_measurements(
             failures.append(f"{doc}: missing protected document")
             continue
 
+        reference_data = _markdown_reference_data(text)
         blocks = _markdown_tables(text)
         canonical_tables = [table for table in inventory.tables if table.doc == doc]
         valid_table_lines: set[int] = set()
@@ -1325,7 +2085,9 @@ def validate_canonical_measurements(
                 # precise failure for a mutated canonical signature.
                 continue
             numeric_lines = [
-                row for row in (block["lines"][0], *block["lines"][2:]) if _has_numeric_rendering(row)
+                row
+                for row in (block["lines"][0], *block["lines"][2:])
+                if _has_numeric_rendering(row, reference_data)
             ]
             if numeric_lines:
                 header = block["lines"][0]
@@ -1340,14 +2102,23 @@ def validate_canonical_measurements(
         # unknown table rather than a parallel syntax escape.
         for match in re.finditer(r"<table\b[^>]*>(.*?)(?:</table>|$)", text, re.I | re.S):
             body = match.group(1)
-            if _has_numeric_rendering(body):
-                line = text.count("\n", 0, match.start()) + 1
+            line = text.count("\n", 0, match.start()) + 1
+            if _has_numeric_rendering(body, reference_data):
                 failures.append(
                     f"{doc}:{line}: numeric HTML table outside the explicit table inventory"
                 )
 
         units = _markdown_units(text)
         for line, kind, unit in units:
+            scan_texts = _numeric_scan_texts(unit, reference_data)
+            digest = _numeric_unit_digest(unit)
+            if _scan_texts_have_hidden_written_number(scan_texts):
+                failures.append(
+                    f"{doc}:{line}: rendered Markdown assembles hidden written numeric text outside "
+                    f"the exact artifact-bound templates and finite numeric exemptions "
+                    f"({kind}; sha256 {digest}) -- {unit[:180]}"
+                )
+                continue
             if line in valid_table_lines:
                 continue
             if kind == "row" and unit in exact:
@@ -1358,22 +2129,28 @@ def validate_canonical_measurements(
                 continue
             if kind != "row" and unit in exact:
                 continue
-            digest = _numeric_unit_digest(unit)
             exemption_key = (doc, kind, digest)
             if exemption_key in numeric_exemptions:
                 used_numeric_exemptions.add(exemption_key)
                 continue
-            if not _contains_numeric_quantity(unit):
+            if not any(
+                _digitlike_text(digit_scan) or _written_number_text(written_scan)
+                for digit_scan, written_scan in scan_texts
+            ):
                 continue
-            if kind == "row" and row_has_known_arm(unit) and _digitlike_text(_numeric_scan_text(unit)):
-                numbers = ", ".join(sorted(set(_NUMBER.findall(_numeric_scan_text(unit)))))
+            if kind == "row" and row_has_known_arm(unit) and any(
+                _digitlike_text(digit_scan) for digit_scan, _ in scan_texts
+            ):
+                numbers = ", ".join(_numeric_scan_numbers(unit, reference_data))
                 failures.append(
                     f"{doc}:{line}: known-arm numeric table row outside the exact canonical "
                     f"ordered table (numbers {numbers}) -- {unit[:180]}"
                 )
                 continue
-            numbers = ", ".join(sorted(set(_NUMBER.findall(_numeric_scan_text(unit)))))
-            if not numbers and _written_number_text(_numeric_scan_text(unit)):
+            numbers = ", ".join(_numeric_scan_numbers(unit, reference_data))
+            if not numbers and any(
+                _written_number_text(written_scan) for _, written_scan in scan_texts
+            ):
                 numbers = "written-out number"
             if not numbers:
                 numbers = "digit-like or numeric character"

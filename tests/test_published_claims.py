@@ -2583,18 +2583,25 @@ the floor | 999.0""",
     assert any("numeric table outside the exact canonical measurement inventory" in failure for failure in failures)
 
 def test_corrective13_exact_numeric_whitelist_closure_regressions():
-    """Real-doc regressions for the corrective-12 wrong-direction accepts.
+    """Real-doc regressions for corrective-12/13/14 wrong-direction accepts.
 
-    The corrective-13 boundary is structural rather than a measurement-regex
-    contest: any digit-like or written-out numeric logical unit must be an
-    exact artifact-rendered canonical unit, an exact canonical/exempt table,
-    or one exact file-backed numeric exemption.  The attacks below are the
-    previously invisible forms: inverse relational prose, historical-prefix
-    residue, fences, elliptical arm/interval prose, frameless cost
-    assignments, and written-out numbers.
+    The boundary is structural rather than a measurement-regex contest: any
+    digit-like or written-out numeric logical unit must be an exact
+    artifact-rendered canonical unit, an exact canonical/exempt table, or one
+    exact file-backed numeric exemption.  The attacks below are the previously
+    invisible forms: inverse relational prose, historical-prefix residue,
+    fences, elliptical arm/interval prose, frameless cost assignments,
+    written-out numbers, and Markdown-rendered intraword emphasis inside those
+    written-out numbers.
     """
 
-    from canonical_measurement_templates import CANONICAL_DOCS, validate_canonical_measurements
+    from canonical_measurement_templates import (
+        CANONICAL_DOCS,
+        _markdown_ast_canonical_text,
+        _markdown_ast_inline_canonical_text,
+        _markdown_reference_data,
+        validate_canonical_measurements,
+    )
 
     doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
 
@@ -2667,6 +2674,104 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
     orphaned["README.md"] = orphaned["README.md"].replace(count_sentence, "The corpus frame is documented.", 1)
     orphan_failures = validate_canonical_measurements(ROOT, orphaned)
     assert any("unused exact numeric exemption" in failure for failure in orphan_failures)
+
+    # Corrective-14 real-file rendering regressions.  In prose and rendered
+    # tables, intraword Markdown emphasis renders as contiguous English
+    # numerals while leaving no contiguous numeral token in the raw source.
+    # Fences are protected literal surface and are scanned conservatively as
+    # well.  Both strong and emphasis marker forms must fail closed in prose,
+    # valid tables, fenced prose, and fenced Markdown tables.  Detection is
+    # AST-based, not blind punctuation stripping: escaped literal asterisks
+    # remain punctuation and are not hidden numerals.
+    for number in (
+        "n**i**ne h**u**ndred n**i**nety-n**i**ne",
+        "n*i*ne h*u*ndred n*i*nety-n*i*ne",
+    ):
+        assert _markdown_ast_canonical_text(number) == "nine hundred ninety-nine"
+        prose = f"In the research-run frame the system saves {number} over the floor."
+        table = f"| arm | cost |\n|---|---|\n| the floor | {number} |"
+        fenced_prose = f"```text\n{prose}\n```"
+        fenced_table = f"```markdown\n{table}\n```"
+
+        prose_failures = failures_with(prose)
+        assert any("rendered Markdown assembles hidden written numeric text" in failure for failure in prose_failures), number
+        table_failures = failures_with(table)
+        assert any("numeric table outside the exact canonical measurement inventory" in failure for failure in table_failures), number
+        fenced_prose_failures = failures_with(fenced_prose)
+        assert any(
+            "rendered Markdown assembles hidden written numeric text" in failure for failure in fenced_prose_failures
+        ), number
+        fenced_table_failures = failures_with(fenced_table)
+        assert any(
+            "numeric table outside the exact canonical measurement inventory" in failure
+            for failure in fenced_table_failures
+        ), number
+
+    # Reference links are document-global Markdown, so unit-at-a-time source
+    # scanning is not enough either: the link definition can live after the
+    # sentence while the rendered inline AST still concatenates the numeral.
+    reference_number = "[n][x]**i**ne h**u**ndred n**i**nety-n**i**ne"
+    reference_prose = (
+        "In the research-run frame the system saves "
+        + reference_number
+        + " over the floor.\n\n[x]: /reference-target"
+    )
+    reference_unit = reference_prose.split("\n", 1)[0]
+    assert (
+        _markdown_ast_inline_canonical_text(reference_unit, _markdown_reference_data(reference_prose))
+        == "In the research-run frame the system saves nine hundred ninety-nine over the floor."
+    )
+    reference_failures = failures_with(reference_prose)
+    assert any("rendered Markdown assembles hidden written numeric text" in failure for failure in reference_failures)
+
+    # Delimiters can nest, the definition destination can continue on the next
+    # line, and inline Markdown containers can be HTML or variable-width code
+    # spans.  These are the same structural rendered-surface attack, not extra
+    # vocabulary synonyms.
+    structural_attacks = [
+        "In the research-run frame the system saves ***ni**n*e h**u**ndred over the floor.",
+        "In the research-run frame the system saves [n]**i**ne h**u**ndred over the floor.\n\n[n]:\n  /reference-target",
+        "In the research-run frame the system saves [n][x\ny]**i**ne h**u**ndred over the floor.\n\n[x\ny]:\n  /reference-target",
+        "In the research-run frame the system saves [n][x]**i**ne h**u**ndred over the floor.\n\n- [x]: /reference-target",
+        "In the research-run frame the system saves [n][x\ny]**i**ne h**u**ndred over the floor.\n\n> [x\n> y]: /reference-target",
+        'In the research-run frame the system saves n[i](/u "x)")ne h**u**ndred over the floor.',
+        "In the research-run frame the system saves n[i](/u'x)ne h**u**ndred over the floor.",
+        'In the research-run frame the system saves <span title="a>b">n</span><em>i</em>ne h**u**ndred over the floor.',
+        "In the research-run frame the system saves n``i``ne h**u**ndred over the floor.",
+        "In the research-run frame the system saves n` i `ne h**u**ndred over the floor.",
+        "In the research-run frame the system saves n<ine@example.com> h**u**ndred over the floor.",
+        "In the research-run frame the system saves n<?x?>ine over the floor.",
+        "In the research-run frame the system saves n<!X>ine over the floor.",
+        "In the research-run frame the system saves n<![CDATA[x]]>ine over the floor.",
+        "In the research-run frame the system saves n<script>x</script>ine over the floor.",
+        "In the research-run frame the system saves n<script>x. y</script>ine over the floor.",
+        'In the research-run frame the system saves n<span title="x. y">i</span>ne over the floor.',
+        'In the research-run frame the system saves n[i](/u "x. y")ne over the floor.',
+    ]
+    for attack in structural_attacks:
+        assert failures_with(attack), attack
+
+    # Unicode combining marks and format controls are rendering normalization,
+    # not extra vocabulary: stripping the structural class recovers the same
+    # finite English numerals a reader sees as contiguous.  This covers the
+    # class rather than listing individual invisible characters as synonyms.
+    for marker in ("\u0301", "\u200e", "\u202a", "\u2060", "\ufe0f", "\u00ad"):
+        marker_number = f"n{marker}ine h{marker}undred n{marker}inety-n{marker}ine"
+        marker_attack = f"In the research-run frame the system saves {marker_number} over the floor."
+        marker_failures = failures_with(marker_attack)
+        assert any(
+            "rendered Markdown assembles hidden written numeric text" in failure
+            for failure in marker_failures
+        ), hex(ord(marker))
+
+    # Literal escaped asterisks render as punctuation characters, not emphasis;
+    # treating them as hidden markup would be regex over-stripping rather than
+    # AST rendering.  This nonnumeric sentence therefore remains outside the
+    # finite written-number detector and adds no exemption burden.
+    escaped_number = "n\\*\\*i\\*\\*ne h\\*\\*u\\*\\*ndred"
+    assert _markdown_ast_canonical_text(escaped_number) == "n**i**ne h**u**ndred"
+    escaped = escaped_number + " is literal punctuation, not a number."
+    assert failures_with(escaped) == []
 
 
 def test_the_agent_measurements_are_gated_like_every_other_number():
