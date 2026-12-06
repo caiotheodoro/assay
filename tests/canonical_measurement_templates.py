@@ -15,25 +15,38 @@ for measured arms, paired expected-loss savings/margins/intervals for measured
 arm pairs, auditor reliability/paired-saving distributions, corpus floor
 decomposition, corpus split measurements, r8/v2 held-out measurements, and cost
 sensitivity.  Numeric comparison syntax is closed even when its subject or
-comparator is generic, pronominal, or absent; detection can only force exact
+comparator is generic, pronominal, inverse, passive, or absent: a numeric unit
+containing a comparison lemma (save/saved/saving/margin/over/against/vs/versus)
+in any order enters exact-canonical-or-reject unless it matches one of the
+finite explicit nonmeasurement forms below.  Detection can only force exact
 canonical equality or rejection, never validate a value.
 
 Exact remaining exclusions are finite and conservative: counts and census
 ratios; detection-quality measurements such as recall, precision, findings and
-benchmark judge outcomes; literature/version/effort figures; explicitly retired
-or superseded historical prose; and post hoc robustness/decomposition analyses
-whose numeric values are left in artifacts rather than restated in the protected
-docs.  These exclusions never validate a decision measurement.  If a numeric
-sentence carries arm price ownership, paired-comparison ownership, or a CI
-lookalike in that decision surface, complete-template mismatch is rejection.
-Unsupported numeric decision-measurement prose has been canonicalized or removed
-rather than left outside the surface silently.
+benchmark judge outcomes when the sentence is not also a decision price or
+paired-comparison claim; literature/version/effort figures; explicit
+sentence-opening retired/superseded/withdrawn historical-record frames
+(a bare ``previously`` or ``historically`` adverb is not an exemption); and post hoc
+robustness/decomposition analyses whose numeric values are left in artifacts
+rather than restated in the protected docs.  These exclusions never validate a
+decision measurement.  If a numeric sentence carries arm price ownership,
+paired-comparison ownership, or a CI lookalike in that decision surface,
+complete-template mismatch is rejection.  Unsupported numeric
+decision-measurement prose has been canonicalized or removed rather than left
+outside the surface silently.  Numeric Markdown and HTML tables are likewise
+closed: a table with numeric content is either one exact artifact-rendered
+canonical measurement table or one exact explicitly inventoried nonmeasurement
+table; unknown numeric tables in protected docs reject regardless of row
+labels, aliases, or entity-rendered spellings.
 """
 
 from __future__ import annotations
 
+import hashlib
+import html
 import json
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -764,30 +777,61 @@ _NUMBER = re.compile(r"(?<![\w.+-])[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w-]|\
 _BRACKET_PAIR = re.compile(r"\[\s*[-+]?\d+(?:\.\d+)?\s*,\s*[-+]?\d+(?:\.\d+)?\s*\]")
 _PRICE_WORD = re.compile(r"\b(?:expected\s+loss|loss(?:es)?|costs?|cost|prices?|priced|price)\b", re.I)
 _NUMERIC_TOKEN = r"[-+]?\d+(?:\.\d+)?"
+_COMPARISON_TERM = r"(?:saves?|saved|savings?|margins?|over|against|vs\.?|versus)"
+# Order-invariant comparison syntax.  Because this predicate is evaluated only
+# after a number has been found in the same logical unit, any comparison lemma
+# anywhere in that unit is comparison syntax in either order.  There is no
+# proximity or auxiliary-verb window for an attacker to step outside.  Win/beat
+# /lose-by forms remain comparison syntax even though they are not needed for
+# the save/margin closure itself.
 _COMPARISON_SHAPE = re.compile(
-    rf"(?:\b(?:saves?|saved)\s+(?:[a-z-]+\s+){{0,3}}{_NUMERIC_TOKEN}(?:\s+(?:over|against|vs\.?|versus)\b)?"
-    rf"|\b(?:saving|margin)\s+(?:over|against)\b[^.!?]{{0,100}}?\b(?:is|was|were|of)?\s*{_NUMERIC_TOKEN}\b"
-    rf"|\b(?:saving|margin)\s+of\s+{_NUMERIC_TOKEN}\s+(?:over|against)\b"
-    rf"|\b(?:loses?|lost|worse)\b[^.!?]{{0,80}}?\bby\s+{_NUMERIC_TOKEN}\b"
-    rf"|\b{_NUMERIC_TOKEN}\s+saved\b"
-    rf"|\b(?:saving|margin)\b[^.!?]{{0,120}}?\b{_NUMERIC_TOKEN}\b"
-    rf"|\b{_NUMERIC_TOKEN}\s+(?:over|against|vs\.?|versus)\b"
-    rf"|\b(?:wins?|won|beats?|beat)\b[^.!?]{{0,80}}?\bby\s+{_NUMERIC_TOKEN}\b"
-    rf"|\bvs\.?\b[^.!?]{{0,80}}?\b{_NUMERIC_TOKEN}\b)",
+    rf"(?:\b{_COMPARISON_TERM}\b"
+    rf"|\b(?:loses?|lost|worse|wins?|won|beats?|beat)\b[^.!?]{{0,80}}?\bby\s+{_NUMERIC_TOKEN}\b)",
     re.I,
 )
+_DECISION_COMPARISON_LEMMA = re.compile(r"\b(?:saves?|saved|savings?|margins?)\b", re.I)
 _SCORE_WORD = re.compile(r"\b(?:scores?|scored|returns?|returned|yields?|yielded|reports?|reported)\s+", re.I)
 _CI_WORD = re.compile(r"\b(?:CI|C\.I\.|confidence[-\s]+interval|interval)\b", re.I)
 _FRAME_WORD = re.compile(
     r"\b(?:research-run|production-training|benchmark-publication|r8_rebuild|rebuild\s+frame|expected\s+loss)\b",
     re.I,
 )
-_MEASUREMENT_SUBJECT = re.compile(r"\b(?:check|comparator|assay_rebuild)\b", re.I)
-_RETIRED = re.compile(
-    r"\b(?:at the time|an earlier|earlier revision|before the suite grew|previously|historical|"
-    r"historically|superseded|used to|at that revision|it originally|prediction held|predicted)\b",
+_MEASUREMENT_SUBJECT = re.compile(r"\b(?:check|comparator|assay_rebuild)\b|(?<![a-z0-9_])assay\.rebuild(?![a-z0-9_])", re.I)
+# A historical record is exempt only when it explicitly says it is retired,
+# superseded, withdrawn, or otherwise non-current.  Bare adverbs such as
+# "previously" and "historically" are not exemptions: they are exactly the
+# laundering tokens this gate exists to reject.
+_EXPLICIT_RETIRED = re.compile(
+    r"^\s*(?:"
+    r"(?:this|the)\s+superseded\s+historical\s+(?:record|figure)\s+is\s+(?:retained\s+only\s+for\s+provenance|that)\b"
+    r"|superseded\s+historical\s+record\s*:"
+    r"|in\s+(?:a|the)\s+superseded\s+(?:historical\s+(?:record|figure|measurement|result)|\d+(?:\.\d+)?-environment\s+computation)\b"
+    r"|historical\s*,\s*superseded\s*(?:—|--?)"
+    r"|(?:this|the)\s+(?:retired|withdrawn|retracted)\s+(?:historical\s+)?(?:claim|record|figure|measurement|result)\s*(?::|,|\s+is\b)"
+    r")",
     re.I,
 )
+
+
+def _is_explicit_retired_record(sentence: str) -> bool:
+    """Whether the retired/superseded marker grammatically owns this unit.
+
+    The marker is one of the finite sentence-opening record frames above and
+    must precede the first numeric/price/comparison token in the same logical
+    unit.  A trailing, conditional, or unrelated use of "superseded" is not a
+    historical context for the claim and cannot suppress ownership.
+    """
+
+    marker = _EXPLICIT_RETIRED.search(sentence.replace("*", ""))
+    if marker is None:
+        return False
+    positions = []
+    for pattern in (_NUMBER, _PRICE_WORD, _COMPARISON_SHAPE):
+        hit = pattern.search(sentence.replace("*", "") if pattern is _COMPARISON_SHAPE else sentence)
+        if hit is not None:
+            positions.append(hit.start())
+    return bool(positions) and marker.start() < min(positions)
+
 _DETECTION_QUALITY_CONTEXT = re.compile(
     r"\b(?:recall|precision|BenchGuard|ScienceAgentBench|ABA|arXiv|true findings|spurious|false alarms?|no finding|zero findings|NOT_APPLICABLE|UNVERIFIED|gate_reliability|shingles?|contamination)\b",
     re.I,
@@ -803,6 +847,67 @@ _COUNT_UNIT = re.compile(
 )
 _RATIO_OR_COUNT = re.compile(r"\b\d+\s*(?:/|of|out of)\s*\d+\b", re.I)
 
+# Comparison syntax is not exempted merely because a detection-quality noun is
+# nearby.  The forms below are the finite nonmeasurement comparison uses that
+# currently occur in the protected docs: denominator/population uses of "over",
+# detector-agreement comparisons, benchmark literature comparisons, effort
+# totals, and cost-model input parameters.  They are intentionally narrower
+# than the detection-quality vocabulary itself.
+_POPULATION_OVER = re.compile(
+    r"\b(?:measured\s+over\s+the\s+corpus|(?:bootstrap\s+)?resamples?\s+over\s+environments|"
+    r"resampling\s+over\s+environments|summed\s+over\s+tasks|best\s+match\s+over\s+the\s+train\s+set|"
+    r"precision\s+only\s+over\s+findings|mean\s+over\s+seeds|shards\s+over\s+\d+\s+minutes|"
+    r"over\s+\d+\s+(?:lengths|slot\s+densities|slot-value\s+positions))\b",
+    re.I,
+)
+_DETECTOR_COMPARISON_FORM = re.compile(
+    r"(?:\b\d+\s+true\s+findings\s+and\s+\d+\s+spurious\s+against\s+\d+\s+labelled\s+tasks\b"
+    r"|\b\d+\s+of\s+\d+(?:\s+runs)?(?:\s+and\s+\**\d+\s+of\s+\d+\**(?:\s+runs)?)?\s+against\s+a\s+set\b"
+    r"|\b\d+/\d+\s+on\s+ground-truth\s+annotation\s+errors\s+against\s+\d+/\d+\s+on\s+instruction\s+under-specification\b"
+    r"|\bexternal\s+recall\s+number\s+was\s+chance\s+\(p\s*=\s*[-+]?\d+(?:\.\d+)?\)\s+against\s+a\s+floor\b"
+    r"|\bhits?\s+vs\.?\s*[-+]?\d+(?:\.\d+)?\s+expected\b"
+    r"|\bscored\s+head-to-head\s+against\s+BenchGuard\'s\s+\d+\s+defects\b"
+    r"|\bfour\s+against\s+real\s+containers\b"
+    r"|\breviewer'?s\s+three\s+templates\s+gave\s+\d+,\s*\d+\s+and\s+\d+\s+against\s+\d+,\s*\d+\s+and\s+\d+\b)",
+    re.I,
+)
+_LITERATURE_COMPARISON_FORM = re.compile(
+    r"(?:\b\d+(?:\.\d+)?%\s+against\s+a\s+stronger\s+attacker\b"
+    r"|\bRunning\s+probes\s+against\s+a\s+live\s+harness\b"
+    r"|\bstatic-vs-trajectory\b"
+    r"|\bstatement\s+about\s+the\s+per-environment\s+interval\s+against\b)",
+    re.I,
+)
+
+
+_COST_PROFILE_INPUT = re.compile(
+    r"\bprices\s+a\s+missed\s+CRITICAL\s+at\s+[-+]?\d+(?:\.\d+)?\s+against\s+a\s+false\s+alarm\s+at\s+[-+]?\d+(?:\.\d+)?"
+    r"(?:,\s*and\s+`?[A-Za-z0-9_-]+`?\s+at\s+[-+]?\d+(?:\.\d+)?\s+against\s+[-+]?\d+(?:\.\d+)?)?\b",
+    re.I,
+)
+
+
+def _explicit_nonmeasurement_comparison(sentence: str) -> bool:
+    """Whether every comparator in a numeric unit is explicitly nonmeasurement.
+
+    The explicit nonmeasurement spans are masked, not merely detected.  A
+    detection-quality, literature, population, effort, or cost-input phrase
+    therefore cannot launder a second numeric comparison in the same logical
+    unit: the leftover text must contain either no number or no comparison
+    lemma for the exemption to apply.  This helper never validates a value.
+    """
+
+    residual = sentence
+    for pattern in (
+        _POPULATION_OVER,
+        _DETECTOR_COMPARISON_FORM,
+        _LITERATURE_COMPARISON_FORM,
+        _COST_PROFILE_INPUT,
+    ):
+        residual = pattern.sub(" ", residual)
+    residual_comparison_text = residual.replace("*", "")
+    return not (_NUMBER.search(residual) and _COMPARISON_SHAPE.search(residual_comparison_text))
+
 
 def _arm_pattern() -> re.Pattern:
     arms = sorted(CORPUS_ARMS + R8_COMPARATORS + ("assay_rebuild",), key=len, reverse=True)
@@ -817,41 +922,62 @@ def _in_protected_surface(sentence: str) -> bool:
 
     This predicate only decides what must fail closed.  It never validates a
     value: validation is exclusively exact equality with a rendered template.
+    Ownership is computed before every exemption so that a detection-quality
+    noun or historical adverb cannot launder an otherwise explicit price or
+    paired-comparison claim.
     """
 
+    sentence = _numeric_scan_text(sentence)
     if not _NUMBER.search(sentence):
         return False
-    if _RETIRED.search(sentence):
-        return False
     arm_scan_text = sentence.replace("assay.rebuild", "rebuild-check")
+    # Asterisks are rendering emphasis, not part of the numeric syntax.  Strip
+    # them only for comparison detection so `**999.0** was saved` is the same
+    # inverse/passive numeric unit as its unrendered spelling.  Numeric-scan
+    # normalization has already removed underscore emphasis adjacent to digits;
+    # interior underscores remain significant characters in arm names.
+    comparison_scan_text = sentence.replace("*", "")
     has_arm = bool(_ARM.search(arm_scan_text) or re.search(r"\bAssay\b", sentence))
     has_subject = has_arm or bool(_MEASUREMENT_SUBJECT.search(sentence))
     has_price = bool(_PRICE_WORD.search(sentence))
-    has_comparison = bool(_COMPARISON_SHAPE.search(sentence))
+    has_comparison = bool(_COMPARISON_SHAPE.search(comparison_scan_text))
+    has_decision_comparison = bool(_DECISION_COMPARISON_LEMMA.search(sentence)) and has_comparison
     has_ci = bool(_CI_WORD.search(sentence) and _BRACKET_PAIR.search(sentence))
     frame_score = bool(_SCORE_WORD.search(sentence))
+    explicit_arm_price = bool(has_price and (has_arm or has_subject))
+    generic_frame_price = bool(has_price and _FRAME_WORD.search(sentence))
 
-    # Pure counts/ratios with no explicit arm price/comparison ownership are
-    # outside the narrow surface.  If an arm or comparison subject is present,
-    # this exemption deliberately does not apply.
-    if not has_subject and not has_comparison and not has_price and not (has_arm and _FRAME_WORD.search(sentence)):
+    # Explicitly non-current records are the only historical exemption.  Bare
+    # "previously"/"historically" adverbs deliberately do not appear here.
+    if _is_explicit_retired_record(sentence):
         return False
-    if frame_score and _DETECTION_QUALITY_CONTEXT.search(sentence) and not (has_price or has_comparison):
+
+    # Comparison/price ownership precedes every nonmeasurement exemption.  In
+    # particular, save/saving/margin syntax is closed in active, passive, and
+    # inverse order even when the actor or comparator is generic or absent, and
+    # even if the sentence also mentions false alarms, recall, precision, or
+    # other detector-quality vocabulary.
+    if has_decision_comparison or explicit_arm_price:
+        return True
+    if has_comparison:
+        if not _explicit_nonmeasurement_comparison(sentence):
+            return True
+        return False
+    if generic_frame_price and not _COST_PROFILE_INPUT.search(sentence):
+        return True
+
+    # Pure counts/ratios with no explicit arm price ownership are outside the
+    # narrow surface.  Because comparison syntax was handled above, this
+    # exemption cannot suppress a numeric comparator in any order.
+    if not has_subject and not has_price and not (has_arm and _FRAME_WORD.search(sentence)):
+        return False
+    if frame_score and _DETECTION_QUALITY_CONTEXT.search(sentence) and not has_price:
         return False
     if _DETECTION_QUALITY_CONTEXT.search(sentence) and not has_subject:
         return False
-    # Comparison syntax is closed even when ownership is generic, pronominal,
-    # or omitted.  Detection never validates it; it only forces exact-template
-    # equality or rejection.
-    if has_comparison:
+    if has_arm and (frame_score or _FRAME_WORD.search(sentence)):
         return True
-    if has_price and (has_arm or has_subject or _FRAME_WORD.search(sentence)):
-        return True
-    if has_arm and (has_price or frame_score or _FRAME_WORD.search(sentence)):
-        return True
-    if has_subject and has_comparison:
-        return True
-    if has_ci and (has_comparison or has_subject):
+    if has_ci and has_subject:
         return True
     if _MEASUREMENT_SUBJECT.search(sentence) and (has_price or (_FRAME_WORD.search(sentence) and frame_score)):
         return True
@@ -922,26 +1048,61 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
 
 
 def _markdown_tables(text: str) -> list[dict]:
-    """Contiguous Markdown table blocks with line span and enclosing heading."""
+    """Contiguous Markdown table blocks with line span and enclosing heading.
+
+    GitHub-flavoured Markdown does not require outer pipes.  A table is therefore
+    recognized structurally from a pipe-containing header followed by a separator
+    row, whether or not rows start with ``|``.  Rows continue while they contain
+    a pipe.  This is deliberately fail-closed: a rendering-equivalent cost table
+    cannot escape merely by omitting the leading pipe.
+    """
+
+    def table_text(raw: str) -> str:
+        """Table-source text, stripping blockquote markers but not list markers."""
+
+        stripped = raw.strip()
+        while stripped.startswith(">"):
+            stripped = stripped[1:].lstrip()
+        return stripped
+
+    def is_separator(raw: str) -> bool:
+        stripped = table_text(raw).strip("|").strip()
+        if not stripped:
+            return False
+        cells = [cell.strip() for cell in stripped.split("|")]
+        return all(re.fullmatch(r":?-+:?", cell) for cell in cells)
 
     blocks: list[dict] = []
     lines = text.splitlines()
     section = ""
     number = 0
+    in_fence = False
     while number < len(lines):
-        stripped = lines[number].strip()
+        stripped = table_text(lines[number])
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            number += 1
+            continue
+        if in_fence:
+            number += 1
+            continue
         if stripped.startswith("#"):
             section = stripped
             number += 1
             continue
-        if not stripped.startswith("|"):
+        if (
+            "|" not in stripped
+            or number + 1 >= len(lines)
+            or not is_separator(lines[number + 1])
+        ):
             number += 1
             continue
+
         start = number
         block_section = section
         block: list[str] = []
-        while number < len(lines) and lines[number].strip().startswith("|"):
-            block.append(_norm(lines[number].strip()))
+        while number < len(lines) and "|" in table_text(lines[number]):
+            block.append(_norm(table_text(lines[number])))
             number += 1
         blocks.append(
             {
@@ -955,9 +1116,144 @@ def _markdown_tables(text: str) -> list[dict]:
     return blocks
 
 
-_MEASUREMENT_TABLE_HEADER = re.compile(
-    r"\b(?:expected\s+loss|loss\s+saved|comparison|profile|assay|margin\s+over|saving)\b",
-    re.I,
+def _table_digest(lines: list[str]) -> str:
+    """Exact digest of a normalized Markdown table block."""
+
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def _numeric_scan_text(text: str) -> str:
+    """Rendering-normalized text for numeric detection only, never validation.
+
+    HTML entities, compatibility digits/letters, Unicode minus, and underscore
+    emphasis immediately surrounding digits render as ordinary numeric text.
+    Normalizing those forms here cannot make a wrong value canonical: it only
+    decides whether the fail-closed surface detector can see the number.  The
+    exact-template comparison still uses the uninterpreted Markdown text.
+    """
+
+    unescaped = html.unescape(text)
+    for invisible in ("\u200b", "\u200c", "\u200d", "\ufeff"):
+        unescaped = unescaped.replace(invisible, "")
+    unescaped = re.sub(r"<!--.*?-->", "", unescaped, flags=re.S)
+    unescaped = re.sub(r"</?[A-Za-z][^>]*>", "", unescaped)
+    rendered = unicodedata.normalize("NFKC", unescaped).replace("−", "-")
+    # Opening/closing underscore emphasis is markup; interior underscores in
+    # identifiers such as flag_everything and assay_rebuild have alphanumerics
+    # on both sides and are preserved.
+    rendered = re.sub(r"(?<![A-Za-z0-9])_+(?=[A-Za-z0-9])", "", rendered)
+    return re.sub(r"(?<=[A-Za-z0-9])_+(?![A-Za-z0-9])", "", rendered)
+
+
+def _has_numeric_rendering(text: str) -> bool:
+    """Numeric content after Markdown/HTML entity rendering as well as in source."""
+
+    return bool(_NUMBER.search(text) or _NUMBER.search(_numeric_scan_text(text)))
+
+
+# Finite explicit nonmeasurement numeric tables.  The digest is over the complete
+# normalized table block (header, separator, and every row in order), so adding a
+# cost column, changing an alias/entity-rendered row label, or editing a numeric
+# cell makes the table unknown and therefore rejected.  Hashes are used here to
+# avoid transcribing nonmeasurement table values into the gate; the tuple still
+# names each table and its owning document/section explicitly.
+_NONMEASUREMENT_TABLES = (
+    {
+        "table_id": "readme-benchmark-flaws-table",
+        "doc": "README.md",
+        "section": "## The problem",
+        "header": "| Benchmark | What was wrong | How it was found |",
+        "rows": 5,
+        "digest": "95950c152bb055b7d63d1ab363edd714fc6bddc7b35a7097b302863f4127e383",
+    },
+    {
+        "table_id": "readme-semantic-gate-table",
+        "doc": "README.md",
+        "section": "## Does an agent find what a script cannot?",
+        "header": "| backend | withheld the false positive | false overrides |",
+        "rows": 1,
+        "digest": "e90463a509444cdc674412f5b1d39763619048b88e804258ed1552a17084011f",
+    },
+    {
+        "table_id": "readme-tau2-detection-quality-table",
+        "doc": "README.md",
+        "section": "## Where Assay sits in the field",
+        "header": "| | recall | precision | one-sided p |",
+        "rows": 2,
+        "digest": "adce8145999514680a5d45c383a983e6242abd7f88c7d609a575aa3dad0220e5",
+    },
+    {
+        "table_id": "readme-start-here-map-table",
+        "doc": "README.md",
+        "section": "## Start here",
+        "header": "| | |",
+        "rows": 12,
+        "digest": "decbcd4dbca8d14b23bd7d3db4af41f25287eb37072b1005653640b9b6eb7a56",
+    },
+    {
+        "table_id": "results-provenance-census-table",
+        "doc": "docs/RESULTS.md",
+        "section": "## The corpus is almost entirely our own work, and the split is unflattering",
+        "header": "| provenance | n | what it is |",
+        "rows": 3,
+        "digest": "499a306cb03a21a86c3c47a121227536ac60057903292e446d1bd5f4e4ceb81c",
+    },
+    {
+        "table_id": "results-v2-frame-census-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### A held-out run, registered before it was made",
+        "header": "| | |",
+        "rows": 6,
+        "digest": "b181b5327ec2938b1212b4f0c21ae0258e3b2309a2c6703e1a99e98c8ce8de32",
+    },
+    {
+        "table_id": "results-shingle-item-length-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### Three post hoc checks on the headline (added after `paper-v2.0`)",
+        "header": "| item length, words edited | 5-word, 0.8 (shipped) | 3-word, 0.8 | 5-word, length-aware | 5-word, 0.6 |",
+        "rows": 8,
+        "digest": "736570d38b1655a4e43d2ea95e39f303190eb201f4f38d543b6f7cda72f0a0a8",
+    },
+    {
+        "table_id": "results-shingle-template-control-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### Three post hoc checks on the headline (added after `paper-v2.0`)",
+        "header": "| template | 5-word, 0.8 (shipped) | 3-word, 0.8 |",
+        "rows": 11,
+        "digest": "a3ee5b61043db98e94d839361d6fe3f2a3229fbbd61fcf82ea4cf8210d121fd1",
+    },
+    {
+        "table_id": "results-challenger-effort-table",
+        "doc": "docs/RESULTS.md",
+        "section": "## Does an agent find what a script cannot?",
+        "header": "| Challenger | Result | Exploit gap | Scored attempts | Wall clock |",
+        "rows": 4,
+        "digest": "e829138c1dc7f6258151504bf4d846081fa2b895ae8ddacf7d9c918857f3aee0",
+    },
+    {
+        "table_id": "results-challenger-replication-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### How often, though",
+        "header": "| run | result | gap |",
+        "rows": 4,
+        "digest": "a376f572aab4b3265dafc620de2086f9fd9edad2072a93031d2ee70f39985b97",
+    },
+    {
+        "table_id": "results-tau2-detection-quality-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### τ²-bench — 62 defects an independent team labelled",
+        "header": "| | recall | precision | vs. flagging at random | one-sided p |",
+        "rows": 2,
+        "digest": "ca98757fbdd8086487427cea431e74abf460969d22ecec500e275d879b24e986",
+    },
+    {
+        "table_id": "results-tau2-label-correction-table",
+        "doc": "docs/RESULTS.md",
+        "section": "### τ²-bench — 62 defects an independent team labelled",
+        "header": "| what the fix actually corrected | recall |",
+        "rows": 2,
+        "digest": "4a14c90da567efdf8c378b900197dbbd580a3a783d2858bec825907bbfda99a1",
+    },
 )
 
 
@@ -986,10 +1282,11 @@ def validate_canonical_measurements(
 
     def row_has_known_arm(row: str) -> bool:
         arms = set(CORPUS_ARMS + R8_COMPARATORS + ("assay_rebuild",))
-        cells = [cell.strip().strip("`*_ ") for cell in row.strip().strip("|").split("|")]
+        rendered_row = html.unescape(row)
+        cells = [cell.strip().strip("`*_ ") for cell in rendered_row.strip().strip("|").split("|")]
         if any(cell.lower() in arms for cell in cells):
             return True
-        return any(f"`{arm}`" in row for arm in arms)
+        return any(f"`{arm}`" in rendered_row for arm in arms)
 
     for doc in CANONICAL_DOCS:
         text = texts.get(doc)
@@ -1035,18 +1332,58 @@ def validate_canonical_measurements(
                     f"measurement table {tables_for_signature[0].table_id}"
                 )
 
-        # A numeric table whose header declares a decision measurement is not
-        # invisible merely because its rows omit the arm names.  It must be one
-        # of the complete canonical blocks above.
-        for block in blocks:
-            if len(block["lines"]) < 3 or tuple(block["lines"][:2]) in signatures:
+        # Numeric tables fail closed structurally.  There is no measurement-
+        # header substring admission path: a numeric table must either be a
+        # complete artifact-rendered canonical measurement table in its owning
+        # section or a complete exact explicit nonmeasurement table.  Unknown
+        # numeric tables reject regardless of whether their row labels are
+        # generic, aliases, HTML-entity renderings, or omit arm names entirely.
+        nonmeasurement_counts = {spec["table_id"]: 0 for spec in _NONMEASUREMENT_TABLES if spec["doc"] == doc}
+        for spec in _NONMEASUREMENT_TABLES:
+            if spec["doc"] != doc:
                 continue
-            header = block["lines"][0]
-            numeric_rows = [row for row in block["lines"][2:] if _NUMBER.search(row)]
-            if numeric_rows and _MEASUREMENT_TABLE_HEADER.search(header):
+            for block in blocks:
+                if (
+                    block["section"] == spec["section"]
+                    and block["lines"][0] == spec["header"]
+                    and len(block["lines"]) - 2 == spec["rows"]
+                    and _table_digest(block["lines"]) == spec["digest"]
+                ):
+                    nonmeasurement_counts[spec["table_id"]] += 1
+                    valid_table_lines.update(block["line_numbers"])
+        for table_id, count in nonmeasurement_counts.items():
+            if count > 1:
+                failures.append(f"{doc}: duplicate explicit nonmeasurement table {table_id}")
+
+        for block in blocks:
+            if len(block["lines"]) < 3:
+                continue
+            if block["line_numbers"] <= valid_table_lines:
+                continue
+            if tuple(block["lines"][:2]) in signatures:
+                # The ordered canonical-table contradiction above is the more
+                # precise failure for a mutated canonical signature.
+                continue
+            numeric_lines = [
+                row for row in (block["lines"][0], *block["lines"][2:]) if _has_numeric_rendering(row)
+            ]
+            if numeric_lines:
+                header = block["lines"][0]
                 failures.append(
-                    f"{doc}:{block['start']}: numeric decision-measurement table outside "
-                    f"the canonical ordered table inventory -- {header[:160]}"
+                    f"{doc}:{block['start']}: numeric table outside the exact canonical "
+                    f"measurement inventory and the finite explicit nonmeasurement "
+                    f"table inventory -- {header[:160]}"
+                )
+
+        # HTML tables are rendering-equivalent numeric tables too.  None are
+        # currently admitted in protected docs; any numeric one is therefore an
+        # unknown table rather than a parallel syntax escape.
+        for match in re.finditer(r"<table\b[^>]*>(.*?)(?:</table>|$)", text, re.I | re.S):
+            body = match.group(1)
+            if _has_numeric_rendering(body):
+                line = text.count("\n", 0, match.start()) + 1
+                failures.append(
+                    f"{doc}:{line}: numeric HTML table outside the explicit table inventory"
                 )
 
         units = _markdown_units(text)
@@ -1068,8 +1405,10 @@ def validate_canonical_measurements(
                     f"ordered table (numbers {numbers}) -- {unit[:180]}"
                 )
                 continue
-            if _in_protected_surface(unit):
-                numbers = ", ".join(sorted(set(_NUMBER.findall(unit))))
+            rendered_unit = html.unescape(unit)
+            if _in_protected_surface(unit) or (rendered_unit != unit and _in_protected_surface(rendered_unit)):
+                number_source = rendered_unit if rendered_unit != unit else unit
+                numbers = ", ".join(sorted(set(_NUMBER.findall(number_source))))
                 failures.append(
                     f"{doc}:{line}: unsupported numeric decision-measurement prose outside "
                     f"the exact artifact-bound templates ({kind}; numbers {numbers}) -- {unit[:180]}"

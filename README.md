@@ -163,8 +163,9 @@ endpoint can be met by saying nothing, which is a flaw in the registration and i
 [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made). After the run, adversarial
 verification also showed that the registration's "never built" premise was false for the 17 multimodal tasks:
 they had been opened in two stalled pre-freeze sweep attempts, although no result was committed. That correction
-is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves the substantive
-result negative (9 admitted, 0 admitted labels, a negative intention-to-audit saving in `results/v2_heldout/sensitivity_drop_previously_opened.json`).
+is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves 9 admitted and
+0 admitted labels. The substantive result remains a negative intention-to-audit saving in
+`results/v2_heldout/sensitivity_drop_previously_opened.json`.
 
 **A second held-out run was registered so that silence could not pass it, and it finds defects without
 beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new check (`assay.rebuild`: build a

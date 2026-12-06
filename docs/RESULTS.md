@@ -216,10 +216,10 @@ Canonical corpus split paired saving (`results/corpus_splits.json`, split `exter
 
 `inspect_evals/paws` and `inspect_evals/boolq` were added under a pre-registration
 committed **before** the code that moved these numbers (`docs/PRE-REGISTRATION.md`,
-commit `d3da87c`), because `flag_everything`'s loss was `Σ (14 − |planted|)` at that
+commit `d3da87c`), because `flag_everything`'s per-environment penalty was `Σ (14 − |planted|)` at that
 revision — it is `Σ (16 − |planted|)` now — and a corpus can be grown into a better
 headline without anyone writing a false number.
-Historically, every prediction held: the floor went 290.0 → 316.0, Assay 240.0 → 280.0, and the
+This superseded historical record is retained only for provenance: every prediction held then; the floor went 290.0 → 316.0, Assay 240.0 → 280.0, and the
 margin narrowed from 50.0 to 36.0. (Those were the numbers before the two Harbor
 misses were closed; the table above is after.) `paws` was detected; `boolq` was
 missed, structurally — `WildInspectAdapter` supplies no train split, so the shortcut
@@ -229,7 +229,7 @@ that false negative rather than despite it.
 
 ### The split Assay used to lose
 
-**Assay used to lose on the ten environments we wrote in someone else's format —
+**Superseded historical record: Assay used to lose on the ten environments we wrote in someone else's format —
 240.0 to 114.0, on three of four profiles. It now scores 0.0 there.** What changed
 was two trivial policies named after flaw classes in BenchJack's taxonomy (arXiv
 2605.12673, Fig. 2): V7 *trusting untrusted output* and V1 *isolation failure*. Both
@@ -250,11 +250,11 @@ policy, which is a trivial-floor breach by definition and was missing from their
 ground truth. Correcting it removes two false positives. Measured at the
 26-environment revision where the relabelling landed, Assay scored **40.0 at
 precision 1.000** with the corrected labels and **42.0 at precision 0.959** with the
-original ones — a 2.0 difference against a margin two orders of magnitude larger, so
-the result does not depend on the relabelling, which is why the relabelling is
-defensible. Historically, on the 28-environment corpus published then, Assay scored **43.0 at precision 0.9464** and the margin over the floor was **351.0**; on the current corpus the margin is the canonical headline measurement, and the counterfactual was not re-run at 28
+original ones — a 2.0 difference. That difference is small relative to a margin two orders of magnitude
+larger, so the result does not depend on the relabelling, which is why the relabelling is
+defensible. The superseded historical figure is that on the 28-environment corpus published then, Assay scored **43.0 at precision 0.9464** and the margin over the floor was **351.0**; on the current corpus the margin is the canonical headline measurement, and the counterfactual was not re-run at 28
 environments. No artifact in `results/` carries that counterfactual, so the old figure is quoted as the
-historical figure it is rather than restated in the present tense.
+superseded historical figure it is rather than restated in the present tense.
 
 The single remaining miss is `inspect_evals/boolq`, and it is external.
 
@@ -525,7 +525,7 @@ What this does and does not show:
   Jaccard of 0.0 on every environment without a planted near-duplicate. "No
   corpus verdict changed" was true and carried almost no evidence.
 - **Real prose was checked on three sources, none templated.**
-  `scripts/contamination_real_text.py` (300 held-out against 1500 train items
+  `scripts/contamination_real_text.py` (300 held-out items, 1500 train items
   from PAWS and BoolQ): the two settings flag 0 and 0 PAWS pairs, 1 and 1 BoolQ
   questions, and 22 and 23 BoolQ question-plus-passage items, and the three
   items they disagree on all share a passage with their train match.
@@ -582,7 +582,7 @@ false alarms do not, while `flag_everything` never misses and does not move with
 **A ratio stood here and it is not the solve**: it prices the constant false alarms as though
 they scaled too. The affine form explains the sweep's rows.
 
-**The shipped value and crossover are the canonical cost-sensitivity measurement above.** Historically, that margin was **21%** before
+**The shipped value and crossover are the canonical cost-sensitivity measurement above.** In a superseded historical record, that margin was **21%** before
 the two Harbor misses were closed — the crossover sat at 145 against the same shipped
 120 — and **685%** before the taxonomy grew from 14 defect classes to 16. Worth stating
 plainly because the earliest number was the sharpest criticism of this work and it is
@@ -647,7 +647,7 @@ only as that. Regenerating it is outstanding work, noted rather than done quietl
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
 `check_env` emits no false positives and detects a strict subset of what is planted, so the paired difference is nonnegative in every resample. An interval that can never go negative cannot exclude zero from above, so "not statistically distinguishable" was decided by the shape of the test, not by the data.
 
-Same caveat on the one-sample intervals. With Assay wrong on exactly 2 of 24 environments
+Same caveat on the one-sample intervals. In the superseded 24-environment computation, with Assay wrong on exactly 2 of 24 environments
 at the time that was computed, the bootstrap distribution of its loss is a binomial count
 on a 120-point lattice — ten distinct values, 12.4% of the mass on exactly 0.0. The
 `[0.0, 600.0]` interval is the 2.5th and 97.5th rungs of that ladder. It is honest
@@ -842,8 +842,8 @@ evaluation ambiguity is **0/21** once the advisory heuristic is removed.
 
 Two caveats on the label rule, both self-penalising. `airline/36` and `airline/39` differ
 only in `description.purpose`, a human-readable annotation that reaches neither the agent
-nor the evaluator — 2 of the 62 "defects" are documentation edits, and both are counted
-against Assay. And `SCHEMA_ONLY_FIELDS` excludes nothing: the field it names is absent
+nor the evaluator — 2 of the 62 "defects" are documentation edits, and both are charged
+to Assay. And `SCHEMA_ONLY_FIELDS` excludes nothing: the field it names is absent
 from both revisions, so the exclusion is a no-op. Recomputing the diff with no exclusion
 at all still gives 62. The count is right; the reason previously given for it was never
 checked.

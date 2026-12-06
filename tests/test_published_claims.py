@@ -2474,6 +2474,108 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     # when it has no decision-measurement cue.
     assert failures_with("The frame contains 234 tasks and 45 labels.") == []
 
+
+def test_corrective12_real_file_comparison_and_table_closure_regressions():
+    """Permanent real-doc regressions for corrective-11's wrong-direction accepts.
+
+    These mutations are applied to the actual protected document text loaded
+    from this repository.  Because the regression lives in this file, running
+    all of ``tests/test_published_claims.py`` exercises the same cases end to
+    end; none of them is a parser-only fixture.
+    """
+
+    from canonical_measurement_templates import CANONICAL_DOCS, validate_canonical_measurements
+
+    doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
+
+    def failures_with(addition: str, doc: str = "README.md") -> list[str]:
+        mutated = dict(doc_texts)
+        mutated[doc] += "\n" + addition + "\n"
+        return validate_canonical_measurements(ROOT, mutated)
+
+    comparison_attacks = [
+        # Inverse/passive paired-comparison order, with and without an actor.
+        "In the research-run frame, 999.0 is saved over the floor by the system.",
+        "In the research-run frame, 999.0 was saved over the floor.",
+        # Inverse margin predication and comparator-only numeric order.
+        "In the research-run frame, 999.0 was the margin over the floor.",
+        "In the research-run frame, 999.0 over the floor.",
+        # Rendering emphasis is not a different numeric unit.
+        "In the research-run frame, **999.0** was saved over the floor.",
+        "In the research-run frame, &#57;&#57;&#57;&#46;&#48; was saved over the floor.",
+        "In the research-run frame, _999.0_ was saved over the floor.",
+        "In the research-run frame, 999.0 was _saved_ over the floor.",
+        "In the research-run frame, 9<em>9</em>9.0 was saved over the floor.",
+        "In the research-run frame, ９９９.０ was saved over the floor.",
+        "In the research-run frame, 999.0 against the floor.",
+        "In the research-run frame, the system versus the floor is 999.0.",
+        "In the research-run frame, 999.0 counted against Assay.",
+        # Detection-quality vocabulary cannot launder an explicit comparison.
+        "In the research-run frame the system saves 999.0 over the floor because false alarms are cheap.",
+        "In the research-run frame the system saves 999.0 over the floor because spurious findings are cheap.",
+        "In the research-run frame the system saves 999.0 over the floor with precision 1.0.",
+        "`assay` costs 999.0 in the research-run frame because false alarms are cheap.",
+        "_assay_ costs 999.0 because false alarms are cheap.",
+        "`assay.rebuild` costs 999.0.",
+        # Bare historical adverbs are not retired/superseded contexts and cannot
+        # launder either a paired comparison or an arm-cost claim.
+        "Previously, in the research-run frame the system saves 999.0 over the floor [330, 471].",
+        "Historically, `assay` saves 999.0 over `flag_everything` (95% CI [330.0, 471.0]).",
+        "Historically, `assay` costs 999.0 in the research-run frame.",
+        "In the research-run frame the system saves 999.0 over the floor; this unrelated note is superseded.",
+        "Superseded or not, `assay` costs 999.0 in the research-run frame.",
+        "Superseded historical record or not, `assay` costs 999.0 in the research-run frame.",
+    ]
+    for attack in comparison_attacks:
+        failures = failures_with(attack)
+        assert any("unsupported numeric decision-measurement prose" in failure for failure in failures), attack
+
+    numeric_table_attacks = [
+        """| arm | cost |
+|---|---|
+| the floor | 999.0 |""",
+        """| arm | expected cost |
+|---|---|
+| the floor | 999.0 |""",
+        """| arm | price |
+|---|---|
+| flag&#95;nothing | 999.0 |""",
+        """| quantity | expected loss |
+|---|---|
+| a rendering-equivalent alias | 999.0 |""",
+        """arm | cost
+---|---
+the floor | 999.0""",
+        """> | arm | cost |
+> |---|---|
+> | the floor | 999.0 |""",
+        """| arm | cost |
+|---|---|
+| the floor | &#57;&#57;&#57;&#46;&#48; |""",
+        """| arm | cost 999.0 |
+|---|---|
+| the floor | unpriced |""",
+    ]
+    for attack in numeric_table_attacks:
+        failures = failures_with(attack)
+        assert any("numeric table outside the exact canonical measurement inventory" in failure for failure in failures), attack
+
+    html_table_failure = failures_with("<table><tr><th>arm</th><th>cost</th></tr><tr><td>the floor</td><td>999.0</td></tr></table>")
+    assert any("numeric HTML table outside the explicit table inventory" in failure for failure in html_table_failure)
+
+    # Mutating an explicitly nonmeasurement numeric table makes it unknown;
+    # it does not become a place where alias or cost rows can hide.
+    semantic_row = "| `claude-cli:sonnet` | 14 of 15 runs | **2 of 60 runs** |"
+    mutated = dict(doc_texts)
+    assert semantic_row in mutated["README.md"]
+    mutated["README.md"] = mutated["README.md"].replace(
+        semantic_row,
+        semantic_row + "\n| the floor | cost | 999.0 |",
+        1,
+    )
+    failures = validate_canonical_measurements(ROOT, mutated)
+    assert any("numeric table outside the exact canonical measurement inventory" in failure for failure in failures)
+
 def test_the_agent_measurements_are_gated_like_every_other_number():
     """The one row that most needed a gate was the one row without one.
 
