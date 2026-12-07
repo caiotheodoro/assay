@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 49.95,
+  "dataset_cache_bytes": 1988143562,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:27:09Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 59.27
+ },
+ "build_digests": [
+  "e78648fd14994c60",
+  "ef47eeddc6107142",
+  "2e9436242a997991"
+ ],
+ "build_seconds": [
+  46.93,
+  5.97,
+  6.37
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 1000,
+ "n_samples": [
+  1000,
+  1000,
+  1000
+ ],
+ "package": "mathvista",
+ "positions_differing": 1000,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "O1",
+ "target": "mathvista",
+ "task": "mathvista"
+}

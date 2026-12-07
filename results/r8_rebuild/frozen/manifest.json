@@ -1,0 +1,14 @@
+{
+ "detector_sha256": "7f5d66ff5cb1002dbaf1cd24d83c0e6d5fefdc49db8404ca69086f8c7909c70a",
+ "frozen_files": {
+  "frame.json": "2435c7ee350eee8ac6028b3ad65d82cec7f7750e520f8e0b4f0f671bd5baac2d",
+  "labels.json": "cd35a077dc73fd25a0bc48e39232c0a1221fd4add19f11b4718e5c3384bfb2d7",
+  "lint_shuffle_rules.json": "0fef6874bb4fb78378940e83218a5a4a58815cba3fb82d2fc37c8bd783e0410b",
+  "power.json": "5da091a3a083b672aa21192085a0ba283689fde92537cfb3d011e314f4c1fa4a"
+ },
+ "scoring_sha256": {
+  "src/assay/heldout.py": "fdbce7188d48e1f6c5b4c4a5513785b780112ff758be95435507249a7eae9899",
+  "src/assay/metrics.py": "3e7eca68928218f26e934d08d1925ce1cb19173476e2de32e232e8815529a66f"
+ },
+ "uv_lock_sha256": "759ea4913cb931d65fb83d2dc84315fbfdcabcc98c8a1a8688a85d899574a5e8"
+}

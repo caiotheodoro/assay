@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 15.69,
+  "dataset_cache_bytes": 3033705,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:15:48Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 22.76
+ },
+ "build_digests": [
+  "fe9678bb9157783d",
+  "fe9678bb9157783d",
+  "fe9678bb9157783d"
+ ],
+ "build_seconds": [
+  10.24,
+  6.59,
+  5.93
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 39,
+ "n_samples": [
+  39,
+  39,
+  39
+ ],
+ "package": "frontier_cs",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "frontier_cs_research",
+ "task": "frontier_cs_research"
+}

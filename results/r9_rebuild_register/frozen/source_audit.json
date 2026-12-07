@@ -1,0 +1,30 @@
+{
+ "entries": {
+  "hangman-bench": {
+   "archive": "archives/hangman-bench.tar.gz",
+   "archive_sha256": "1d3cca5bebd9b0c8136087f858317ec423c2fedbf9fde24cab87e9d6aaf2918f",
+   "commit": "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6",
+   "file": "src/hangman_bench/hangman.py",
+   "sha256": "cba6d2b98e4172476d7065222fc3629148e99352c66284f2ebfd6d9a9523e037",
+   "shuffle_lines": [
+    "45: shuffle: bool = True,",
+    "54: shuffle: Whether to shuffle the words before playing",
+    "101: if shuffle:",
+    "102: dataset.shuffle()"
+   ]
+  },
+  "openbookqa": {
+   "archive": "archives/openbookqa.tar.gz",
+   "archive_sha256": "c7c1408852bcb82a221c90c0dd2c24acc134184172243530191d1bec03267a8b",
+   "commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+   "file": "src/openbookqa_eval/openbookqa.py",
+   "sha256": "e1b2368918ff794c2356236325e67974cf9b6b2d46ea792e8849b09675cf4a0f",
+   "shuffle_lines": [
+    "29: def openbookqa(shuffle: bool = True, use_fact: bool = False) -> Task:",
+    "33: shuffle: Whether to shuffle the dataset order (default True).",
+    "45: shuffle=shuffle,"
+   ]
+  }
+ },
+ "what": "positive evidence B: the exact lines, in the pinned upstream source at the frozen commit, that reach an unseeded shuffle in default task construction; written before any execution"
+}

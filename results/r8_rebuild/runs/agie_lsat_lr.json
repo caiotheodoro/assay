@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 17.32,
+  "dataset_cache_bytes": 615536,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T05:59:05Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 19.62
+ },
+ "build_digests": [
+  "c338a448a7c53faa",
+  "c338a448a7c53faa",
+  "c338a448a7c53faa"
+ ],
+ "build_seconds": [
+  8.23,
+  5.82,
+  5.58
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 510,
+ "n_samples": [
+  510,
+  510,
+  510
+ ],
+ "package": "agieval",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "agie_lsat_lr",
+ "task": "agie_lsat_lr"
+}

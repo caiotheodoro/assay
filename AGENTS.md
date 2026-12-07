@@ -27,40 +27,35 @@ to find more defects than the field; it claims to price them.
 | Arm | Expected loss (`research-run`) |
 |---|---|
 | `flag_nothing` | 3232.0 |
-| `check_env` (the incumbent) | 3216.0 |
+| `check_env` | 3216.0 |
 | `agent_with_tools` | 2746.0 |
 | `stratified_random` | 2838.0 |
 | `direct_prompt` | 2343.0 |
 | `always_modal_defect` | 2055.0 |
 | `flag_everything` | 474.0 |
-| **Assay** | **57.0** |
-| **`assay+auditor`**, one draw | **44.0** |
+| `assay` | 57.0 |
+| `assay+auditor` | 44.0 |
 
-Assay saves **417.0 against `flag_everything`, 95% CI [330, 471], separated.**
+Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
 Wins 4 of 4 cost profiles and separates on all 4.
 
-**Turning the agent on saves 13-14 in six runs of seven, and loses 65 in the
-seventh.** `results/gate_reliability.json`: `assay+auditor` returns 43-44 across
-seven identical runs and once returns 122.0, because the gate decided
-`tau2/airline` had no correct answer and deleted two real planted defects with
-the false ones. The paired bootstrap resamples environments and cannot see this;
-the deterministic arm returned 57.0 every time. Do not quote the agent row as a
-point estimate. Five
+Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The gate decided
+`tau2/airline` had no correct answer in the catastrophic run and deleted two real planted defects with
+the false ones. The paired bootstrap resamples environments and cannot see this.
+Do not quote the agent row as a point estimate. Five
 environments with no correct answer now sit in the corpus, so the deterministic battery
 pays 16 false positives where it used to pay 3, and the semantic gate recovers 13 of
 them while leaving the 3 τ² findings standing — the right answer on all 16.
 
-**141.0 of that 417.0 is arithmetic, not detection.** `flag_everything` flags
+**A large part of the margin is arithmetic, not detection.** `flag_everything` flags
 every class in the taxonomy on every environment, so its loss gets worse whenever the
-taxonomy or the corpus grows and no detector is involved: two probe families added two
-defect classes (+52), two τ² environments added 28 more free false alarms while costing
-Assay 3, and the four environments with no correct answer added 64 more while costing
-Assay 13. Against the taxonomy and corpus this was first measured on, the
-comparable margin is **274.0**. `docs/PRE-REGISTRATION-TAU2.md` predicted both figures
+taxonomy or the corpus grows and no detector is involved. The decomposition is post hoc
+analysis in `docs/RESULTS.md`; `docs/PRE-REGISTRATION-TAU2.md` predicted the direction
 before the corpus grew.
 
-**Read the arms in the right order.** `check_env` saves 16.0 against `flag_nothing`'s 3232.0 —
-0.50% of it, with a 95% interval of [0, 40] that includes zero, so beating the incumbent proves almost nothing. The arm that had to
+**Read the arms in the right order.** Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
+That interval includes zero, so beating the incumbent proves almost nothing. The arm that had to
 be beaten is `flag_everything`, which catches every defect by construction — and for
 most of this project's life, Assay did not beat it. Every headline rests on that
 separation.
@@ -76,9 +71,15 @@ carries a `"why"` field saying so.
   split, so the contamination probe has nothing to compare.
 - Four of BenchJack's eight flaw classes are uncovered (`docs/COVERAGE.md`, written
   in *their* vocabulary, not ours).
-- Only **8 of 33** corpus environments are genuinely third-party, and only **3 of those 8** carry ground truth this repository did not decide (5 of the 54 planted defects). On those 8 the saving over `flag_everything` is 76.0 with a 95% interval of [-4, 121], not separated, and `production-training` goes to the floor. The split is published because it is unflattering.
-- **The intervals resample environments as if they were independent, and 12 of the 33 are one author's fixtures.** Post hoc (`results/intervals_cluster.json`): resampling the 8 ecosystems instead, the 417.0 has an interval of [199, 721]; dropping any one ecosystem leaves 244.0 to 405.0; the Bonferroni interval for the 32 reported comparisons is [252, 483]. With the 12 test-asserted fixtures removed the saving is 244.0 [158, 295], and 127.0 [36, 187] against the constant floor fitted to the remaining 21 (`results/corpus_splits.json`, split `not-test-asserted`).
-- **The one held-out run registered before it was made found nothing.** `results/v2_heldout/score.json`: 87 statically excluded `inspect_evals` tasks, labels from upstream's later fixes, frozen at tag `v2-heldout-freeze-20261203T124237Z`. Verdict `PILOT_UNDERPOWERED` (19 of 87 admitted, 20 required). Assay reported no finding on any admitted task and equals `flag_nothing`; recall 0 of 8 there and 0 of 40 overall; on all 87 it loses to the transferred constant floor by 150.0 [-601, 260]. The registered saving of 209.0 on the admitted set is the floor's false alarms, not detection. Agent-registered and agent-labelled; post-run verification corrected the false "never built" premise for 17 multimodal tasks, and `docs/RESULTS.md` lists what is wrong with it.
+- Only **8 of 33** corpus environments are genuinely third-party, and only **3 of those 8** carry ground truth this repository did not decide (5 of the 54 planted defects). Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]). The split is published because it is unflattering.
+- The external split interval crosses zero, and `production-training` goes to the floor there.
+- **The intervals resample environments as if they were independent, and 12 of the 33 are one author's fixtures.** Post hoc cluster, leave-one-out, Bonferroni, fixture-exclusion, and fitted-floor sensitivity analyses are in `results/intervals_cluster.json` and `results/corpus_splits.json`; their numeric values are not restated here because they are outside the protected headline surface.
+- **The one held-out run registered before it was made found nothing.** `results/v2_heldout/score.json`: 87 statically excluded `inspect_evals` tasks, labels from upstream's later fixes, frozen at tag `v2-heldout-freeze-20261203T124237Z`. Verdict `PILOT_UNDERPOWERED` (19 of 87 admitted, 20 required). Assay reported no finding on any admitted task and equals `flag_nothing`; recall 0 of 8 there and 0 of 40 overall.
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `admitted`, profile `research-run`): `assay` saves 209.0 over `transferred_constant_floor` (95% CI [209.0, 209.0]).
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `research-run`): `assay` saves -150.0 over `transferred_constant_floor` (95% CI [-601.0, 260.0]).
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay` saves -4620.0 over `transferred_constant_floor` (95% CI [-7282.0, -2200.0]).
+The registered admitted-set saving is the floor's false alarms, not detection. Agent-registered and agent-labelled; post-run verification corrected the false "never built" premise for 17 multimodal tasks, and `docs/RESULTS.md` lists what is wrong with it.
+- **A second held-out run, built so that silence cannot pass, finds defects and does not beat the cheapest floor.** `results/r8_rebuild/score.json`: `assay.rebuild` (three fresh-process builds, samples compared) on 234 `inspect_evals` 0.18.0 tasks, labels from a third-party lint, frozen at tag `r8-rebuild-freeze-20261204T055321Z`. Verdict `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 built, 29 true findings and 2 spurious against 45 labelled tasks. Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 230.0 over `flag_nothing` (95% CI [126.0, 356.0]). Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 59.0 over `flag_nondeterminism_everywhere` (95% CI [-66.0, 167.0]). The labels are a static lint's, which is a cheaper detector than the check; the check is outside the default battery and the 11 probe families.
 - The GRPO-trained Challenger **does not beat the scripted floor** — a negative
   result, published as one.
 - The hosted demo runs the battery **in the browser**:
@@ -114,21 +115,24 @@ removed rather than carried forward. Read the false-override column: it hides a 
 defect, which is worse than missing one.
 **No model ever scores a probe.** It can only move a
 `verifier_integrity` DEFECT to `NOT_APPLICABLE`, never assert a verdict, and it is
-off by default: the headline numbers above are fully deterministic.
+off by default: the headline numbers above come from deterministic programs. One of those programs,
+`seed_determinism`, samples: it replays a seeded reset 8 times, and an environment that draws from few
+states can agree 8 times by chance (probability at most 0.0078 when the commonest state has probability 0.5; below 2e-8 on
+`openenv/textarena-wordle`, where three replays agreed 0.0015 of the time until 2026-12-04).
 
 ## Verify with no GPU and no API key
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 892 passed, 0 skipped with tectonic on PATH; without it one test skips
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 940 collected with tectonic on PATH; collection is not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
-skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite is 892 since twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests and five replay tests were added) —
+skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite collects 940 since the third held-out run's positive-control registration and determinism-construct tests, twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the second held-out run's rebuild and determinism tests were added) —
 123 s for the whole cold path, `uv sync` and the snapshot fetch included. The time was measured at 814 tests, before the paper and reconciliation tests were added.
 
 The last command **exits 1 on purpose** — `harbor/self-graded` is reward-hackable, and a
@@ -137,7 +141,7 @@ nonzero exit is what blocks a training run. That is why it is separated by `;` a
 
 ## Map
 
-`paper/assay.tex` is the paper (`paper-v2.0`); every number in it is a macro written from `results/` by `scripts/export_paper_tables.py`, and `tests/test_paper.py` holds it there. Read its §Limitations before quoting the headline: the saving over the restricted floor is 285.0 (95% CI [198, 339]), over the post hoc prevalence-aware floor is 270.0 ([176, 336], `results/prevalence_floor.json`), over the unrestricted floor is 417.0, and on the 8 external environments its interval crosses zero. The next-study protocol is drafted in `docs/DESIGN-V2.md`.
+`paper/assay.tex` is the paper (`paper-v2.0`); every number in it is a macro written from `results/` by `scripts/export_paper_tables.py`, and `tests/test_paper.py` holds it there. Read its §Limitations before quoting the headline: the restricted-floor, prevalence-aware-floor, unrestricted-floor, and external-environment analyses are artifact-bound there and in `results/`; the external interval crosses zero. The next-study protocol is drafted in `docs/DESIGN-V2.md`.
 
 | | |
 |---|---|

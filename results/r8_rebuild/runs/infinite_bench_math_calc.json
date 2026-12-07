@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 15.6,
+  "dataset_cache_bytes": 21935635,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:24:25Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 21.35
+ },
+ "build_digests": [
+  "ae38b3d077a2836f",
+  "ae38b3d077a2836f",
+  "ae38b3d077a2836f"
+ ],
+ "build_seconds": [
+  8.3,
+  6.3,
+  6.74
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 50,
+ "n_samples": [
+  50,
+  50,
+  50
+ ],
+ "package": "infinite_bench",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "infinite_bench_math_calc",
+ "task": "infinite_bench_math_calc"
+}

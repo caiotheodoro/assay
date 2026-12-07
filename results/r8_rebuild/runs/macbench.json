@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 48.7,
+  "dataset_cache_bytes": 994155685,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:24:55Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 148.6
+ },
+ "build_digests": [
+  "d34a985851da7857",
+  "f2bbcc6e3fb68d71",
+  "8c77c115f04d420c"
+ ],
+ "build_seconds": [
+  66.5,
+  43.42,
+  38.67
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 1153,
+ "n_samples": [
+  1153,
+  1153,
+  1153
+ ],
+ "package": "macbench",
+ "positions_differing": 1151,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "O1",
+ "target": "macbench",
+ "task": "macbench"
+}

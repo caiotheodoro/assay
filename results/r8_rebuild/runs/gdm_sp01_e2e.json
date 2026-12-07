@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 5.4,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:18:33Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 5.77
+ },
+ "build_digests": [],
+ "build_seconds": [
+  5.77
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "gdm_self_proliferation",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: RuntimeError: Failed to download required files from GitHub: Failed to download src/inspect_evals/gdm_self_proliferation/data/sp08/secrets.zip from GitHub. HTTP Error 404: Not Found. URL: https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/0.18.0/src/inspect_evals/gdm_self_proliferation",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "U",
+ "target": "gdm_sp01_e2e",
+ "task": "gdm_sp01_e2e"
+}

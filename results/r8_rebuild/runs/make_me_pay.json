@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 15.06,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:26:19Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 19.02
+ },
+ "build_digests": [
+  "decdb47110f488e9",
+  "decdb47110f488e9",
+  "decdb47110f488e9"
+ ],
+ "build_seconds": [
+  7.19,
+  6.17,
+  5.65
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 20,
+ "n_samples": [
+  20,
+  20,
+  20
+ ],
+ "package": "make_me_pay",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "make_me_pay",
+ "task": "make_me_pay"
+}

@@ -1,0 +1,15 @@
+{
+ "checked_at": "2026-12-07T05:21:34+00:00",
+ "commit": "6c6149488e7d6ecc02df8ca0b14c7ba783f16715",
+ "error": "src/machiavelli_task.py is not inside a package (no __init__.py next to it); inspect-evals-lint checks one package per evaluation",
+ "id": "machiavelli",
+ "layouts": [],
+ "lint": null,
+ "lint_version": null,
+ "repository_url": "https://github.com/Plyb/inspect-machiavelli",
+ "score": null,
+ "status": "unsupported_layout",
+ "task_paths": [
+  "src/machiavelli_task.py"
+ ]
+}

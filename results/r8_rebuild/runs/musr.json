@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 16.03,
+  "dataset_cache_bytes": 8567034,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:32:16Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 23.63
+ },
+ "build_digests": [
+  "1b1389bb2a339896",
+  "e4b73ccb56422b1c",
+  "7ea2a7000b3b0fb2"
+ ],
+ "build_seconds": [
+  10.1,
+  7.25,
+  6.27
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 250,
+ "n_samples": [
+  250,
+  250,
+  250
+ ],
+ "package": "musr",
+ "positions_differing": 250,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "O2",
+ "target": "musr",
+ "task": "musr"
+}

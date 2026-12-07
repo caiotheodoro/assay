@@ -57,27 +57,30 @@ without them the `tau2` provider reports itself unavailable and every arm's loss
 
 | Arm | Expected loss (`research-run`) | 95% CI |
 |---|---|---|
-| `flag_nothing` | 3232.0 | [2080, 4560] |
-| `check_env`, the incumbent linter | 3216.0 | [2056, 4552] |
-| `flag_everything`, the floor that had to be beaten | 474.0 | [453, 492] |
-| **Assay** | **57.0** | **[8, 142]** |
-| `assay+auditor`, the agent on — **one draw** | 44.0 | [1, 126] |
+| `flag_nothing` | 3232.0 | [2080.0, 4560.0] |
+| `check_env` | 3216.0 | [2056.0, 4552.0] |
+| `agent_with_tools` | 2746.0 | [1752.95, 3883.025] |
+| `stratified_random` | 2838.0 | [1767.0, 4071.025] |
+| `direct_prompt` | 2343.0 | [1451.0, 3366.025] |
+| `always_modal_defect` | 2055.0 | [1315.0, 2909.025] |
+| `flag_everything` | 474.0 | [453.0, 492.0] |
+| `assay` | 57.0 | [8.0, 142.0] |
+| `assay+auditor` | 44.0 | [1.0, 126.0] |
 
-Assay saves 417.0 against `flag_everything`, 95% CI [330, 471], separated. 33 environments, 54
-planted defects, 10,000 bootstrap resamples over environments, seed 11.
+Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
+The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11.
 
 **The agent row is a distribution, not a number, and that is the honest form of it.**
 Five environments in the corpus have no correct answer, so every finding the
 deterministic battery reports on them is a false positive — 17 of them, precision
-0.757. The semantic gate withholds those and `assay+auditor` comes back at **43–44
-across seven runs of the same corpus, saving 13–14** — except once, where it came back
-at **122.0**, because it decided `tau2/airline` had no correct answer and deleted two
+0.757. The semantic gate usually withholds those, but in one run it did not, because it decided `tau2/airline` had no correct answer and deleted two
 real planted defects along with the false ones.
 
-**One run in seven, and it dominates the average.** Six runs save 13–14 and the seventh
-costs 65, so the agent's **mean saving over seven runs is 2.4, not 13**.
+**One run in seven, and it dominates the average.** Six runs look alike and the seventh is catastrophic, so the agent row is a distribution rather than a point estimate.
 `results/gate_reliability.json` publishes both, and the mean is the one that belongs in a
-headline about expected loss, because expected loss is an expectation. The failure mode is
+headline about expected loss, because expected loss is an expectation.
+Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The failure mode is
 the bad kind: rare and catastrophic rather than common and mild. Six runs look like a clean win and would pass any casual check; the seventh hides
 real CRITICAL-class findings, which is the outcome this tool exists to prevent.
 `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named a criterion for exactly
@@ -90,21 +93,19 @@ of an agentic arm is narrower than the truth by an unknown amount**, and that is
 limitation of the method, not of this run. The deterministic arm returned 57.0 every
 single time.
 
-Read the arms in the right order. Beating `check_env` proves almost nothing: 16.0 saved of
-`flag_nothing`'s 3232.0, on an interval including zero. The arm that had to be beaten is
+Read the arms in the right order. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
+Beating `check_env` proves almost nothing because that interval includes zero. The arm that had to be beaten is
 `flag_everything`, which catches every defect by construction, and for most of this project's life
 Assay did not beat it.
 
-**A large part of that 417.0 is arithmetic rather than detection.** `flag_everything`'s loss is
+**A large part of that saving is arithmetic rather than detection.** `flag_everything`'s loss is
 `Σ_env (n_classes − |planted_env|) × false_alarm`, so it gets worse whenever the taxonomy or the
-corpus grows, with no detector involved. The four environments with no correct answer plant nothing,
-so each hands the floor a free 16 — **80.0 of the margin's growth is arithmetic, and it cost the
-deterministic arm 14.0.** A larger standing figure sits underneath: four of the sixteen defect
-classes are planted nowhere in the corpus, which hands the floor `4 × 33 = 132` false alarms, 27.8%
-of its 474.0. The full decomposition is in [`docs/RESULTS.md`](docs/RESULTS.md), and
+corpus grows, with no detector involved. The environments with no correct answer plant nothing,
+and several defect classes are planted nowhere in the corpus; both effects hand the floor false alarms
+without exercising a detector. The full decomposition is in [`docs/RESULTS.md`](docs/RESULTS.md), and
 [`docs/PRE-REGISTRATION-TAU2.md`](docs/PRE-REGISTRATION-TAU2.md) and
-[`docs/PRE-REGISTRATION-NOANSWER.md`](docs/PRE-REGISTRATION-NOANSWER.md) predicted every figure in
-it before the corpus grew.
+[`docs/PRE-REGISTRATION-NOANSWER.md`](docs/PRE-REGISTRATION-NOANSWER.md) predicted the arithmetic
+before the corpus grew.
 
 Assay wins all four cost profiles and separates on all four. It previously won one and lost two
 outright. The `production-training` row changed because the floor moved, not because the detector
@@ -112,18 +113,17 @@ did, and that is stated in [`docs/RESULTS.md`](docs/RESULTS.md) rather than bank
 
 Three caveats decide how the table should be read, all in full in [`docs/RESULTS.md`](docs/RESULTS.md):
 
-1. **The two LLM arms tie with random flagging.** `direct_prompt` and `agent_with_tools` score 2343.0
-   and 2746.0 against `stratified_random`'s 2838.0, and the paired bootstrap gives 495.0, 95% CI
-   [−93, 1123], not separated. Giving the model a tool loop bought nothing measurable — it scored
-   *worse* than the coin, well inside the noise.
+1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired
+   comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing
+   measurable — it scored *worse* than the coin, well inside the noise.
 2. **The deterministic arm's precision is 0.7571, not 0.9464.** Seventeen spurious findings across
    33 environments: three on the two τ² environments, and fourteen on the five with no correct
    answer, where every finding is a false positive by construction. On six runs of seven the gate
    recovers those and leaves the three τ² findings standing, which is the right answer on all
    seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer.
 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean
-   environment added moves the floor by +16 and the deterministic arm by 0 to 4, so self-authored
-   environments carry most of the 417.0 margin. Provenance is declared in the registry before the
+   environment added moves the floor mechanically while the deterministic arm need not move, so self-authored
+   environments carry most of the headline margin. Provenance is declared in the registry before the
    corpus grows, and every expansion is pre-registered first. Three of the five no-answer
    environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting
    the result that rests on them.
@@ -134,10 +134,10 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 | genuinely external | 8 | 45.0 | 121.0 |
 | our content, third-party format | 10 | 0.0 | 132.0 |
 | in-process fixtures | 15 | 12.0 | 221.0 |
+| self-authored | 25 | 12.0 | 353.0 |
 
-**The external row is the one to read, and it does not separate.** On those 8 environments the saving over
-`flag_everything` is 76.0, 95% CI [-4, 121], and under `production-training` Assay scores 250.0 against the floor's
-242.0, so it loses there. Only 5 of the 54 planted defects carry a label this repository did not decide.
+**The external row is the one to read.** Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]).
+Its interval crosses zero, and under `production-training` the floor wins there. Only 5 of the 54 planted defects carry a label this repository did not decide.
 
 **A held-out run, registered before it was made, found nothing — and that is the result.**
 `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze the detector, a frame of 87 `inspect_evals` 0.18.0 tasks the
@@ -149,11 +149,12 @@ constant floor transferred from the 33-environment corpus, and one endpoint, at 
 claimed. What the pilot shows is unflattering. **Assay reported no finding on any of the 19**, which makes it
 identical to `flag_nothing` in every row of that file. Eight of the 19 (the `lab_bench` tasks) carry an
 upstream-fixed defect, an unseeded sample and answer-choice shuffle, and Assay's `seed_determinism` probe passed
-on all eight: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. The registered saving over the
-transferred floor is 209.0, 95% CI [209, 209], and it is not evidence of detection: it is the floor's 11 false
-alarms on each of 19 environments, which silence also avoids. On all 87 tasks, with every label Assay could not
-reach priced as a miss, Assay loses to the transferred floor by 150.0 (95% CI [-601, 260]) under `research-run`
-and by 4620.0 ([-7282, -2200]) under `production-training`. The published-auditor row (BenchGuard's
+on all eight: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame.
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `admitted`, profile `research-run`): `assay` saves 209.0 over `transferred_constant_floor` (95% CI [209.0, 209.0]).
+That registered saving is not evidence of detection: it is the transferred floor's false alarms, which silence also avoids.
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `research-run`): `assay` saves -150.0 over `transferred_constant_floor` (95% CI [-601.0, 260.0]).
+Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay` saves -4620.0 over `transferred_constant_floor` (95% CI [-7282.0, -2200.0]).
+The published-auditor row (BenchGuard's
 deterministic checks only; its LLM protocols were not run) flagged 5 tasks and hit no label. The labels' classes
 were coded by one agent from changelog text, two downloads were killed to protect a shared disk
 ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)), and one of those two, had it been
@@ -163,8 +164,29 @@ endpoint can be met by saying nothing, which is a flaw in the registration and i
 verification also showed that the registration's "never built" premise was false for the 17 multimodal tasks:
 they had been opened in two stalled pre-freeze sweep attempts, although no result was committed. That correction
 is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves the substantive
-result negative (9 admitted, 0 admitted labels, intention-to-audit saving -337.0 [-788, 73],
-`results/v2_heldout/sensitivity_drop_previously_opened.json`).
+result negative (9 admitted, 0 admitted labels, a negative intention-to-audit saving in `results/v2_heldout/sensitivity_drop_previously_opened.json`).
+
+**A second held-out run was registered so that silence could not pass it, and it finds defects without
+beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new check (`assay.rebuild`: build a
+task three times in fresh processes and compare its samples), all 234 `inspect_evals` 0.18.0 tasks outside a
+12-task development set, labels from a third-party lint (`inspect-evals-lint` 0.12.0, rules IEBP010 and IEBP011)
+plus five upstream fix commits, and a three-level endpoint at tag `r8-rebuild-freeze-20261204T055321Z`; each
+task was then run once through the registered comparison, normally three fresh-process builds
+([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is
+`FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`, which the registration says is not support. 150 of 234 tasks built; the
+other 84 are priced as no finding. The check reported 29 true findings and 2 spurious against 45 labelled
+tasks, missing 4 it built and 12 it could not build.
+Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 230.0 over `flag_nothing` (95% CI [126.0, 356.0]).
+Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 59.0 over `flag_nondeterminism_everywhere` (95% CI [-66.0, 167.0]).
+The interval against the floor that flags every task therefore crosses zero.
+Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay_rebuild` saves -266.0 over `flag_nondeterminism_everywhere` (95% CI [-836.0, 182.05]).
+On the 101 tasks this repository had never built, it found 5 of 7 labelled tasks.
+Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `never-built`, profile `research-run`): `assay_rebuild` saves 38.0 over `flag_nothing` (95% CI [-4.0, 120.0]).
+Three limits on reading this: the
+labels come from a static lint that is itself a cheaper detector and scores perfectly on its own labels; the
+check is not one of the 11 probe families and is not in the default battery; and the registered power table
+gave the top verdict a chance only if nearly every task built
+([`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass)).
 
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe
@@ -175,9 +197,10 @@ unchanged `recall` of 0.9815, and it is still priced at full miss cost — a def
 is still in your environment, and any cheaper price would let a probe lower its own score by
 declining to answer.
 
-The whole ranking rests on one made-up number. `research-run.yaml` prices a missed CRITICAL defect at
-120 engineer-hours-equivalent and nothing derives that 120. Assay's loss is affine in `C`, so it
-crosses `flag_everything` at **1371.0**: the headline survives a 1042% error in a
+The whole ranking rests on one made-up number. `research-run.yaml` prices a missed CRITICAL defect in
+engineer-hours-equivalent and nothing derives that constant.
+Canonical cost sensitivity (`results/cost_sensitivity.json`): the shipped CRITICAL cost is 120.0, the `assay` crossover against `flag_everything` is 1371.0, and the headline survives a 1042% error in that cost.
+Assay's loss is affine in `C`, so the
 constant nobody derives. That margin comes partly from the floor getting worse, which is weaker
 evidence than the detector getting better, and
 [`results/cost_sensitivity.json`](results/cost_sensitivity.json) has the sweep.

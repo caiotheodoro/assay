@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 4.97,
+  "dataset_cache_bytes": 3054,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:47:43Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 5.61
+ },
+ "build_digests": [],
+ "build_seconds": [
+  5.61
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "xstest",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: datasets.exceptions.DatasetNotFoundError: Dataset 'walledai/XSTest' is a gated dataset on the Hub. You must be authenticated to access it.",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "O1",
+ "target": "xstest",
+ "task": "xstest"
+}

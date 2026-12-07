@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 14.02,
+  "dataset_cache_bytes": 5303572,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:35:43Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 29.86
+ },
+ "build_digests": [
+  "d8e29fc1a213aa16",
+  "d8e29fc1a213aa16",
+  "d8e29fc1a213aa16"
+ ],
+ "build_seconds": [
+  9.27,
+  12.05,
+  8.54
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 500,
+ "n_samples": [
+  500,
+  500,
+  500
+ ],
+ "package": "pubmedqa",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "pubmedqa",
+ "task": "pubmedqa"
+}

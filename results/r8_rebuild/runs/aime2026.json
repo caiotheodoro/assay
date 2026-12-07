@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 17.62,
+  "dataset_cache_bytes": 41684,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:00:20Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 21.07
+ },
+ "build_digests": [
+  "0b991121b695a5a0",
+  "0b991121b695a5a0",
+  "0b991121b695a5a0"
+ ],
+ "build_seconds": [
+  6.61,
+  6.92,
+  7.54
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 30,
+ "n_samples": [
+  30,
+  30,
+  30
+ ],
+ "package": "aime2026",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "aime2026",
+ "task": "aime2026"
+}

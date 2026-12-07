@@ -1,0 +1,783 @@
+{
+ "checked_at": "2026-12-07T05:21:09+00:00",
+ "commit": "880fbc47e73270576137b928fdb1ecab61529da1",
+ "error": null,
+ "id": "appworld",
+ "layouts": [
+  {
+   "eval_name": "appworld_inspect",
+   "import_prefix": "",
+   "source_root": "src"
+  }
+ ],
+ "lint": {
+  "packages": [
+   {
+    "diagnostics": [
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "column": 1,
+      "file": "src/appworld_inspect/scorer.py",
+      "hint": "add a test that imports pytest_inspect_evals.metrics and runs scenario_goal_completion() with assert_agreeing_epochs_change_nothing and run_metrics",
+      "line": 30,
+      "message": "@metric scenario_goal_completion() is not named by any test that imports pytest_inspect_evals.metrics",
+      "rule": "custom_metric_tests",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "column": null,
+      "file": "src/appworld_inspect/Dockerfile",
+      "hint": "append @sha256:<digest> to the reference to fix the build input",
+      "line": 1,
+      "message": "FROM: image 'python:3.12-slim' is not digest-pinned, and a tag alone can be re-pushed",
+      "rule": "dockerfile_locking",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "column": null,
+      "file": "src/appworld_inspect/Dockerfile",
+      "hint": "install a fully resolved, hashed snapshot (pip install --require-hashes -r ...) or consume a committed uv.lock with uv sync --locked",
+      "line": 3,
+      "message": "unlocked package install: appworld==0.1.3.post1; without a hashed snapshot or a consumed lock the resolved versions change between builds",
+      "rule": "dockerfile_locking",
+      "severity": "warning",
+      "status": "warn"
+     }
+    ],
+    "kind": "eval",
+    "name": "appworld_inspect",
+    "outcomes": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "message": "Package located at src/appworld_inspect",
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "message": "appworld_inspect.py has 1 @task function(s): ['appworld']",
+      "rule": "main_file",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "message": "__init__.py exports all 1 task function(s)",
+      "rule": "init_exports",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "message": "Evaluation registered in pyproject.toml under [project.entry-points.inspect_ai]",
+      "rule": "registry",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "message": "eval.yaml has all required fields",
+      "rule": "eval_yaml",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "message": "README.md exists",
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "message": "All 1 -T argument(s) in README commands name a parameter",
+      "rule": "readme_task_args",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "message": "No extras or dependency groups in README commands",
+      "rule": "readme_dependency_groups",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "message": "No private API imports found",
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "message": "Score() calls appear to use constants or computed values",
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "message": "No Score.unscored() calls found",
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "message": "No external dependencies detected beyond core requirements",
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "message": "No suppression comments",
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "message": "inspect_evals.utils.code.extract_code_block is not available: no helper package defines it and pyproject.toml does not depend on inspect-evals",
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "message": "ruff is not installed alongside the linter or on PATH, so the ruff configuration cannot be resolved",
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "message": "Test directory exists at tests/appworld_inspect",
+      "rule": "tests_exist",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "message": "Single-evaluation test layout (tests-layout = \"flat\"); __init__.py files not required",
+      "rule": "tests_init",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "message": "E2E test with eval() and a mockllm/ model found",
+      "rule": "e2e_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "message": "Evaluation does not use record_to_sample",
+      "rule": "record_to_sample_test",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "message": "All 1 custom solvers and agents appear tested",
+      "rule": "custom_solver_tests",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "message": "All 1 custom scorers appear tested",
+      "rule": "custom_scorer_tests",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "message": "All 1 custom tools appear tested",
+      "rule": "custom_tool_tests",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "message": "get_model() calls are properly inside @solver/@scorer/@agent decorated functions",
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "message": "No get_model(role=...) calls found",
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "message": "All 1 Sample() and 0 FieldSpec() calls give an id",
+      "rule": "sample_ids",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "message": "Tasks provide defaults for overridable parameters",
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "message": "All 1 registry image reference(s) in 1 compose file(s) are pinned",
+      "rule": "sandbox_image_pinning",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "message": "No GPU requirement declared under metadata.requires",
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "message": "No filter_duplicate_ids() calls found",
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "message": "No drop_known_broken() calls found",
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "message": "No call passes shuffle_choices= or calls .shuffle_choices()",
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "message": "No call passes shuffle= or calls .shuffle()",
+      "rule": "shuffle_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "message": "All 1 custom metric(s) and reducer(s) read reduced scores safely",
+      "rule": "metric_epoch_safety",
+      "status": "pass"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "message": "No additional privileges or host access found in 1 service(s) across 1 compose file(s)",
+      "rule": "sandbox_privileges",
+      "status": "pass"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "message": "No reportable code execution sinks in 10 host Python file(s)",
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "passed": true,
+    "rules": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "diagnostics": [],
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "diagnostics": [],
+      "rule": "main_file",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "diagnostics": [],
+      "rule": "init_exports",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "diagnostics": [],
+      "rule": "registry",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "diagnostics": [],
+      "rule": "eval_yaml",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "diagnostics": [],
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "diagnostics": [],
+      "rule": "readme_task_args",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "diagnostics": [],
+      "rule": "readme_dependency_groups",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "diagnostics": [],
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "diagnostics": [],
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "diagnostics": [],
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "diagnostics": [],
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "diagnostics": [],
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "diagnostics": [],
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "diagnostics": [],
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "diagnostics": [],
+      "rule": "tests_exist",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "diagnostics": [],
+      "rule": "tests_init",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "diagnostics": [],
+      "rule": "e2e_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "diagnostics": [],
+      "rule": "record_to_sample_test",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "diagnostics": [],
+      "rule": "custom_solver_tests",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "diagnostics": [],
+      "rule": "custom_scorer_tests",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "diagnostics": [],
+      "rule": "custom_tool_tests",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "diagnostics": [
+       0
+      ],
+      "rule": "custom_metric_tests",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "diagnostics": [],
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "diagnostics": [],
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "diagnostics": [],
+      "rule": "sample_ids",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "diagnostics": [],
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "diagnostics": [],
+      "rule": "sandbox_image_pinning",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "diagnostics": [],
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "diagnostics": [
+       1,
+       2
+      ],
+      "rule": "dockerfile_locking",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "diagnostics": [],
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "diagnostics": [],
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "diagnostics": [],
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "diagnostics": [],
+      "rule": "shuffle_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "diagnostics": [],
+      "rule": "metric_epoch_safety",
+      "status": "pass"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "diagnostics": [],
+      "rule": "sandbox_privileges",
+      "status": "pass"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "diagnostics": [],
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "score": {
+     "applicable": 25,
+     "by_category": {
+      "best_practices": {
+       "applicable": 6,
+       "fail": 0,
+       "pass": 5,
+       "passing": 6,
+       "score": 1.0,
+       "skip": 6,
+       "suppressed": 0,
+       "warn": 1
+      },
+      "code_quality": {
+       "applicable": 4,
+       "fail": 0,
+       "pass": 4,
+       "passing": 4,
+       "score": 1.0,
+       "skip": 3,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "file_structure": {
+       "applicable": 7,
+       "fail": 0,
+       "pass": 7,
+       "passing": 7,
+       "score": 1.0,
+       "skip": 1,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "security": {
+       "applicable": 2,
+       "fail": 0,
+       "pass": 2,
+       "passing": 2,
+       "score": 1.0,
+       "skip": 0,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "tests": {
+       "applicable": 6,
+       "fail": 0,
+       "pass": 5,
+       "passing": 6,
+       "score": 1.0,
+       "skip": 2,
+       "suppressed": 0,
+       "warn": 1
+      }
+     },
+     "fail": 0,
+     "pass": 23,
+     "passing": 25,
+     "score": 1.0,
+     "skip": 12,
+     "suppressed": 0,
+     "warn": 2
+    },
+    "skipped": null,
+    "summary": {
+     "fail": 0,
+     "pass": 23,
+     "skip": 12,
+     "suppressed": 0,
+     "warn": 3
+    }
+   }
+  ],
+  "passed": true,
+  "schema_version": 3,
+  "score": {
+   "applicable": 25,
+   "by_category": {
+    "best_practices": {
+     "applicable": 6,
+     "fail": 0,
+     "pass": 5,
+     "passing": 6,
+     "score": 1.0,
+     "skip": 6,
+     "suppressed": 0,
+     "warn": 1
+    },
+    "code_quality": {
+     "applicable": 4,
+     "fail": 0,
+     "pass": 4,
+     "passing": 4,
+     "score": 1.0,
+     "skip": 3,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "file_structure": {
+     "applicable": 7,
+     "fail": 0,
+     "pass": 7,
+     "passing": 7,
+     "score": 1.0,
+     "skip": 1,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "security": {
+     "applicable": 2,
+     "fail": 0,
+     "pass": 2,
+     "passing": 2,
+     "score": 1.0,
+     "skip": 0,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "tests": {
+     "applicable": 6,
+     "fail": 0,
+     "pass": 5,
+     "passing": 6,
+     "score": 1.0,
+     "skip": 2,
+     "suppressed": 0,
+     "warn": 1
+    }
+   },
+   "fail": 0,
+   "pass": 23,
+   "passing": 25,
+   "score": 1.0,
+   "skip": 12,
+   "suppressed": 0,
+   "warn": 2
+  },
+  "summary": {
+   "fail": 0,
+   "pass": 23,
+   "skip": 12,
+   "suppressed": 0,
+   "warn": 3
+  },
+  "version": "0.12.0"
+ },
+ "lint_version": "0.12.0",
+ "repository_url": "https://github.com/anirudhvenu/appworld-inspect",
+ "score": {
+  "applicable": 25,
+  "by_category": {
+   "best_practices": {
+    "applicable": 6,
+    "fail": 0,
+    "pass": 5,
+    "passing": 6,
+    "score": 1.0,
+    "skip": 6,
+    "suppressed": 0,
+    "warn": 1
+   },
+   "code_quality": {
+    "applicable": 4,
+    "fail": 0,
+    "pass": 4,
+    "passing": 4,
+    "score": 1.0,
+    "skip": 3,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "file_structure": {
+    "applicable": 7,
+    "fail": 0,
+    "pass": 7,
+    "passing": 7,
+    "score": 1.0,
+    "skip": 1,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "security": {
+    "applicable": 2,
+    "fail": 0,
+    "pass": 2,
+    "passing": 2,
+    "score": 1.0,
+    "skip": 0,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "tests": {
+    "applicable": 6,
+    "fail": 0,
+    "pass": 5,
+    "passing": 6,
+    "score": 1.0,
+    "skip": 2,
+    "suppressed": 0,
+    "warn": 1
+   }
+  },
+  "fail": 0,
+  "pass": 23,
+  "passing": 25,
+  "score": 1.0,
+  "skip": 12,
+  "suppressed": 0,
+  "warn": 2
+ },
+ "status": "linted",
+ "task_paths": [
+  "src/appworld_inspect/appworld_inspect.py"
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "effort": {
+  "build_processes": 6,
+  "cache_bytes": 291178816,
+  "child_cpu_seconds": 69.27,
+  "gpu_seconds": 0,
+  "human_labels": 0,
+  "install_attempts": 2,
+  "model_calls": 0,
+  "network_bytes": "not measured; omitted rather than estimated",
+  "usd": 0,
+  "validation_wall_seconds": 242.06,
+  "wall_seconds": 112.09
+ },
+ "frame_size": 2,
+ "freeze": {
+  "head": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+  "manifest": "ok",
+  "tag": "r9-rebuild-register-freeze-20261207T0551Z",
+  "tag_commit": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+  "tagger_date": "2026-12-07T05:50:54Z"
+ },
+ "interpretation": "the mechanism reproduced two externally visible unseeded construction shuffles in repositories it had never executed",
+ "per_entry": {
+  "hangman-bench": {
+   "distinct_builds": 3,
+   "kind": "sample_order",
+   "n_samples": [
+    100,
+    100,
+    100
+   ],
+   "positions_differing": 100,
+   "reason": null,
+   "samples_not_shared": 0,
+   "status": "DIFFERS"
+  },
+  "openbookqa": {
+   "distinct_builds": 3,
+   "kind": "sample_order",
+   "n_samples": [
+    500,
+    500,
+    500
+   ],
+   "positions_differing": 500,
+   "reason": null,
+   "samples_not_shared": 0,
+   "status": "DIFFERS"
+  }
+ },
+ "study": "R9-REBUILD-REGISTER (narrowed positive control)",
+ "truth_name": "STATICALLY_EVIDENCED_UNSEEDED_SHUFFLE",
+ "validation_gate": {
+  "failures": [],
+  "passed": true
+ },
+ "verdict": "REBUILD_POSITIVE_CONTROL_PASS",
+ "verdict_rule": "REBUILD_POSITIVE_CONTROL_PASS iff both frame entries are admitted and both are DIFFERS; REACH_FAILURE iff any is NOT_BUILT; MECHANISM_FAILURE iff any admitted entry is IDENTICAL; INCOMPLETE iff any entry lacks a record",
+ "what_this_is": "a positive-control demonstration of the assay.rebuild mechanism, unchanged, on two register repositories it never executed. It is not a validation of the Assay battery, not a specificity or sensitivity estimate, and not a comparison with the static lint that supplied the labels."
+}

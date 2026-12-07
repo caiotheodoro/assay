@@ -1,0 +1,14 @@
+{
+ "actual_start_utc": "unavailable: it was not recorded and cannot be reconstructed from frozen evidence",
+ "artifact": "R9 post hoc validation-field correction",
+ "cause": "scripts/r9_rebuild_register.py wrote the `started` key only after every validation item had run",
+ "corrected_interpretation": {
+  "started": "mislabeled: the harness wrote this field after the validation loop finished, so the value is approximately the validation completion time, not the start time"
+ },
+ "evidence_note": "the frozen validation artifact is not rewritten; this post hoc correction is the authoritative reading of that field",
+ "frozen_file": "results/r9_rebuild_register/frozen/validation.json",
+ "frozen_value": "2026-12-07T05:47:28Z",
+ "not_part_of_freeze_manifest": true,
+ "post_hoc": true,
+ "written_utc": "2026-12-07T08:01:00Z"
+}

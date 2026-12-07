@@ -1,0 +1,1190 @@
+{
+ "checked_at": "2026-12-07T05:21:12+00:00",
+ "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+ "error": null,
+ "id": "brumo_2025",
+ "layouts": [
+  {
+   "eval_name": "tasks",
+   "import_prefix": "matharena",
+   "source_root": "src/matharena"
+  }
+ ],
+ "lint": {
+  "packages": [
+   {
+    "diagnostics": [
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/aime.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in aime.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/apex.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in apex.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/arxivmath.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in arxivmath.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/brumo.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in brumo.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/cmimc.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in cmimc.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/hmmt.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in hmmt.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/matharena/tasks/smt.py",
+      "hint": "move them to tasks.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in smt.py rather than tasks.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .aime import aime` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'aime'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .aime import aime_2024_I` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'aime_2024_I'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .aime import aime_2024_II` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'aime_2024_II'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .aime import aime_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'aime_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .aime import aime_2026` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'aime_2026'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .apex import apex` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'apex'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .apex import apex_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'apex_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .apex import apex_shortlist` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'apex_shortlist'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_1225` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_1225'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_0126` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_0126'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_0226` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_0226'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_0326` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_0326'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_0426` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_0426'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .arxivmath import arxivmath_0526` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'arxivmath_0526'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .brumo import brumo_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'brumo_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .cmimc import cmimc_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'cmimc_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .hmmt import hmmt` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'hmmt'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .hmmt import hmmt_feb_2024` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'hmmt_feb_2024'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .hmmt import hmmt_feb_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'hmmt_feb_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .hmmt import hmmt_nov_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'hmmt_nov_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .hmmt import hmmt_feb_2026` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'hmmt_feb_2026'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "column": null,
+      "file": "src/matharena/tasks/__init__.py",
+      "hint": "add `from .smt import smt_2025` and list it in __all__",
+      "line": null,
+      "message": "__init__.py does not export the @task function 'smt_2025'",
+      "rule": "init_exports",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "column": null,
+      "file": "pyproject.toml",
+      "hint": "add to pyproject.toml: [project.entry-points.inspect_ai]\ntasks = \"matharena.tasks\"",
+      "line": null,
+      "message": "Evaluation not registered",
+      "rule": "registry",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "Missing test directory: tests/tasks (or test files directly under tests/)",
+      "rule": "tests_exist",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "tests_init",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "e2e_test",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "record_to_sample_test",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "custom_solver_tests",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "custom_scorer_tests",
+      "severity": "error",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "column": null,
+      "file": "tests/tasks",
+      "hint": null,
+      "line": null,
+      "message": "No test directory exists",
+      "rule": "custom_tool_tests",
+      "severity": "error",
+      "status": "fail"
+     }
+    ],
+    "kind": "eval",
+    "name": "tasks",
+    "outcomes": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "message": "Package located at src/matharena/tasks",
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "message": "No eval.yaml; not required in this layout",
+      "rule": "eval_yaml",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "message": "README.md exists",
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "message": "No -T arguments to tasks in this package in the README",
+      "rule": "readme_task_args",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "message": "All 1 extra(s) and group(s) in README commands exist",
+      "rule": "readme_dependency_groups",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "message": "No private API imports found",
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "message": "Score() calls appear to use constants or computed values",
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "message": "No Score.unscored() calls found",
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "message": "No external dependencies detected beyond core requirements",
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "message": "No suppression comments",
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "message": "inspect_evals.utils.code.extract_code_block is not available: no helper package defines it and pyproject.toml does not depend on inspect-evals",
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "message": "ruff is not installed alongside the linter or on PATH, so the ruff configuration cannot be resolved",
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "message": "No custom metrics found",
+      "rule": "custom_metric_tests",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "message": "get_model() calls are properly inside @solver/@scorer/@agent decorated functions",
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "message": "No get_model(role=...) calls found",
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "message": "No Sample() or FieldSpec() calls found",
+      "rule": "sample_ids",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "message": "Tasks provide defaults for overridable parameters",
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "message": "No compose files found",
+      "rule": "sandbox_image_pinning",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "message": "No eval.yaml to read a GPU requirement from",
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "message": "No Dockerfile found",
+      "rule": "dockerfile_locking",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "message": "No filter_duplicate_ids() calls found",
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "message": "No drop_known_broken() calls found",
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "message": "No call passes shuffle_choices= or calls .shuffle_choices()",
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "message": "No call passes shuffle= or calls .shuffle()",
+      "rule": "shuffle_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "message": "No @metric or @score_reducer functions found",
+      "rule": "metric_epoch_safety",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "message": "No compose files found",
+      "rule": "sandbox_privileges",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "message": "No reportable code execution sinks in 8 host Python file(s)",
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "diagnostics": [],
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "diagnostics": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "rule": "main_file",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "diagnostics": [
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29
+      ],
+      "rule": "init_exports",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "diagnostics": [
+       30
+      ],
+      "rule": "registry",
+      "status": "fail"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "diagnostics": [],
+      "rule": "eval_yaml",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "diagnostics": [],
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "diagnostics": [],
+      "rule": "readme_task_args",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "diagnostics": [],
+      "rule": "readme_dependency_groups",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "diagnostics": [],
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "diagnostics": [],
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "diagnostics": [],
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "diagnostics": [],
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "diagnostics": [],
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "diagnostics": [],
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "diagnostics": [],
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "diagnostics": [
+       31
+      ],
+      "rule": "tests_exist",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "diagnostics": [
+       32
+      ],
+      "rule": "tests_init",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "diagnostics": [
+       33
+      ],
+      "rule": "e2e_test",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "diagnostics": [
+       34
+      ],
+      "rule": "record_to_sample_test",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "diagnostics": [
+       35
+      ],
+      "rule": "custom_solver_tests",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "diagnostics": [
+       36
+      ],
+      "rule": "custom_scorer_tests",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "diagnostics": [
+       37
+      ],
+      "rule": "custom_tool_tests",
+      "status": "fail"
+     },
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "diagnostics": [],
+      "rule": "custom_metric_tests",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "diagnostics": [],
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "diagnostics": [],
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "diagnostics": [],
+      "rule": "sample_ids",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "diagnostics": [],
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "diagnostics": [],
+      "rule": "sandbox_image_pinning",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "diagnostics": [],
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "diagnostics": [],
+      "rule": "dockerfile_locking",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "diagnostics": [],
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "diagnostics": [],
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "diagnostics": [],
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "diagnostics": [],
+      "rule": "shuffle_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "diagnostics": [],
+      "rule": "metric_epoch_safety",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "diagnostics": [],
+      "rule": "sandbox_privileges",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "diagnostics": [],
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "score": {
+     "applicable": 20,
+     "by_category": {
+      "best_practices": {
+       "applicable": 2,
+       "fail": 0,
+       "pass": 2,
+       "passing": 2,
+       "score": 1.0,
+       "skip": 10,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "code_quality": {
+       "applicable": 4,
+       "fail": 0,
+       "pass": 4,
+       "passing": 4,
+       "score": 1.0,
+       "skip": 3,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "file_structure": {
+       "applicable": 6,
+       "fail": 2,
+       "pass": 3,
+       "passing": 4,
+       "score": 0.6667,
+       "skip": 2,
+       "suppressed": 0,
+       "warn": 1
+      },
+      "security": {
+       "applicable": 1,
+       "fail": 0,
+       "pass": 1,
+       "passing": 1,
+       "score": 1.0,
+       "skip": 1,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "tests": {
+       "applicable": 7,
+       "fail": 7,
+       "pass": 0,
+       "passing": 0,
+       "score": 0.0,
+       "skip": 1,
+       "suppressed": 0,
+       "warn": 0
+      }
+     },
+     "fail": 9,
+     "pass": 10,
+     "passing": 11,
+     "score": 0.55,
+     "skip": 17,
+     "suppressed": 0,
+     "warn": 1
+    },
+    "skipped": null,
+    "summary": {
+     "fail": 31,
+     "pass": 10,
+     "skip": 17,
+     "suppressed": 0,
+     "warn": 7
+    }
+   }
+  ],
+  "passed": false,
+  "schema_version": 3,
+  "score": {
+   "applicable": 20,
+   "by_category": {
+    "best_practices": {
+     "applicable": 2,
+     "fail": 0,
+     "pass": 2,
+     "passing": 2,
+     "score": 1.0,
+     "skip": 10,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "code_quality": {
+     "applicable": 4,
+     "fail": 0,
+     "pass": 4,
+     "passing": 4,
+     "score": 1.0,
+     "skip": 3,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "file_structure": {
+     "applicable": 6,
+     "fail": 2,
+     "pass": 3,
+     "passing": 4,
+     "score": 0.6667,
+     "skip": 2,
+     "suppressed": 0,
+     "warn": 1
+    },
+    "security": {
+     "applicable": 1,
+     "fail": 0,
+     "pass": 1,
+     "passing": 1,
+     "score": 1.0,
+     "skip": 1,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "tests": {
+     "applicable": 7,
+     "fail": 7,
+     "pass": 0,
+     "passing": 0,
+     "score": 0.0,
+     "skip": 1,
+     "suppressed": 0,
+     "warn": 0
+    }
+   },
+   "fail": 9,
+   "pass": 10,
+   "passing": 11,
+   "score": 0.55,
+   "skip": 17,
+   "suppressed": 0,
+   "warn": 1
+  },
+  "summary": {
+   "fail": 31,
+   "pass": 10,
+   "skip": 17,
+   "suppressed": 0,
+   "warn": 7
+  },
+  "version": "0.12.0"
+ },
+ "lint_version": "0.12.0",
+ "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+ "score": {
+  "applicable": 20,
+  "by_category": {
+   "best_practices": {
+    "applicable": 2,
+    "fail": 0,
+    "pass": 2,
+    "passing": 2,
+    "score": 1.0,
+    "skip": 10,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "code_quality": {
+    "applicable": 4,
+    "fail": 0,
+    "pass": 4,
+    "passing": 4,
+    "score": 1.0,
+    "skip": 3,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "file_structure": {
+    "applicable": 6,
+    "fail": 2,
+    "pass": 3,
+    "passing": 4,
+    "score": 0.6667,
+    "skip": 2,
+    "suppressed": 0,
+    "warn": 1
+   },
+   "security": {
+    "applicable": 1,
+    "fail": 0,
+    "pass": 1,
+    "passing": 1,
+    "score": 1.0,
+    "skip": 1,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "tests": {
+    "applicable": 7,
+    "fail": 7,
+    "pass": 0,
+    "passing": 0,
+    "score": 0.0,
+    "skip": 1,
+    "suppressed": 0,
+    "warn": 0
+   }
+  },
+  "fail": 9,
+  "pass": 10,
+  "passing": 11,
+  "score": 0.55,
+  "skip": 17,
+  "suppressed": 0,
+  "warn": 1
+ },
+ "status": "linted",
+ "task_paths": [
+  "src/matharena/tasks/brumo.py"
+ ]
+}

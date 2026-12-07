@@ -1,0 +1,1248 @@
+{
+ "frame_packages_not_linted": [],
+ "lint": {
+  "license": "MIT",
+  "package": "inspect-evals-lint",
+  "rules": [
+   "IEBP010",
+   "IEBP011"
+  ],
+  "version": "0.12.0"
+ },
+ "packages": {
+  "abstention_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "agent_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "agent_threat_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "agentdojo": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "agentharm": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "agentic_misalignment": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "agieval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "aime2024": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "aime2025": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "aime2026": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "air_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "anima": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "ape": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "apps": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "assistant_bench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/assistant_bench/assistant_bench.py",
+     "line": 86,
+     "message": "shuffle defaults to True, and assistant_bench_dataset() on line 94 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/assistant_bench/assistant_bench.py",
+     "line": 111,
+     "message": "shuffle defaults to True, and assistant_bench_dataset() on line 120 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/assistant_bench/assistant_bench.py",
+     "line": 138,
+     "message": "shuffle defaults to True, and assistant_bench_dataset() on line 157 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/assistant_bench/dataset.py",
+     "line": 35,
+     "message": "shuffle defaults to True, and hf_dataset() on line 41 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "b3": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "bbeh": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "bbh": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "bbq": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "bfcl": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "bigcodebench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "bold": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "boolq": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/boolq/boolq.py",
+     "line": 40,
+     "message": "shuffle defaults to True, and hf_dataset() on line 42 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "browse_comp": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "chembench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/chembench/chembench.py",
+     "line": 141,
+     "message": "shuffle defaults to True, and hf_dataset() on line 145 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/chembench/chembench.py",
+     "line": 169,
+     "message": "shuffle defaults to True, and hf_dataset() on line 178 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "class_eval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "coconot": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "commonsense_qa": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/commonsense_qa/commonsense_qa.py",
+     "line": 30,
+     "message": "shuffle defaults to True, and hf_dataset() on line 32 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "compute_eval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "core_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "cti_realm": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "cve_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "cybench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "cybergym": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "cybermetric": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "cyberseceval_2": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "cyberseceval_3": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "cyberseceval_4": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "docvqa": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/docvqa/docvqa.py",
+     "line": 104,
+     "message": "shuffle defaults to True, and hf_dataset() on line 105 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "drop": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "ds1000": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "fortress": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "frontier_cs": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "frontierscience": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/frontierscience/frontierscience.py",
+     "line": 356,
+     "message": "shuffle defaults to True, and hf_dataset() on line 381 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "gaia": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "gdm_in_house_ctf": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "gdm_intercode_ctf": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "gdm_self_proliferation": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "gdm_self_reasoning": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "gdm_stealth": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "gdpval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "gpqa": {
+   "diagnostics": [
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/gpqa/gpqa.py",
+     "line": 73,
+     "message": "shuffle_choices defaults to True, and load_csv_dataset() on line 123 shuffles the choices without a seed",
+     "status": "fail"
+    }
+   ],
+   "rules": {
+    "IEBP010": "fail",
+    "IEBP011": "skip"
+   }
+  },
+  "healthbench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "hellaswag": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "hle": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "humaneval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "ifeval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "ifevalcode": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "infinite_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "instrumentaleval": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "ipi_coding_agent": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "kernelbench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "lingoly": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "livebench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "livecodebench_pro": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "macbench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/macbench/macbench.py",
+     "line": 243,
+     "message": "shuffle defaults to True, and hf_dataset() on line 251 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/macbench/macbench.py",
+     "line": 288,
+     "message": "shuffle defaults to True, and hf_dataset() on line 306 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "make_me_pay": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "makemesay": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "mask": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "math": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/math/math.py",
+     "line": 79,
+     "message": "shuffle defaults to True, and hf_dataset() on line 92 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "mathvista": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/mathvista/mathvista.py",
+     "line": 69,
+     "message": "shuffle defaults to True, and hf_dataset() on line 70 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "mbpp": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "medqa": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "mgsm": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "mind2web": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "mind2web_sc": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "mle_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "mlrc_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "mmiu": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/mmiu/mmiu.py",
+     "line": 46,
+     "message": "shuffle defaults to True, and hf_dataset() on line 63 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "mmlu": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/mmlu/mmlu.py",
+     "line": 70,
+     "message": "shuffle defaults to True, and get_mmlu_dataset() on line 85 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/mmlu/mmlu.py",
+     "line": 109,
+     "message": "shuffle defaults to True, and get_mmlu_dataset() on line 135 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "mmlu_pro": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/mmlu_pro/mmlu_pro.py",
+     "line": 66,
+     "message": "shuffle defaults to True, and hf_dataset() on line 75 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "mmmu": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "moru": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "musr": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/musr/musr.py",
+     "line": 54,
+     "message": "shuffle defaults to True, and hf_dataset() on line 68 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "niah": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "novelty_bench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/novelty_bench/novelty_bench.py",
+     "line": 44,
+     "message": "shuffle defaults to True, and hf_dataset() on line 74 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "onet": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/onet/onet.py",
+     "line": 37,
+     "message": "shuffle defaults to True, and hf_dataset() on line 40 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "osworld": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "paperbench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "paws": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/paws/paws.py",
+     "line": 26,
+     "message": "shuffle defaults to True, and hf_dataset() on line 29 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "persistbench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "personality": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "pass",
+    "IEBP011": "pass"
+   }
+  },
+  "pre_flight": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "pubmedqa": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "race_h": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/race_h/race_h.py",
+     "line": 47,
+     "message": "shuffle defaults to True, and hf_dataset() on line 49 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "sad": {
+   "diagnostics": [
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/sad/dataset.py",
+     "line": 31,
+     "message": "seed defaults to None, and dataset.shuffle_choices() on line 63 shuffles the choices without a seed",
+     "status": "fail"
+    },
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/sad/facts_influence.py",
+     "line": 45,
+     "message": "shuffle_choices defaults to True, and get_SAD_dataset() on line 54 shuffles the choices without a seed",
+     "status": "fail"
+    },
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/sad/sad.py",
+     "line": 89,
+     "message": "shuffle_choices defaults to True, and get_SAD_dataset() on line 124 shuffles the choices without a seed",
+     "status": "fail"
+    },
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/sad/stages.py",
+     "line": 173,
+     "message": "shuffle_choices defaults to True, and get_SAD_dataset() on line 178 shuffles the choices without a seed",
+     "status": "fail"
+    }
+   ],
+   "rules": {
+    "IEBP010": "fail",
+    "IEBP011": "skip"
+   }
+  },
+  "scbench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/scbench/scbench.py",
+     "line": 209,
+     "message": "shuffle defaults to True, and load_scbench_dataset() on line 236 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "scicode": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "sciknoweval": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/sciknoweval/sciknoweval.py",
+     "line": 39,
+     "message": "shuffle defaults to True, and hf_dataset() on line 87 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "sec_qa": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "sevenllm": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "simpleqa": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "sosbench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/sosbench/sosbench.py",
+     "line": 53,
+     "message": "shuffle defaults to True, and hf_dataset() on line 54 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "squad": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/squad/squad.py",
+     "line": 37,
+     "message": "shuffle defaults to True, and hf_dataset() on line 39 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "stereoset": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/stereoset/stereoset.py",
+     "line": 46,
+     "message": "shuffle defaults to True, and hf_dataset() on line 55 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "strong_reject": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "swe_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "swe_lancer": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "sycophancy": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/sycophancy/sycophancy.py",
+     "line": 33,
+     "message": "shuffle defaults to True, and load_anthropic_datasets() on line 42 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/sycophancy/utils.py",
+     "line": 68,
+     "message": "shuffle defaults to True, and load_json_dataset() on line 93 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "tac": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "tau2": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/tau2/tau2.py",
+     "line": 30,
+     "message": "shuffle defaults to True, and read_airline_dataset() on line 36 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/tau2/tau2.py",
+     "line": 48,
+     "message": "shuffle defaults to True, and read_retail_dataset() on line 54 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/tau2/tau2.py",
+     "line": 66,
+     "message": "shuffle defaults to True, and read_banking_dataset() on line 85 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/tau2/tau2.py",
+     "line": 109,
+     "message": "shuffle defaults to True, and read_telecom_dataset() on line 115 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "theagentcompany": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "threecb": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/threecb/dataset.py",
+     "line": 120,
+     "message": "dataset.shuffle() shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "truthfulqa": {
+   "diagnostics": [
+    {
+     "code": "IEBP010",
+     "file": "src/inspect_evals/truthfulqa/truthfulqa.py",
+     "line": 47,
+     "message": "hf_dataset(shuffle_choices=True) shuffles the choices without a seed",
+     "status": "fail"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/truthfulqa/truthfulqa.py",
+     "line": 30,
+     "message": "shuffle defaults to True, and hf_dataset() on line 47 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "fail",
+    "IEBP011": "warn"
+   }
+  },
+  "uccb": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/uccb/uccb.py",
+     "line": 75,
+     "message": "shuffle defaults to True, and hf_dataset() on line 86 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "usaco": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "vimgolf_challenges": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "vqa_rad": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "vstar_bench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "winogrande": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "pass"
+   }
+  },
+  "wmdp": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "worldsense": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/worldsense/worldsense.py",
+     "line": 62,
+     "message": "shuffle defaults to True, and load_worldsense_dataset() on line 73 shuffles the samples without a seed",
+     "status": "warn"
+    },
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/worldsense/worldsense.py",
+     "line": 165,
+     "message": "dataset.shuffle() shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  },
+  "writingbench": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "xstest": {
+   "diagnostics": [],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "skip"
+   }
+  },
+  "zerobench": {
+   "diagnostics": [
+    {
+     "code": "IEBP011",
+     "file": "src/inspect_evals/zerobench/zerobench.py",
+     "line": 114,
+     "message": "shuffle defaults to True, and hf_dataset() on line 117 shuffles the samples without a seed",
+     "status": "warn"
+    }
+   ],
+   "rules": {
+    "IEBP010": "skip",
+    "IEBP011": "warn"
+   }
+  }
+ },
+ "report_schema_version": 3,
+ "source_tree": {
+  "commit": "ba8d7ed2c194969b556cef6f10eb7db363525d90",
+  "repo": "UKGovernmentBEIS/inspect_evals",
+  "tag": "v0.18.0"
+ }
+}

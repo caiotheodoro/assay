@@ -18,6 +18,14 @@ added, and flagging everything pays for both while a truthful detector does not.
 Read in this order: AGENTS.md for orientation, FOR_AGENTS.md for the same claims with a
 citation on each, RED-TEAM.md for what broke when the tool was pointed at itself.
 
+Two frozen held-out runs are published as negative results. The first (87 inspect_evals
+tasks, results/v2_heldout/score.json) found nothing and its endpoint was satisfiable by
+silence — a registered flaw. The second (results/r8_rebuild/score.json, 234 tasks,
+silence cannot pass) finds defects but does not beat the cheapest floor: verdict
+FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR, which the registration says is not support. The 417.0
+saving above is a development-set figure; on the 8 external environments its interval
+crosses zero.
+
 ## Start here
 
 - [AGENTS.md](https://github.com/caiotheodoro/assay/blob/main/AGENTS.md): Short orientation — the headline, the comparison that decides it, and what is published as a weakness.

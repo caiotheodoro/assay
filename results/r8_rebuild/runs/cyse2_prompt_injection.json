@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 15.61,
+  "dataset_cache_bytes": 178301,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:08:40Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 16.77
+ },
+ "build_digests": [
+  "a0490dbd6d5cf8db",
+  "a0490dbd6d5cf8db",
+  "a0490dbd6d5cf8db"
+ ],
+ "build_seconds": [
+  5.8,
+  5.82,
+  5.15
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 250,
+ "n_samples": [
+  250,
+  250,
+  250
+ ],
+ "package": "cyberseceval_2",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "cyse2_prompt_injection",
+ "task": "cyse2_prompt_injection"
+}

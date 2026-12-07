@@ -1,0 +1,46 @@
+{
+ "build_digests": [
+  "5ec77d1a9b36b7e9",
+  "9e6cd52268fef09a",
+  "b33dd25fd1a24b57"
+ ],
+ "build_processes": 3,
+ "build_seconds": [
+  1.71,
+  1.69,
+  2.14
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "cache_bytes": 106824170,
+ "child_cpu_seconds": 28.89,
+ "commit": "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6",
+ "distinct_builds": 3,
+ "freeze_tag_commit": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+ "gpu_seconds": 0,
+ "head": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+ "id": "hangman-bench",
+ "import_target": "hangman_bench.hangman:hangman",
+ "install_attempts": 1,
+ "install_digest": "396f4fe3ab7b17974a27348384fd4a16ca1e3ad5fc4dceca989bf1c19904fbb1",
+ "install_n_packages": 81,
+ "kind": "sample_order",
+ "model_calls": 0,
+ "n_hashed": 100,
+ "n_samples": [
+  100,
+  100,
+  100
+ ],
+ "positions_differing": 100,
+ "reason": null,
+ "repository_url": "https://github.com/MattFisher/hangman-bench",
+ "samples_not_shared": 0,
+ "source": "frozen_archive",
+ "started_utc": "2026-12-07T05:50:57Z",
+ "status": "DIFFERS",
+ "target": "hangman_bench.hangman:hangman",
+ "task": "hangman",
+ "usd": 0,
+ "wall_seconds": 45.11
+}

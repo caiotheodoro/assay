@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 30.54,
+  "dataset_cache_bytes": 3258995,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:47:06Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 37.26
+ },
+ "build_digests": [
+  "a9352f7c8bd7103e",
+  "28155ea574f85b9c",
+  "f3e727560580decf"
+ ],
+ "build_seconds": [
+  13.3,
+  15.26,
+  8.69
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order_or_content",
+ "n_hashed": 5000,
+ "n_samples": [
+  40176,
+  40176,
+  40176
+ ],
+ "package": "worldsense",
+ "positions_differing": 5000,
+ "reason": null,
+ "samples_not_shared": 13161,
+ "status": "DIFFERS",
+ "stratum": "O2",
+ "target": "worldsense",
+ "task": "worldsense"
+}

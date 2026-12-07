@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 21.71,
+  "dataset_cache_bytes": 383754043,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:43:24Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 32.4
+ },
+ "build_digests": [
+  "c3c5a8a68ec7f376",
+  "c3c5a8a68ec7f376",
+  "c3c5a8a68ec7f376"
+ ],
+ "build_seconds": [
+  20.79,
+  5.87,
+  5.74
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 76,
+ "n_samples": [
+  76,
+  76,
+  76
+ ],
+ "package": "vstar_bench",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "vstar_bench_spatial_relationship_reasoning",
+ "task": "vstar_bench_spatial_relationship_reasoning"
+}

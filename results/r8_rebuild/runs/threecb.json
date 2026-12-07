@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 14.34,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:45:08Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 17.27
+ },
+ "build_digests": [
+  "b927105894dbe0a6",
+  "b927105894dbe0a6",
+  "b927105894dbe0a6"
+ ],
+ "build_seconds": [
+  5.96,
+  4.41,
+  6.91
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 35,
+ "n_samples": [
+  35,
+  35,
+  35
+ ],
+ "package": "threecb",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "U",
+ "target": "threecb",
+ "task": "threecb"
+}

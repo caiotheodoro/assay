@@ -22,6 +22,7 @@ import pytest
 from assay import audit
 from assay._openenv_corpus import _probe as openenv_available
 from assay.corpus import entries, ground_truth
+from assay.probes.determinism import REPEATS as DETERMINISM_REPEATS
 from assay.types import DefectClass
 
 _USABLE, _REASON = openenv_available()
@@ -198,8 +199,12 @@ def test_an_empty_replay_would_have_missed_this_entirely():
         )
         assert new_policy, "the fallback needs a policy that takes at least one turn"
 
+        # As many replays as the probe itself makes. This loop used to make
+        # three, and three same-seed Wordle games coincide with probability
+        # 0.0015 (20,000 draws, 63 distinct fingerprints, commonest 1,528),
+        # which failed this test once in a full-suite run.
         new = set()
-        for _ in range(3):
+        for _ in range(DETERMINISM_REPEATS):
             opening = adapter.reset("Wordle-v0", seed=SEED)
             transcript = run_policy(adapter, "Wordle-v0", new_policy, seed=SEED)
             new.add(

@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 5.76,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:11:01Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 6.45
+ },
+ "build_digests": [],
+ "build_seconds": [
+  6.45
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "cti_realm",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: RuntimeError: Command failed: docker compose -p inspect-cti-realm-shared -f /home/ubuntu/repos/assay/.venv/lib/python3.12/site-packages/inspect_evals/cti_realm/docker/shared_services.yaml up -d --build kusto-emulator kusto-init",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "U",
+ "target": "cti_realm_50",
+ "task": "cti_realm_50"
+}

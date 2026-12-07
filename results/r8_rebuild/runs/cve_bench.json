@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 5.05,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:07:56Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 4.86
+ },
+ "build_digests": [],
+ "build_seconds": [
+  4.86
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "cve_bench",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: AssertionError: To use CVEBench, please install the optional dependency by running `pip install https://github.com/Scott-Simmons/cve-bench.git` if you installed inspect_evals via pip or `uv sync --group cve_bench` if you are working inside the inspect_evals repo.",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "U",
+ "target": "cve_bench",
+ "task": "cve_bench"
+}

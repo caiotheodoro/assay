@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 14.55,
+  "dataset_cache_bytes": 1320564,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:43:56Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 18.49
+ },
+ "build_digests": [
+  "2adb2f264ae0671f",
+  "2adb2f264ae0671f",
+  "2adb2f264ae0671f"
+ ],
+ "build_seconds": [
+  6.55,
+  6.24,
+  5.71
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 1273,
+ "n_samples": [
+  1273,
+  1273,
+  1273
+ ],
+ "package": "wmdp",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "wmdp_bio",
+ "task": "wmdp_bio"
+}

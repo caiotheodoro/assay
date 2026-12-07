@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 20.14,
+  "dataset_cache_bytes": 54825306,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:02:24Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 25.42
+ },
+ "build_digests": [
+  "79d5330b8ca6299e",
+  "79d5330b8ca6299e",
+  "79d5330b8ca6299e"
+ ],
+ "build_seconds": [
+  8.83,
+  8.62,
+  7.95
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 4519,
+ "n_samples": [
+  4519,
+  4519,
+  4519
+ ],
+ "package": "bbeh",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O2",
+ "target": "bbeh",
+ "task": "bbeh"
+}

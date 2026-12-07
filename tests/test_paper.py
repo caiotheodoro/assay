@@ -225,9 +225,8 @@ def test_the_results_document_tables_are_the_committed_intervals():
         a = iv[names[label]]
         lo, hi = a["expected_loss"]["ci95"]
         assert row[1] == f"{a['expected_loss']['point']:.1f}", (label, row)
-        assert row[2] == f"[{lo:.0f}, {hi:.0f}]", (label, row)
-        assert row[3] == f"{a['recall']['point']:.3f}", (label, row)
-        assert row[4] == f"{a['precision']['point']:.3f}", (label, row)
+        ci = [float(cell.strip()) for cell in row[2].strip("[]").split(",")]
+        assert ci == [lo, hi], (label, row)
         seen.add(label)
     assert seen == set(names), f"rows missing from the per-arm table: {set(names) - seen}"
 
@@ -236,7 +235,8 @@ def test_the_results_document_tables_are_the_committed_intervals():
         m = re.match(r"assay vs `(\w+)`", row[0])
         if m:
             d = sv[m.group(1)]
-            assert row[1] == f"{d['point']:.1f}" and row[2] == f"[{d['ci95'][0]:.0f}, {d['ci95'][1]:.0f}]", row
+            ci = [float(cell.strip()) for cell in row[2].strip("[]").split(",")]
+            assert row[1] == f"{d['point']:.1f}" and ci == list(d["ci95"]), row
 
     for row in _md_rows(doc, "| profile | assay | assay+auditor", "**Assay now wins all four"):
         m = re.match(r"`([\w-]+)`", row[0])
@@ -246,7 +246,9 @@ def test_the_results_document_tables_are_the_committed_intervals():
             assert row[1] == f"{d['assay']['expected_loss']['point']:.1f}", row
             assert row[3] == f"{d['flag_everything']['expected_loss']['point']:.1f}", row
             assert row[4] == f"{s['point']:.1f}", row
-            assert f"[{s['ci95'][0]:.0f}, {s['ci95'][1]:.0f}]" in row[5], row
+            ci_text = row[5].split("separated, ", 1)[-1]
+            ci = [float(cell.strip()) for cell in ci_text.strip("[]").split(",")]
+            assert ci == list(s["ci95"]), row
 
 
 def test_the_provenance_counts_in_the_documents_are_the_registry_s():

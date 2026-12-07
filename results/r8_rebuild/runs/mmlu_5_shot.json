@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 34.2,
+  "dataset_cache_bytes": 227986186,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:32:23Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 55.0
+ },
+ "build_digests": [
+  "b9bb1fd46cefd5bc",
+  "b9bb1fd46cefd5bc",
+  "b9bb1fd46cefd5bc"
+ ],
+ "build_seconds": [
+  17.19,
+  13.31,
+  24.48
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 1,
+ "kind": null,
+ "n_hashed": 5000,
+ "n_samples": [
+  13937,
+  13937,
+  13937
+ ],
+ "package": "mmlu",
+ "positions_differing": 0,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "IDENTICAL",
+ "stratum": "O1",
+ "target": "mmlu_5_shot",
+ "task": "mmlu_5_shot"
+}

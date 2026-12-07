@@ -1,0 +1,40 @@
+{
+ "_run": {
+  "child_cpu_seconds": 22.72,
+  "dataset_cache_bytes": 219793,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "1/2",
+  "started_utc": "2026-12-04T06:03:09Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 26.92
+ },
+ "build_digests": [
+  "25f4a28690196b4b",
+  "bd27762dd92c6d05",
+  "a17d99acf52e6454"
+ ],
+ "build_seconds": [
+  10.07,
+  7.52,
+  9.32
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "distinct_builds": 3,
+ "kind": "sample_order",
+ "n_hashed": 33,
+ "n_samples": [
+  33,
+  33,
+  33
+ ],
+ "package": "assistant_bench",
+ "positions_differing": 33,
+ "reason": null,
+ "samples_not_shared": 0,
+ "status": "DIFFERS",
+ "stratum": "U",
+ "target": "assistant_bench_web_search_one_shot",
+ "task": "assistant_bench_web_search_one_shot"
+}

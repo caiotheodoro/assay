@@ -63,6 +63,16 @@ repository and **twelve of its published claims broke** — recorded unedited in
 [`docs/RED-TEAM.md`](docs/RED-TEAM.md). The external measurement against τ²-bench came out at
 chance (p = 0.486) and is published as such.
 
+**Two frozen held-out runs, both published as negative results.** The first
+([`results/v2_heldout/score.json`](results/v2_heldout/score.json), 87 `inspect_evals`
+tasks, labels from upstream's later fixes) found nothing, and its endpoint turned out to
+be satisfiable by silence — a flaw in the registration, recorded as one. The second
+([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json), 234 tasks, registered
+so that silence cannot pass) does find defects — 29 true findings against 45 labelled
+tasks — but does not beat the cheapest floor: verdict `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`,
+which the registration says is not support. The headline saving above is a development-set
+figure; on the 8 external environments its interval crosses zero.
+
 **One live instance, disclosed rather than hidden.** The corpus grew to 28
 environments after the video's narration was recorded. The video's figures are data-bound and
 show the current numbers on screen; the recorded voice still speaks the previous ones
@@ -82,8 +92,9 @@ the script now finds it in two seconds because the discovery was written down.
 
 ## Before you run it
 
-- The documented command installs every extra it names and gives **892 passed, 0 skipped,
-  0 failed** with `tectonic` on PATH (without it the PDF-rebuild test skips). The minimal `uv sync --extra dev` install is honest about what it skips: the
+- The documented command installs every extra it names and has **940 collected tests**
+  with `tectonic` on PATH. Collection is not a completed-run claim, and no complete zero-skip
+  run artifact was present in the round-21 head. The minimal `uv sync --extra dev` install is honest about what it skips: the
   tests wanting Docker, Ollama, the pinned τ² snapshots and the optional providers announce
   a reason rather than failing.
 - The whole result rests on one constant nothing derives: a missed critical defect priced at

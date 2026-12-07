@@ -1,0 +1,30 @@
+{
+ "_run": {
+  "child_cpu_seconds": 4.34,
+  "dataset_cache_bytes": 0,
+  "head": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "shard": "2/2",
+  "started_utc": "2026-12-04T06:35:35Z",
+  "tag": "r8-rebuild-freeze-20261204T055321Z",
+  "tag_commit": "c277d5c3ce1b5a90aedaf440dd1ef7d836697dc9",
+  "wall_seconds": 7.75
+ },
+ "build_digests": [],
+ "build_seconds": [
+  7.75
+ ],
+ "builds_completed": 0,
+ "builds_requested": 3,
+ "distinct_builds": 0,
+ "kind": null,
+ "n_hashed": 0,
+ "n_samples": [],
+ "package": "niah",
+ "positions_differing": 0,
+ "reason": "build_failed: exit 1: ValueError: No model specified (and no model environment variable defined)",
+ "samples_not_shared": 0,
+ "status": "NOT_BUILT",
+ "stratum": "O1",
+ "target": "niah",
+ "task": "niah"
+}

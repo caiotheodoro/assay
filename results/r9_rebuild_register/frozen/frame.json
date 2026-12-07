@@ -1,0 +1,20 @@
+{
+ "entries": [
+  {
+   "commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+   "id": "openbookqa",
+   "repository_url": "https://github.com/Sammy-Dabbas/openbookqa-eval",
+   "task": "openbookqa",
+   "task_path": "src/openbookqa_eval/openbookqa.py"
+  },
+  {
+   "commit": "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6",
+   "id": "hangman-bench",
+   "repository_url": "https://github.com/MattFisher/hangman-bench",
+   "task": "hangman",
+   "task_path": "src/hangman_bench/hangman.py"
+  }
+ ],
+ "n_frame": 2,
+ "rule": "the two register entries where lint evidence A and the frozen source audit B agree on an unseeded shuffle reached by default construction; one task per upstream repository"
+}

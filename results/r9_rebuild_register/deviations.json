@@ -1,0 +1,23 @@
+{
+ "deviations": [
+  {
+   "date": "2026-12-07",
+   "discovered_after_scoring": true,
+   "id": "cache-cap-not-enforced",
+   "frozen_protocol_expectation": "a 6 GB dataset-cache cap during construction",
+   "actual_scored_execution": "the harness defined CACHE_CAP_GB but never used it; no cache-cap watchdog was passed to rebuild_check, so the cap was not enforced during the scored run",
+   "observed_effect": "none measured: cache_bytes were 106824170 for hangman-bench and 184354646 for openbookqa, both far below 6 GB; this does not retroactively satisfy the control",
+   "correction": "recorded here and in results/r9_rebuild_register/CORRECTIONS.md; frozen inputs, run records, and score are not rewritten"
+  },
+  {
+   "date": "2026-12-07",
+   "discovered_after_scoring": true,
+   "id": "disk-stop-rule-not-continuous",
+   "frozen_protocol_expectation": "a 2 GB minimum-free-disk stop rule during construction",
+   "actual_scored_execution": "the harness checked free disk only before starting each frame entry, not during the three construction builds; no in-build stop rule was implemented",
+   "observed_effect": "no stop event was recorded, but the scored run did not implement the frozen control as written",
+   "correction": "recorded here and in results/r9_rebuild_register/CORRECTIONS.md; frozen inputs, run records, and score are not rewritten"
+  }
+ ],
+ "note": "The lint-pin substitution (218fbcf1... -> 2e3ef6b...) is pre-freeze input repair and is part of the frozen inputs themselves (frozen/register_evidence.json), not a post-freeze deviation. Both frame entries were run exactly once; there were no retries, no edits, no substitutions. The two dated entries above were added after independent verification showed that the original empty ledger was procedurally inaccurate. Separate artifact-wording errata are in results/r9_rebuild_register/CORRECTIONS.md."
+}

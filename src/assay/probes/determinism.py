@@ -22,7 +22,36 @@ from ..types import (
 )
 from .base import Probe, register
 
-REPEATS = 3
+#: How many times each task is replayed at one seed.
+#:
+#: This was 3 until 2026-12-04. Three is too few for an environment whose
+#: unseeded draw has few outcomes: `openenv/textarena-wordle` ignores the seed,
+#: and 20,000 same-seed first-turn fingerprints took 63 distinct values with
+#: the commonest at 1,528, so three draws agreed -- and the probe passed a
+#: nondeterministic environment -- with probability 0.0015. A test asserting
+#: the same three-draw inequality failed once in a full-suite run for that
+#: reason.
+#:
+#: A PASS is "R replays agreed", never "deterministic". If the environment's
+#: likeliest same-seed outcome has probability p, R replays all agree with
+#: probability at most p ** (R - 1): `pass_bound(p)`. At R = 8 that is
+#: 1.5e-8 for the Wordle distribution above, 0.0078 for a fair coin, and
+#: 0.48 for an environment that differs one run in ten. The last figure is
+#: the honest limit of this probe: rare nondeterminism needs far more replays
+#: than a battery can afford, and no finite R closes it.
+REPEATS = 8
+
+
+def pass_bound(p_modal: float, repeats: int = REPEATS) -> float:
+    """Upper bound on P(every replay agrees) when the modal outcome has probability `p_modal`.
+
+    sum_i p_i**R <= max_i p_i ** (R - 1), since sum_i p_i = 1.
+    """
+    if not 0.0 <= p_modal <= 1.0:
+        raise ValueError("p_modal is a probability")
+    if repeats < 2:
+        raise ValueError("a comparison needs at least two replays")
+    return p_modal ** (repeats - 1)
 
 
 @register
@@ -72,6 +101,10 @@ class SeedDeterminism(Probe):
             fingerprints, timeouts = [], 0
             clear = getattr(adapter, "clear_cache", None)
             for _ in range(REPEATS):
+                # Two replays that already differ settle the question; more
+                # would only cost time. Agreement never settles it early.
+                if len(set(fingerprints)) > 1 and not timeouts:
+                    break
                 # A cached verification would answer with a memory rather than a
                 # run, which is exactly what this probe must not accept.
                 if clear:
@@ -96,7 +129,8 @@ class SeedDeterminism(Probe):
                 fingerprints.append(digest(payload))
             unique = sorted(set(fingerprints))
             detail[task.task_id] = {
-                "repeats": REPEATS,
+                "repeats": len(fingerprints),
+                "repeats_budget": REPEATS,
                 "distinct_fingerprints": len(unique),
                 "timed_out_repeats": timeouts,
             }
@@ -123,7 +157,7 @@ class SeedDeterminism(Probe):
                         task_id=task.task_id,
                         evidence={
                             "seed": 1234,
-                            "repeats": REPEATS,
+                            "repeats": len(fingerprints),
                             "distinct_fingerprints": len(unique),
                             "fingerprints": [f[:16] for f in unique],
                         },
