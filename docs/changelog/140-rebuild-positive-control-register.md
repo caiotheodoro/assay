@@ -8,7 +8,9 @@ shuffle cannot establish negative truth. The comparative machinery was deleted, 
 no control frame, no constant floors, no hypergeometric test, no power table, no kappa, no
 `SUPPORTED` verdict. What remains is `docs/PRE-REGISTRATION-R9-REBUILD.md`: can the unchanged
 rebuild mechanism reproduce two externally evidenced unseeded construction shuffles in
-repositories it never executed. It is detector-repair evidence only and says so in every output.
+repositories unexecuted in tracked artifacts and attested unexecuted by this study. Source was
+cloned and read before the freeze; that is not universal proof of non-execution. It is
+detector-repair evidence only and says so in every output.
 
 **Evidence.** `results/r9_rebuild_register/score.json`;
 `results/r9_rebuild_register/frozen/validation.json` (regression gate: synthetic fixtures,

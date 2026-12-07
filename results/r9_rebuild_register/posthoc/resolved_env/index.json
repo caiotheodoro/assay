@@ -1,0 +1,28 @@
+{
+ "artifact": "R9 post hoc resolved-environment supplement",
+ "entries": {
+  "hangman-bench": {
+   "file": "resolved_env/hangman-bench.pip-freeze.txt",
+   "line_count": 81,
+   "matches_recorded_install_digest": true,
+   "matches_recorded_package_count": true,
+   "recorded_install_digest": "396f4fe3ab7b17974a27348384fd4a16ca1e3ad5fc4dceca989bf1c19904fbb1",
+   "recorded_install_n_packages": 81,
+   "sha256": "396f4fe3ab7b17974a27348384fd4a16ca1e3ad5fc4dceca989bf1c19904fbb1"
+  },
+  "openbookqa": {
+   "file": "resolved_env/openbookqa.pip-freeze.txt",
+   "line_count": 95,
+   "matches_recorded_install_digest": true,
+   "matches_recorded_package_count": true,
+   "recorded_install_digest": "d1a9116aecfc4a5c8e150392da5f54032edc25d620e3706b4d89209b3167082c",
+   "recorded_install_n_packages": 95,
+   "sha256": "d1a9116aecfc4a5c8e150392da5f54032edc25d620e3706b4d89209b3167082c"
+  }
+ },
+ "evidence_status": "captured from the still-existing original virtual environments after independent verification; consistency evidence only, not proof of original-time installation state and not a hermetic dependency lock",
+ "not_part_of_freeze_manifest": true,
+ "not_used_by_scored_run": true,
+ "post_hoc": true,
+ "written_utc": "2026-12-07T08:00:49Z"
+}

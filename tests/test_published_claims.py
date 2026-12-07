@@ -461,10 +461,6 @@ def test_the_suite_size_the_docs_advertise_is_the_suite_size_that_ran(request):
     pytest.importorskip("inspect_evals", reason="needs --extra sweep")
     pytest.importorskip("openenv", reason="needs --extra openenv")
 
-    collected = request.session.testscollected
-    if collected < 400:
-        pytest.skip(f"partial run ({collected} collected); only meaningful on the full suite")
-
     live_docs = (
         "README.md",
         "AGENTS.md",
@@ -474,6 +470,30 @@ def test_the_suite_size_the_docs_advertise_is_the_suite_size_that_ran(request):
         "docs/ARCHITECTURE.md",
         "docs/RUBRIC.md",
     )
+
+    # A collection count is not a completed run. Independent round-21
+    # verification found live docs claiming a 940-test zero-skip green run that
+    # the implementation report itself said had never completed. Until a real
+    # run artifact exists, live docs must not reintroduce that evidence by
+    # implication. This scan runs even in a partial suite because it does not
+    # depend on how many tests were collected. Historical changelogs/red-team
+    # files remain excluded.
+    overclaim: list[str] = []
+    for doc in live_docs:
+        doc_path = ROOT / doc
+        if not doc_path.exists():
+            continue
+        for lineno, line in enumerate(doc_path.read_text().splitlines(), 1):
+            if re.search(r"\b940\s+passed\b", line) or (
+                "940" in line and re.search(r"\b0 skipped\b", line)
+            ):
+                overclaim.append(f"{doc}:{lineno}: {line.strip()[:120]}")
+    assert not overclaim, "unartifacted 940-test completed-run claims:\n  " + "\n  ".join(overclaim)
+
+    collected = request.session.testscollected
+    if collected < 400:
+        pytest.skip(f"partial run ({collected} collected); only meaningful on the full suite")
+
     # "N passed" in a live doc is a present-tense claim about this suite.
     # docs/CHANGELOG.md and docs/RED-TEAM.md are excluded wholesale: they are
     # historical records, and their old numbers are the point of keeping them.

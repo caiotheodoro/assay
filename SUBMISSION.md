@@ -92,8 +92,9 @@ the script now finds it in two seconds because the discovery was written down.
 
 ## Before you run it
 
-- The documented command installs every extra it names and gives **940 passed, 0 skipped,
-  0 failed** with `tectonic` on PATH (without it the PDF-rebuild test skips). The minimal `uv sync --extra dev` install is honest about what it skips: the
+- The documented command installs every extra it names and has **940 collected tests**
+  with `tectonic` on PATH. Collection is not a completed-run claim, and no complete zero-skip
+  run artifact was present in the round-21 head. The minimal `uv sync --extra dev` install is honest about what it skips: the
   tests wanting Docker, Ollama, the pinned τ² snapshots and the optional providers announce
   a reason rather than failing.
 - The whole result rests on one constant nothing derives: a missed critical defect priced at

@@ -138,6 +138,46 @@ def test_score_json_is_a_pure_recomputation_of_frozen_inputs_plus_run_records():
     for key in recomputed:
         assert out[key] == recomputed[key], key
 
+    # Evidence-discipline regressions from independent verification. The frozen
+    # artifacts are intentionally not rewritten, so the corrections live outside
+    # frozen/ and must remain explicit rather than being absorbed silently.
+    corrections = (ROOT / "results" / "r9_rebuild_register" / "CORRECTIONS.md").read_text()
+    for required in (
+        "cloned and read before the freeze",
+        "normalized semantic copy, not byte-for-byte",
+        "non-reconstructive checksums",
+        "not a held-out validation of Assay",
+        "never executed anywhere before",
+        "always-`DIFFERS` implementation would pass it",
+    ):
+        assert required in corrections
+
+    deviations = json.loads((ROOT / "results" / "r9_rebuild_register" / "deviations.json").read_text())
+    by_id = {d["id"]: d for d in deviations["deviations"]}
+    assert {"cache-cap-not-enforced", "disk-stop-rule-not-continuous"} <= set(by_id)
+    for deviation in by_id.values():
+        assert deviation["date"] == "2026-12-07"
+        assert deviation["discovered_after_scoring"] is True
+        assert "not rewritten" in deviation["correction"]
+
+    field_fix = json.loads((ROOT / "results" / "r9_rebuild_register" / "posthoc" /
+                            "validation_field_correction.json").read_text())
+    assert field_fix["post_hoc"] is True
+    assert "completion time" in field_fix["corrected_interpretation"]["started"]
+    assert "unavailable" in field_fix["actual_start_utc"]
+
+    env_index = json.loads((ROOT / "results" / "r9_rebuild_register" / "posthoc" /
+                            "resolved_env" / "index.json").read_text())
+    assert env_index["post_hoc"] is True and env_index["not_used_by_scored_run"] is True
+    import hashlib
+    for rid, entry in env_index["entries"].items():
+        text = (ROOT / "results" / "r9_rebuild_register" / "posthoc" /
+                "resolved_env" / f"{rid}.pip-freeze.txt").read_bytes()
+        assert hashlib.sha256(text).hexdigest() == records[rid]["install_digest"]
+        assert len(text.decode().splitlines()) == records[rid]["install_n_packages"]
+        assert entry["matches_recorded_install_digest"] is True
+        assert entry["matches_recorded_package_count"] is True
+
 
 def test_protocol_exists_and_names_the_narrowing():
     text = (ROOT / "docs" / "PRE-REGISTRATION-R9-REBUILD.md").read_text()
