@@ -1,0 +1,4 @@
+{
+ "deviations": [],
+ "note": "no deviation from docs/PRE-REGISTRATION-R9-REBUILD.md occurred after the freeze tag r9-rebuild-register-freeze-20261207T0551Z. The lint-pin substitution (218fbcf1... -> 2e3ef6b...) is pre-freeze and is part of the frozen inputs themselves (frozen/register_evidence.json), not a deviation. Both frame entries were run exactly once; there were no retries, no edits, no substitutions."
+}

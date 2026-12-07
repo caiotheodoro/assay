@@ -1,0 +1,46 @@
+{
+ "build_digests": [
+  "1d895e9f17390351",
+  "b588dde270178424",
+  "b5788664522507b1"
+ ],
+ "build_processes": 3,
+ "build_seconds": [
+  6.08,
+  3.6,
+  3.42
+ ],
+ "builds_completed": 3,
+ "builds_requested": 3,
+ "cache_bytes": 184354646,
+ "child_cpu_seconds": 40.38,
+ "commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+ "distinct_builds": 3,
+ "freeze_tag_commit": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+ "gpu_seconds": 0,
+ "head": "1c7070489714ca7a42d8d0260ccf24c1cfd95cab",
+ "id": "openbookqa",
+ "import_target": "openbookqa_eval.openbookqa:openbookqa",
+ "install_attempts": 1,
+ "install_digest": "d1a9116aecfc4a5c8e150392da5f54032edc25d620e3706b4d89209b3167082c",
+ "install_n_packages": 95,
+ "kind": "sample_order",
+ "model_calls": 0,
+ "n_hashed": 500,
+ "n_samples": [
+  500,
+  500,
+  500
+ ],
+ "positions_differing": 500,
+ "reason": null,
+ "repository_url": "https://github.com/Sammy-Dabbas/openbookqa-eval",
+ "samples_not_shared": 0,
+ "source": "frozen_archive",
+ "started_utc": "2026-12-07T05:51:42Z",
+ "status": "DIFFERS",
+ "target": "openbookqa_eval.openbookqa:openbookqa",
+ "task": "openbookqa",
+ "usd": 0,
+ "wall_seconds": 66.98
+}
