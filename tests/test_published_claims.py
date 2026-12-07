@@ -2251,7 +2251,7 @@ def test_no_live_document_prices_an_arm_at_a_number_that_is_no_longer_measured()
     Decision-measurement sentences and rows are valid only when whitespace-
     normalized equality matches a template rendered from the committed artifacts
     (a row only inside its complete ordered canonical table).  Every other
-    digit-like or written-out numeric logical unit in the protected Markdown/HTML
+    digit-like or exact-whitelist written-out numeric logical unit in the protected simple-Markdown
     surface, fenced code included, must be a complete exact file-backed exemption.
     Detection can only trigger rejection; it never validates a number.
     """
@@ -2586,13 +2586,13 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
     """Real-doc regressions for corrective-12/13/14 wrong-direction accepts.
 
     The boundary is structural rather than a measurement-regex contest: any
-    digit-like or written-out numeric logical unit must be an exact
+    digit-like or exact-whitelist written-out numeric logical unit must be an exact
     artifact-rendered canonical unit, an exact canonical/exempt table, or one
     exact file-backed numeric exemption.  The attacks below are the previously
     invisible forms: inverse relational prose, historical-prefix residue,
     fences, elliptical arm/interval prose, frameless cost assignments,
-    written-out numbers, and Markdown-rendered intraword emphasis inside those
-    written-out numbers.
+    exact-whitelist written-out numbers, and Markdown-rendered intraword emphasis inside
+    those written-out numbers.
     """
 
     from canonical_measurement_templates import (
@@ -2772,6 +2772,311 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
     assert _markdown_ast_canonical_text(escaped_number) == "n**i**ne h**u**ndred"
     escaped = escaped_number + " is literal punctuation, not a number."
     assert failures_with(escaped) == []
+
+    # The corrective-15 structural subset regressions run inside this existing
+    # test node deliberately: adding a separate pytest node would make the
+    # advertised suite count drift for bookkeeping rather than measurement reasons.
+    _corrective15_simple_markdown_subset_fail_closed_regressions()
+
+
+def _corrective15_simple_markdown_subset_fail_closed_regressions():
+    """Real-doc regressions for the corrective-14 rendered-surface holes.
+
+    The protected publication language is deliberately smaller than browser
+    HTML: raw/block/inline HTML, comments, form controls, angle autolinks and
+    unrecognized angle markup are structural rejections, not syntax the numeric
+    gate interprets.  HTML comments also cannot satisfy canonical presence,
+    because presence is checked over non-whitelist-markup-elided renderable source.  These
+    mutations use the real protected document text in memory.  The corrective-14
+    emphasis/link/entity/fence/table/Unicode probes remain permanent in
+    ``test_corrective13_exact_numeric_whitelist_closure_regressions``; this test
+    adds the four corrective-14 verification blockers and the non-whitelisted
+    markup matrix end to end.
+    """
+
+    from canonical_measurement_templates import (
+        CANONICAL_DOCS,
+        _NUMBER_WORD_SEQUENCE,
+        _NUMBER_WORD_TOKENS,
+        build_inventory,
+        required_canonical_presence_failures,
+        validate_canonical_measurements,
+    )
+
+    doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
+    inventory = build_inventory(ROOT)
+
+    def failures_with(addition: str, doc: str = "README.md") -> list[str]:
+        mutated = dict(doc_texts)
+        mutated[doc] += "\n" + addition + "\n"
+        return validate_canonical_measurements(ROOT, mutated)
+
+    def all_failures_for(mutated: dict[str, str]) -> list[str]:
+        return validate_canonical_measurements(ROOT, mutated) + required_canonical_presence_failures(ROOT, mutated)
+
+    # A blank-line-separated HTML comment block hides the exact required
+    # sentence from rendering.  It must both reject as non-whitelisted markup
+    # and fail presence; raw exact text in the hidden payload is not presence.
+    headline = next(
+        instance.text for instance in inventory.by_id("corpus-paired-saving-sentence")
+        if dict(instance.binding)["arm"] == "assay"
+        and dict(instance.binding)["comparator"] == "flag_everything"
+    )
+    hidden_sentence = dict(doc_texts)
+    assert headline in hidden_sentence["README.md"]
+    hidden_sentence["README.md"] = hidden_sentence["README.md"].replace(
+        headline,
+        "<!--\n\n" + headline + "\n\n-->",
+        1,
+    )
+    hidden_sentence_failures = all_failures_for(hidden_sentence)
+    assert any("non-whitelisted HTML/angle markup" in failure for failure in hidden_sentence_failures)
+    assert any("required canonical measurement missing" in failure for failure in hidden_sentence_failures)
+
+    # The same concealment control applies to a complete ordered canonical
+    # measurement table.  Hidden table lines never satisfy the table digest or
+    # the presence requirement.
+    readme_table = inventory.tables_by_id("readme-corpus-loss-table")[0]
+    hidden_table = dict(doc_texts)
+    assert readme_table.text in hidden_table["README.md"]
+    hidden_table["README.md"] = hidden_table["README.md"].replace(
+        readme_table.text,
+        "<!--\n\n" + readme_table.text + "\n\n-->",
+        1,
+    )
+    hidden_table_failures = all_failures_for(hidden_table)
+    assert any("non-whitelisted HTML/angle markup" in failure for failure in hidden_table_failures)
+    assert any("required canonical table missing" in failure for failure in hidden_table_failures)
+
+    # Presence never depends on browser visibility semantics.  Even apart from
+    # the structural rejection, paired raw HTML containers -- genuinely hidden
+    # script/style/template content, a ``hidden`` attribute, or a potentially
+    # visible wrapper -- cannot satisfy a required measurement.
+    for container in (
+        "<script>\n\n{}\n\n</script>",
+        "<style>\n\n{}\n\n</style>",
+        "<template>\n\n{}\n\n</template>",
+        "<div hidden>\n\n{}\n\n</div>",
+        "<div>\n\n{}\n\n</div>",
+    ):
+        contained = dict(doc_texts)
+        contained["README.md"] = contained["README.md"].replace(headline, container.format(headline), 1)
+        contained_failures = all_failures_for(contained)
+        assert any("non-whitelisted HTML/angle markup" in failure for failure in contained_failures), container
+        assert any("required canonical measurement missing" in failure for failure in contained_failures), container
+
+    # Even when the exact source sentence precedes the markup, the presence
+    # surface is contaminated as a whole: CSS or browser recovery could reach
+    # backward/forward in ways this simple subset deliberately does not model.
+    trailing_markup = dict(doc_texts)
+    trailing_markup["README.md"] = trailing_markup["README.md"].replace(
+        headline,
+        headline + "\n\n<style>body { display: none; }</style>",
+        1,
+    )
+    trailing_markup_failures = all_failures_for(trailing_markup)
+    assert any("non-whitelisted HTML/angle markup" in failure for failure in trailing_markup_failures)
+    assert any("required canonical measurement missing" in failure for failure in trailing_markup_failures)
+
+    # Metadata/frontmatter is outside the simple Markdown subset too.  Exact
+    # text placed there is not rendered measurement presence.
+    frontmatter = dict(doc_texts)
+    frontmatter["README.md"] = frontmatter["README.md"].replace(headline, "", 1)
+    frontmatter["README.md"] = "---\n" + headline + "\n---\n" + frontmatter["README.md"]
+    frontmatter_failures = all_failures_for(frontmatter)
+    assert any("non-whitelisted frontmatter/metadata" in failure for failure in frontmatter_failures)
+    assert any("required canonical measurement missing" in failure for failure in frontmatter_failures)
+
+    # MDX/template/comment directives are likewise outside the subset.  Exact
+    # text inside an extension comment or metadata block is not presence.
+    for opener, closer in (("{/*", "*/}"), ("{% comment %}", "{% endcomment %}"), ("{#", "#}")):
+        extension_hidden = dict(doc_texts)
+        extension_hidden["README.md"] = extension_hidden["README.md"].replace(
+            headline,
+            opener + "\n\n" + headline + "\n\n" + closer,
+            1,
+        )
+        extension_failures = all_failures_for(extension_hidden)
+        assert any("non-whitelisted extension/metadata markup" in failure for failure in extension_failures), opener
+        assert any("required canonical measurement missing" in failure for failure in extension_failures), opener
+
+    # Malformed fence-looking markup cannot become a scanner-state confusion
+    # attack.  In particular a backtick in a backtick fence info string means
+    # CommonMark does not open a fence there, so neither does this gate.
+    malformed_fence = dict(doc_texts)
+    malformed_fence["README.md"] = malformed_fence["README.md"].replace(
+        headline,
+        "```info`invalid\n<!--\n```\n" + headline,
+        1,
+    )
+    malformed_fence_failures = all_failures_for(malformed_fence)
+    assert any("non-whitelisted malformed fence markup" in failure for failure in malformed_fence_failures)
+    assert any("required canonical measurement missing" in failure for failure in malformed_fence_failures)
+
+    # Unicode line/paragraph separators are not Markdown block line endings.
+    # Python's broader splitlines inventory must not create phantom scanner
+    # lines here: otherwise one physical line can combine an apparently valid
+    # fence opener with inline-code backticks that expose a raw <style> element
+    # to the real Markdown/HTML renderer.  This attack silently passed both
+    # validation and presence before the scanner adopted Markdown-only lines.
+    unicode_line_state = dict(doc_texts)
+    unicode_style_attack = (
+        "```text\u2028``` <style>\n\n" + headline + "\n\n</style> \u2028```x\u2028```"
+    )
+    unicode_line_state["README.md"] = unicode_line_state["README.md"].replace(
+        headline,
+        "\n\n" + unicode_style_attack + "\n\n",
+        1,
+    )
+    unicode_line_failures = all_failures_for(unicode_line_state)
+    assert any("non-whitelisted malformed fence markup" in failure for failure in unicode_line_failures)
+    assert any("non-whitelisted HTML/angle markup" in failure for failure in unicode_line_failures)
+    assert any("required canonical measurement missing" in failure for failure in unicode_line_failures)
+
+    # Backticks inside link destinations/titles or reference definitions are
+    # lexical metadata, not inline-code delimiters.  They must not fake a code
+    # span around a raw HTML element.  This exact-sentence attack silently
+    # passed validation and presence when the structural scanner treated every
+    # same-line backtick pair as inline code without regard to link metadata.
+    link_metadata_state = dict(doc_texts)
+    link_metadata_attack = (
+        "[x](`) <style> `\n\n" + headline + "\n\n[x](`) </style> `"
+    )
+    link_metadata_state["README.md"] = link_metadata_state["README.md"].replace(
+        headline,
+        "\n\n" + link_metadata_attack + "\n\n",
+        1,
+    )
+    link_metadata_failures = all_failures_for(link_metadata_state)
+    assert sum("non-whitelisted HTML/angle markup" in failure for failure in link_metadata_failures) >= 2
+    assert any("required canonical measurement missing" in failure for failure in link_metadata_failures)
+
+    # A fence info string is metadata rather than reader-visible text.  Exact
+    # canonical text there neither validates nor satisfies presence.
+    fence_metadata = dict(doc_texts)
+    fence_metadata["README.md"] = fence_metadata["README.md"].replace(
+        headline,
+        "~~~" + headline + "\nliteral code\n~~~",
+        1,
+    )
+    fence_metadata_failures = all_failures_for(fence_metadata)
+    assert any("exact canonical measurement in nonrendered fence metadata" in failure for failure in fence_metadata_failures)
+    assert any("required canonical measurement missing" in failure for failure in fence_metadata_failures)
+
+    # Valid empty HTML comments concatenate written numerals for a reader.
+    # They now fail in prose, table rows, fenced prose, and fenced Markdown
+    # tables; outside literal fences they are also structural markup failures.
+    for empty_comment in ("<!-->", "<!--->"):
+        number = f"n{empty_comment}ine"
+        prose = f"In the research-run frame the system saves {number} over the floor."
+        table = f"| arm | cost |\n|---|---|\n| the floor | {number} |"
+        probes = (
+            (prose, "non-whitelisted HTML/angle markup"),
+            (table, "numeric table outside the exact canonical measurement inventory"),
+            (f"```text\n{prose}\n```", "rendered Markdown assembles hidden written numeric text"),
+            (f"```markdown\n{table}\n```", "numeric table outside the exact canonical measurement inventory"),
+        )
+        for attack, expected in probes:
+            failures = failures_with(attack)
+            assert any(expected in failure for failure in failures), (empty_comment, attack, failures)
+
+    # A visible form-control label is outside the simple subset.  Raw-source
+    # digit detection also sees the attribute, so this is closed structurally
+    # rather than by implementing browser form-control rendering semantics.
+    form_control_attacks = (
+        "In the research-run frame the system saves <input type=\"button\" value=\"999\"> over the floor.",
+        "In the research-run frame the system saves <input value=\"999\"> over the floor.",
+        "<form><input type=\"button\" value=\"999\"></form>",
+    )
+    for attack in form_control_attacks:
+        failures = failures_with(attack)
+        assert any("non-whitelisted HTML/angle markup" in failure for failure in failures), attack
+        assert any("unsupported numeric decision-measurement prose" in failure for failure in failures), attack
+
+    # The written-number detector is an exact finite token whitelist through
+    # quadrillion/quadrillionth, including zeroth and inflected compounds whose
+    # final component is listed.  These exact tokens are in the whitelist and
+    # real-document uses fail closed instead of passing silently.
+    assert len(_NUMBER_WORD_TOKENS) == 70
+    assert _NUMBER_WORD_SEQUENCE.search("FIRST")
+    assert not _NUMBER_WORD_SEQUENCE.search("firſt")
+    assert not _NUMBER_WORD_SEQUENCE.search("fırst")
+    for token in (
+        "trillion",
+        "quadrillion",
+        "zeroth",
+        "millionth",
+        "billionth",
+        "trillionth",
+        "quadrillionth",
+    ):
+        assert token in _NUMBER_WORD_TOKENS
+    written_number_attacks = (
+        "In the research-run frame the system saves a trillion over the floor.",
+        "In the research-run frame the system saves a quadrillion over the floor.",
+        "In the research-run frame the system saves zeroth over the floor.",
+        "In the research-run frame the system saves millionth over the floor.",
+        "In the research-run frame the system saves billionth over the floor.",
+        "In the research-run frame the system saves trillionth over the floor.",
+        "In the research-run frame the system saves quadrillionth over the floor.",
+        "In the research-run frame the system saves one-millionth over the floor.",
+        "In the research-run frame the system saves twenty-first over the floor.",
+    )
+    for attack in written_number_attacks:
+        failures = failures_with(attack)
+        assert any("unsupported numeric decision-measurement prose" in failure for failure in failures), attack
+
+    # No browser-HTML escape hatch remains: ordinary tags, unknown tags,
+    # nonempty/empty comments, processing instructions, declarations, CDATA,
+    # raw/script/style/template content, forms, HTML tables, block HTML, and
+    # angle-bracket autolinks are all non-whitelisted markup outside literal
+    # code spans/fences.  Numeric ones are numeric failures as well; the
+    # structural rejection does not depend on numeric content.
+    markup_attacks = (
+        "A note with <span>markup</span>.",
+        "A note with <em>markup</em>.",
+        "A note with <not-a-real-element>markup</not-a-real-element>.",
+        "A note with <!--an HTML comment--> markup.",
+        "A note with <!--> markup.",
+        "A note with <!---> markup.",
+        "A note with <?processing instruction?> markup.",
+        "A note with <!declaration> markup.",
+        "A note with <![CDATA[character data]]> markup.",
+        "A note with <script>hidden script</script> markup.",
+        "A note with <style>hidden style</style> markup.",
+        "A note with <template>hidden template</template> markup.",
+        "A note with <form><input value=\"999\"></form> markup.",
+        "A note with <table><tr><td>999.0</td></tr></table> markup.",
+        "<div>\nA block HTML container.\n</div>",
+        "A note with <https://example.invalid/999> markup.",
+        "A note with \\`<input value=\"999\">\\` outside real code spans.",
+        "A note with `x\\` <input value=\"999\"> ` outside real code spans.",
+        "~~~text <input value=\"999\">\nliteral fence content\n~~~",
+        "```\ncontent\n```\u2028\n```\n<input value=\"999\">\n```",
+    )
+    for attack in markup_attacks:
+        failures = failures_with(attack)
+        assert any("non-whitelisted HTML/angle markup" in failure for failure in failures), attack
+
+    extension_markup_attacks = (
+        "A note with {{ template substitution }} markup.",
+        "A note with [^1]: footnote markup.",
+        "::: {.hidden}\nA directive/fenced div.\n:::",
+        "%%\nAn extension comment block.\n%%",
+        "A note with `{{ template substitution in visible code }}` markup.",
+        "```text\n{# hidden template comment in literal fence #}\n```",
+        "    ```\nAn over-indented fence-like line.\n    ```",
+        "> ```\nA nested fence-like line.\n> ```",
+        "- item\n  ```\n  content\n    ```\n\n<input value=\"999\">",
+        "- ```\n  ```\n<input value=\"999\">",
+    )
+    for attack in extension_markup_attacks:
+        failures = failures_with(attack)
+        assert any("non-whitelisted" in failure for failure in failures), attack
+
+    # Literal angle brackets in inline code remain simple visible Markdown, so
+    # the real README command placeholder continues to need no exemption.
+    assert validate_canonical_measurements(ROOT, doc_texts) == []
 
 
 def test_the_agent_measurements_are_gated_like_every_other_number():

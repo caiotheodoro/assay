@@ -8,10 +8,11 @@ exact-whitelist/fail-closed structural gate, not a natural-language parser and
 not a collection of measurement-shape regular expressions.
 
 The protected surface is the whole of ``README.md``, ``AGENTS.md`` and
-``docs/RESULTS.md``: prose, headings, table rows, blockquotes, HTML, and the
-contents of fenced code blocks.  A logical unit containing digit-like numeric
-syntax (including rendering-equivalent entities/compatibility digits) or an
-English written-out number sequence must be one of exactly three things:
+``docs/RESULTS.md``: prose, headings, table rows, blockquotes, and the contents
+of fenced code blocks.  HTML is forbidden there rather than being an admitted
+surface.  A logical unit containing digit-like numeric syntax (including
+rendering-equivalent entities/compatibility digits) or an exact-whitelist
+written-number sequence must be one of exactly three things:
 
 1. a complete whitespace-normalized artifact-rendered canonical sentence or
    ordered table occurrence;
@@ -37,23 +38,50 @@ split a number word for the scanner while remaining contiguous for a reader).
 Inline AST recovery is unit-local but uses reference-link definitions collected
 from the whole document, because that part of Markdown is document-global.
 Block unitization remains the structural table/paragraph/fence scanner rather
-than browser layout.  The inline Markdown surface is finite too: ASCII escapes,
-code spans, emphasis/strong/strikethrough containers, inline/reference links,
-autolinks, inline HTML tags/comments/processing instructions/declarations/CDATA,
-and entities -- not arbitrary browser/JavaScript behavior or every nonstandard
-Markdown extension.  Unicode detection normalization also removes the whole
-structural classes of format controls and combining marks, because those code
-points contribute no English letters of their own; this is not an infinite list
-of invisible-character synonyms.  Script/style/template element content is
-elided because those elements do not render it as ordinary text; other
-browser-layout or fallback-content semantics remain outside that finite
-boundary.  AST canonical text can only make the detector more conservative;
-admission still requires exact source-unit equality.
+than browser layout.  The protected language is a deliberately simple Markdown
+subset: paragraphs, headings, lists, blockquotes, pipe tables, fenced code,
+ASCII escapes, code spans, emphasis/strong/strikethrough containers,
+inline/reference links, and entities.  Angle-bearing code spans are not admitted
+on lines carrying square brackets, because backticks inside nested link labels,
+destinations, titles, and reference definitions can be lexical metadata rather
+than inline-code delimiters.  Frontmatter/metadata directives, template/MDX
+markers, footnotes, fenced-div directives, and raw, block, and inline HTML are
+outside that subset in protected documents.  This rejects every HTML tag,
+comment, processing instruction, declaration, CDATA section, form control,
+angle-bracket autolink, and unrecognized angle-bracket construct instead of
+trying to model browser tag-soup, attributes, scripting, layout, fallback
+content, or form-control rendering.  Legitimate measurement tables must be
+simple Markdown pipe tables.
+Unicode detection normalization also removes the whole structural classes of
+format controls and combining marks, because those code points contribute no
+English letters of their own; this is not an infinite list of invisible-character
+synonyms.  AST canonical text can only make the detector more conservative;
+admission still requires exact source-unit equality.  Presence is checked over
+non-whitelist-markup-elided renderable source, so content hidden in an HTML comment
+or paired raw-HTML container never satisfies a required measurement even though
+the markup itself is already a structural rejection.
 
-The written-number lexicon is finite English cardinal/ordinal vocabulary, not a
-general multilingual number parser; Roman numerals, non-English number words,
-and informal quantity phrases remain outside this gate's declared finite
-boundary.
+The written-number detector is an exact finite token whitelist, not a claim to
+cover English number words generally.  The exact 70-token base whitelist in
+``_NUMBER_WORD_TOKENS`` is matched ASCII-case-insensitively and is: zero, one,
+two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen,
+fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty, thirty,
+forty, fifty, sixty, seventy, eighty, ninety, hundred, thousand, million,
+billion, trillion, quadrillion,
+zeroth, first, second, third, fourth, fifth, sixth, seventh, eighth, ninth,
+tenth, eleventh, twelfth, thirteenth, fourteenth, fifteenth, sixteenth,
+seventeenth, eighteenth, nineteenth, twentieth, thirtieth, fortieth, fiftieth,
+sixtieth, seventieth, eightieth, ninetieth, hundredth, thousandth, millionth,
+billionth, trillionth, quadrillionth, once, and twice.  Whitespace- or
+hyphen-compounded sequences of those exact tokens, with ``and`` and ``point``
+as connectors, are numeric surface.  Inflected compounds are covered only when
+their component tokens are in that exact list (for example twenty-first or
+one-millionth).  Plurals, fractions not already represented by a listed ordinal,
+scale nouns beyond quadrillion/quadrillionth, Roman numerals, non-English number
+words, informal quantity phrases, and mixed-script visual confusables remain
+outside this gate's declared finite boundary.  Unicode NFKC compatibility forms
+are inside the detection boundary, but lookalike letters from other scripts are
+not unified with English letters.
 
 Exact numeric exemptions are finite, structural, and justified by real files.
 The validator consumes an exemption only when the identical complete unit is
@@ -810,25 +838,36 @@ def build_inventory(root: Path) -> RenderedInventory:
 
 # Numeric surface detection is deliberately not measurement parsing.  Any
 # digit-like character (including compatibility and Unicode numeric forms after
-# rendering normalization) or any written cardinal/ordinal number sequence puts
+# rendering normalization) or any exact-whitelist written-number sequence puts
 # the complete logical unit behind the exact whitelist.  The patterns below can
 # only trigger rejection or exact-template equality; they cannot validate a
 # value, infer a comparison direction, or classify a unit as safe prose.
 _NUMBER = re.compile(r"(?<![\w.+-])[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w-]|\.[\w\d])")
-_NUMBER_WORD_TOKEN = (
-    r"zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
-    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
-    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|"
-    r"first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|"
-    r"eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|"
-    r"eighteenth|nineteenth|twentieth|thirtieth|fortieth|fiftieth|sixtieth|"
-    r"seventieth|eightieth|ninetieth|hundredth|thousandth|once|twice"
+# Exact finite written-number token whitelist.  This is deliberately an
+# enumerated lexicon, not a claim to cover every English scale noun or every
+# fractional/informal quantity form.  Hyphenated and whitespace compounds are
+# detected because each final ordinal/cardinal inflection below is itself one
+# exact token in the sequence grammar.
+_NUMBER_WORD_TOKENS = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+    "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+    "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+    "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+    "hundred", "thousand", "million", "billion", "trillion", "quadrillion",
+    "zeroth", "first", "second", "third", "fourth", "fifth", "sixth",
+    "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
+    "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth",
+    "eighteenth", "nineteenth", "twentieth", "thirtieth", "fortieth",
+    "fiftieth", "sixtieth", "seventieth", "eightieth", "ninetieth",
+    "hundredth", "thousandth", "millionth", "billionth", "trillionth",
+    "quadrillionth", "once", "twice",
 )
+_NUMBER_WORD_TOKEN = "|".join(sorted(_NUMBER_WORD_TOKENS, key=len, reverse=True))
 _NUMBER_WORD_SEQUENCE = re.compile(
     rf"(?<![\w-])(?:{_NUMBER_WORD_TOKEN})(?:[\s-]+(?:{_NUMBER_WORD_TOKEN}|and|point))*(?![\w-])",
-    re.I,
+    re.I | re.ASCII,
 )
-_NUMBER_WORD = re.compile(rf"(?<![\w-])(?:{_NUMBER_WORD_TOKEN})(?![\w-])", re.I)
+_NUMBER_WORD = re.compile(rf"(?<![\w-])(?:{_NUMBER_WORD_TOKEN})(?![\w-])", re.I | re.ASCII)
 _NUMERIC_EXEMPTIONS_PATH = Path("tests/canonical_numeric_exemptions.json")
 
 
@@ -856,7 +895,7 @@ def _digitlike_text(text: str) -> bool:
 
 
 def _written_number_text(text: str) -> bool:
-    """Whether text contains an English written-out number sequence."""
+    """Whether text contains an exact-whitelist written-number sequence."""
 
     return bool(_NUMBER_WORD_SEQUENCE.search(text))
 
@@ -913,10 +952,14 @@ def _numeric_scan_texts(
     digit through NFKC.
     """
 
-    raw_digit_scan = _numeric_markupless_text(text)
+    # The first digit scan is deliberately raw source.  A visible form-control
+    # value, a comment payload, or another non-whitelisted HTML construct cannot
+    # become invisible merely because the legacy markupless scan strips a tag;
+    # over-detection here can only reject unknown syntax, never admit a value.
+    raw_digit_scan = text
     scans = [
         (raw_digit_scan, _numeric_source_written_text(text)),
-        (raw_digit_scan, _numeric_scan_text(text)),
+        (_numeric_markupless_text(text), _numeric_scan_text(text)),
     ]
     for source in _rendered_numeric_sources(text, reference_data):
         digit_scan = _numeric_markupless_text(source)
@@ -1019,6 +1062,288 @@ def _strip_blockquote_marker(raw: str) -> str:
     return stripped
 
 
+def _strip_simple_container_markers(raw: str) -> str:
+    """Leading blockquote/list markers removed for simple-structure rejection."""
+
+    stripped = raw.strip()
+    changed = True
+    while changed:
+        changed = False
+        while stripped.startswith(">"):
+            stripped = stripped[1:].lstrip()
+            changed = True
+        item = re.match(r"^(?:[-*+]\s+|\d{1,9}[.)]\s+)(.*)$", stripped)
+        if item:
+            stripped = item.group(1).lstrip()
+            changed = True
+    return stripped
+
+
+def _markdown_lines(text: str, keepends: bool = False) -> list[str]:
+    """Markdown physical lines: LF, CRLF, or CR only.
+
+    Python ``splitlines`` also splits on Unicode line/paragraph separators,
+    NEL, vertical tab, form feed, and C0 information separators.  Markdown
+    does not treat those characters as block line endings.  Using the broader
+    Python inventory here would let one physical Markdown line masquerade as
+    several scanner lines and desynchronize fence state, so the structural
+    scanner deliberately uses only the Markdown line-ending inventory.
+    """
+
+    lines: list[str] = []
+    start = 0
+    for match in re.finditer(r"\r\n|\r|\n", text):
+        end = match.end() if keepends else match.start()
+        lines.append(text[start:end])
+        start = match.end()
+    if start < len(text):
+        lines.append(text[start:])
+    return lines
+
+
+def _html_comment_end(text: str, start: int) -> int:
+    """End of an HTML comment, including the two valid empty forms.
+
+    ``<!-->`` and ``<!--->`` are empty comments in HTML even though their
+    closing delimiter overlaps the opener.  An unterminated comment is treated
+    as consuming the rest of the input: this is detection/presence logic only,
+    and the simple-subset gate rejects the comment regardless.
+    """
+
+    if not text.startswith("<!--", start):
+        return -1
+    if text.startswith("<!-->", start):
+        return start + 5
+    if text.startswith("<!--->", start):
+        return start + 6
+    close = text.find("-->", start + 4)
+    return len(text) if close == -1 else close + 3
+
+
+def _strip_html_comments(text: str) -> str:
+    """Remove HTML comments while preserving newlines for source positions.
+
+    Comment contents are not renderable text in HTML-aware detection scans.
+    Preserving their newline count keeps line-oriented diagnostics stable.  This
+    helper is detection normalization only; presence uses the separate simple-
+    subset renderable-source cutoff.
+    """
+
+    pieces: list[str] = []
+    index = 0
+    while index < len(text):
+        if text.startswith("<!--", index):
+            end = _html_comment_end(text, index)
+            pieces.append("\n" * text[index:end].count("\n"))
+            index = end
+            continue
+        pieces.append(text[index])
+        index += 1
+    return "".join(pieces)
+
+
+def _markdown_renderable_source(text: str) -> str:
+    """Non-whitelist-markup-elided source for unitization and presence only.
+
+    HTML is forbidden rather than interpreted, so presence uses a deliberately
+    conservative rule: outside fenced code, the first unescaped angle-bracket
+    markup outside an inline code span ends the renderable protected source.
+    Nothing after that point can satisfy presence through browser recovery,
+    hidden attributes, raw-text elements, malformed tags, or comment edge cases.
+    Literal angle brackets inside code spans/fences remain visible text and do
+    not truncate.  Newlines after the cutoff are retained only as blank source
+    positions, not as content.
+    """
+
+    def transform(segment: str) -> str:
+        lines = _markdown_lines(segment, keepends=True)
+        for line_number, line in enumerate(lines):
+            code_mask = _simple_inline_code_mask(line.rstrip("\n"))
+            for index, char in enumerate(line):
+                if char != "<" or index >= len(code_mask) or code_mask[index] or _is_escaped(line, index):
+                    continue
+                return "".join(lines[:line_number]) + "\n" * (len(lines) - line_number)
+        return segment
+
+    pieces: list[str] = []
+    outside: list[str] = []
+    in_fence = False
+
+    def flush_outside() -> None:
+        if outside:
+            pieces.append(transform("".join(outside)))
+            outside.clear()
+
+    for line in _markdown_lines(text, keepends=True):
+        structural = _strip_blockquote_marker(line.rstrip("\n")).strip()
+        if structural.startswith("```") or structural.startswith("~~~"):
+            flush_outside()
+            pieces.append(line)
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            pieces.append(line)
+        else:
+            outside.append(line)
+    flush_outside()
+    return "".join(pieces)
+
+
+def _inline_code_mask(line: str) -> list[bool]:
+    """Positions inside same-line Markdown code spans on one physical line."""
+
+    mask = [False] * len(line)
+    index = 0
+    while index < len(line):
+        if line[index] != "`" or _is_escaped(line, index):
+            index += 1
+            continue
+        run_end = index
+        while run_end < len(line) and line[run_end] == "`":
+            run_end += 1
+        close = _find_closing_backtick_run(line, run_end - index, run_end)
+        if close == -1:
+            index = run_end
+            continue
+        end = close + (run_end - index)
+        for position in range(index, min(end, len(line))):
+            mask[position] = True
+        index = end
+    return mask
+
+
+def _simple_inline_code_mask(raw: str) -> list[bool]:
+    """Same-line code mask under the simple subset's link-metadata restriction."""
+
+    mask = _inline_code_mask(raw)
+    if "[" in raw or "]" in raw:
+        return [False] * len(raw)
+    return mask
+
+
+def _simple_fence_delimiter(raw: str) -> tuple[str, int, str] | None:
+    """One column-zero/near-column-zero simple-subset fence delimiter."""
+
+    match = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", raw)
+    if match is None:
+        return None
+    marker = match.group(1)
+    return marker[0], len(marker), match.group(2)
+
+
+def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
+    """Reject angle markup outside the deliberately simple protected subset.
+
+    Literal angle brackets may still be written inside code spans or as the
+    entity ``&lt;``.  Every unescaped ``<`` in normal Markdown surface is
+    rejected, whether it is a recognized HTML tag/comment, a form control, an
+    angle-bracket autolink, a processing instruction/declaration/CDATA opener,
+    or merely unrecognized angle markup.  Common non-Markdown extension metadata
+    (frontmatter delimiters, template/MDX markers, footnotes, and fenced-div
+    directives) is rejected for the same reason.  Fenced code is literal text
+    and is scanned for numeric content separately; it is not browser-rendered markup.
+    """
+
+    failures: list[str] = []
+    lines = _markdown_lines(text)
+    if lines and lines[0].lstrip("\ufeff").strip() in {"---", "+++", "{"}:
+        failures.append(
+            f"{doc}:1: non-whitelisted frontmatter/metadata in the simple protected Markdown subset"
+        )
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    extension_markers = ("{/*", "{%", "{#", "{{", "[^")
+    for number, raw in enumerate(lines, 1):
+        # Extension/template markers are rejected even inside code spans and
+        # fenced code.  Unlike Markdown inline parsing, template/frontmatter
+        # preprocessors can act on those byte sequences before code structure
+        # is ever interpreted.  Visible discussion of them belongs outside the
+        # protected measurement documents.
+        if any(marker in raw for marker in extension_markers):
+            failures.append(
+                f"{doc}:{number}: non-whitelisted extension/metadata markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+            continue
+        if raw.lstrip().startswith(":::") or raw.strip() == "%%":
+            failures.append(
+                f"{doc}:{number}: non-whitelisted directive/fenced-div markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+            continue
+        delimiter = _simple_fence_delimiter(raw)
+        if in_fence:
+            if delimiter is not None:
+                if (
+                    delimiter[0] == fence_char
+                    and delimiter[1] >= fence_len
+                    and not delimiter[2].strip(" \t")
+                ):
+                    in_fence = False
+                    fence_char = ""
+                    fence_len = 0
+                else:
+                    # A fence-looking line inside fenced code is literal text
+                    # in CommonMark, but it is also a scanner-state confusion
+                    # primitive in nested list/container indentation.  The
+                    # protected subset therefore does not admit nested or
+                    # malformed fence-like lines at all.
+                    failures.append(
+                        f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
+                        f"Markdown subset -- {raw.strip()[:160]}"
+                    )
+                continue
+            if raw.lstrip(" \t").startswith(("```", "~~~")):
+                failures.append(
+                    f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
+                    f"Markdown subset -- {raw.strip()[:160]}"
+                )
+            continue
+        if delimiter is not None:
+            char, length, info = delimiter
+            if char == "`" and "`" in info:
+                failures.append(
+                    f"{doc}:{number}: non-whitelisted malformed fence markup in the simple protected "
+                    f"Markdown subset -- {raw.strip()[:160]}"
+                )
+                continue
+            if "<" in info:
+                failures.append(
+                    f"{doc}:{number}: non-whitelisted HTML/angle markup in nonrendered fence metadata "
+                    f"in the simple protected Markdown subset -- {raw.strip()[:160]}"
+                )
+                continue
+            in_fence = True
+            fence_char = char
+            fence_len = length
+            continue
+        structural = _strip_simple_container_markers(raw)
+        if structural.startswith("```") or structural.startswith("~~~"):
+            failures.append(
+                f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+            continue
+        # Link labels, destinations, titles, and reference definitions are not
+        # ordinary inline text everywhere: backticks there may be metadata rather
+        # than code-span delimiters.  Rather than implement nested link lexical
+        # resolution in the structural gate, the simple subset does not admit
+        # angle-bearing code spans on lines carrying square brackets.  This is
+        # deliberately conservative and prevents metadata backticks from
+        # masquerading as code-span delimiters around real HTML.
+        code_mask = _simple_inline_code_mask(raw)
+        for index, char in enumerate(raw):
+            if char != "<" or code_mask[index] or _is_escaped(raw, index):
+                continue
+            failures.append(
+                f"{doc}:{number}: non-whitelisted HTML/angle markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+            break
+    return failures
+
+
 def _markdown_nonvisible_inline_mask(text: str) -> list[bool]:
     """Positions inside inline markup that does not render as ordinary text.
 
@@ -1039,11 +1364,10 @@ def _markdown_nonvisible_inline_mask(text: str) -> list[bool]:
     index = 0
     while index < len(text):
         if text.startswith("<!--", index):
-            close = text.find("-->", index + 4)
-            if close != -1:
-                mark(index, close + 3)
-                index = close + 3
-                continue
+            end = _html_comment_end(text, index)
+            mark(index, end)
+            index = end
+            continue
         if text.startswith("<?", index):
             close = text.find("?>", index + 2)
             if close != -1:
@@ -1151,7 +1475,7 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
             units.append((fence_start, kind, content))
         fence_lines = []
 
-    for number, raw in enumerate(text.splitlines(), 1):
+    for number, raw in enumerate(_markdown_lines(text), 1):
         stripped = raw.strip()
         structural = _strip_blockquote_marker(raw)
         if structural.startswith("```") or structural.startswith("~~~"):
@@ -1219,7 +1543,7 @@ def _markdown_tables(text: str) -> list[dict]:
         return all(re.fullmatch(r":?-+:?", cell) for cell in cells)
 
     blocks: list[dict] = []
-    lines = text.splitlines()
+    lines = _markdown_lines(text)
     section = ""
     number = 0
     in_fence = False
@@ -1336,7 +1660,7 @@ def _reference_key(text: str) -> str:
     """
 
     lines: list[str] = []
-    for line in text.strip().splitlines():
+    for line in _markdown_lines(text.strip()):
         stripped = line.lstrip()
         changed = True
         while changed:
@@ -1499,6 +1823,10 @@ def _find_closing_backtick_run(text: str, run_length: int, start: int) -> int:
         end = index
         while end < len(text) and text[end] == "`":
             end += 1
+        # Backslash escaping does not apply inside code spans.  A backslash
+        # immediately before the closing run is literal code-span text in
+        # Markdown, never a mechanism for extending the span over following
+        # non-code HTML markup.
         if end - index == run_length:
             return index
         index = end
@@ -1617,14 +1945,15 @@ def _parse_markdown_inline_nodes(
             index = run_end
             continue
 
-        # HTML comments and tags contribute no text.  Their contents remain to
-        # be scanned as ordinary visible text; autolinks contribute their URL.
+        # HTML comments contribute no text.  Comments are nevertheless
+        # non-whitelisted protected-surface markup; this AST removal is only
+        # a conservative detection input, never admission.  Autolinks are
+        # likewise rejected by the simple subset even though the legacy AST
+        # scan still exposes their visible URL text as a defense in depth.
         if text.startswith("<!--", index):
-            close = text.find("-->", index + 4)
-            if close != -1:
-                flush_plain()
-                index = close + 3
-                continue
+            flush_plain()
+            index = _html_comment_end(text, index)
+            continue
         if text.startswith("<?", index):
             close = text.find("?>", index + 2)
             if close != -1:
@@ -1790,7 +2119,7 @@ def _numeric_markupless_text(text: str) -> str:
         for char in unescaped
         if unicodedata.category(char) != "Cf" and not unicodedata.category(char).startswith("M")
     )
-    unescaped = re.sub(r"<!--.*?-->", "", unescaped, flags=re.S)
+    unescaped = _strip_html_comments(unescaped)
     return re.sub(r"</?[A-Za-z][^>]*>", "", unescaped)
 
 
@@ -1982,7 +2311,7 @@ def validate_canonical_measurements(
     row only inside the exact canonical table (including header, order, and
     section) that renders it, so duplicate or relocated rows fail closed.
     Sentences are self-describing complete canonical units.  Every other
-    digit-like or written-out numeric logical unit, including fenced-code and
+    digit-like or exact-whitelist written-out numeric logical unit, including fenced-code and
     heading units, must match one exact file-backed exemption.  Repeating a
     self-describing canonical sentence is redundant but not contradictory;
     the deletion regression removes every copy instead of relying on uniqueness.
@@ -2013,8 +2342,15 @@ def validate_canonical_measurements(
             failures.append(f"{doc}: missing protected document")
             continue
 
-        reference_data = _markdown_reference_data(text)
-        blocks = _markdown_tables(text)
+        failures.extend(_simple_markdown_markup_failures(doc, text))
+        # Validation scans complete source units.  Raw source is an independent
+        # digit scan, so numeric text inside literal code spans/fences or form
+        # attributes cannot be stripped into invisibility; the rendering scans
+        # remain additional conservative inputs.  Presence is the separate
+        # renderable-source check below and never counts hidden HTML payloads.
+        scannable_text = text
+        reference_data = _markdown_reference_data(scannable_text)
+        blocks = _markdown_tables(scannable_text)
         canonical_tables = [table for table in inventory.tables if table.doc == doc]
         valid_table_lines: set[int] = set()
         exact_table_count: dict[str, int] = {table.table_id: 0 for table in canonical_tables}
@@ -2100,15 +2436,15 @@ def validate_canonical_measurements(
         # HTML tables are rendering-equivalent numeric tables too.  None are
         # currently admitted in protected docs; any numeric one is therefore an
         # unknown table rather than a parallel syntax escape.
-        for match in re.finditer(r"<table\b[^>]*>(.*?)(?:</table>|$)", text, re.I | re.S):
+        for match in re.finditer(r"<table\b[^>]*>(.*?)(?:</table>|$)", scannable_text, re.I | re.S):
             body = match.group(1)
-            line = text.count("\n", 0, match.start()) + 1
+            line = scannable_text.count("\n", 0, match.start()) + 1
             if _has_numeric_rendering(body, reference_data):
                 failures.append(
                     f"{doc}:{line}: numeric HTML table outside the explicit table inventory"
                 )
 
-        units = _markdown_units(text)
+        units = _markdown_units(scannable_text)
         for line, kind, unit in units:
             scan_texts = _numeric_scan_texts(unit, reference_data)
             digest = _numeric_unit_digest(unit)
@@ -2125,6 +2461,11 @@ def validate_canonical_measurements(
                 failures.append(
                     f"{doc}:{line}: exact canonical measurement row outside its artifact-bound "
                     f"ordered table/section -- {unit[:180]}"
+                )
+                continue
+            if kind == "fence-info" and unit in exact:
+                failures.append(
+                    f"{doc}:{line}: exact canonical measurement in nonrendered fence metadata -- {unit[:180]}"
                 )
                 continue
             if kind != "row" and unit in exact:
@@ -2192,13 +2533,31 @@ def required_canonical_presence_failures(
     }
     failures: list[str] = []
 
+    def renderable_text(doc: str) -> str:
+        source = texts.get(doc, "")
+        # Non-whitelisted markup contaminates the document as a presence
+        # surface.  CSS/browser recovery can affect text before the markup as
+        # well as after it, and this gate deliberately does not interpret those
+        # semantics; the safe simple-subset rule is that no canonical measurement
+        # in that document counts as present until the markup itself is removed.
+        if _simple_markdown_markup_failures(doc, source):
+            return ""
+        return _markdown_renderable_source(source)
+
     def require(doc: str, instance: CanonicalInstance, label: str) -> None:
-        units = {unit for _, _, unit in _markdown_units(texts.get(doc, ""))}
+        # Fence info strings are metadata, not reader-visible text.  They are
+        # scanned when numeric (and fail closed there), but they can never
+        # satisfy measurement presence.
+        units = {
+            unit
+            for _, kind, unit in _markdown_units(renderable_text(doc))
+            if kind != "fence-info"
+        }
         if instance.text not in units:
             failures.append(f"{doc}: required canonical measurement missing: {label}: {instance.text}")
 
     for table in inventory.tables:
-        blocks = _markdown_tables(texts.get(table.doc, ""))
+        blocks = _markdown_tables(renderable_text(table.doc))
         if not any(
             block["lines"] == list(table.lines) and block["section"] == table.section
             for block in blocks
