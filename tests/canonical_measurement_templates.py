@@ -21,8 +21,9 @@ written-number sequence must be one of exactly three things:
    ``tests/canonical_numeric_exemptions.json``, keyed by owning document,
    structural unit kind, and sha256 of the complete normalized unit.
 
-Everything else rejects.  Exact equality is necessary for admission, not a
-license for concealment: a unit whose source is exact but whose AST canonical
+Everything else rejects.  Exact equality and the required semantic element
+type are both necessary for admission, not a license for concealment: a unit
+whose source is exact but whose AST canonical
 text assembles an additional hidden finite-lexicon written-number token still
 fails closed.  Consequently inverse/passive/relational comparison
 phrasing, superseded/historical prefixes with independent trailing clauses,
@@ -37,14 +38,16 @@ inline AST (so emphasis/link/HTML structure that disappears in rendering cannot
 split a number word for the scanner while remaining contiguous for a reader).
 Inline AST recovery is unit-local but uses reference-link definitions collected
 from the whole document, because that part of Markdown is document-global.
-Block unitization remains the structural table/paragraph/fence scanner rather
-than browser layout.  The protected language is a deliberately simple Markdown
-subset: paragraphs, headings, unordered lists, blockquotes, pipe tables,
+Block and inline element types are owned by markdown-it parser tokens rather
+than scanner-side indentation, delimiter, or container inference.  The
+protected language is a deliberately simple Markdown subset: paragraphs,
+headings, unordered lists, blockquotes, pipe tables,
 thematic breaks, fenced code, ASCII escapes, code spans,
 emphasis/strong/strikethrough containers, inline/reference links, and entities.
-Angle-bearing code spans are not admitted on lines carrying square brackets, because backticks inside nested link labels,
-destinations, titles, and reference definitions can be lexical metadata rather
-than inline-code delimiters.  Images are outside the subset in both inline and
+Angle-bearing inline code is admitted only where markdown-it parses an inline
+code span; backticks inside nested link labels, destinations, titles, and
+reference definitions remain metadata rather than code delimiters.  Images are
+outside the subset in both inline and
 reference forms: image bytes are externally controlled rendered document content
 and cannot be textually audited by this gate.  Ordered lists are outside the
 subset because Markdown list numbering can render decimal list markers that are
@@ -64,17 +67,19 @@ case or whitespace variants, brace/attribute forms, key/value metadata, and
 renderer-selected languages reject.  Link/reference definitions, titles, and
 destinations are non-body metadata rather than rendered document body content;
 their source remains inside the numeric scans, and nonrendered metadata never
-satisfies presence.  Thematic breaks generate no text.  Other admitted inline
-containers transform visible style or structure only, not the reader-visible
-text inventory.
+satisfies validation or presence.  Indented code is outside the subset and is
+never promoted to a paragraph or pipe table; fenced code is literal code only.
+Thematic breaks generate no text.  Other admitted inline containers transform
+visible style or structure only, not the reader-visible text inventory.
 Unicode detection normalization also removes the whole structural classes of
 format controls and combining marks, because those code points contribute no
 English letters of their own; this is not an infinite list of invisible-character
 synonyms.  AST canonical text can only make the detector more conservative;
-admission still requires exact source-unit equality.  Presence is checked over
-non-whitelist-markup-elided renderable source, so content hidden in an HTML comment
-or paired raw-HTML container never satisfies a required measurement even though
-the markup itself is already a structural rejection.
+admission still requires exact source-unit equality in the required semantic
+element type.  A document containing non-whitelisted markup is contaminated as
+a presence surface, so content hidden in an HTML comment or paired raw-HTML
+container never satisfies a required measurement even though the markup itself
+is already a structural rejection.
 
 The written-number detector is an exact finite token whitelist, not a claim to
 cover English number words generally.  The exact 70-token base whitelist in
@@ -128,7 +133,42 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Iterable
+
+try:
+    import markdown_it as _markdown_it
+    from markdown_it import MarkdownIt
+    from markdown_it.common.utils import normalizeReference
+    _MARKDOWN_IT_IMPORT_ERROR = None
+except ImportError as exc:  # pragma: no cover - exercised only outside the documented validation env
+    MarkdownIt = None
+    normalizeReference = None
+    _MARKDOWN_IT_IMPORT_ERROR = exc
+
+# markdown-it-py 4.2.0 is already byte-present in the frozen committed
+# uv.lock and is installed by the documented full validation extras.  Both
+# pyproject.toml and uv.lock are frozen held-out inputs, so adding a new direct
+# dependency would invalidate the evidence this repository is required to
+# preserve.  The gate therefore uses that locked parser explicitly and checks
+# availability/version before parsing rather than mutating frozen dependency
+# inputs or silently accepting whatever happens to import.
+_MARKDOWN_IT_LOCKED_VERSION = "4.2.0"
+
+
+def _require_locked_markdown_it() -> None:
+    """Require the exact markdown-it parser bytes supplied by the frozen lock."""
+
+    if _MARKDOWN_IT_IMPORT_ERROR is not None:
+        raise RuntimeError(
+            "canonical measurement validation requires markdown-it-py=="
+            f"{_MARKDOWN_IT_LOCKED_VERSION} from the documented frozen validation environment"
+        ) from _MARKDOWN_IT_IMPORT_ERROR
+    if _markdown_it.__version__ != _MARKDOWN_IT_LOCKED_VERSION:
+        raise RuntimeError(
+            "canonical measurement validation requires markdown-it-py=="
+            f"{_MARKDOWN_IT_LOCKED_VERSION}, found {_markdown_it.__version__}"
+        )
 
 CANONICAL_DOCS = ("README.md", "AGENTS.md", "docs/RESULTS.md")
 
@@ -241,10 +281,26 @@ def _ci(pair: Iterable[float | int]) -> str:
     return f"[{_number(lo)}, {_number(hi)}]"
 
 
-def _norm(text: str) -> str:
-    """Whitespace normalization only; no case folding or markdown interpretation."""
+EXACT_ASCII_WHITESPACE = " \t\n"
+_EXACT_ASCII_WHITESPACE_RUN = re.compile(r"[ \t\n]+")
 
-    return re.sub(r"\s+", " ", text).strip()
+
+def _strip_exact_ascii_whitespace(text: str) -> str:
+    """Strip only the named ordinary ASCII whitespace inventory."""
+
+    return text.strip(EXACT_ASCII_WHITESPACE)
+
+
+def _norm(text: str) -> str:
+    """Normalize only space, tab, and newline; no Unicode/C0 whitespace synonyms.
+
+    Exact admission deliberately does not treat vertical tab, form feed, NEL,
+    NBSP, Unicode line/paragraph separators, or the C0 information separators
+    as interchangeable spaces.  Those bytes remain part of the exact unit and
+    therefore cannot launder a mutation through whitespace normalization.
+    """
+
+    return _EXACT_ASCII_WHITESPACE_RUN.sub(" ", text).strip(EXACT_ASCII_WHITESPACE)
 
 
 def _load_json(root: Path, name: str) -> dict:
@@ -1077,49 +1133,27 @@ def _load_numeric_exemptions(root: Path) -> tuple[dict[tuple[str, str, str], dic
 def _strip_blockquote_marker(raw: str) -> str:
     """Source text with Markdown blockquote markers removed for structure only."""
 
-    stripped = raw.strip()
+    stripped = raw.strip(EXACT_ASCII_WHITESPACE)
     while stripped.startswith(">"):
-        stripped = stripped[1:].lstrip()
+        stripped = stripped[1:].lstrip(EXACT_ASCII_WHITESPACE)
     return stripped
 
 
 def _strip_simple_container_markers(raw: str) -> str:
     """Leading blockquote/list markers removed for simple-structure rejection."""
 
-    stripped = raw.strip()
+    stripped = raw.strip(EXACT_ASCII_WHITESPACE)
     changed = True
     while changed:
         changed = False
         while stripped.startswith(">"):
-            stripped = stripped[1:].lstrip()
+            stripped = stripped[1:].lstrip(EXACT_ASCII_WHITESPACE)
             changed = True
-        item = re.match(r"^(?:[-*+]\s+|\d{1,9}[.)]\s+)(.*)$", stripped)
+        item = re.match(r"^(?:[-*+][ \t]+|\d{1,9}[.)][ \t]+)(.*)$", stripped)
         if item:
-            stripped = item.group(1).lstrip()
+            stripped = item.group(1).lstrip(EXACT_ASCII_WHITESPACE)
             changed = True
     return stripped
-
-
-def _markdown_lines(text: str, keepends: bool = False) -> list[str]:
-    """Markdown physical lines: LF, CRLF, or CR only.
-
-    Python ``splitlines`` also splits on Unicode line/paragraph separators,
-    NEL, vertical tab, form feed, and C0 information separators.  Markdown
-    does not treat those characters as block line endings.  Using the broader
-    Python inventory here would let one physical Markdown line masquerade as
-    several scanner lines and desynchronize fence state, so the structural
-    scanner deliberately uses only the Markdown line-ending inventory.
-    """
-
-    lines: list[str] = []
-    start = 0
-    for match in re.finditer(r"\r\n|\r|\n", text):
-        end = match.end() if keepends else match.start()
-        lines.append(text[start:end])
-        start = match.end()
-    if start < len(text):
-        lines.append(text[start:])
-    return lines
 
 
 def _html_comment_end(text: str, start: int) -> int:
@@ -1164,82 +1198,15 @@ def _strip_html_comments(text: str) -> str:
 
 
 def _markdown_renderable_source(text: str) -> str:
-    """Non-whitelist-markup-elided source for unitization and presence only.
+    """Renderable source after the fail-closed structural contamination check.
 
-    HTML is forbidden rather than interpreted, so presence uses a deliberately
-    conservative rule: outside fenced code, the first unescaped angle-bracket
-    markup outside an inline code span ends the renderable protected source.
-    Nothing after that point can satisfy presence through browser recovery,
-    hidden attributes, raw-text elements, malformed tags, or comment edge cases.
-    Literal angle brackets inside code spans/fences remain visible text and do
-    not truncate.  Newlines after the cutoff are retained only as blank source
-    positions, not as content.
+    Presence callers first reject the entire document when any non-whitelisted
+    markup exists.  Within a clean protected document, renderability is then
+    decided by markdown-it block/inline tokens during unitization rather than
+    by truncating source at scanner-inferred angle markup.
     """
 
-    def transform(segment: str) -> str:
-        lines = _markdown_lines(segment, keepends=True)
-        for line_number, line in enumerate(lines):
-            code_mask = _simple_inline_code_mask(line.rstrip("\n"))
-            for index, char in enumerate(line):
-                if char != "<" or index >= len(code_mask) or code_mask[index] or _is_escaped(line, index):
-                    continue
-                return "".join(lines[:line_number]) + "\n" * (len(lines) - line_number)
-        return segment
-
-    pieces: list[str] = []
-    outside: list[str] = []
-    in_fence = False
-
-    def flush_outside() -> None:
-        if outside:
-            pieces.append(transform("".join(outside)))
-            outside.clear()
-
-    for line in _markdown_lines(text, keepends=True):
-        structural = _strip_blockquote_marker(line.rstrip("\n")).strip()
-        if structural.startswith("```") or structural.startswith("~~~"):
-            flush_outside()
-            pieces.append(line)
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            pieces.append(line)
-        else:
-            outside.append(line)
-    flush_outside()
-    return "".join(pieces)
-
-
-def _inline_code_mask(line: str) -> list[bool]:
-    """Positions inside same-line Markdown code spans on one physical line."""
-
-    mask = [False] * len(line)
-    index = 0
-    while index < len(line):
-        if line[index] != "`" or _is_escaped(line, index):
-            index += 1
-            continue
-        run_end = index
-        while run_end < len(line) and line[run_end] == "`":
-            run_end += 1
-        close = _find_closing_backtick_run(line, run_end - index, run_end)
-        if close == -1:
-            index = run_end
-            continue
-        end = close + (run_end - index)
-        for position in range(index, min(end, len(line))):
-            mask[position] = True
-        index = end
-    return mask
-
-
-def _simple_inline_code_mask(raw: str) -> list[bool]:
-    """Same-line code mask under the simple subset's link-metadata restriction."""
-
-    mask = _inline_code_mask(raw)
-    if "[" in raw or "]" in raw:
-        return [False] * len(raw)
-    return mask
+    return text
 
 
 def _simple_fence_delimiter(raw: str) -> tuple[str, int, str] | None:
@@ -1252,408 +1219,678 @@ def _simple_fence_delimiter(raw: str) -> tuple[str, int, str] | None:
     return marker[0], len(marker), match.group(2)
 
 
-def _simple_ordered_list_marker(raw: str) -> bool:
-    """Whether one physical line opens an ordered list in simple containers.
+# markdown-it-py is the structural Markdown parser for the protected subset.
+# The scanner never decides whether a byte sequence is a paragraph, table,
+# fence, list, reference definition, or inline container: those classifications
+# come from these parser tokens.  The parser is the CommonMark preset with only
+# the documented table and strikethrough additions.  HTML, images, ordered
+# lists, and indented code remain representable so that they can be rejected as
+# explicit non-whitelisted element types rather than misread as text.
+_INLINE_LABEL_SPANS_KEY = "assay.inline_label_spans"
+_INLINE_CODE_SPANS_KEY = "assay.inline_code_spans"
+_INLINE_METADATA_SPANS_KEY = "assay.inline_metadata_spans"
 
-    Ordered-list markers are renderer-generated decimal body text.  Automatic
-    incrementing can render numbers absent from each marker's source, so the
-    protected subset rejects the construct instead of trying to exempt list
-    numbering as harmless prose.  Blockquote and unordered-list container
-    markers are skipped conservatively so nesting cannot hide the construct.
+
+def _replace_inline_rule(md: MarkdownIt, name: str, fn) -> None:
+    """Replace one rule in markdown-it's private-versioned ruler API."""
+
+    md.inline.ruler.at(name, fn)
+
+
+@lru_cache(maxsize=1)
+def _markdown_parser() -> MarkdownIt:
+    """Configured Markdown parser for the documented protected subset."""
+
+    _require_locked_markdown_it()
+    md = MarkdownIt("commonmark", {"inline_definitions": True, "store_labels": True})
+    md.enable(["table", "strikethrough"])
+
+    # Record parser-decided inline source positions needed by the gate.  The
+    # wrapper does not parse Markdown itself; it observes where markdown-it's
+    # own link/image rules and label helper begin and end.  This is how
+    # punctuation inside destinations, titles, and explicit reference labels
+    # is excluded from sentence unitization without a parallel link parser.
+    base_helpers = md.helpers
+    original_parse_link_label = base_helpers.parseLinkLabel
+
+    def parse_link_label(state, start: int, disable_nested: bool = False):
+        end = original_parse_link_label(state, start, disable_nested)
+        if end >= 0:
+            state.env.setdefault(_INLINE_LABEL_SPANS_KEY, []).append((start, end))
+        return end
+
+    md.helpers = SimpleNamespace(
+        parseLinkDestination=base_helpers.parseLinkDestination,
+        parseLinkTitle=base_helpers.parseLinkTitle,
+        parseLinkLabel=parse_link_label,
+    )
+
+    original_rules = {rule.name: rule.fn for rule in md.inline.ruler.__rules__}
+
+    def wrap_link_like(rule_name: str, label_offset: int):
+        original = original_rules[rule_name]
+
+        def rule(state, silent: bool):
+            construct_start = state.pos
+            labels_before = len(state.env.get(_INLINE_LABEL_SPANS_KEY, ()))
+            ok = original(state, silent)
+            if ok and not silent:
+                construct_end = state.pos
+                label_start = construct_start + label_offset
+                labels = state.env.get(_INLINE_LABEL_SPANS_KEY, [])[labels_before:]
+                outer_label = next((span for span in labels if span[0] == label_start), None)
+                if outer_label is not None and outer_label[1] + 1 < construct_end:
+                    # Everything after the visible label's closing bracket is
+                    # link/image metadata: an inline destination/title or an
+                    # explicit reference label.  It never renders as body text.
+                    state.env.setdefault(_INLINE_METADATA_SPANS_KEY, []).append(
+                        (outer_label[1] + 1, construct_end)
+                    )
+            return ok
+
+        return rule
+
+    _replace_inline_rule(md, "link", wrap_link_like("link", 0))
+    _replace_inline_rule(md, "image", wrap_link_like("image", 1))
+
+    original_backticks = original_rules["backticks"]
+
+    def backticks_with_source_span(state, silent: bool):
+        start = state.pos
+        tokens_before = len(state.tokens)
+        ok = original_backticks(state, silent)
+        if ok and not silent and any(token.type == "code_inline" for token in state.tokens[tokens_before:]):
+            state.env.setdefault(_INLINE_CODE_SPANS_KEY, []).append((start, state.pos))
+        return ok
+
+    _replace_inline_rule(md, "backticks", backticks_with_source_span)
+    return md
+
+
+@dataclass(frozen=True)
+class _MarkdownBlock:
+    """One parser-decided block element relevant to validation."""
+
+    kind: str
+    start: int
+    end: int
+    content: str = ""
+    lines: tuple[str, ...] = ()
+    info: str = ""
+    section: str = ""
+    containers: tuple[str, ...] = ()
+    meta: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class _MarkdownInlineItem:
+    """Inline source owned by a parser-decided body/table element."""
+
+    kind: str
+    line: int
+    content: str
+    children: tuple[object, ...]
+
+
+@dataclass(frozen=True)
+class _MarkdownDocumentModel:
+    tokens: tuple[object, ...]
+    references: dict[str, dict]
+    blocks: tuple[_MarkdownBlock, ...]
+    inline_items: tuple[_MarkdownInlineItem, ...]
+    lines: tuple[str, ...]
+
+
+def _markdown_lines(text: str, keepends: bool = False) -> list[str]:
+    """Markdown physical lines: LF, CRLF, or CR only.
+
+    Python ``splitlines`` also splits on Unicode line/paragraph separators,
+    NEL, vertical tab, form feed, and C0 information separators.  Markdown
+    does not treat those characters as block line endings.  Using the broader
+    Python inventory here would let one physical Markdown line masquerade as
+    several scanner lines and desynchronize fence state, so the structural
+    scanner deliberately uses only the Markdown line-ending inventory.
     """
 
-    stripped = raw.lstrip(" \t")
-    while True:
-        if stripped.startswith(">"):
-            stripped = stripped[1:].lstrip(" \t")
+    lines: list[str] = []
+    start = 0
+    for match in re.finditer(r"\r\n|\r|\n", text):
+        end = match.end() if keepends else match.start()
+        lines.append(text[start:end])
+        start = match.end()
+    if start < len(text):
+        lines.append(text[start:])
+    return lines
+
+
+def _pop_container(stack: list[str], close_type: str) -> None:
+    open_type = close_type.removesuffix("_close") + "_open"
+    for index in range(len(stack) - 1, -1, -1):
+        if stack[index] == open_type:
+            del stack[index]
+            return
+
+
+@lru_cache(maxsize=64)
+def _markdown_document_model(text: str) -> _MarkdownDocumentModel:
+    """Parse a protected document once into markdown-it token-owned structure."""
+
+    parser = _markdown_parser()
+    env: dict = {}
+    tokens = tuple(parser.parse(text, env))
+    source_lines = tuple(_markdown_lines(text))
+    references = {
+        key: {"href": value.get("href", ""), "title": value.get("title", ""), "map": tuple(value.get("map", ())) }
+        for key, value in env.get("references", {}).items()
+    }
+
+    blocks: list[_MarkdownBlock] = []
+    inline_items: list[_MarkdownInlineItem] = []
+    containers: list[str] = []
+    current_section = ""
+    index = 0
+
+    def add_inline_item(kind: str, inline) -> None:
+        line = inline.map[0] + 1 if inline.map else 0
+        inline_items.append(
+            _MarkdownInlineItem(kind, line, inline.content, tuple(inline.children or ()))
+        )
+
+    while index < len(tokens):
+        token = tokens[index]
+        token_type = token.type
+        if token_type in {"blockquote_open", "bullet_list_open", "ordered_list_open", "list_item_open"}:
+            containers.append(token_type)
+            index += 1
             continue
-        unordered = re.match(r"^[-*+][ \t]+", stripped)
-        if unordered is None:
-            break
-        stripped = stripped[unordered.end() :].lstrip(" \t")
-    return re.match(r"^\d{1,9}[.)][ \t]+", stripped) is not None
+        if token_type in {"blockquote_close", "bullet_list_close", "ordered_list_close", "list_item_close"}:
+            _pop_container(containers, token_type)
+            index += 1
+            continue
+
+        container_path = tuple(containers)
+        if token_type == "paragraph_open" and index + 1 < len(tokens) and tokens[index + 1].type == "inline":
+            inline = tokens[index + 1]
+            start = (inline.map or token.map or [0, 0])[0] + 1
+            end = (inline.map or token.map or [0, 0])[1]
+            blocks.append(
+                _MarkdownBlock("paragraph", start, end, inline.content, containers=container_path)
+            )
+            add_inline_item("paragraph", inline)
+            index += 3
+            continue
+
+        if token_type == "heading_open" and index + 1 < len(tokens) and tokens[index + 1].type == "inline":
+            inline = tokens[index + 1]
+            start = (inline.map or token.map or [0, 0])[0] + 1
+            end = (token.map or inline.map or [0, 0])[1]
+            if token.markup in {"=", "-"}:
+                underline = ""
+                if 0 < end <= len(source_lines):
+                    underline = _strip_exact_ascii_whitespace(source_lines[end - 1])
+                content = inline.content + ("\n" + underline if underline else "")
+            else:
+                content = token.markup + (" " + inline.content if inline.content else "")
+            section = _norm(content)
+            blocks.append(
+                _MarkdownBlock("heading", start, end, content, containers=container_path)
+            )
+            add_inline_item("heading", inline)
+            current_section = section
+            index += 3
+            continue
+
+        if token_type == "table_open":
+            close = index + 1
+            while close < len(tokens) and tokens[close].type != "table_close":
+                close += 1
+            start_zero, end_zero = token.map or (0, 0)
+            logical_lines: list[str] = []
+            for raw in source_lines[start_zero:end_zero]:
+                # markdown-it has already decided that these physical lines are
+                # one table.  Container stripping here only reconstructs the
+                # table-cell source spellings used for exact digests; it never
+                # decides whether a table exists.
+                logical = _strip_blockquote_marker(raw) if "blockquote_open" in container_path else raw
+                logical_lines.append(_norm(_strip_exact_ascii_whitespace(logical)))
+            for inner in tokens[index + 1:close]:
+                if inner.type == "inline":
+                    add_inline_item("table-cell", inner)
+            blocks.append(
+                _MarkdownBlock(
+                    "table",
+                    start_zero + 1,
+                    end_zero,
+                    lines=tuple(logical_lines),
+                    section=current_section,
+                    containers=container_path,
+                )
+            )
+            index = close + 1
+            continue
+
+        if token_type == "fence":
+            start_zero, end_zero = token.map or (0, 0)
+            blocks.append(
+                _MarkdownBlock(
+                    "fence",
+                    start_zero + 1,
+                    end_zero,
+                    token.content,
+                    info=token.info,
+                    containers=container_path,
+                )
+            )
+            index += 1
+            continue
+
+        if token_type == "code_block":
+            start_zero, end_zero = token.map or (0, 0)
+            blocks.append(
+                _MarkdownBlock("indented-code", start_zero + 1, end_zero, token.content, containers=container_path)
+            )
+            index += 1
+            continue
+
+        if token_type == "definition":
+            start_zero, end_zero = token.map or (0, 0)
+            raw = "\n".join(source_lines[start_zero:end_zero])
+            blocks.append(
+                _MarkdownBlock(
+                    "reference-definition",
+                    start_zero + 1,
+                    end_zero,
+                    raw,
+                    containers=container_path,
+                    meta=tuple(sorted((str(key), str(value)) for key, value in (token.meta or {}).items())),
+                )
+            )
+            index += 1
+            continue
+
+        if token_type == "html_block":
+            start_zero, end_zero = token.map or (0, 0)
+            blocks.append(_MarkdownBlock("html-block", start_zero + 1, end_zero, token.content, containers=container_path))
+            index += 1
+            continue
+
+        if token_type == "hr":
+            start_zero, end_zero = token.map or (0, 0)
+            blocks.append(_MarkdownBlock("thematic-break", start_zero + 1, end_zero, containers=container_path))
+            index += 1
+            continue
+
+        index += 1
+
+    return _MarkdownDocumentModel(tokens, references, tuple(blocks), tuple(inline_items), source_lines)
+
+
+def _inline_children_have(children: Iterable[object], token_type: str) -> bool:
+    """Whether parser-produced inline children contain a token type recursively."""
+
+    for token in children:
+        if token.type == token_type:
+            return True
+        if token.children and _inline_children_have(token.children, token_type):
+            return True
+    return False
+
+
+def _parse_inline_with_positions(
+    text: str,
+    references: dict[str, dict],
+) -> tuple[tuple[object, ...], dict]:
+    """markdown-it inline parse plus parser-recorded code/link metadata spans."""
+
+    env: dict = {"references": references}
+    tokens = _markdown_parser().parseInline(text, env)
+    children = tuple(tokens[0].children or ()) if tokens else ()
+    return children, env
+
+
+def _angle_positions_outside_parser_code_spans(
+    text: str,
+    references: dict[str, dict],
+) -> tuple[list[int], bool]:
+    """Unescaped ``<`` positions outside markdown-it-decided inline code spans."""
+
+    children, env = _parse_inline_with_positions(text, references)
+    code_mask = [False] * len(text)
+    for start, end in env.get(_INLINE_CODE_SPANS_KEY, []):
+        for position in range(max(0, start), min(len(text), end)):
+            code_mask[position] = True
+    positions = [
+        index
+        for index, char in enumerate(text)
+        if char == "<" and not code_mask[index] and not _is_escaped(text, index)
+    ]
+    return positions, _inline_children_have(children, "html_inline")
 
 
 def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
-    """Reject non-whitelisted markup in the deliberately simple protected subset.
+    """Reject non-whitelisted markup in the parser-owned protected subset.
 
-    Literal angle brackets may still be written inside code spans or as the
-    entity ``&lt;``.  Every unescaped ``<`` in normal Markdown surface is
-    rejected, whether it is a recognized HTML tag/comment, a form control, an
-    angle-bracket autolink, a processing instruction/declaration/CDATA opener,
-    or merely unrecognized angle markup.  Common non-Markdown extension metadata
-    (frontmatter delimiters, template/MDX markers, footnotes, and fenced-div
-    directives) is rejected for the same reason.  Markdown image syntax is
-    rejected in inline/reference forms because the rendered image bytes are not
-    auditable text.  Ordered-list markers are rejected because automatic list
-    numbering is renderer-generated numeric body text.  Fenced code is literal
-    text and is scanned for numeric content separately, but its info string is
-    not free-form metadata: only the exact finite whitelist
-    ``_SIMPLE_FENCE_INFO_STRINGS`` is admitted.
+    markdown-it tokens decide block and inline element types.  This gate then
+    enforces the finite documented subset: no raw HTML/angle markup, no images,
+    no ordered-list generated numbering, no indented code, no extension
+    metadata, and only the exact fence-info whitelist.  Rejection rules can be
+    deliberately conservative, but they never reclassify a parser element:
+    literal code remains literal code, and nonrendered metadata remains
+    metadata.
     """
 
+    model = _markdown_document_model(text)
+    lines = list(model.lines)
     failures: list[str] = []
-    lines = _markdown_lines(text)
-    if lines and lines[0].lstrip("\ufeff").strip() in {"---", "+++", "{"}:
+    if lines and lines[0].lstrip("\ufeff").strip(EXACT_ASCII_WHITESPACE) in {"---", "+++", "{"}:
         failures.append(
             f"{doc}:1: non-whitelisted frontmatter/metadata in the simple protected Markdown subset"
         )
-    in_fence = False
-    fence_char = ""
-    fence_len = 0
+
     extension_markers = ("{/*", "{%", "{#", "{{", "[^")
     for number, raw in enumerate(lines, 1):
         # Extension/template markers are rejected even inside code spans and
-        # fenced code.  Unlike Markdown inline parsing, template/frontmatter
-        # preprocessors can act on those byte sequences before code structure
-        # is ever interpreted.  Visible discussion of them belongs outside the
-        # protected measurement documents.
+        # fenced code because preprocessors can act before Markdown structure.
         if any(marker in raw for marker in extension_markers):
             failures.append(
                 f"{doc}:{number}: non-whitelisted extension/metadata markup in the simple protected "
                 f"Markdown subset -- {raw.strip()[:160]}"
             )
-            continue
-        if raw.lstrip().startswith(":::") or raw.strip() == "%%":
+        if raw.lstrip(" \t").startswith(":::") or raw.strip(EXACT_ASCII_WHITESPACE) == "%%":
             failures.append(
                 f"{doc}:{number}: non-whitelisted directive/fenced-div markup in the simple protected "
                 f"Markdown subset -- {raw.strip()[:160]}"
             )
+
+    fence_blocks = [block for block in model.blocks if block.kind == "fence"]
+    fence_line_spans = [(block.start, block.end) for block in fence_blocks]
+
+    def inside_parser_fence(line_number: int) -> bool:
+        return any(start <= line_number <= end for start, end in fence_line_spans)
+
+    # Indented code is outside the documented subset.  It is named as literal
+    # code, never as a paragraph or pipe table, and rejects structurally.
+    for block in model.blocks:
+        if block.kind == "indented-code":
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted indented code block in the simple protected "
+                "Markdown subset; literal indented code is not body prose or table structure"
+            )
+
+    # Ordered-list markers are parser-decided renderer-generated decimal body
+    # text.  Nested containers cannot hide them because the token stream is
+    # already container-aware.
+    for token in model.tokens:
+        if token.type == "ordered_list_open":
+            line = (token.map or [0])[0] + 1
+            raw = lines[line - 1] if line <= len(lines) else ""
+            failures.append(
+                f"{doc}:{line}: non-whitelisted ordered-list markup in the simple protected "
+                f"Markdown subset; automatic numbering is renderer-generated numeric surface -- "
+                f"{raw.strip()[:160]}"
+            )
+
+    # Fence structure and fence-info metadata come from parser tokens.  A
+    # nested fence remains a fence in CommonMark, but this deliberately smaller
+    # protected subset rejects nested fences as scanner/container confusion
+    # primitives.  Info strings are exact byte values after the opening marker;
+    # there is no whitespace/case normalization.
+    for block in fence_blocks:
+        raw = lines[block.start - 1] if block.start <= len(lines) else ""
+        if block.containers:
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted nested or malformed fence markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+        if "<" in block.info:
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted HTML/angle markup in nonrendered fence metadata "
+                f"in the simple protected Markdown subset -- {raw.strip()[:160]}"
+            )
+        if block.info not in _SIMPLE_FENCE_INFO_STRINGS:
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted fence info string outside the exact finite "
+                f"whitelist in the simple protected Markdown subset -- {raw.strip()[:160]}"
+            )
+
+        # A fence-looking line inside fenced code is literal in CommonMark,
+        # but malformed/mismatched closers are container-state confusion
+        # primitives in this deliberately small subset and remain rejected.
+        opening_delimiter = _simple_fence_delimiter(lines[block.start - 1]) if block.start <= len(lines) else None
+        fence_char, fence_len = (opening_delimiter[0], opening_delimiter[1]) if opening_delimiter else ("`", 3)
+        interior_end = block.end
+        if block.end <= len(lines):
+            closing = re.match(rf"^ {{0,3}}({re.escape(fence_char)}{{{fence_len},}})[ \t]*$", lines[block.end - 1])
+            if closing:
+                interior_end = block.end - 1
+        for line_number in range(block.start + 1, interior_end + 1):
+            raw_inner = lines[line_number - 1]
+            if raw_inner.lstrip(" \t").startswith(("```", "~~~")):
+                failures.append(
+                    f"{doc}:{line_number}: non-whitelisted nested or malformed fence markup in the simple protected "
+                    f"Markdown subset -- {raw_inner.strip()[:160]}"
+                )
+
+    # A backtick in a backtick fence info string means markdown-it correctly
+    # does not open a fence.  Such fence-looking paragraph text is malformed
+    # subset markup, not a scanner state the gate gets to invent.  Other
+    # fence-looking lines outside parser-owned fences are rejected as malformed.
+    for number, raw in enumerate(lines, 1):
+        if inside_parser_fence(number):
             continue
         delimiter = _simple_fence_delimiter(raw)
-        if in_fence:
-            if delimiter is not None:
-                if (
-                    delimiter[0] == fence_char
-                    and delimiter[1] >= fence_len
-                    and not delimiter[2].strip(" \t")
-                ):
-                    in_fence = False
-                    fence_char = ""
-                    fence_len = 0
-                else:
-                    # A fence-looking line inside fenced code is literal text
-                    # in CommonMark, but it is also a scanner-state confusion
-                    # primitive in nested list/container indentation.  The
-                    # protected subset therefore does not admit nested or
-                    # malformed fence-like lines at all.
-                    failures.append(
-                        f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
-                        f"Markdown subset -- {raw.strip()[:160]}"
-                    )
-                continue
-            if raw.lstrip(" \t").startswith(("```", "~~~")):
+        if delimiter is None:
+            structural = _strip_simple_container_markers(raw)
+            if structural.startswith(("```", "~~~")):
                 failures.append(
                     f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
                     f"Markdown subset -- {raw.strip()[:160]}"
                 )
             continue
-        if delimiter is not None:
-            char, length, info = delimiter
-            if char == "`" and "`" in info:
-                failures.append(
-                    f"{doc}:{number}: non-whitelisted malformed fence markup in the simple protected "
-                    f"Markdown subset -- {raw.strip()[:160]}"
-                )
-                continue
-            if "<" in info:
-                failures.append(
-                    f"{doc}:{number}: non-whitelisted HTML/angle markup in nonrendered fence metadata "
-                    f"in the simple protected Markdown subset -- {raw.strip()[:160]}"
-                )
-            if info not in _SIMPLE_FENCE_INFO_STRINGS:
-                failures.append(
-                    f"{doc}:{number}: non-whitelisted fence info string outside the exact finite "
-                    f"whitelist in the simple protected Markdown subset -- {raw.strip()[:160]}"
-                )
-            # A non-whitelisted but well-formed info string still opens a fence
-            # in CommonMark.  Preserve that state while rejecting it; treating
-            # the following lines as ordinary Markdown would invert the fence
-            # state and could expose raw markup to a renderer.
-            in_fence = True
-            fence_char = char
-            fence_len = length
-            continue
-        structural = _strip_simple_container_markers(raw)
-        if structural.startswith("```") or structural.startswith("~~~"):
+        char, _length, info = delimiter
+        if char == "`" and "`" in info:
+            failures.append(
+                f"{doc}:{number}: non-whitelisted malformed fence markup in the simple protected "
+                f"Markdown subset -- {raw.strip()[:160]}"
+            )
+        elif not any(block.start == number for block in fence_blocks):
             failures.append(
                 f"{doc}:{number}: non-whitelisted nested or malformed fence markup in the simple protected "
                 f"Markdown subset -- {raw.strip()[:160]}"
             )
+
+    # Images are parser-decided inline elements in paragraphs, headings, and
+    # table cells.  Alt text is not a textual audit of externally controlled
+    # rendered image bytes, so every image element rejects.  Literal image-like
+    # bytes inside fences never produce image tokens and remain literal code.
+    reported_image_lines: set[int] = set()
+    for item in model.inline_items:
+        if item.line in reported_image_lines:
             continue
-        # Link labels, destinations, titles, and reference definitions are not
-        # ordinary inline text everywhere: backticks there may be metadata rather
-        # than code-span delimiters.  Rather than implement nested link lexical
-        # resolution in the structural gate, the simple subset does not admit
-        # angle-bearing code spans on lines carrying square brackets.  This is
-        # deliberately conservative and prevents metadata backticks from
-        # masquerading as code-span delimiters around real HTML.
-        if _simple_ordered_list_marker(raw):
+        if _inline_children_have(item.children, "image"):
             failures.append(
-                f"{doc}:{number}: non-whitelisted ordered-list markup in the simple protected "
-                f"Markdown subset; automatic numbering is renderer-generated numeric surface -- "
-                f"{raw.strip()[:160]}"
+                f"{doc}:{item.line}: non-whitelisted Markdown image syntax in the simple protected "
+                f"Markdown subset; externally controlled rendered image bytes are not auditable text -- "
+                f"{item.content.strip()[:160]}"
             )
-        code_mask = _simple_inline_code_mask(raw)
-        for index, char in enumerate(raw):
-            if (
-                char == "!"
-                and index + 1 < len(raw)
-                and raw[index + 1] == "["
-                and not code_mask[index]
-                and not _is_escaped(raw, index)
-            ):
-                failures.append(
-                    f"{doc}:{number}: non-whitelisted Markdown image syntax in the simple protected "
-                    f"Markdown subset; externally controlled rendered image bytes are not auditable text -- "
-                    f"{raw.strip()[:160]}"
-                )
-                break
-        for index, char in enumerate(raw):
-            if char != "<" or code_mask[index] or _is_escaped(raw, index):
-                continue
+            reported_image_lines.add(item.line)
+
+    # Valid raw HTML is a parser token; unrecognized angle constructs are
+    # rejected by the subset as well.  Inline code spans are masked by source
+    # positions recorded from markdown-it's own backtick rule, so metadata
+    # backticks in links cannot masquerade as code delimiters around HTML.
+    reported_angle_lines: set[int] = set()
+    for item in model.inline_items:
+        positions, has_html = _angle_positions_outside_parser_code_spans(item.content, model.references)
+        if (positions or has_html) and item.line not in reported_angle_lines:
             failures.append(
-                f"{doc}:{number}: non-whitelisted HTML/angle markup in the simple protected "
-                f"Markdown subset -- {raw.strip()[:160]}"
+                f"{doc}:{item.line}: non-whitelisted HTML/angle markup in the simple protected "
+                f"Markdown subset -- {item.content.strip()[:160]}"
             )
-            break
+            reported_angle_lines.add(item.line)
+
+    # Raw HTML blocks and angle-bearing reference metadata are never admitted.
+    # Reference definitions are otherwise parsed as metadata rather than body
+    # text; scanning their units happens separately and cannot satisfy presence.
+    for block in model.blocks:
+        if block.kind == "html-block":
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted HTML/angle markup in the simple protected "
+                f"Markdown subset -- {block.content.strip()[:160]}"
+            )
+        if block.kind == "reference-definition" and any(
+            char == "<" and not _is_escaped(block.content, index)
+            for index, char in enumerate(block.content)
+        ):
+            failures.append(
+                f"{doc}:{block.start}: non-whitelisted HTML/angle markup in nonrendered reference metadata "
+                f"in the simple protected Markdown subset -- {block.content.strip()[:160]}"
+            )
+
     return failures
 
 
-def _markdown_nonvisible_inline_mask(text: str) -> list[bool]:
-    """Positions inside inline markup that does not render as ordinary text.
+def _markdown_nonvisible_inline_mask(
+    text: str,
+    reference_data: dict[str, dict] | None = None,
+) -> list[bool]:
+    """Positions that markdown-it classifies as nonrendered inline metadata.
 
-    Sentence unitization is still punctuation-only, but punctuation inside a
-    link destination/title, HTML tag/comment/processing instruction/CDATA, or
-    nonrendered raw-text element is not reader-visible sentence punctuation.
-    The helpers are defined below; Python resolves them when validation runs.
-    Over-marking cannot concatenate neighboring units because their source text
-    is still never mutated for admission.
+    Link/image destinations, titles, and explicit reference labels are not
+    reader-visible sentence text.  Their punctuation therefore cannot create a
+    measurement sentence boundary.  Spans are recorded by wrappers around
+    markdown-it's own inline rules; this function performs no link parsing of
+    its own.
     """
 
     mask = [False] * len(text)
-
-    def mark(start: int, end: int) -> None:
+    _children, env = _parse_inline_with_positions(text, reference_data or {})
+    for start, end in env.get(_INLINE_METADATA_SPANS_KEY, []):
         for position in range(max(0, start), min(len(text), end)):
             mask[position] = True
-
-    index = 0
-    while index < len(text):
-        if text.startswith("<!--", index):
-            end = _html_comment_end(text, index)
-            mark(index, end)
-            index = end
-            continue
-        if text.startswith("<?", index):
-            close = text.find("?>", index + 2)
-            if close != -1:
-                mark(index, close + 2)
-                index = close + 2
-                continue
-        if text.startswith("<![CDATA[", index):
-            close = text.find("]]>", index + 9)
-            if close != -1:
-                mark(index, close + 3)
-                index = close + 3
-                continue
-        if text.startswith("<!", index) and not text.startswith("<!--", index):
-            close = text.find(">", index + 2)
-            if close != -1:
-                mark(index, close + 1)
-                index = close + 1
-                continue
-        tag_end = _html_tag_end(text, index) if text[index] == "<" else -1
-        if tag_end != -1:
-            end = tag_end
-            raw_text_element = re.match(r"<(script|style|template)(?=[\s>/])", text[index:], re.I)
-            if raw_text_element:
-                tag_name = raw_text_element.group(1).lower()
-                close_start = text.lower().find("</" + tag_name, tag_end)
-                if close_start == -1:
-                    end = len(text)
-                else:
-                    close_end = _html_tag_end(text, close_start)
-                    end = close_end if close_end != -1 else len(text)
-            mark(index, end)
-            index = max(end, index + 1)
-            continue
-
-        image = text.startswith("![", index)
-        bracket = index + 1 if image else index
-        if bracket < len(text) and text[bracket] == "[":
-            close = _find_closing_bracket(text, bracket)
-            if close != -1:
-                after = close + 1
-                if after < len(text) and text[after] == "(":
-                    destination_end = _find_closing_parenthesis(text, after)
-                    if destination_end != -1:
-                        mark(after, destination_end + 1)
-                        index = destination_end + 1
-                        continue
-                if after < len(text) and text[after] == "[":
-                    reference_end = _find_closing_bracket(text, after)
-                    if reference_end != -1:
-                        mark(after, reference_end + 1)
-                        index = reference_end + 1
-                        continue
-        index += 1
     return mask
 
 
-def _markdown_units(text: str) -> list[tuple[int, str, str]]:
-    """Return ``(line, kind, normalized-text)`` for every scannable logical unit.
+def _split_sentence_units(
+    content: str,
+    start_line: int,
+    kind: str,
+    references: dict[str, dict],
+    *,
+    metadata: bool = False,
+) -> list[tuple[int, str, str]]:
+    """Split parser-owned block text at visible sentence punctuation."""
 
-    Table rows are independent units outside fences.  Paragraphs hard-wrap, but
-    bullets, numbered items, headings, blank lines and fenced code are hard
-    boundaries: a marker in one bullet cannot classify text in another.
-    Sentence splitting is punctuation-only and never resolves references or
-    scope, but punctuation inside nonrendered inline markup is not a boundary.
-    Fenced code is scanned as one complete ordered block rather than
-    skipped; exact legitimate command/output blocks must be inventoried as
-    whole blocks, so appending a measurement sentence or table inside a fence
-    changes the block and fails closed.  Headings are units too.
+    flattened = _norm(content)
+    if not flattened:
+        return []
+    if metadata:
+        nonvisible = [False] * len(flattened)
+    else:
+        nonvisible = _markdown_nonvisible_inline_mask(flattened, references)
+    units: list[tuple[int, str, str]] = []
+    sentence_start = 0
+    for match in re.finditer(r"[.!?][*_`~]*(?=[ \t\n]|$)", flattened):
+        if match.start() < len(nonvisible) and nonvisible[match.start()]:
+            continue
+        end = match.end()
+        piece = _strip_exact_ascii_whitespace(flattened[sentence_start:end])
+        if piece:
+            units.append((start_line, kind, piece))
+        sentence_start = end + 1
+    tail = _strip_exact_ascii_whitespace(flattened[sentence_start:])
+    if tail:
+        units.append((start_line, kind, tail))
+    return units
+
+
+def _markdown_units(text: str) -> list[tuple[int, str, str]]:
+    """Return logical units owned by markdown-it block semantics.
+
+    Paragraphs and headings are body text.  Pipe-table rows are units only when
+    markdown-it produced a table element.  Fenced and indented code are literal
+    code units, never paragraphs or tables.  Reference definitions, their
+    destinations, and their titles are metadata units; they remain numeric
+    detection surface but can never validate or satisfy presence.
     """
 
+    model = _markdown_document_model(text)
     units: list[tuple[int, str, str]] = []
-    paragraph: list[str] = []
-    paragraph_start = 0
-    in_fence = False
-    fence_start = 0
-    fence_lines: list[str] = []
-
-    def flush_paragraph() -> None:
-        nonlocal paragraph, paragraph_start
-        if not paragraph:
-            return
-        flattened = _norm(" ".join(paragraph))
-        start = paragraph_start
-        paragraph = []
-        sentence_start = 0
-        nonvisible = _markdown_nonvisible_inline_mask(flattened)
-        for match in re.finditer(r"[.!?][*_`]*(?=\s|$)", flattened):
-            if match.start() < len(nonvisible) and nonvisible[match.start()]:
-                continue
-            end = match.end()
-            piece = flattened[sentence_start:end].strip()
-            if piece:
-                units.append((start, "sentence", piece))
-            sentence_start = end + 1
-        tail = flattened[sentence_start:].strip()
-        if tail:
-            units.append((start, "sentence", tail))
-
-    def flush_fence(kind: str = "fence") -> None:
-        nonlocal fence_lines
-        if not fence_lines:
-            return
-        content = _norm(" ".join(line.strip() for line in fence_lines))
-        if content:
-            units.append((fence_start, kind, content))
-        fence_lines = []
-
-    for number, raw in enumerate(_markdown_lines(text), 1):
-        stripped = raw.strip()
-        structural = _strip_blockquote_marker(raw)
-        if structural.startswith("```") or structural.startswith("~~~"):
-            flush_paragraph()
-            fence_info = re.sub(r"^[`~]+", "", structural).strip()
-            if fence_info:
-                units.append((number, "fence-info", _norm(fence_info)))
-            if in_fence:
-                flush_fence("fence")
-                in_fence = False
-            else:
-                in_fence = True
-                fence_start = number
-                fence_lines = []
+    for block in model.blocks:
+        if block.kind == "paragraph":
+            units.extend(_split_sentence_units(block.content, block.start, "sentence", model.references))
             continue
-        if in_fence:
-            fence_lines.append(raw)
+        if block.kind == "heading":
+            content = _norm(block.content)
+            if content:
+                units.append((block.start, "heading", content))
             continue
-        if not stripped:
-            flush_paragraph()
+        if block.kind == "table":
+            for offset, row in enumerate(block.lines):
+                if row:
+                    units.append((block.start + offset, "row", row))
             continue
-        if structural.startswith("#"):
-            flush_paragraph()
-            units.append((number, "heading", _norm(structural)))
+        if block.kind == "fence":
+            info = _norm(block.info)
+            if info:
+                units.append((block.start, "fence-info", info))
+            content = _norm(block.content)
+            if content:
+                units.append((block.start, "fence", content))
             continue
-        if structural.startswith("|"):
-            flush_paragraph()
-            units.append((number, "row", _norm(structural)))
+        if block.kind == "indented-code":
+            content = _norm(block.content)
+            if content:
+                units.append((block.start, "indented-code", content))
             continue
-        item = re.match(r"^(?:[-*+]\s+|\d+[.)]\s+)(.*)$", structural)
-        if item:
-            flush_paragraph()
-            paragraph = [item.group(1)]
-            paragraph_start = number
+        if block.kind == "html-block":
+            content = _norm(block.content)
+            if content:
+                units.append((block.start, "html-block", content))
             continue
-        if not paragraph:
-            paragraph_start = number
-        paragraph.append(structural)
-    flush_paragraph()
-    if in_fence:
-        flush_fence("fence-unclosed")
+        if block.kind == "reference-definition":
+            raw = _norm(block.content)
+            if raw:
+                units.append((block.start, "reference-definition", raw))
+            meta = dict(block.meta)
+            destination = _norm(meta.get("url", ""))
+            if destination:
+                units.append((block.start, "reference-destination", destination))
+            title = meta.get("title", "")
+            if title:
+                units.extend(
+                    _split_sentence_units(
+                        title,
+                        block.start,
+                        "reference-title",
+                        model.references,
+                        metadata=True,
+                    )
+                )
+            continue
     return units
 
 
 def _markdown_tables(text: str) -> list[dict]:
-    """Contiguous Markdown table blocks with line span and enclosing heading.
+    """Pipe tables exactly as parser-decided table elements.
 
-    GitHub-flavoured Markdown does not require outer pipes.  A table is
-    recognized structurally from a pipe-containing header followed by a
-    separator row, whether or not rows start with ``|``.  Rows continue while
-    they contain a pipe.  Fences are **not** an invisibility cloak: pipe-table
-    structure is recognized inside fenced blocks too.  Fence delimiters still
-    break contiguity, and headings inside fences do not become document
-    sections because they are code text rather than Markdown structure.
+    A pipe-looking byte sequence inside fenced or indented code is literal code
+    and has no table element here.  Table line spans come from token maps; the
+    scanner never promotes indented or container-shaped text into a table by
+    stripping whitespace first.
     """
 
-    def table_text(raw: str) -> str:
-        return _strip_blockquote_marker(raw)
-
-    def is_separator(raw: str) -> bool:
-        stripped = table_text(raw).strip("|").strip()
-        if not stripped:
-            return False
-        cells = [cell.strip() for cell in stripped.split("|")]
-        return all(re.fullmatch(r":?-+:?", cell) for cell in cells)
-
     blocks: list[dict] = []
-    lines = _markdown_lines(text)
-    section = ""
-    number = 0
-    in_fence = False
-    while number < len(lines):
-        stripped = table_text(lines[number])
-        if stripped.startswith("```") or stripped.startswith("~~~"):
-            in_fence = not in_fence
-            number += 1
+    for block in _markdown_document_model(text).blocks:
+        if block.kind != "table":
             continue
-        if stripped.startswith("#") and not in_fence:
-            section = stripped
-            number += 1
-            continue
-        if (
-            "|" not in stripped
-            or number + 1 >= len(lines)
-            or not is_separator(lines[number + 1])
-        ):
-            number += 1
-            continue
-
-        start = number
-        block_section = section
-        block: list[str] = []
-        while number < len(lines) and "|" in table_text(lines[number]):
-            block.append(_norm(table_text(lines[number])))
-            number += 1
         blocks.append(
             {
-                "start": start + 1,
-                "end": number,
-                "section": block_section,
-                "lines": block,
-                "line_numbers": set(range(start + 1, number + 1)),
+                "start": block.start,
+                "end": block.end,
+                "section": block.section,
+                "lines": list(block.lines),
+                "line_numbers": set(range(block.start, block.end + 1)),
             }
         )
     return blocks
@@ -1665,118 +1902,8 @@ def _table_digest(lines: list[str]) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-# The inline parser below is deliberately small and test-local.  It is an AST
-# parser for the finite Markdown constructs that can hide or expose text in the
-# protected documents; it is not a browser and not a claim to implement every
-# CommonMark edge case.  Formatting nodes contribute no characters of their
-# own, so adjacent visible leaves concatenate exactly as they do for a reader.
-@dataclass(frozen=True)
-class _MarkdownInlineNode:
-    kind: str
-    text: str = ""
-    children: tuple["_MarkdownInlineNode", ...] = ()
-
-
 _ASCII_PUNCTUATION = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
-_AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)>")
-_EMAIL_AUTOLINK = re.compile(r"<([^<>\s@]+@[^<>\s@]+)>")
 _EMPHASIS_CHARACTERS = "*_~"
-
-
-def _html_tag_end(text: str, start: int) -> int:
-    """End of an inline HTML tag with quoted attributes, or -1.
-
-    The ``>`` terminator inside a single- or double-quoted attribute value is
-    not markup.  This small scanner covers that structural HTML rule without
-    attempting browser tag-soup recovery.
-    """
-
-    if start + 1 >= len(text):
-        return -1
-    cursor = start + 1
-    if text[cursor] == "/":
-        cursor += 1
-    if cursor >= len(text) or not text[cursor].isalpha():
-        return -1
-    quote = ""
-    while cursor < len(text):
-        char = text[cursor]
-        if quote:
-            if char == quote:
-                quote = ""
-        elif char in {'"', "'"}:
-            quote = char
-        elif char == ">":
-            return cursor + 1
-        cursor += 1
-    return -1
-
-
-def _unescape_ascii_punctuation(text: str) -> str:
-    """Markdown backslash-unescaped text for reference-label identity only."""
-
-    pieces: list[str] = []
-    index = 0
-    while index < len(text):
-        if text[index] == "\\" and index + 1 < len(text) and text[index + 1] in _ASCII_PUNCTUATION:
-            pieces.append(text[index + 1])
-            index += 2
-            continue
-        pieces.append(text[index])
-        index += 1
-    return "".join(pieces)
-
-
-def _reference_key(text: str) -> str:
-    """Normalized Markdown reference label key.
-
-    Continuation lines of a definition inside a blockquote or list carry
-    container markers that are not part of the label.  Removing those leading
-    markers here is detection-only and conservative; it cannot admit a value.
-    """
-
-    lines: list[str] = []
-    for line in _markdown_lines(text.strip()):
-        stripped = line.lstrip()
-        changed = True
-        while changed:
-            changed = False
-            while stripped.startswith(">"):
-                stripped = stripped[1:].lstrip()
-                changed = True
-            list_marker = re.match(r"(?:[-+*]|\d{1,9}[.)])(?:\s+|$)", stripped)
-            if list_marker:
-                stripped = stripped[list_marker.end():].lstrip()
-                changed = True
-        lines.append(stripped)
-    return re.sub(r"\s+", " ", _unescape_ascii_punctuation(" ".join(lines))).casefold()
-
-
-@lru_cache(maxsize=256)
-def _markdown_reference_data(text: str) -> tuple[str, ...]:
-    """Reference-link labels collected from a whole Markdown document.
-
-    Reference definitions are document-global, unlike the sentence/table-row
-    units validated one at a time.  This finite extractor recognizes labels at
-    the first bracket of a line, including backslash-escaped brackets and
-    labels inside block containers.  A destination or title may continue
-    afterward; existence of the label is all the inline detector needs, and
-    treating a malformed or merely bracket-leading line as a definition is
-    conservative rather than admitting.
-    """
-
-    references: set[str] = set()
-    # Definitions begin in a block container (including list items and
-    # blockquotes).  Rather than reimplementing nested container indentation,
-    # inspect the first bracket on each line; treating a nondefinition as a
-    # reference is conservative because reference structure is detection input
-    # only.  Labels themselves may wrap to the next line before the colon.
-    for line_match in re.finditer(r"(?m)^[^\n\[]*(?=\[)", text):
-        start = line_match.end()
-        close = _find_closing_bracket(text, start)
-        if close != -1 and close + 1 < len(text) and text[close + 1] == ":":
-            references.add(_reference_key(text[start + 1:close]))
-    return tuple(sorted(references))
 
 
 def _is_escaped(text: str, index: int) -> bool:
@@ -1790,351 +1917,57 @@ def _is_escaped(text: str, index: int) -> bool:
     return bool(backslashes % 2)
 
 
-def _find_closing_bracket(text: str, start: int) -> int:
-    """Closing bracket for a nested inline label, or -1."""
+def _markdown_reference_data(text: str) -> dict[str, dict]:
+    """Reference definitions collected by markdown-it's block parser.
 
-    depth = 0
-    index = start
-    while index < len(text):
-        char = text[index]
-        if char == "\\" and index + 1 < len(text):
-            index += 2
-            continue
-        if char == "[":
-            depth += 1
-        elif char == "]":
-            depth -= 1
-            if depth == 0:
-                return index
-        index += 1
-    return -1
-
-
-def _find_closing_parenthesis(text: str, start: int) -> int:
-    """Closing parenthesis for a bounded inline destination, or -1.
-
-    Markdown inline destinations are lexical, not merely balanced text: quote
-    characters are ordinary destination bytes unless a title starts after
-    whitespace, while quoted titles may themselves contain parentheses.  This
-    scanner covers angle-bracket destinations, balanced-parenthesis bare
-    destinations, backslash escapes, and the three title delimiter forms.  It
-    remains a bounded inline scanner, not browser tag-soup recovery.
+    Reference definitions are document-global block metadata.  The parser, not
+    a line regexp, decides whether a definition exists and where it ends.
     """
 
-    def skip_whitespace(index: int) -> int:
-        while index < len(text) and text[index].isspace():
-            index += 1
-        return index
-
-    index = skip_whitespace(start + 1)
-    if index >= len(text):
-        return -1
-
-    if text[index] == "<":
-        index += 1
-        while index < len(text):
-            char = text[index]
-            if char == "\\" and index + 1 < len(text):
-                index += 2
-                continue
-            if char == ">":
-                index += 1
-                break
-            if char in "\n<":
-                return -1
-            index += 1
-        else:
-            return -1
-    else:
-        nested = 0
-        while index < len(text):
-            char = text[index]
-            if char == "\\" and index + 1 < len(text):
-                index += 2
-                continue
-            if char.isspace():
-                break
-            if char == "(":
-                nested += 1
-            elif char == ")":
-                if nested == 0:
-                    break
-                nested -= 1
-            index += 1
-        if nested:
-            return -1
-
-    index = skip_whitespace(index)
-    if index < len(text) and text[index] == ")":
-        return index
-
-    if index >= len(text) or text[index] not in {'"', "'", "("}:
-        return -1
-    if text[index] == "(":
-        close_title = _find_unescaped(text, ")", index + 1)
-        if close_title == -1:
-            return -1
-        index = close_title + 1
-    else:
-        quote = text[index]
-        close_title = _find_unescaped(text, quote, index + 1)
-        if close_title == -1:
-            return -1
-        index = close_title + 1
-
-    index = skip_whitespace(index)
-    if index < len(text) and text[index] == ")":
-        return index
-    return -1
+    return _markdown_document_model(text).references
 
 
-def _find_closing_backtick_run(text: str, run_length: int, start: int) -> int:
-    """Start of the next exactly matching code-span delimiter run."""
+def _coerce_reference_data(reference_data: object) -> dict[str, dict]:
+    """Accept the current parser mapping and the legacy iterable-label test API."""
 
-    index = start
-    while index < len(text):
-        if text[index] != "`":
-            index += 1
-            continue
-        end = index
-        while end < len(text) and text[end] == "`":
-            end += 1
-        # Backslash escaping does not apply inside code spans.  A backslash
-        # immediately before the closing run is literal code-span text in
-        # Markdown, never a mechanism for extending the span over following
-        # non-code HTML markup.
-        if end - index == run_length:
-            return index
-        index = end
-    return -1
+    if isinstance(reference_data, dict):
+        return reference_data
+    _require_locked_markdown_it()
+    references: dict[str, dict] = {}
+    if isinstance(reference_data, Iterable) and not isinstance(reference_data, (str, bytes)):
+        for label in reference_data:
+            references[normalizeReference(str(label))] = {"href": "", "title": ""}
+    return references
 
 
-def _find_unescaped(text: str, needle: str, start: int) -> int:
-    """First unescaped occurrence at or after start."""
+def _render_markdown_it_visible_text(children: Iterable[object]) -> str:
+    """Reader-visible leaf text from markdown-it inline tokens.
 
-    index = text.find(needle, start)
-    while index != -1:
-        if not _is_escaped(text, index):
-            return index
-        index = text.find(needle, index + 1)
-    return -1
-
-
-def _parse_link_node(
-    text: str,
-    start: int,
-    references: frozenset[str],
-) -> tuple[_MarkdownInlineNode, int] | None:
-    """Parse one inline/reference/shortcut link or image at start.
-
-    Image alt text is retained even though a successfully loaded image replaces
-    it visually.  That over-inclusion is deliberate: canonical text is detection
-    input only and can never admit a number.
+    Formatting and link container tokens contribute no characters.  Inline-code
+    content is literal visible text.  HTML tokens contribute no text here and
+    are independently forbidden by the protected subset.  Image alt children are
+    retained only as conservative detection input; images themselves always
+    reject structurally and never satisfy presence.
     """
-
-    image = text.startswith("![", start)
-    bracket = start + 1 if image else start
-    if bracket >= len(text) or text[bracket] != "[":
-        return None
-    close = _find_closing_bracket(text, bracket)
-    if close == -1:
-        return None
-    label = text[bracket + 1:close]
-    after = close + 1
-    valid = False
-    end = after
-
-    if after < len(text) and text[after] == "(":
-        destination_end = _find_closing_parenthesis(text, after)
-        if destination_end != -1:
-            valid = True
-            end = destination_end + 1
-    elif after < len(text) and text[after] == "[":
-        reference_end = _find_closing_bracket(text, after)
-        if reference_end != -1:
-            explicit = text[after + 1:reference_end]
-            key = _reference_key(explicit or label)
-            if key in references:
-                valid = True
-                end = reference_end + 1
-    elif _reference_key(label) in references:
-        valid = True
-        end = after
-
-    if not valid:
-        return None
-    children = _parse_markdown_inline_nodes(label, references)
-    return _MarkdownInlineNode("link", children=children), end
-
-
-def _parse_markdown_inline_nodes(
-    text: str,
-    references: frozenset[str] = frozenset(),
-) -> tuple[_MarkdownInlineNode, ...]:
-    """Parse the bounded inline Markdown surface into a small AST.
-
-    This parser is intentionally conservative rather than a full CommonMark
-    implementation.  In particular, uncertain emphasis runs are parsed as
-    emphasis only when an unescaped closing run exists.  That can reject some
-    literal punctuation prose, a documented cost; it cannot validate a mutated
-    measurement because formatting structure is never used for admission.
-    """
-
-    nodes: list[_MarkdownInlineNode] = []
-    plain: list[str] = []
-    index = 0
-
-    def flush_plain() -> None:
-        if plain:
-            nodes.append(_MarkdownInlineNode("text", "".join(plain)))
-            plain.clear()
-
-    while index < len(text):
-        char = text[index]
-
-        # Backslash-escaped ASCII punctuation is literal text.  In particular
-        # escaped asterisks never become emphasis delimiters.
-        if char == "\\" and index + 1 < len(text) and text[index + 1] in _ASCII_PUNCTUATION:
-            plain.append(text[index + 1])
-            index += 2
-            continue
-
-        # Code-span contents are visible literally, while their backtick
-        # delimiters are not.  Variable-width closing runs are supported.
-        if char == "`":
-            run_end = index
-            while run_end < len(text) and text[run_end] == "`":
-                run_end += 1
-            delimiter = text[index:run_end]
-            close = _find_closing_backtick_run(text, len(delimiter), run_end)
-            if close != -1 and close > run_end:
-                flush_plain()
-                content = text[run_end:close].replace("\n", " ")
-                # CommonMark removes one bounding space from a code span when
-                # both are present and the span also contains a non-space.
-                if len(content) > 1 and content.startswith(" ") and content.endswith(" ") and content.strip():
-                    content = content[1:-1]
-                nodes.append(_MarkdownInlineNode("text", content))
-                index = close + len(delimiter)
-                continue
-            plain.append(text[index:run_end])
-            index = run_end
-            continue
-
-        # HTML comments contribute no text.  Comments are nevertheless
-        # non-whitelisted protected-surface markup; this AST removal is only
-        # a conservative detection input, never admission.  Autolinks are
-        # likewise rejected by the simple subset even though the legacy AST
-        # scan still exposes their visible URL text as a defense in depth.
-        if text.startswith("<!--", index):
-            flush_plain()
-            index = _html_comment_end(text, index)
-            continue
-        if text.startswith("<?", index):
-            close = text.find("?>", index + 2)
-            if close != -1:
-                flush_plain()
-                index = close + 2
-                continue
-        if text.startswith("<![CDATA[", index):
-            close = text.find("]]>", index + 9)
-            if close != -1:
-                flush_plain()
-                index = close + 3
-                continue
-        if text.startswith("<!", index) and not text.startswith("<!--", index):
-            close = text.find(">", index + 2)
-            if close != -1:
-                flush_plain()
-                index = close + 1
-                continue
-        autolink = _AUTOLINK.match(text, index) or _EMAIL_AUTOLINK.match(text, index)
-        if autolink:
-            flush_plain()
-            nodes.append(_MarkdownInlineNode("text", autolink.group(1)))
-            index = autolink.end()
-            continue
-        tag_end = _html_tag_end(text, index) if char == "<" else -1
-        if tag_end != -1:
-            flush_plain()
-            raw_text_element = re.match(r"<(script|style|template)(?=[\s>/])", text[index:], re.I)
-            if raw_text_element:
-                tag_name = raw_text_element.group(1).lower()
-                close_start = text.lower().find("</" + tag_name, tag_end)
-                if close_start == -1:
-                    index = len(text)
-                else:
-                    close_end = _html_tag_end(text, close_start)
-                    index = close_end if close_end != -1 else len(text)
-            else:
-                index = tag_end
-            continue
-
-        # Links and images are structural containers.  Their destination and
-        # brackets vanish in rendering; their label/alt text remains visible.
-        if char == "[" or text.startswith("![", index):
-            parsed_link = _parse_link_node(text, index, references)
-            if parsed_link is not None:
-                flush_plain()
-                node, index = parsed_link
-                nodes.append(node)
-                continue
-
-        # Emphasis, strong emphasis, emphasis+strong, and GFM strikethrough
-        # are containers.  The bounded parser accepts intraword asterisks and
-        # is deliberately conservative for ambiguous delimiter runs.
-        if char in _EMPHASIS_CHARACTERS and not _is_escaped(text, index):
-            run_end = index
-            while run_end < len(text) and text[run_end] == char:
-                run_end += 1
-            run_length = run_end - index
-            parsed = False
-            for length in range(run_length, 0, -1):
-                delimiter = char * length
-                close = _find_unescaped(text, delimiter, index + length)
-                if close == -1 or close == index + length:
-                    continue
-                flush_plain()
-                inner = text[index + length:close]
-                children = _parse_markdown_inline_nodes(inner, references)
-                nodes.append(_MarkdownInlineNode("formatting", children=children))
-                index = close + length
-                parsed = True
-                break
-            if parsed:
-                continue
-
-        plain.append(char)
-        index += 1
-
-    flush_plain()
-    return tuple(nodes)
-
-
-def _render_markdown_inline_nodes(nodes: Iterable[_MarkdownInlineNode]) -> str:
-    """Reader-visible text of an inline AST, with structure elided."""
 
     pieces: list[str] = []
-    for node in nodes:
-        if node.kind == "text":
-            pieces.append(node.text)
-        else:
-            pieces.append(_render_markdown_inline_nodes(node.children))
+    for token in children:
+        if token.type in {"text", "code_inline"}:
+            pieces.append(token.content)
+        elif token.type in {"softbreak", "hardbreak"}:
+            pieces.append("\n")
+        elif token.type == "image":
+            pieces.append(_render_markdown_it_visible_text(token.children or ()))
     return "".join(pieces)
 
 
 def _markdown_formatting_elided_text(text: str) -> str:
     """Detection-only spelling with every unescaped formatting delimiter elided.
 
-    Full CommonMark delimiter resolution is intentionally not a numeric-policy
-    surface.  Nested or ambiguous emphasis that the small AST does not resolve
-    can still render contiguously for a reader, so this conservative companion
-    treats unescaped asterisk/underscore/tilde runs as formatting structure.
-    Backslash-escaped punctuation is preserved with its escape and therefore
-    remains literal when the inline AST parses the result.  This companion is
-    an additional scan, never a replacement for raw or strict AST scans, so its
-    deliberate over-elision cannot remove those independent detection surfaces
-    or make a mutated value exact.
+    This conservative companion remains in addition to the markdown-it AST
+    scan.  It is deliberately over-inclusive for ambiguous nested emphasis and
+    can only expose a hidden finite-lexicon number word; it is never admission
+    or block-structure inference.
     """
 
     pieces: list[str] = []
@@ -2155,27 +1988,23 @@ def _markdown_formatting_elided_text(text: str) -> str:
 
 def _markdown_ast_inline_canonical_text(
     text: str,
-    reference_data: Iterable[str] = (),
+    reference_data: object = (),
 ) -> str:
-    """Canonical inline-AST text with document reference labels applied.
+    """Visible inline text recovered from markdown-it's token AST.
 
-    This remains detection input only.  It preserves logical-unit boundaries
-    while honoring the document-global half of Markdown reference syntax.
+    Reference resolution uses the document parser's reference-definition map.
+    Destinations, titles, brackets, formatting delimiters, and other nonvisible
+    inline structure contribute no visible characters.  This remains detection
+    input only, never a validation spelling.
     """
 
-    references = frozenset(reference_data)
-    nodes = _parse_markdown_inline_nodes(text, references)
-    return _norm(html.unescape(_render_markdown_inline_nodes(nodes)))
+    references = _coerce_reference_data(reference_data)
+    children, _env = _parse_inline_with_positions(text, references)
+    return _norm(_render_markdown_it_visible_text(children))
 
 
 def _markdown_ast_canonical_text(text: str) -> str:
-    """Canonical inline-AST text for one isolated logical unit.
-
-    Block unitization (paragraphs, rows, headings, fences) is performed by the
-    structural scanners above.  Within one unit this finite inline AST removes
-    formatting containers and applies the whitespace rules of code spans.  It
-    is detection input only, never a validation spelling.
-    """
+    """markdown-it visible inline text for one isolated logical unit."""
 
     return _markdown_ast_inline_canonical_text(text)
 
@@ -2395,6 +2224,12 @@ def validate_canonical_measurements(
 
     inventory = build_inventory(root)
     exact = inventory.exact_texts()
+    exact_sentence_texts = {
+        instance.text for instance in inventory.instances if instance.template_id.endswith("-sentence")
+    }
+    exact_row_texts = {
+        instance.text for instance in inventory.instances if instance.template_id.endswith("-row")
+    }
     numeric_exemptions, exemption_inventory_failures = _load_numeric_exemptions(root)
     failures: list[str] = list(exemption_inventory_failures)
     used_numeric_exemptions: set[tuple[str, str, str]] = set()
@@ -2533,18 +2368,47 @@ def validate_canonical_measurements(
                 continue
             if line in valid_table_lines:
                 continue
-            if kind == "row" and unit in exact:
+            # Element type is part of admission, not merely visible text.  A
+            # canonical sentence is body prose/heading text only; a canonical
+            # row is valid only as a row inside its complete parser-decided
+            # pipe table.  The same bytes inside literal code, an ordinary
+            # paragraph, or nonrendered metadata are semantic mismatches and
+            # can never validate or satisfy presence.
+            if kind == "row" and unit in exact_row_texts:
                 failures.append(
                     f"{doc}:{line}: exact canonical measurement row outside its artifact-bound "
                     f"ordered table/section -- {unit[:180]}"
                 )
                 continue
-            if kind == "fence-info" and unit in exact:
+            if kind in {"sentence", "heading"} and unit in exact_row_texts:
                 failures.append(
-                    f"{doc}:{line}: exact canonical measurement in nonrendered fence metadata -- {unit[:180]}"
+                    f"{doc}:{line}: exact canonical table-row bytes outside pipe-table row structure -- {unit[:180]}"
                 )
                 continue
-            if kind != "row" and unit in exact:
+            if kind == "row" and unit in exact_sentence_texts:
+                failures.append(
+                    f"{doc}:{line}: exact canonical body sentence inside pipe-table row structure -- {unit[:180]}"
+                )
+                continue
+            if kind in {"fence", "fence-unclosed", "indented-code"} and unit in exact:
+                failures.append(
+                    f"{doc}:{line}: exact canonical measurement in literal code rather than required body/table structure -- {unit[:180]}"
+                )
+                continue
+            if kind in {"fence-info", "reference-definition", "reference-destination", "reference-title"} and unit in exact:
+                failures.append(
+                    f"{doc}:{line}: exact canonical measurement in nonrendered fence metadata -- {unit[:180]}"
+                    if kind == "fence-info"
+                    else f"{doc}:{line}: exact canonical measurement in nonrendered link-reference metadata -- {unit[:180]}"
+                )
+                continue
+            if kind in {"sentence", "heading"} and unit in exact_sentence_texts:
+                continue
+            if unit in exact:
+                failures.append(
+                    f"{doc}:{line}: exact canonical measurement bytes in wrong semantic element type "
+                    f"({kind}) -- {unit[:180]}"
+                )
                 continue
             exemption_key = (doc, kind, digest)
             if exemption_key in numeric_exemptions:
@@ -2627,7 +2491,7 @@ def required_canonical_presence_failures(
         units = {
             unit
             for _, kind, unit in _markdown_units(renderable_text(doc))
-            if kind != "fence-info"
+            if kind in {"sentence", "heading"}
         }
         if instance.text not in units:
             failures.append(f"{doc}: required canonical measurement missing: {label}: {instance.text}")

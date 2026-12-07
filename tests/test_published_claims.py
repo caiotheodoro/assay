@@ -2703,7 +2703,8 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
         ), number
         fenced_table_failures = failures_with(fenced_table)
         assert any(
-            "numeric table outside the exact canonical measurement inventory" in failure
+            "rendered Markdown assembles hidden written numeric text" in failure
+            or "unsupported numeric decision-measurement prose" in failure
             for failure in fenced_table_failures
         ), number
 
@@ -2778,6 +2779,7 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
     # advertised suite count drift for bookkeeping rather than measurement reasons.
     _corrective15_simple_markdown_subset_fail_closed_regressions()
     _corrective16_rendered_surface_completion_regressions()
+    _corrective17_parser_owned_structure_regressions()
 
 
 def _corrective15_simple_markdown_subset_fail_closed_regressions():
@@ -2975,7 +2977,7 @@ def _corrective15_simple_markdown_subset_fail_closed_regressions():
             (prose, "non-whitelisted HTML/angle markup"),
             (table, "numeric table outside the exact canonical measurement inventory"),
             (f"```text\n{prose}\n```", "rendered Markdown assembles hidden written numeric text"),
-            (f"```markdown\n{table}\n```", "numeric table outside the exact canonical measurement inventory"),
+            (f"```markdown\n{table}\n```", "rendered Markdown assembles hidden written numeric text"),
         )
         for attack, expected in probes:
             failures = failures_with(attack)
@@ -3208,6 +3210,184 @@ def _corrective16_rendered_surface_completion_regressions():
     assert validate_canonical_measurements(ROOT, doc_texts) == []
     assert required_canonical_presence_failures(ROOT, doc_texts) == []
 
+
+
+def _corrective17_parser_owned_structure_regressions():
+    """Real-doc regressions for parser-owned block/inline semantic structure.
+
+    These are not parser-only fixtures: every mutation is applied to the real
+    protected document text in memory.  The corrective-16 reference-title,
+    indented-code, and Unicode/C0 separator attacks must fail validation and
+    presence, and neighboring forms with the same bytes in literal code or the
+    wrong element type must not validate as body prose or pipe tables.
+    """
+
+    from canonical_measurement_templates import (
+        CANONICAL_DOCS,
+        _markdown_document_model,
+        _markdown_tables,
+        build_inventory,
+        required_canonical_presence_failures,
+        validate_canonical_measurements,
+    )
+
+    # markdown-it-py is already byte-present at an exact version in the frozen
+    # committed lock and in the documented full validation environment.  The
+    # held-out freeze makes pyproject.toml and uv.lock immutable inputs, so the
+    # structural repair uses those exact locked parser bytes with an explicit
+    # availability/version check instead of mutating frozen dependency inputs.
+    import markdown_it
+
+    lock_text = (ROOT / "uv.lock").read_text(encoding="utf-8")
+    assert markdown_it.__version__ == "4.2.0"
+    assert '[[package]]\nname = "markdown-it-py"\nversion = "4.2.0"' in lock_text
+
+    doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
+    inventory = build_inventory(ROOT)
+
+    def all_failures_for(mutated: dict[str, str]) -> list[str]:
+        return validate_canonical_measurements(ROOT, mutated) + required_canonical_presence_failures(ROOT, mutated)
+
+    headline = next(
+        instance.text for instance in inventory.by_id("corpus-paired-saving-sentence")
+        if dict(instance.binding)["arm"] == "assay"
+        and dict(instance.binding)["comparator"] == "flag_everything"
+    )
+    assert headline in doc_texts["README.md"]
+
+    # A valid CommonMark reference definition is document-global metadata.  A
+    # quoted single-line or multiline title can carry byte-exact canonical text
+    # without rendering it; neither form may satisfy validation or presence.
+    reference_definitions = (
+        '[x]: x "z. ' + headline + ' "',
+        '[x]: x "z.\n' + headline + '\n"',
+    )
+    for definition in reference_definitions:
+        mutated = dict(doc_texts)
+        mutated["README.md"] = mutated["README.md"].replace(headline, "", 1) + "\n" + definition + "\n"
+        failures = all_failures_for(mutated)
+        assert any("nonrendered link-reference metadata" in failure for failure in failures), definition
+        assert any("required canonical measurement missing" in failure for failure in failures), definition
+
+    # The same nonrendered-metadata rule applies to an inline link title in an
+    # otherwise ordinary paragraph.  Parser-recorded inline structure, not a
+    # sentence-splitting regexp, decides which punctuation is visible.
+    inline_title = dict(doc_texts)
+    inline_title["README.md"] = inline_title["README.md"].replace(
+        headline,
+        '[x](x "z. ' + headline + '")',
+        1,
+    )
+    inline_title_failures = all_failures_for(inline_title)
+    assert any("required canonical measurement missing" in failure for failure in inline_title_failures)
+    assert any(
+        "unsupported numeric decision-measurement prose" in failure
+        or "nonrendered link-reference metadata" in failure
+        for failure in inline_title_failures
+    )
+
+    # Four-space indentation is literal indented code under Markdown block
+    # semantics.  It is outside the documented subset, never an ordinary
+    # paragraph, and never a pipe table even when the literal bytes are exact.
+    readme_table = inventory.tables_by_id("readme-corpus-loss-table")[0]
+    assert readme_table.text in doc_texts["README.md"]
+    indented_table = dict(doc_texts)
+    indented_table["README.md"] = indented_table["README.md"].replace(
+        readme_table.text,
+        "\n".join("    " + line for line in readme_table.text.splitlines()),
+        1,
+    )
+    table_failures = all_failures_for(indented_table)
+    assert any("non-whitelisted indented code block" in failure for failure in table_failures)
+    assert any("required canonical table missing" in failure for failure in table_failures)
+    assert not any(
+        block["lines"] == list(readme_table.lines)
+        for block in _markdown_tables(indented_table["README.md"])
+    )
+
+    indented_headline = dict(doc_texts)
+    indented_headline["README.md"] = indented_headline["README.md"].replace(
+        headline,
+        "    " + headline,
+        1,
+    )
+    headline_failures = all_failures_for(indented_headline)
+    assert any("non-whitelisted indented code block" in failure for failure in headline_failures)
+    assert any("exact canonical measurement in literal code" in failure for failure in headline_failures)
+    assert any("required canonical measurement missing" in failure for failure in headline_failures)
+
+    # Exact admission uses only the named ordinary ASCII whitespace inventory
+    # (space, tab, newline).  Unicode separators, NBSP, vertical/form-feed
+    # controls, NEL, and the C0 information separators are not interchangeable
+    # exact spaces.  Every one of these byte substitutions must fail both sides.
+    for separator in (
+        "\x0b",
+        "\x0c",
+        "\x85",
+        "\u2028",
+        "\u2029",
+        "\xa0",
+        "\x1c",
+        "\x1d",
+        "\x1e",
+        "\x1f",
+    ):
+        mutated = dict(doc_texts)
+        mutated["README.md"] = mutated["README.md"].replace(headline, headline.replace(" ", separator), 1)
+        failures = all_failures_for(mutated)
+        assert validate_canonical_measurements(ROOT, mutated), hex(ord(separator))
+        assert any("required canonical measurement missing" in failure for failure in failures), hex(ord(separator))
+
+    # Positive control for the named inventory itself: tabs remain ordinary
+    # ASCII whitespace and normalize exactly, while the unmutated documents
+    # continue to pass at the end of this regression node.
+    tabbed = dict(doc_texts)
+    tabbed["README.md"] = tabbed["README.md"].replace(headline, headline.replace(" ", "\t"), 1)
+    assert validate_canonical_measurements(ROOT, tabbed) == []
+    assert not any(
+        "headline saving over flag_everything" in failure
+        for failure in required_canonical_presence_failures(ROOT, tabbed)
+    )
+
+    # Adversarial neighboring forms: the same bytes in literal code or the
+    # wrong semantic element type are not the required body sentence/table row.
+    fenced_sentence = dict(doc_texts)
+    fenced_sentence["README.md"] = fenced_sentence["README.md"].replace(
+        headline,
+        "```bash\n" + headline + "\n```",
+        1,
+    )
+    fenced_failures = all_failures_for(fenced_sentence)
+    assert any("exact canonical measurement in literal code" in failure for failure in fenced_failures)
+    assert any("required canonical measurement missing" in failure for failure in fenced_failures)
+
+    row = next(instance.text for instance in inventory.by_id("corpus-loss-row-ci"))
+    row_paragraph = dict(doc_texts)
+    row_paragraph["README.md"] += "\n" + row + "\n"
+    row_failures = validate_canonical_measurements(ROOT, row_paragraph)
+    assert any("wrong semantic element type" in failure or "outside pipe-table row structure" in failure for failure in row_failures)
+
+    fenced_table = dict(doc_texts)
+    fenced_table["README.md"] = fenced_table["README.md"].replace(
+        readme_table.text,
+        "```bash\n" + readme_table.text + "\n```",
+        1,
+    )
+    fenced_table_failures = all_failures_for(fenced_table)
+    assert any("required canonical table missing" in failure for failure in fenced_table_failures)
+    assert not any(
+        block["lines"] == list(readme_table.lines)
+        for block in _markdown_tables(fenced_table["README.md"])
+    )
+
+    # Parser-owned positive controls over the unmutated real documents: the
+    # documented elements used by the protected files are present as semantic
+    # elements, not byte-shape coincidences.
+    model = _markdown_document_model(doc_texts["README.md"])
+    kinds = {block.kind for block in model.blocks}
+    assert {"paragraph", "heading", "table", "fence"} <= kinds
+    assert validate_canonical_measurements(ROOT, doc_texts) == []
+    assert required_canonical_presence_failures(ROOT, doc_texts) == []
 
 def test_the_agent_measurements_are_gated_like_every_other_number():
     """The one row that most needed a gate was the one row without one.
