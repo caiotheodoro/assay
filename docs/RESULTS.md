@@ -311,26 +311,26 @@ protocols, which are its contribution, were not run; this row is not a compariso
 
 **What is wrong with this measurement, in order of weight.**
 
-1. *The registered frame premise was wrong for 17 tasks.* Commit `f454490` records two stalled pre-freeze
+- *The registered frame premise was wrong for 17 tasks.* Commit `f454490` records two stalled pre-freeze
    wild-sweep attempts that opened the 17 `risk_token:multimodal` tasks before they were removed from swept
    scope. No result from those attempts is committed, so what was seen is unknown. The false "never built"
    premise is corrected here rather than in the frozen protocol; `results/v2_heldout/deviations.json` carries
    the dated post-run correction. Post hoc sensitivity (`results/v2_heldout/sensitivity_drop_previously_opened.json`), dropping exactly those 17, leaves the substantive result negative; its numeric values are not restated here because that sensitivity is outside the protected endpoint surface.
-2. *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
+- *The registered endpoint can be met by silence.* The transferred floor flags eleven classes everywhere, so
    any detector that says nothing gains the floor's mechanical false-alarm difference on every clean environment. Had 20 been admitted the registered rule
    would have printed `SUPPORTED` on an interval of zero width with zero findings behind it. The agent that
    wrote the registration did not see this before the run. A registration that could be believed would also
    require the saving over `flag_nothing` to be positive; that was not registered, so it is not applied
    retroactively, and no `SUPPORTED` is claimed anywhere.
-3. *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
+- *Two interventions were not registered* (`results/v2_heldout/deviations.json`). `docvqa` was killed at
    about 227 s and `mind2web` at 474 s of a 600 s budget, because their image downloads were about to fill a
    disk shared with other jobs. Neither was retried. `docvqa` is the case that matters for item 2: admitted,
    it would have been the twentieth.
-4. *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
+- *The classes were coded by one agent* reading changelog sentences, with no second rater. Upstream decided
    that each defect existed; nobody independent decided what to call it.
-5. *"Clean" means no fix was recorded in twelve releases.* And 32 of the 40 labels sit on tasks Assay cannot
+- *"Clean" means no fix was recorded in twelve releases.* And 32 of the 40 labels sit on tasks Assay cannot
    admit: LLM-judge parsing, sandboxed execution, custom solvers.
-6. *One suite, one run, no model.* Part B of the design (blind human labels), the owner's predictions, and
+- *One suite, one run, no model.* Part B of the design (blind human labels), the owner's predictions, and
    every model-backed arm remain undone.
 
 Effort, observed: 87 child processes, 978.6 CPU-seconds, 10,226 wall-seconds summed over tasks (about 70 minutes
@@ -364,36 +364,36 @@ Both known-before-run losses for a silent detector were in the registration, and
 
 What is wrong with it, or limits it:
 
-1. *The labels are a cheaper detector's output.* A static lint that takes seconds flags 31 of the 32
+- *The labels are a cheaper detector's output.* A static lint that takes seconds flags 31 of the 32
    labelled packages (all but `mind2web`), so it scores 44 of 45 by construction and no dynamic check can beat it on this truth.
    What the run measures is how many lint findings reproduce as an observable difference between builds: 29
    of the 33 labelled tasks that built. On the 8 tasks in the 4 packages with an IEBP010 label or an upstream fix commit
    (`strict_labels`), the check found 2 (`gpqa_diamond`, `truthfulqa`) and could not build the other 6.
-2. *The floor is not beaten.* The primary interval against it crosses zero.
+- *The floor is not beaten.* The primary interval against it crosses zero.
    Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay_rebuild` saves -266.0 over `flag_nondeterminism_everywhere` (95% CI [-836.0, 182.05]).
    Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `intention-to-audit`, profile `benchmark-publication`): `assay_rebuild` saves -104.0 over `flag_nondeterminism_everywhere` (95% CI [-1568.0, 1100.0]).
    A miss is priced far above a false alarm there and 12 labelled tasks did not build.
-3. *Admission is 64%.* 84 tasks did not build: missing optional dependencies, gated datasets, Docker (refused
+- *Admission is 64%.* 84 tasks did not build: missing optional dependencies, gated datasets, Docker (refused
    on purpose), a model or API key at construction time, and 6 stopped by the registered 6 GB cache cap. No
    dependency was installed and nothing was retried.
    Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `admitted-only`, profile `research-run`): `assay_rebuild` saves 83.0 over `flag_nondeterminism_everywhere` (95% CI [26.0, 135.0]).
    That is a secondary analysis on a set chosen by the outcome of building and is not the endpoint.
-4. *The never-built stratum is small.* 101 tasks had never been built by this repository; 51 built, 7 carry a
+- *The never-built stratum is small.* 101 tasks had never been built by this repository; 51 built, 7 carry a
    label, and the check found 5 of 7, with 2 spurious.
    Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `never-built`, profile `research-run`): `assay_rebuild` saves 38.0 over `flag_nothing` (95% CI [-4.0, 120.0]).
    The other 133 tasks were in the 2026-12-03 frame (79) or had been built
    by the wild sweep with different probes (54).
-5. *The four misses and two spurious findings are not adjudicated.* `mmlu_0_shot` and `mmlu_5_shot` have
+- *The four misses and two spurious findings are not adjudicated.* `mmlu_0_shot` and `mmlu_5_shot` have
    13,937 samples and the check hashes the first 5,000; `scbench` and `threecb` built identically three times
    although the lint flags an unseeded shuffle. `cyse2_vulnerability_exploit` (content) and `ds1000` (order)
    differed between builds and carry no label: either the lint misses them or the difference is harmless.
    They are counted as spurious.
-6. *The power table said so.* With 300 simulations per cell, the top verdict had probability 0.007 at 70%
+- *The power table said so.* With 300 simulations per cell, the top verdict had probability 0.007 at 70%
    admission and 70% sensitivity, and 0.15 at 70% and 90% (`results/r8_rebuild/frozen/power.json`). The
    design could separate from `flag_nothing` and could not be expected to separate from the floor.
-7. *The check is not in the battery.* It is not one of the 11 probe families, no Environment Card carries it,
+- *The check is not in the battery.* It is not one of the 11 probe families, no Environment Card carries it,
    and the canonical headline saving does not include it.
-8. *Deviations* (`results/r8_rebuild/deviations.json`): the first launch crashed on a missing scratch directory
+- *Deviations* (`results/r8_rebuild/deviations.json`): the first launch crashed on a missing scratch directory
    before any task was built, and the frozen protocol says 126 packages where the frame has 125.
 
 Effort, observed: 3,474 child CPU-seconds, 5,794 task wall-seconds in two shards over 50 minutes, 52.3 GB of
@@ -951,19 +951,19 @@ uv run --extra sab --extra adapters python scripts/sab_benchguard_recall.py \
 
 Narrowed to what the literature actually supports.
 
-1. **The bundle, not dynamism.** Running probes against a live harness is *not* novel —
+- **The bundle, not dynamism.** Running probes against a live harness is *not* novel —
    BenchJack does it, and arXiv 2606.16062 runs a gold-sanity gate on SWE-bench
    Verified. What no other tool does is carry verifier integrity, contamination,
    shortcut leakage, separability, difficulty and reward-hackability in one report
    under one severity-weighted expected-loss metric. ABA's own static-vs-trajectory
    ablation, which agrees with itself only 29–63% of the time, is the best published
    evidence that these modes are not interchangeable.
-2. **Expected loss rather than a defect count.** Every system above reports how many
+- **Expected loss rather than a defect count.** Every system above reports how many
    defects it found. None reports what missing one costs against what a false alarm
    costs, or publishes the cost profiles under which it loses to flagging everything.
-3. **Absence of evidence reported as loudly as evidence.** Every card names the probes
+- **Absence of evidence reported as loudly as evidence.** Every card names the probes
    that could not run and why. On `openenv/textarena-wordle` that is 11 of 12.
-4. **One tool across RL environment, agent benchmark and eval suite** — inspect_ai,
+- **One tool across RL environment, agent benchmark and eval suite** — inspect_ai,
    Harbor, OpenEnv and submitted specs behind one adapter protocol.
 
 A learned adversarial Challenger was trained and **did not work**; the honest write-up

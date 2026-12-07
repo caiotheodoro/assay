@@ -2773,10 +2773,11 @@ def test_corrective13_exact_numeric_whitelist_closure_regressions():
     escaped = escaped_number + " is literal punctuation, not a number."
     assert failures_with(escaped) == []
 
-    # The corrective-15 structural subset regressions run inside this existing
+    # The corrective-15/16 structural subset regressions run inside this existing
     # test node deliberately: adding a separate pytest node would make the
     # advertised suite count drift for bookkeeping rather than measurement reasons.
     _corrective15_simple_markdown_subset_fail_closed_regressions()
+    _corrective16_rendered_surface_completion_regressions()
 
 
 def _corrective15_simple_markdown_subset_fail_closed_regressions():
@@ -3077,6 +3078,135 @@ def _corrective15_simple_markdown_subset_fail_closed_regressions():
     # Literal angle brackets in inline code remain simple visible Markdown, so
     # the real README command placeholder continues to need no exemption.
     assert validate_canonical_measurements(ROOT, doc_texts) == []
+
+
+def _corrective16_rendered_surface_completion_regressions():
+    """Real-doc regressions for the corrective-15 rendered-body surface leaks.
+
+    Markdown images are not alt text: the image bytes are externally controlled
+    rendered document content and can carry any measurement claim without a
+    textually auditable numeric surface.  Fence info strings are renderer or
+    extension metadata, not inert comments, so admission is an exact finite
+    whitelist of the labels the protected documents actually use.  Ordered-list
+    markers are rejected as well because automatic CommonMark numbering is
+    renderer-generated numeric body text.  All mutations use the real protected
+    documents in memory.
+    """
+
+    from canonical_measurement_templates import (
+        CANONICAL_DOCS,
+        _SIMPLE_FENCE_INFO_STRINGS,
+        build_inventory,
+        required_canonical_presence_failures,
+        validate_canonical_measurements,
+    )
+
+    doc_texts = {doc: (ROOT / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS}
+    inventory = build_inventory(ROOT)
+
+    def all_failures_for(mutated: dict[str, str]) -> list[str]:
+        return validate_canonical_measurements(ROOT, mutated) + required_canonical_presence_failures(ROOT, mutated)
+
+    assert _SIMPLE_FENCE_INFO_STRINGS == frozenset(("", "bash", "sh"))
+
+    # Inline and reference image forms are ordinary Markdown, but their
+    # rendered bytes are not text.  Rejecting the image syntax is the only
+    # fail-closed textual rule; auditing alt text or the URL would not audit
+    # the pixels/vectors a reader actually receives.  Because the document is
+    # structurally contaminated, no required measurement can satisfy presence.
+    image_attacks = (
+        "![measurement chart](https://example.invalid/chart)",
+        "![measurement chart][imgref]\n\n[imgref]: https://example.invalid/chart",
+        "![measurement chart][]\n\n[measurement chart]: https://example.invalid/chart",
+        "![imgref]\n\n[imgref]: https://example.invalid/chart",
+    )
+    for attack in image_attacks:
+        mutated = dict(doc_texts)
+        mutated["README.md"] += "\n" + attack + "\n"
+        failures = all_failures_for(mutated)
+        assert any("non-whitelisted Markdown image syntax" in failure for failure in failures), attack
+        assert any("required canonical measurement missing" in failure for failure in failures), attack
+
+    # The same byte sequence inside a whitelisted literal fence is code text,
+    # not Markdown image syntax.  This positive control keeps the image rule
+    # lexical rather than a blind substring ban.
+    literal_image = dict(doc_texts)
+    literal_image["README.md"] += "\n```bash\n![measurement chart](https://example.invalid/chart)\n```\n"
+    assert validate_canonical_measurements(ROOT, literal_image) == []
+
+    # A renderer-selected or extension-selected fence is not a literal-text
+    # fence for the purposes of presence.  Moving the exact required sentence
+    # into each of these fences must both reject the non-whitelisted info
+    # string and fail presence.  The matrix includes diagram/math/geodata
+    # renderers, attribute/hidden-class/key-value forms, common but unneeded
+    # highlighter labels, unknown labels, and exact-case/whitespace variants.
+    headline = next(
+        instance.text for instance in inventory.by_id("corpus-paired-saving-sentence")
+        if dict(instance.binding)["arm"] == "assay"
+        and dict(instance.binding)["comparator"] == "flag_everything"
+    )
+    assert headline in doc_texts["README.md"]
+    fence_infos = (
+        "mermaid",
+        "math",
+        "geojson",
+        "topojson",
+        "stl",
+        "{.mermaid}",
+        "{.hidden}",
+        "{.hidden key=\"value\"}",
+        "bash key=\"value\"",
+        "python",
+        "json",
+        "text",
+        "markdown",
+        "unknown-renderer",
+        "Bash",
+        "SH",
+        " bash",
+        "bash ",
+        "bash\t",
+    )
+    for info in fence_infos:
+        mutated = dict(doc_texts)
+        mutated["README.md"] = mutated["README.md"].replace(
+            headline,
+            "```" + info + "\n" + headline + "\n```",
+            1,
+        )
+        failures = all_failures_for(mutated)
+        assert any("non-whitelisted fence info string outside the exact finite whitelist" in failure for failure in failures), repr(info)
+        assert any("required canonical measurement missing" in failure for failure in failures), repr(info)
+
+    # The exact finite whitelist is deliberately small: the empty string is no
+    # renderer metadata, and bash/sh are the only inert highlighter labels used
+    # by the real protected docs.  Nonnumeric literal content in each admitted
+    # form remains valid.
+    for info in _SIMPLE_FENCE_INFO_STRINGS:
+        mutated = dict(doc_texts)
+        mutated["README.md"] += "\n```" + info + "\nplain nonnumeric literal content\n```\n"
+        assert validate_canonical_measurements(ROOT, mutated) == [], repr(info)
+
+    # Ordered lists are outside the narrowed simple subset.  In particular a
+    # repeated ``1.`` marker renders as incrementing decimal numbers, so list
+    # numbering is renderer-generated numeric body text rather than item prose.
+    # The real protected documents use unordered bullets only.
+    ordered_attacks = (
+        "1. first item\n1. second item renders as ordered-list number two",
+        "> 1. nested ordered item",
+        "- parent\n  1. nested ordered item",
+    )
+    for attack in ordered_attacks:
+        mutated = dict(doc_texts)
+        mutated["README.md"] += "\n" + attack + "\n"
+        failures = all_failures_for(mutated)
+        assert any("non-whitelisted ordered-list markup" in failure for failure in failures), attack
+        assert any("required canonical measurement missing" in failure for failure in failures), attack
+
+    # The real protected documents themselves remain inside the narrowed
+    # surface after their ordered enumerations were rewritten as bullets.
+    assert validate_canonical_measurements(ROOT, doc_texts) == []
+    assert required_canonical_presence_failures(ROOT, doc_texts) == []
 
 
 def test_the_agent_measurements_are_gated_like_every_other_number():

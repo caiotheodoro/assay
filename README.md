@@ -113,15 +113,15 @@ did, and that is stated in [`docs/RESULTS.md`](docs/RESULTS.md) rather than bank
 
 Three caveats decide how the table should be read, all in full in [`docs/RESULTS.md`](docs/RESULTS.md):
 
-1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired
+- **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired
    comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing
    measurable — it scored *worse* than the coin, well inside the noise.
-2. **The deterministic arm's precision is 0.7571, not 0.9464.** Seventeen spurious findings across
+- **The deterministic arm's precision is 0.7571, not 0.9464.** Seventeen spurious findings across
    33 environments: three on the two τ² environments, and fourteen on the five with no correct
    answer, where every finding is a false positive by construction. On six runs of seven the gate
    recovers those and leaves the three τ² findings standing, which is the right answer on all
    seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer.
-3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean
+- **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean
    environment added moves the floor mechanically while the deterministic arm need not move, so self-authored
    environments carry most of the headline margin. Provenance is declared in the registry before the
    corpus grows, and every expansion is pre-registered first. Three of the five no-answer

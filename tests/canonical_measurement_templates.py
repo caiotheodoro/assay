@@ -39,19 +39,34 @@ Inline AST recovery is unit-local but uses reference-link definitions collected
 from the whole document, because that part of Markdown is document-global.
 Block unitization remains the structural table/paragraph/fence scanner rather
 than browser layout.  The protected language is a deliberately simple Markdown
-subset: paragraphs, headings, lists, blockquotes, pipe tables, fenced code,
-ASCII escapes, code spans, emphasis/strong/strikethrough containers,
-inline/reference links, and entities.  Angle-bearing code spans are not admitted
-on lines carrying square brackets, because backticks inside nested link labels,
+subset: paragraphs, headings, unordered lists, blockquotes, pipe tables,
+thematic breaks, fenced code, ASCII escapes, code spans,
+emphasis/strong/strikethrough containers, inline/reference links, and entities.
+Angle-bearing code spans are not admitted on lines carrying square brackets, because backticks inside nested link labels,
 destinations, titles, and reference definitions can be lexical metadata rather
-than inline-code delimiters.  Frontmatter/metadata directives, template/MDX
-markers, footnotes, fenced-div directives, and raw, block, and inline HTML are
-outside that subset in protected documents.  This rejects every HTML tag,
-comment, processing instruction, declaration, CDATA section, form control,
-angle-bracket autolink, and unrecognized angle-bracket construct instead of
-trying to model browser tag-soup, attributes, scripting, layout, fallback
-content, or form-control rendering.  Legitimate measurement tables must be
-simple Markdown pipe tables.
+than inline-code delimiters.  Images are outside the subset in both inline and
+reference forms: image bytes are externally controlled rendered document content
+and cannot be textually audited by this gate.  Ordered lists are outside the
+subset because Markdown list numbering can render decimal list markers that are
+not present in the item text (including automatic increments), which is otherwise
+an ordinary CommonMark numeric rendering channel.  Frontmatter/metadata
+directives, template/MDX markers, footnotes, fenced-div directives, and raw,
+block, and inline HTML are outside that subset in protected documents.  This
+rejects every HTML tag, comment, processing instruction, declaration, CDATA
+section, form control, angle-bracket autolink, and unrecognized angle-bracket
+construct instead of trying to model browser tag-soup, attributes, scripting,
+layout, fallback content, or form-control rendering.  Legitimate measurement
+tables must be simple Markdown pipe tables.  Fenced-code info strings are an
+exact finite whitelist, not free-form renderer metadata: the empty string
+carries no renderer metadata, while ``bash`` and ``sh`` are the only inert
+syntax-highlighting labels used by the protected documents.  All other labels,
+case or whitespace variants, brace/attribute forms, key/value metadata, and
+renderer-selected languages reject.  Link/reference definitions, titles, and
+destinations are non-body metadata rather than rendered document body content;
+their source remains inside the numeric scans, and nonrendered metadata never
+satisfies presence.  Thematic breaks generate no text.  Other admitted inline
+containers transform visible style or structure only, not the reader-visible
+text inventory.
 Unicode detection normalization also removes the whole structural classes of
 format controls and combining marks, because those code points contribute no
 English letters of their own; this is not an infinite list of invisible-character
@@ -116,6 +131,12 @@ from pathlib import Path
 from typing import Iterable
 
 CANONICAL_DOCS = ("README.md", "AGENTS.md", "docs/RESULTS.md")
+
+# Exact finite fence-info whitelist.  The empty string carries no renderer
+# metadata; bash and sh are the only inert syntax-highlighting labels used by
+# the protected documents.  Matching is exact: leading/trailing whitespace and
+# ASCII case variants are different values.
+_SIMPLE_FENCE_INFO_STRINGS = frozenset(("", "bash", "sh"))
 
 CORPUS_ARMS = (
     "agent_with_tools",
@@ -1231,8 +1252,30 @@ def _simple_fence_delimiter(raw: str) -> tuple[str, int, str] | None:
     return marker[0], len(marker), match.group(2)
 
 
+def _simple_ordered_list_marker(raw: str) -> bool:
+    """Whether one physical line opens an ordered list in simple containers.
+
+    Ordered-list markers are renderer-generated decimal body text.  Automatic
+    incrementing can render numbers absent from each marker's source, so the
+    protected subset rejects the construct instead of trying to exempt list
+    numbering as harmless prose.  Blockquote and unordered-list container
+    markers are skipped conservatively so nesting cannot hide the construct.
+    """
+
+    stripped = raw.lstrip(" \t")
+    while True:
+        if stripped.startswith(">"):
+            stripped = stripped[1:].lstrip(" \t")
+            continue
+        unordered = re.match(r"^[-*+][ \t]+", stripped)
+        if unordered is None:
+            break
+        stripped = stripped[unordered.end() :].lstrip(" \t")
+    return re.match(r"^\d{1,9}[.)][ \t]+", stripped) is not None
+
+
 def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
-    """Reject angle markup outside the deliberately simple protected subset.
+    """Reject non-whitelisted markup in the deliberately simple protected subset.
 
     Literal angle brackets may still be written inside code spans or as the
     entity ``&lt;``.  Every unescaped ``<`` in normal Markdown surface is
@@ -1240,8 +1283,13 @@ def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
     angle-bracket autolink, a processing instruction/declaration/CDATA opener,
     or merely unrecognized angle markup.  Common non-Markdown extension metadata
     (frontmatter delimiters, template/MDX markers, footnotes, and fenced-div
-    directives) is rejected for the same reason.  Fenced code is literal text
-    and is scanned for numeric content separately; it is not browser-rendered markup.
+    directives) is rejected for the same reason.  Markdown image syntax is
+    rejected in inline/reference forms because the rendered image bytes are not
+    auditable text.  Ordered-list markers are rejected because automatic list
+    numbering is renderer-generated numeric body text.  Fenced code is literal
+    text and is scanned for numeric content separately, but its info string is
+    not free-form metadata: only the exact finite whitelist
+    ``_SIMPLE_FENCE_INFO_STRINGS`` is admitted.
     """
 
     failures: list[str] = []
@@ -1313,7 +1361,15 @@ def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
                     f"{doc}:{number}: non-whitelisted HTML/angle markup in nonrendered fence metadata "
                     f"in the simple protected Markdown subset -- {raw.strip()[:160]}"
                 )
-                continue
+            if info not in _SIMPLE_FENCE_INFO_STRINGS:
+                failures.append(
+                    f"{doc}:{number}: non-whitelisted fence info string outside the exact finite "
+                    f"whitelist in the simple protected Markdown subset -- {raw.strip()[:160]}"
+                )
+            # A non-whitelisted but well-formed info string still opens a fence
+            # in CommonMark.  Preserve that state while rejecting it; treating
+            # the following lines as ordinary Markdown would invert the fence
+            # state and could expose raw markup to a renderer.
             in_fence = True
             fence_char = char
             fence_len = length
@@ -1332,7 +1388,27 @@ def _simple_markdown_markup_failures(doc: str, text: str) -> list[str]:
         # angle-bearing code spans on lines carrying square brackets.  This is
         # deliberately conservative and prevents metadata backticks from
         # masquerading as code-span delimiters around real HTML.
+        if _simple_ordered_list_marker(raw):
+            failures.append(
+                f"{doc}:{number}: non-whitelisted ordered-list markup in the simple protected "
+                f"Markdown subset; automatic numbering is renderer-generated numeric surface -- "
+                f"{raw.strip()[:160]}"
+            )
         code_mask = _simple_inline_code_mask(raw)
+        for index, char in enumerate(raw):
+            if (
+                char == "!"
+                and index + 1 < len(raw)
+                and raw[index + 1] == "["
+                and not code_mask[index]
+                and not _is_escaped(raw, index)
+            ):
+                failures.append(
+                    f"{doc}:{number}: non-whitelisted Markdown image syntax in the simple protected "
+                    f"Markdown subset; externally controlled rendered image bytes are not auditable text -- "
+                    f"{raw.strip()[:160]}"
+                )
+                break
         for index, char in enumerate(raw):
             if char != "<" or code_mask[index] or _is_escaped(raw, index):
                 continue
