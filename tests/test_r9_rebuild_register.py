@@ -146,3 +146,24 @@ def test_protocol_exists_and_names_the_narrowing():
         assert required in text
     # The deleted machinery must not reappear as endpoint machinery.
     assert "hypergeometric" not in text.split("## Endpoint")[1].split("##")[1]
+
+
+@pytest.mark.skipif(not (FROZEN / "manifest.json").is_file(), reason="no frozen manifest yet")
+def test_the_protocol_and_detector_still_match_the_freeze_manifest():
+    """What 'fixed at the freeze tag' means, checked rather than said: the protocol,
+    the detector and the harness hash to what frozen/manifest.json recorded before
+    the run."""
+    import hashlib
+
+    manifest = json.loads((FROZEN / "manifest.json").read_text())
+
+    def sha(p):
+        return hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+
+    assert sha("docs/PRE-REGISTRATION-R9-REBUILD.md") == manifest["protocol_sha256"]
+    assert sha("src/assay/rebuild.py") == manifest["detector_sha256"]
+    assert sha("scripts/r9_rebuild_register.py") == manifest["harness_sha256"]
+    assert sha("pyproject.toml") == manifest["pyproject_sha256"]
+    assert sha("uv.lock") == manifest["uv_lock_sha256"]
+    for rel, recorded in manifest["frozen_files"].items():
+        assert sha(f"results/r9_rebuild_register/frozen/{rel}") == recorded, rel

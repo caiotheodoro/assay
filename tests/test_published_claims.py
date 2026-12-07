@@ -3012,6 +3012,7 @@ HISTORICAL_DOCS = {
     "docs/PREDECLARATION-QA-OVERLAP.md": "a gate check and a predeclared measurement, fixed before any question was scored",
     "docs/PRE-REGISTRATION-V2-HELDOUT.md": "an agent-authored registration, fixed at the freeze tag before the registered held-out run; tests/test_v2_heldout.py holds it there",
     "docs/PRE-REGISTRATION-R8-REBUILD.md": "a registration fixed at the r8-rebuild freeze tag before the registered run; tests/test_r8_rebuild_heldout.py holds it there",
+    "docs/PRE-REGISTRATION-R9-REBUILD.md": "a registration fixed at the r9-rebuild-register freeze tag before the registered run; tests/test_r9_rebuild_register.py holds it there",
 }
 
 
