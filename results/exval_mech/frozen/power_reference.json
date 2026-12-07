@@ -1,0 +1,135 @@
+{
+ "correction": {
+  "corrected_row": "10/10 sensitivity 0.7 false-fire 0.1 exact power 0.666917247688",
+  "prior_design_error": "the round-28 design displayed 0.675 for 10 positive/10 negative clusters at sensitivity 0.7; exact enumeration gives 0.666917247688"
+ },
+ "created_utc": "2026-12-07T23:38:37Z",
+ "design_requirement": {
+  "minimum_negative_clusters": 12,
+  "minimum_positive_clusters": 12,
+  "reason": "12/12 is the lowest registered count whose exact detection power exceeds 0.8 at sensitivity 0.7 and false-fire 0.1"
+ },
+ "method": {
+  "arithmetic": "exact integer/Fraction arithmetic in src/assay/exval_stage1.py; decimals are renderings, not inputs",
+  "exactness_boundary": "exact under the registered independent-cluster Bernoulli design model only; not exact under cross-cluster dependence",
+  "formula": "sum_t sum_f Binomial(t;P,s) Binomial(f;N,q) 1[HypergeometricTail(tp=t;P,N,flags=t+f) <= alpha]",
+  "sharp_null": "random assignment of the same total number of flags across the fixed positive and negative independent clusters"
+ },
+ "producer": {
+  "command": "python scripts/exval_mech_stage1.py power",
+  "dirty": true,
+  "harness_sha256": "d56b415624533b7f23d14d89652213d744e78dc9095ec996330611d867f5b53b",
+  "repo_commit": "cafb29ed9e86a866330963cd726e81af4e17d280"
+ },
+ "rows": [
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.597936566320",
+   "exact_power_rational": "1195873132639941/2000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 8,
+   "positive_clusters": 8,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.791613501604",
+   "exact_power_rational": "4831625376/6103515625",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 8,
+   "positive_clusters": 8,
+   "sensitivity": 0.8
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.666917247688",
+   "exact_power_rational": "16672931192207070207/25000000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 10,
+   "positive_clusters": 10,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.841273687069",
+   "exact_power_rational": "80230110842628/95367431640625",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 10,
+   "positive_clusters": 10,
+   "sensitivity": 0.8
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.826171677667",
+   "exact_power_rational": "826171677667022660002323/1000000000000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 12,
+   "positive_clusters": 12,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.945659960897",
+   "exact_power_rational": "56365726047598098/59604644775390625",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 12,
+   "positive_clusters": 12,
+   "sensitivity": 0.8
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.893747261622",
+   "exact_power_rational": "893747261622085555873846524237/1000000000000000000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 15,
+   "positive_clusters": 15,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.974917449019",
+   "exact_power_rational": "29054804117058682267959/29802322387695312500000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 15,
+   "positive_clusters": 15,
+   "sensitivity": 0.8
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.964445075716",
+   "exact_power_rational": "241111268929074969460191955944386871/250000000000000000000000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 18,
+   "positive_clusters": 18,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.995692478507",
+   "exact_power_rational": "463655441304014479330420593/465661287307739257812500000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 18,
+   "positive_clusters": 18,
+   "sensitivity": 0.8
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.978684858045",
+   "exact_power_rational": "2446712145111705259229768399886674972307/2500000000000000000000000000000000000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 20,
+   "positive_clusters": 20,
+   "sensitivity": 0.7
+  },
+  {
+   "alpha_one_sided": 0.025,
+   "exact_power_decimal": "0.997294223559",
+   "exact_power_rational": "580501639959044104526296134267/582076609134674072265625000000",
+   "false_positive_rate": 0.1,
+   "negative_clusters": 20,
+   "positive_clusters": 20,
+   "sensitivity": 0.8
+  }
+ ],
+ "schema_version": "exval_mech.power_reference.v1"
+}

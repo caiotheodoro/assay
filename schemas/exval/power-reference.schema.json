@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/caiotheodoro/assay/schemas/exval/power-reference.schema.json",
+  "title": "EXVAL-MECH exact power reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_utc",
+    "producer",
+    "method",
+    "correction",
+    "design_requirement",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "exval_mech.power_reference.v1"
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formula",
+        "sharp_null",
+        "exactness_boundary",
+        "arithmetic"
+      ],
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "sharp_null": {
+          "type": "string"
+        },
+        "exactness_boundary": {
+          "type": "string"
+        },
+        "arithmetic": {
+          "type": "string"
+        }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prior_design_error",
+        "corrected_row"
+      ],
+      "properties": {
+        "prior_design_error": {
+          "type": "string"
+        },
+        "corrected_row": {
+          "type": "string"
+        }
+      }
+    },
+    "design_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_positive_clusters",
+        "minimum_negative_clusters",
+        "reason"
+      ],
+      "properties": {
+        "minimum_positive_clusters": {
+          "type": "integer",
+          "const": 12
+        },
+        "minimum_negative_clusters": {
+          "type": "integer",
+          "const": 12
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "positive_clusters",
+          "negative_clusters",
+          "sensitivity",
+          "false_positive_rate",
+          "alpha_one_sided",
+          "exact_power_decimal",
+          "exact_power_rational"
+        ],
+        "properties": {
+          "positive_clusters": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "negative_clusters": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sensitivity": {
+            "type": "number"
+          },
+          "false_positive_rate": {
+            "type": "number"
+          },
+          "alpha_one_sided": {
+            "type": "number",
+            "const": 0.025
+          },
+          "exact_power_decimal": {
+            "type": "string",
+            "pattern": "^0\\.[0-9]{12}$"
+          },
+          "exact_power_rational": {
+            "type": "string",
+            "pattern": "^[0-9]+/[0-9]+$"
+          }
+        }
+      }
+    },
+    "created_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "repo_commit",
+        "dirty",
+        "harness_sha256"
+      ],
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "repo_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "harness_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

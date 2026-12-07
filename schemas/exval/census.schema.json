@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/caiotheodoro/assay/schemas/exval/census.schema.json",
+  "title": "EXVAL-MECH deterministic candidate census",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_utc",
+    "producer",
+    "stage",
+    "vocabulary_freeze",
+    "provider_enumeration",
+    "candidates",
+    "summary",
+    "power_gate",
+    "effort",
+    "negative_feasibility",
+    "forbidden_claims"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "exval_mech.census.v1"},
+    "created_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "repo_commit", "dirty", "harness_sha256"],
+      "properties": {
+        "command": {"type": "string"},
+        "repo_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "dirty": {"type": "boolean"},
+        "harness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "stage": {"type": "string", "const": "stage_one_census_no_validation_scoring"},
+    "vocabulary_freeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "schema_version"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "schema_version": {"type": "string", "const": "exval.stage1.vocabulary.v1"}
+      }
+    },
+    "provider_enumeration": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "ecosystem", "status", "reason", "candidate_count", "source", "effort"],
+        "properties": {
+          "provider": {"type": "string"},
+          "ecosystem": {"type": "string"},
+          "status": {"type": "string", "enum": ["OK", "ERROR", "EMPTY_ENUMERATION"]},
+          "reason": {"type": ["string", "null"]},
+          "candidate_count": {"type": "integer", "minimum": 0},
+          "source": {"type": "object"},
+          "effort": {"$id": "#provider-effort", "type": "object"}
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "provider",
+          "ecosystem",
+          "suite",
+          "unit",
+          "upstream",
+          "license",
+          "pinning",
+          "independence",
+          "content_hashes",
+          "dedup",
+          "openedness",
+          "reach",
+          "mechanism_evidence",
+          "disclosure_contamination",
+          "selection"
+        ],
+        "properties": {
+          "candidate_id": {"type": "string", "minLength": 1},
+          "provider": {"type": "string"},
+          "ecosystem": {"type": "string"},
+          "suite": {"type": "string"},
+          "unit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name", "package_or_path"],
+            "properties": {
+              "kind": {"type": "string", "enum": ["task", "environment", "domain"]},
+              "name": {"type": "string"},
+              "package_or_path": {"type": "string"}
+            }
+          },
+          "upstream": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repo_url", "commit", "version", "paths"],
+            "properties": {
+              "repo_url": {"type": ["string", "null"]},
+              "commit": {"type": ["string", "null"]},
+              "version": {"type": ["string", "null"]},
+              "paths": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "license": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["spdx", "evidence", "redistribution", "execution_permission"],
+            "properties": {
+              "spdx": {"type": "string"},
+              "evidence": {"type": ["string", "null"]},
+              "redistribution": {"type": "string", "enum": ["ok", "restricted", "unknown"]},
+              "execution_permission": {"type": "string", "enum": ["ok", "restricted", "unknown"]}
+            }
+          },
+          "pinning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["immutable_source_pin", "pin_type", "archive_sha256", "package_index_state", "limitation"],
+            "properties": {
+              "immutable_source_pin": {"type": "boolean"},
+              "pin_type": {"type": "string"},
+              "archive_sha256": {"type": ["string", "null"]},
+              "package_index_state": {"type": ["string", "null"]},
+              "limitation": {"type": "string"}
+            }
+          },
+          "independence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repository_cluster", "package_cluster", "effective_cluster", "shared_repository_caveat"],
+            "properties": {
+              "repository_cluster": {"type": "string"},
+              "package_cluster": {"type": "string"},
+              "effective_cluster": {"type": "string"},
+              "shared_repository_caveat": {"type": ["string", "null"]}
+            }
+          },
+          "content_hashes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["implementation_sha256", "normalized_exact_sha256", "minhash_128_sha256", "minhash_band_sha256", "minhash_method"],
+            "properties": {
+              "implementation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "normalized_exact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "minhash_128_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "minhash_band_sha256": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+              "minhash_method": {"type": "string"}
+            }
+          },
+          "dedup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["exact_duplicate_of", "near_duplicate_of", "nearest_jaccard_estimate", "method"],
+            "properties": {
+              "exact_duplicate_of": {"type": ["string", "null"]},
+              "near_duplicate_of": {"type": ["string", "null"]},
+              "nearest_jaccard_estimate": {"type": "number", "minimum": 0, "maximum": 1},
+              "method": {"type": "string"}
+            }
+          },
+          "openedness": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "tracked_hits", "prior_frame_hits", "prior_run_hits", "exact_claim", "does_not_prove"],
+            "properties": {
+              "status": {"type": "string", "enum": ["OUTCOME_OBSERVED", "FRAME_OR_METADATA_TRACKED", "NO_TRACKED_OPENING_EVIDENCE"]},
+              "tracked_hits": {"type": "array", "items": {"type": "object"}},
+              "prior_frame_hits": {"type": "array", "items": {"type": "string"}},
+              "prior_run_hits": {"type": "array", "items": {"type": "string"}},
+              "exact_claim": {"type": "string"},
+              "does_not_prove": {"type": "string"}
+            }
+          },
+          "reach": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["admission_reach_status", "exclusion_criteria", "requirements", "unmeasured", "stage2_evidence_required"],
+            "properties": {
+              "admission_reach_status": {"type": "string", "enum": [
+                "ADMISSION_UNTESTED",
+                "EXCLUDED_PRE_RUN",
+                "CAPABILITY_MISSING",
+                "METADATA_ONLY_NOT_EXECUTABLE",
+                "PROVIDER_ERROR_STRATUM"
+              ]},
+              "exclusion_criteria": {"type": "array", "items": {"type": "string"}},
+              "requirements": {"type": "object"},
+              "unmeasured": {"type": "array", "items": {"type": "string"}},
+              "stage2_evidence_required": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "mechanism_evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["CONSTRUCTION_NONDETERMINISM", "SCORER_ACCEPTANCE"],
+            "properties": {
+              "CONSTRUCTION_NONDETERMINISM": {"$id": "#evidence", "type": "object"},
+              "SCORER_ACCEPTANCE": {"$id": "#evidence", "type": "object"}
+            }
+          },
+          "disclosure_contamination": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "flags", "comparator_label_overlap", "pretraining_leakage_risk"],
+            "properties": {
+              "status": {"type": "string", "enum": ["NONE_KNOWN", "DIRECT_PROJECT_DISCLOSURE", "PLAUSIBLE_PROJECT_INFLUENCE", "UNKNOWN"]},
+              "flags": {"type": "array", "items": {"type": "string"}},
+              "comparator_label_overlap": {"type": "boolean"},
+              "pretraining_leakage_risk": {"type": "string", "enum": ["UNKNOWN", "PUBLIC_DEFECT_OR_FIX_BEFORE_MODEL_CUTOFF", "NO_MODEL_ARM_DEFINED"]}
+            }
+          },
+          "selection": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stratum", "eligible_for_stage_two_strict", "exclusion_reasons", "sensitivity_stratum"],
+            "properties": {
+              "stratum": {"type": "string", "enum": [
+                "STRICT_UNOPENED_CANDIDATE",
+                "METADATA_OPENED_SENSITIVITY",
+                "FRAME_OPENED_SENSITIVITY",
+                "OUTCOME_OPENED_REGRESSION_CONTROL",
+                "DUPLICATE_EXCLUDED",
+                "PRE_RUN_EXCLUDED",
+                "PROVIDER_ERROR_STRATUM"
+              ]},
+              "eligible_for_stage_two_strict": {"type": "boolean"},
+              "exclusion_reasons": {"type": "array", "items": {"type": "string"}},
+              "sensitivity_stratum": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "summary": {"type": "object"},
+    "power_gate": {"type": "object"},
+    "effort": {"type": "object"},
+    "negative_feasibility": {"type": "object"},
+    "forbidden_claims": {"type": "array", "items": {"type": "string"}}
+  }
+}

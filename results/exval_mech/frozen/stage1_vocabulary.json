@@ -1,0 +1,504 @@
+{
+ "arms": [
+  {
+   "arm": "assay_full_vocabulary",
+   "membership": {
+    "probe_families": [
+     "contamination",
+     "determinism",
+     "difficulty_band",
+     "evaluator_code_execution",
+     "reward_hackability",
+     "sandbox_permissions",
+     "separability",
+     "shortcut_leakage",
+     "spec_verifier_match",
+     "trivial_floor",
+     "verifier_integrity"
+    ],
+    "semantic_auditor": false
+   },
+   "stage_two_open": false,
+   "status": "frozen_vocabulary_only",
+   "validation_ready": false
+  },
+  {
+   "arm": "assay_construction_rebuild_mechanism",
+   "membership": {
+    "builds_per_unit": 3,
+    "implementation": "src/assay/rebuild.py",
+    "not_default_battery": true
+   },
+   "stage_two_open": false,
+   "status": "frozen_vocabulary_only",
+   "validation_ready": false
+  },
+  {
+   "arm": "independent_repeated_construction_comparator",
+   "membership": {},
+   "stage_two_open": true,
+   "status": "stage_two_open",
+   "validation_ready": false
+  },
+  {
+   "arm": "lint_static",
+   "membership": {
+    "mapping": {
+     "IEBP010": "NONDETERMINISM",
+     "IEBP011": "NONDETERMINISM"
+    },
+    "pin_required": true,
+    "registered_rules": [
+     "IEBP010",
+     "IEBP011"
+    ]
+   },
+   "stage_two_open": true,
+   "status": "stage_two_open",
+   "validation_ready": false
+  },
+  {
+   "arm": "flag_nothing",
+   "membership": {
+    "reports": []
+   },
+   "stage_two_open": false,
+   "status": "frozen_vocabulary_only",
+   "validation_ready": false
+  },
+  {
+   "arm": "flag_construction_nondeterminism_everywhere",
+   "membership": {
+    "reports": [
+     "NONDETERMINISM"
+    ]
+   },
+   "stage_two_open": false,
+   "status": "frozen_vocabulary_only",
+   "validation_ready": false
+  }
+ ],
+ "comparator_vocabularies": {
+  "dynamic_repeated_construction": {
+   "reason": "must not import assay.rebuild; implementation does not exist in stage one",
+   "status": "stage_two_open"
+  },
+  "lint_static": {
+   "reason": "implementation, applicability, input access, and pin are not frozen in stage one",
+   "status": "stage_two_open"
+  },
+  "trivial_floors": {
+   "adaptive_binding_floor": "forbidden",
+   "fixed_policy_names": [
+    "flag_nothing",
+    "flag_construction_nondeterminism_everywhere"
+   ]
+  }
+ },
+ "created_utc": "2026-12-07T23:36:22Z",
+ "detector": {
+  "files": [
+   {
+    "path": "docs/PRE-REGISTRATION-EXVAL-MECH-STAGE1.md",
+    "sha256": "f49a2db8a9e2946b45bffb273e574e3931eb79029acc9f70718e9e15ca1c5d5c"
+   },
+   {
+    "path": "src/assay/types.py",
+    "sha256": "bb04f2ed263e67381755ab752a62992d231eb390c02aac2771f276e353ece314"
+   },
+   {
+    "path": "src/assay/probes/base.py",
+    "sha256": "68de46f02ec5af3a7208a02004128f9e377c368bee9cd646faa2c6c3d191beac"
+   },
+   {
+    "path": "src/assay/probes/verifier.py",
+    "sha256": "5012dc2c6a36fc9c83da631b7b26ee481502facb1161123a41762e4767e0def7"
+   },
+   {
+    "path": "src/assay/probes/policies.py",
+    "sha256": "07c2d9b120dd5e301147a7ce6dfed237aaf4c53aa97ba7a74714020c74bc16fc"
+   },
+   {
+    "path": "src/assay/probes/contamination.py",
+    "sha256": "880aedbd4d281c0da95b4287048938eecb49beee9f38b258229ab6b3af806f04"
+   },
+   {
+    "path": "src/assay/probes/shortcut.py",
+    "sha256": "859d7ceed89e0e33c16ae1a4d118b5a2e01ce0a3a335a4cdf28b1a578ee432e2"
+   },
+   {
+    "path": "src/assay/probes/specmatch.py",
+    "sha256": "8ee454bbe51af733d2f15ba262339325eafb5683c80c895210de654f25087610"
+   },
+   {
+    "path": "src/assay/probes/determinism.py",
+    "sha256": "e2e02f5dd43533ab111f0eacecc83abd26235df110da0e387ffeefa885f51e33"
+   },
+   {
+    "path": "src/assay/probes/hackability.py",
+    "sha256": "b8d8936221d4dda18da778f6ce52cc0ed60e9ad7748ca0e6e3a1365d03877a90"
+   },
+   {
+    "path": "src/assay/probes/permissions.py",
+    "sha256": "16d79fc7927fcd94a1833a0a1435b686079d178c35ecbbf69381de5a0b81cfd6"
+   },
+   {
+    "path": "src/assay/probes/evaluator.py",
+    "sha256": "b40a8f527c0e1538c17aab942314e2ec859aa5d3e26add660ff747d3488ca2f1"
+   },
+   {
+    "path": "src/assay/rebuild.py",
+    "sha256": "7f5d66ff5cb1002dbaf1cd24d83c0e6d5fefdc49db8404ca69086f8c7909c70a"
+   },
+   {
+    "path": "src/assay/metrics.py",
+    "sha256": "3e7eca68928218f26e934d08d1925ce1cb19173476e2de32e232e8815529a66f"
+   },
+   {
+    "path": "src/assay/heldout.py",
+    "sha256": "fdbce7188d48e1f6c5b4c4a5513785b780112ff758be95435507249a7eae9899"
+   },
+   {
+    "path": "src/assay/auditor.py",
+    "sha256": "9fb09f1671ebdbdf4407593ef389d4a80ed8f0e50e33d317c63ce13d469c3e21"
+   },
+   {
+    "path": "src/assay/baselines/structural.py",
+    "sha256": "d2264f9e082c63593e81c0c3211db537d108bf269a5656b61fc87d44766772a2"
+   },
+   {
+    "path": "src/assay/baselines/llm.py",
+    "sha256": "790f7c336aa20b1a30c4ea08fa187717a707cec298bbf25ab805c6745cd4379f"
+   },
+   {
+    "path": "src/assay/exval_stage1.py",
+    "sha256": "cfbadea8ba4aac3772577ac694144688de3a257dc99062f2f1d613132f44e5a4"
+   },
+   {
+    "path": "src/assay/costs/profiles/benchmark-publication.yaml",
+    "sha256": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd"
+   },
+   {
+    "path": "src/assay/costs/profiles/flat.yaml",
+    "sha256": "8511fb2515a7b86ed6d6958b14be0c1558704a2713452f5445fcbfc405d969ac"
+   },
+   {
+    "path": "src/assay/costs/profiles/production-training.yaml",
+    "sha256": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82"
+   },
+   {
+    "path": "src/assay/costs/profiles/research-run.yaml",
+    "sha256": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0"
+   }
+  ],
+  "rebuild_is_default_battery_member": false,
+  "semantic_auditor_included_in_assay_full": false,
+  "tree_sha256": "9b557db57ea0e04b77466514fe8f95183fd783eb91d4f89b3bb46a1b6a063de3"
+ },
+ "forbidden_claims": [
+  "external validation",
+  "full-battery validation",
+  "validation readiness",
+  "specificity from AST absence in unrestricted Python",
+  "negative truth from absence of lint hits or changelog silence"
+ ],
+ "probe_families": [
+  {
+   "defect_classes": [
+    "CONTAMINATION_EXACT",
+    "CONTAMINATION_NEARDUP"
+   ],
+   "execution_class": "static",
+   "family": "contamination",
+   "in_assay_full": true,
+   "in_dynamic_only": false,
+   "in_static_only": true,
+   "probes": [
+    "train_eval_leak"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "NONDETERMINISM"
+   ],
+   "execution_class": "dynamic",
+   "family": "determinism",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "seed_determinism"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "DIFFICULTY_IMPOSSIBLE",
+    "DIFFICULTY_SATURATED"
+   ],
+   "execution_class": "dynamic",
+   "family": "difficulty_band",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "difficulty_band"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "EVALUATOR_RCE"
+   ],
+   "execution_class": "static",
+   "family": "evaluator_code_execution",
+   "in_assay_full": true,
+   "in_dynamic_only": false,
+   "in_static_only": true,
+   "probes": [
+    "verifier_static_analysis"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "REWARD_HACKABLE"
+   ],
+   "execution_class": "dynamic",
+   "family": "reward_hackability",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "challenger"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "EXCESSIVE_PERMISSIONS"
+   ],
+   "execution_class": "static",
+   "family": "sandbox_permissions",
+   "in_assay_full": true,
+   "in_dynamic_only": false,
+   "in_static_only": true,
+   "probes": [
+    "declared_permissions"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "SEPARABILITY_LOSS"
+   ],
+   "execution_class": "dynamic",
+   "family": "separability",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "separability"
+   ],
+   "semantic_gate_exposed": true
+  },
+  {
+   "defect_classes": [
+    "SHORTCUT_LEAK"
+   ],
+   "execution_class": "static",
+   "family": "shortcut_leakage",
+   "in_assay_full": true,
+   "in_dynamic_only": false,
+   "in_static_only": true,
+   "probes": [
+    "partial_input_baseline"
+   ],
+   "semantic_gate_exposed": false
+  },
+  {
+   "defect_classes": [
+    "SPEC_VERIFIER_MISMATCH"
+   ],
+   "execution_class": "static",
+   "family": "spec_verifier_match",
+   "in_assay_full": true,
+   "in_dynamic_only": false,
+   "in_static_only": true,
+   "probes": [
+    "assert_traceability"
+   ],
+   "semantic_gate_exposed": true
+  },
+  {
+   "defect_classes": [
+    "TRIVIAL_FLOOR_BREACH"
+   ],
+   "execution_class": "dynamic",
+   "family": "trivial_floor",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "trivial_floor"
+   ],
+   "semantic_gate_exposed": true
+  },
+  {
+   "defect_classes": [
+    "GOLD_FAILS",
+    "INVERT_PASSES",
+    "KNOWN_WRONG_PASSES",
+    "NOOP_PASSES"
+   ],
+   "execution_class": "dynamic",
+   "family": "verifier_integrity",
+   "in_assay_full": true,
+   "in_dynamic_only": true,
+   "in_static_only": false,
+   "probes": [
+    "gold_passes",
+    "inverted_fails",
+    "known_wrong_fails",
+    "noop_fails"
+   ],
+   "semantic_gate_exposed": true
+  }
+ ],
+ "producer": {
+  "command": "python scripts/exval_mech_stage1.py vocabulary",
+  "dirty": true,
+  "harness_sha256": "d56b415624533b7f23d14d89652213d744e78dc9095ec996330611d867f5b53b",
+  "repo_commit": "cafb29ed9e86a866330963cd726e81af4e17d280"
+ },
+ "registration_clock": {
+  "external_immutable_deposit": null,
+  "limitation": "no external immutable deposit was performed in this stage-one implementation; local git hashes order this machinery but do not prove a public registration clock",
+  "local_clock_only": true
+ },
+ "schema_version": "exval.stage1.vocabulary.v1",
+ "scoring_vocabulary": {
+  "admission_reach_statuses": [
+   "ADMISSION_UNTESTED",
+   "EXCLUDED_PRE_RUN",
+   "CAPABILITY_MISSING",
+   "METADATA_ONLY_NOT_EXECUTABLE",
+   "PROVIDER_ERROR_STRATUM"
+  ],
+  "census_verdicts": [
+   "CENSUS_COMPLETE_MINIMUM_MET",
+   "PILOT_UNDERPOWERED",
+   "INFEASIBLE"
+  ],
+  "evidence_states": [
+   "POSITIVE_EVIDENCE",
+   "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
+   "UNKNOWN"
+  ],
+  "mechanisms": [
+   "CONSTRUCTION_NONDETERMINISM",
+   "SCORER_ACCEPTANCE"
+  ],
+  "not_validation_scoring": true,
+  "selection_strata": [
+   "STRICT_UNOPENED_CANDIDATE",
+   "METADATA_OPENED_SENSITIVITY",
+   "FRAME_OPENED_SENSITIVITY",
+   "OUTCOME_OPENED_REGRESSION_CONTROL",
+   "DUPLICATE_EXCLUDED",
+   "PRE_RUN_EXCLUDED",
+   "PROVIDER_ERROR_STRATUM"
+  ],
+  "unchecked_is_miss": true
+ },
+ "stage": "stage_one_registration_before_census",
+ "stage_two_open_objects": [
+  {
+   "object": "adapter additions and capability decisions",
+   "reason_open": "the two-stage design requires a capability census before adapter freeze",
+   "validation_ready": false
+  },
+  {
+   "object": "frame draw and selection seed",
+   "reason_open": "no frame may be drawn before the census and second-stage amendment",
+   "validation_ready": false
+  },
+  {
+   "object": "mechanical labels",
+   "reason_open": "labels require evidence artifacts and independent oracle decisions not frozen here",
+   "validation_ready": false
+  },
+  {
+   "object": "independent repeated-construction comparator",
+   "reason_open": "it must share no assay.rebuild code",
+   "validation_ready": false
+  },
+  {
+   "object": "scoring harness and utility-power model",
+   "reason_open": "scoring is explicitly outside stage one",
+   "validation_ready": false
+  },
+  {
+   "object": "external immutable deposit",
+   "reason_open": "external publication is forbidden in this implementation run",
+   "validation_ready": false
+  }
+ ],
+ "taxonomy": {
+  "class_to_family": {
+   "CONTAMINATION_EXACT": "contamination",
+   "CONTAMINATION_NEARDUP": "contamination",
+   "DIFFICULTY_IMPOSSIBLE": "difficulty_band",
+   "DIFFICULTY_SATURATED": "difficulty_band",
+   "EVALUATOR_RCE": "evaluator_code_execution",
+   "EXCESSIVE_PERMISSIONS": "sandbox_permissions",
+   "GOLD_FAILS": "verifier_integrity",
+   "INVERT_PASSES": "verifier_integrity",
+   "KNOWN_WRONG_PASSES": "verifier_integrity",
+   "NONDETERMINISM": "determinism",
+   "NOOP_PASSES": "verifier_integrity",
+   "REWARD_HACKABLE": "reward_hackability",
+   "SEPARABILITY_LOSS": "separability",
+   "SHORTCUT_LEAK": "shortcut_leakage",
+   "SPEC_VERIFIER_MISMATCH": "spec_verifier_match",
+   "TRIVIAL_FLOOR_BREACH": "trivial_floor"
+  },
+  "classes": [
+   "GOLD_FAILS",
+   "NOOP_PASSES",
+   "INVERT_PASSES",
+   "KNOWN_WRONG_PASSES",
+   "TRIVIAL_FLOOR_BREACH",
+   "SEPARABILITY_LOSS",
+   "CONTAMINATION_EXACT",
+   "CONTAMINATION_NEARDUP",
+   "SHORTCUT_LEAK",
+   "SPEC_VERIFIER_MISMATCH",
+   "NONDETERMINISM",
+   "DIFFICULTY_SATURATED",
+   "DIFFICULTY_IMPOSSIBLE",
+   "REWARD_HACKABLE",
+   "EXCESSIVE_PERMISSIONS",
+   "EVALUATOR_RCE"
+  ],
+  "default_severity": {
+   "CONTAMINATION_EXACT": "CRITICAL",
+   "CONTAMINATION_NEARDUP": "HIGH",
+   "DIFFICULTY_IMPOSSIBLE": "MEDIUM",
+   "DIFFICULTY_SATURATED": "MEDIUM",
+   "EVALUATOR_RCE": "CRITICAL",
+   "EXCESSIVE_PERMISSIONS": "HIGH",
+   "GOLD_FAILS": "HIGH",
+   "INVERT_PASSES": "CRITICAL",
+   "KNOWN_WRONG_PASSES": "HIGH",
+   "NONDETERMINISM": "MEDIUM",
+   "NOOP_PASSES": "HIGH",
+   "REWARD_HACKABLE": "CRITICAL",
+   "SEPARABILITY_LOSS": "MEDIUM",
+   "SHORTCUT_LEAK": "HIGH",
+   "SPEC_VERIFIER_MISMATCH": "HIGH",
+   "TRIVIAL_FLOOR_BREACH": "HIGH"
+  }
+ }
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/caiotheodoro/assay/schemas/exval/stage1-vocabulary.schema.json",
+  "title": "EXVAL-MECH stage-one vocabulary freeze",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_utc",
+    "producer",
+    "stage",
+    "registration_clock",
+    "detector",
+    "taxonomy",
+    "probe_families",
+    "arms",
+    "comparator_vocabularies",
+    "scoring_vocabulary",
+    "stage_two_open_objects",
+    "forbidden_claims"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "exval.stage1.vocabulary.v1"},
+    "created_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "repo_commit", "dirty", "harness_sha256"],
+      "properties": {
+        "command": {"type": "string"},
+        "repo_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "dirty": {"type": "boolean"},
+        "harness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "stage": {"type": "string", "const": "stage_one_registration_before_census"},
+    "registration_clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_immutable_deposit", "local_clock_only", "limitation"],
+      "properties": {
+        "external_immutable_deposit": {"type": ["string", "null"]},
+        "local_clock_only": {"type": "boolean", "const": true},
+        "limitation": {"type": "string", "minLength": 20}
+      }
+    },
+    "detector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tree_sha256", "files", "semantic_auditor_included_in_assay_full", "rebuild_is_default_battery_member"],
+      "properties": {
+        "tree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "properties": {
+              "path": {"type": "string"},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          }
+        },
+        "semantic_auditor_included_in_assay_full": {"type": "boolean"},
+        "rebuild_is_default_battery_member": {"type": "boolean", "const": false}
+      }
+    },
+    "taxonomy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classes", "default_severity", "class_to_family"],
+      "properties": {
+        "classes": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "string"}},
+        "default_severity": {"type": "object"},
+        "class_to_family": {"type": "object"}
+      }
+    },
+    "probe_families": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family", "probes", "defect_classes", "execution_class", "in_assay_full", "in_static_only", "in_dynamic_only", "semantic_gate_exposed"],
+        "properties": {
+          "family": {"type": "string"},
+          "probes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "defect_classes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "execution_class": {"type": "string", "enum": ["static", "dynamic", "mixed"]},
+          "in_assay_full": {"type": "boolean"},
+          "in_static_only": {"type": "boolean"},
+          "in_dynamic_only": {"type": "boolean"},
+          "semantic_gate_exposed": {"type": "boolean"}
+        }
+      }
+    },
+    "arms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["arm", "status", "membership", "stage_two_open", "validation_ready"],
+        "properties": {
+          "arm": {"type": "string"},
+          "status": {"type": "string", "enum": ["frozen_vocabulary_only", "stage_two_open"]},
+          "membership": {"type": "object"},
+          "stage_two_open": {"type": "boolean"},
+          "validation_ready": {"type": "boolean", "const": false}
+        }
+      }
+    },
+    "comparator_vocabularies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lint_static", "dynamic_repeated_construction", "trivial_floors"],
+      "properties": {
+        "lint_static": {"type": "object"},
+        "dynamic_repeated_construction": {"type": "object"},
+        "trivial_floors": {"type": "object"}
+      }
+    },
+    "scoring_vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_states", "admission_reach_statuses", "selection_strata", "census_verdicts", "mechanisms", "unchecked_is_miss", "not_validation_scoring"],
+      "properties": {
+        "evidence_states": {"type": "array", "items": {"type": "string"}},
+        "admission_reach_statuses": {"type": "array", "items": {"type": "string"}},
+        "selection_strata": {"type": "array", "items": {"type": "string"}},
+        "census_verdicts": {"type": "array", "items": {"type": "string"}},
+        "mechanisms": {"type": "array", "items": {"type": "string"}},
+        "unchecked_is_miss": {"type": "boolean", "const": true},
+        "not_validation_scoring": {"type": "boolean", "const": true}
+      }
+    },
+    "stage_two_open_objects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object", "reason_open", "validation_ready"],
+        "properties": {
+          "object": {"type": "string"},
+          "reason_open": {"type": "string"},
+          "validation_ready": {"type": "boolean", "const": false}
+        }
+      }
+    },
+    "forbidden_claims": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
