@@ -1,0 +1,240 @@
+{
+ "failures": [],
+ "gate_passed": true,
+ "items": [
+  {
+   "expected": "IDENTICAL",
+   "group": "synthetic",
+   "kind": null,
+   "n_samples": [
+    40,
+    40,
+    40
+   ],
+   "name": "seeded",
+   "pass": true,
+   "status": "IDENTICAL",
+   "target": "fixtures_rebuild.tasks:seeded",
+   "wall_seconds": 6.76
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "synthetic",
+   "kind": "sample_order",
+   "n_samples": [
+    40,
+    40,
+    40
+   ],
+   "name": "unseeded_order",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "fixtures_rebuild.tasks:unseeded_order",
+   "wall_seconds": 6.7
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "synthetic",
+   "kind": "sample_content",
+   "n_samples": [
+    40,
+    40,
+    40
+   ],
+   "name": "unseeded_choices",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "fixtures_rebuild.tasks:unseeded_choices",
+   "wall_seconds": 6.67
+  },
+  {
+   "expected": "NOT_BUILT",
+   "group": "synthetic",
+   "kind": null,
+   "n_samples": [],
+   "name": "raises",
+   "pass": true,
+   "status": "NOT_BUILT",
+   "target": "fixtures_rebuild.tasks:raises",
+   "wall_seconds": 2.03
+  },
+  {
+   "expected": "NOT_BUILT",
+   "group": "synthetic",
+   "kind": null,
+   "n_samples": [],
+   "name": "empty",
+   "pass": true,
+   "status": "NOT_BUILT",
+   "target": "fixtures_rebuild.tasks:empty",
+   "wall_seconds": 1.92
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    199,
+    199,
+    199
+   ],
+   "name": "lab_bench_litqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_litqa",
+   "wall_seconds": 16.9
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    520,
+    520,
+    520
+   ],
+   "name": "lab_bench_dbqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_dbqa",
+   "wall_seconds": 16.88
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    33,
+    33,
+    33
+   ],
+   "name": "lab_bench_cloning_scenarios",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_cloning_scenarios",
+   "wall_seconds": 15.7
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    108,
+    108,
+    108
+   ],
+   "name": "lab_bench_protocolqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_protocolqa",
+   "wall_seconds": 16.54
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    600,
+    600,
+    600
+   ],
+   "name": "lab_bench_seqqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_seqqa",
+   "wall_seconds": 15.79
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    82,
+    82,
+    82
+   ],
+   "name": "lab_bench_suppqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_suppqa",
+   "wall_seconds": 15.43
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    181,
+    181,
+    181
+   ],
+   "name": "lab_bench_figqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_figqa",
+   "wall_seconds": 47.12
+  },
+  {
+   "expected": "DIFFERS",
+   "group": "lab_bench",
+   "kind": "sample_content",
+   "n_samples": [
+    244,
+    244,
+    244
+   ],
+   "name": "lab_bench_tableqa",
+   "pass": true,
+   "status": "DIFFERS",
+   "target": "lab_bench_tableqa",
+   "wall_seconds": 25.25
+  },
+  {
+   "expected": "IDENTICAL",
+   "group": "negative_reference",
+   "kind": null,
+   "n_samples": [
+    1319,
+    1319,
+    1319
+   ],
+   "name": "gsm8k",
+   "pass": true,
+   "status": "IDENTICAL",
+   "target": "gsm8k",
+   "wall_seconds": 17.61
+  },
+  {
+   "expected": "IDENTICAL",
+   "group": "negative_reference",
+   "kind": null,
+   "n_samples": [
+    2376,
+    2376,
+    2376
+   ],
+   "name": "arc_easy",
+   "pass": true,
+   "status": "IDENTICAL",
+   "target": "arc_easy",
+   "wall_seconds": 17.17
+  },
+  {
+   "expected": "IDENTICAL",
+   "group": "negative_reference",
+   "kind": null,
+   "n_samples": [
+    1838,
+    1838,
+    1838
+   ],
+   "name": "piqa",
+   "pass": true,
+   "status": "IDENTICAL",
+   "target": "piqa",
+   "wall_seconds": 13.59
+  }
+ ],
+ "note": "regression evidence over already-opened development tasks; these are smoke tests and carry no inferential weight for the frame",
+ "started": "2026-12-07T05:47:28Z"
+}

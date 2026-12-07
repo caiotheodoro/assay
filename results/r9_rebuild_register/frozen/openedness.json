@@ -1,0 +1,41 @@
+{
+ "git_log_S_hits_outside_r9": {
+  "52222db933d8ec8a3bbfbcd06cd065899c829680": [],
+  "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6": [],
+  "https://github.com/MattFisher/hangman-bench": [],
+  "https://github.com/Sammy-Dabbas/openbookqa-eval": []
+ },
+ "overlap_with_prior_frames": {
+  "r8": [],
+  "v2": []
+ },
+ "register_dir_in_installed_scope": {
+  "note": "src/assay/sweep.py states register/ entries are YAML pointers to third-party repositories, are not importable, and are not shipped in the installed wheel"
+ },
+ "term_negative_in_all_tracked_files": true,
+ "terms": {
+  "52222db933d8ec8a3bbfbcd06cd065899c829680": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "hangman": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "hangman-bench": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "https://github.com/MattFisher/hangman-bench": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "https://github.com/Sammy-Dabbas/openbookqa-eval": {
+   "found_in_tracked_files_outside_r9": []
+  },
+  "openbookqa": {
+   "found_in_tracked_files_outside_r9": []
+  }
+ },
+ "what_this_does_not_prove": "a negative grep cannot prove that nobody ever executed these task factories in an untracked scratch directory or on another machine. The operator states that no frame repository was cloned, installed, or executed by this study before the freeze commit. The exact claim is 'unexecuted in tracked artifacts and by this study', never 'unopened'.",
+ "what_this_proves": "no frame task name, repository url, or commit appears in the tracked files or the git history of this repository outside the r9 study itself, and no frame task is in the v2 or r8 frames"
+}

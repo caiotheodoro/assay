@@ -1,0 +1,770 @@
+{
+ "checked_at": "2026-12-07T05:22:08+00:00",
+ "commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+ "error": null,
+ "id": "openbookqa",
+ "layouts": [
+  {
+   "eval_name": "openbookqa_eval",
+   "import_prefix": "",
+   "source_root": "src"
+  }
+ ],
+ "lint": {
+  "packages": [
+   {
+    "diagnostics": [
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "column": null,
+      "file": "src/openbookqa_eval/openbookqa.py",
+      "hint": "move them to openbookqa_eval.py or tasks.py, the modules readers look in first",
+      "line": null,
+      "message": "@task functions are defined in openbookqa.py rather than openbookqa_eval.py or tasks.py",
+      "rule": "main_file",
+      "severity": "warning",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "column": 32,
+      "file": "src/openbookqa_eval/openbookqa.py",
+      "hint": "keep the shuffle and default it to a seed, e.g. `shuffle: bool | int = 42` split with inspect_evals' `shuffle_and_seed(shuffle)`, so a --limit run samples across a dataset whose records are grouped by category or subject, and does so the same way every run; if the records are in no meaningful order, the shuffle can go and order be left to `inspect eval --sample-shuffle <seed>`",
+      "line": 29,
+      "message": "shuffle defaults to True, and hf_dataset() on line 40 shuffles the samples without a seed",
+      "rule": "shuffle_seeded",
+      "severity": "warning",
+      "status": "warn"
+     }
+    ],
+    "kind": "eval",
+    "name": "openbookqa_eval",
+    "outcomes": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "message": "Package located at src/openbookqa_eval",
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "message": "__init__.py exports all 1 task function(s)",
+      "rule": "init_exports",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "message": "Evaluation registered in pyproject.toml under [project.entry-points.inspect_ai]",
+      "rule": "registry",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "message": "No eval.yaml; not required in this layout",
+      "rule": "eval_yaml",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "message": "README.md exists",
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "message": "All 1 -T argument(s) in README commands name a parameter",
+      "rule": "readme_task_args",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "message": "No extras or dependency groups in README commands",
+      "rule": "readme_dependency_groups",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "message": "No private API imports found",
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "message": "Score() calls appear to use constants or computed values",
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "message": "No Score.unscored() calls found",
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "message": "No external dependencies detected beyond core requirements",
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "message": "No suppression comments",
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "message": "inspect_evals.utils.code.extract_code_block is not available: no helper package defines it and pyproject.toml does not depend on inspect-evals",
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "message": "ruff is not installed alongside the linter or on PATH, so the ruff configuration cannot be resolved",
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "message": "Test directory exists at tests",
+      "rule": "tests_exist",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "message": "Single-evaluation test layout (tests-layout = \"flat\"); __init__.py files not required",
+      "rule": "tests_init",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "message": "E2E test with eval() and a mockllm/ model found",
+      "rule": "e2e_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "message": "record_to_sample is tested",
+      "rule": "record_to_sample_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "message": "No custom solvers and agents found",
+      "rule": "custom_solver_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "message": "No custom scorers found",
+      "rule": "custom_scorer_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "message": "No custom tools found",
+      "rule": "custom_tool_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "message": "No custom metrics found",
+      "rule": "custom_metric_tests",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "message": "get_model() calls are properly inside @solver/@scorer/@agent decorated functions",
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "message": "No get_model(role=...) calls found",
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "message": "All 1 Sample() and 0 FieldSpec() calls give an id",
+      "rule": "sample_ids",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "message": "Tasks provide defaults for overridable parameters",
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "message": "No compose files found",
+      "rule": "sandbox_image_pinning",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "message": "No eval.yaml to read a GPU requirement from",
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "message": "No Dockerfile found",
+      "rule": "dockerfile_locking",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "message": "No filter_duplicate_ids() calls found",
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "message": "No drop_known_broken() calls found",
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "message": "No call passes shuffle_choices= or calls .shuffle_choices()",
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "message": "No @metric or @score_reducer functions found",
+      "rule": "metric_epoch_safety",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "message": "No compose files found",
+      "rule": "sandbox_privileges",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "message": "No reportable code execution sinks in 2 host Python file(s)",
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "passed": true,
+    "rules": [
+     {
+      "category": "file_structure",
+      "code": "IEFS001",
+      "diagnostics": [],
+      "rule": "package_location",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS002",
+      "diagnostics": [
+       0
+      ],
+      "rule": "main_file",
+      "status": "warn"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS003",
+      "diagnostics": [],
+      "rule": "init_exports",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS004",
+      "diagnostics": [],
+      "rule": "registry",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS005",
+      "diagnostics": [],
+      "rule": "eval_yaml",
+      "status": "skip"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS006",
+      "diagnostics": [],
+      "rule": "readme",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS007",
+      "diagnostics": [],
+      "rule": "readme_task_args",
+      "status": "pass"
+     },
+     {
+      "category": "file_structure",
+      "code": "IEFS008",
+      "diagnostics": [],
+      "rule": "readme_dependency_groups",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ001",
+      "diagnostics": [],
+      "rule": "private_api_imports",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ002",
+      "diagnostics": [],
+      "rule": "score_constants",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ003",
+      "diagnostics": [],
+      "rule": "unscored_reason",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ004",
+      "diagnostics": [],
+      "rule": "external_dependencies",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ005",
+      "diagnostics": [],
+      "rule": "suppression_syntax",
+      "status": "pass"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ006",
+      "diagnostics": [],
+      "rule": "shared_code_extraction",
+      "status": "skip"
+     },
+     {
+      "category": "code_quality",
+      "code": "IECQ007",
+      "diagnostics": [],
+      "rule": "ruff_rules_enabled",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS001",
+      "diagnostics": [],
+      "rule": "tests_exist",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS002",
+      "diagnostics": [],
+      "rule": "tests_init",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS003",
+      "diagnostics": [],
+      "rule": "e2e_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS004",
+      "diagnostics": [],
+      "rule": "record_to_sample_test",
+      "status": "pass"
+     },
+     {
+      "category": "tests",
+      "code": "IETS005",
+      "diagnostics": [],
+      "rule": "custom_solver_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS006",
+      "diagnostics": [],
+      "rule": "custom_scorer_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS007",
+      "diagnostics": [],
+      "rule": "custom_tool_tests",
+      "status": "skip"
+     },
+     {
+      "category": "tests",
+      "code": "IETS008",
+      "diagnostics": [],
+      "rule": "custom_metric_tests",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP001",
+      "diagnostics": [],
+      "rule": "get_model_location",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP002",
+      "diagnostics": [],
+      "rule": "model_role_resolution",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP003",
+      "diagnostics": [],
+      "rule": "sample_ids",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP004",
+      "diagnostics": [],
+      "rule": "task_overridable_defaults",
+      "status": "pass"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP005",
+      "diagnostics": [],
+      "rule": "sandbox_image_pinning",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP006",
+      "diagnostics": [],
+      "rule": "gpu_sandbox_check",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP007",
+      "diagnostics": [],
+      "rule": "dockerfile_locking",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP008",
+      "diagnostics": [],
+      "rule": "duplicate_filter_acknowledged",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP009",
+      "diagnostics": [],
+      "rule": "known_broken_reported",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP010",
+      "diagnostics": [],
+      "rule": "shuffle_choices_seeded",
+      "status": "skip"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP011",
+      "diagnostics": [
+       1
+      ],
+      "rule": "shuffle_seeded",
+      "status": "warn"
+     },
+     {
+      "category": "best_practices",
+      "code": "IEBP014",
+      "diagnostics": [],
+      "rule": "metric_epoch_safety",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC001",
+      "diagnostics": [],
+      "rule": "sandbox_privileges",
+      "status": "skip"
+     },
+     {
+      "category": "security",
+      "code": "IESC002",
+      "diagnostics": [],
+      "rule": "host_code_execution",
+      "status": "pass"
+     }
+    ],
+    "score": {
+     "applicable": 18,
+     "by_category": {
+      "best_practices": {
+       "applicable": 4,
+       "fail": 0,
+       "pass": 3,
+       "passing": 4,
+       "score": 1.0,
+       "skip": 8,
+       "suppressed": 0,
+       "warn": 1
+      },
+      "code_quality": {
+       "applicable": 4,
+       "fail": 0,
+       "pass": 4,
+       "passing": 4,
+       "score": 1.0,
+       "skip": 3,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "file_structure": {
+       "applicable": 6,
+       "fail": 0,
+       "pass": 5,
+       "passing": 6,
+       "score": 1.0,
+       "skip": 2,
+       "suppressed": 0,
+       "warn": 1
+      },
+      "security": {
+       "applicable": 1,
+       "fail": 0,
+       "pass": 1,
+       "passing": 1,
+       "score": 1.0,
+       "skip": 1,
+       "suppressed": 0,
+       "warn": 0
+      },
+      "tests": {
+       "applicable": 3,
+       "fail": 0,
+       "pass": 3,
+       "passing": 3,
+       "score": 1.0,
+       "skip": 5,
+       "suppressed": 0,
+       "warn": 0
+      }
+     },
+     "fail": 0,
+     "pass": 16,
+     "passing": 18,
+     "score": 1.0,
+     "skip": 19,
+     "suppressed": 0,
+     "warn": 2
+    },
+    "skipped": null,
+    "summary": {
+     "fail": 0,
+     "pass": 16,
+     "skip": 19,
+     "suppressed": 0,
+     "warn": 2
+    }
+   }
+  ],
+  "passed": true,
+  "schema_version": 3,
+  "score": {
+   "applicable": 18,
+   "by_category": {
+    "best_practices": {
+     "applicable": 4,
+     "fail": 0,
+     "pass": 3,
+     "passing": 4,
+     "score": 1.0,
+     "skip": 8,
+     "suppressed": 0,
+     "warn": 1
+    },
+    "code_quality": {
+     "applicable": 4,
+     "fail": 0,
+     "pass": 4,
+     "passing": 4,
+     "score": 1.0,
+     "skip": 3,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "file_structure": {
+     "applicable": 6,
+     "fail": 0,
+     "pass": 5,
+     "passing": 6,
+     "score": 1.0,
+     "skip": 2,
+     "suppressed": 0,
+     "warn": 1
+    },
+    "security": {
+     "applicable": 1,
+     "fail": 0,
+     "pass": 1,
+     "passing": 1,
+     "score": 1.0,
+     "skip": 1,
+     "suppressed": 0,
+     "warn": 0
+    },
+    "tests": {
+     "applicable": 3,
+     "fail": 0,
+     "pass": 3,
+     "passing": 3,
+     "score": 1.0,
+     "skip": 5,
+     "suppressed": 0,
+     "warn": 0
+    }
+   },
+   "fail": 0,
+   "pass": 16,
+   "passing": 18,
+   "score": 1.0,
+   "skip": 19,
+   "suppressed": 0,
+   "warn": 2
+  },
+  "summary": {
+   "fail": 0,
+   "pass": 16,
+   "skip": 19,
+   "suppressed": 0,
+   "warn": 2
+  },
+  "version": "0.12.0"
+ },
+ "lint_version": "0.12.0",
+ "repository_url": "https://github.com/Sammy-Dabbas/openbookqa-eval",
+ "score": {
+  "applicable": 18,
+  "by_category": {
+   "best_practices": {
+    "applicable": 4,
+    "fail": 0,
+    "pass": 3,
+    "passing": 4,
+    "score": 1.0,
+    "skip": 8,
+    "suppressed": 0,
+    "warn": 1
+   },
+   "code_quality": {
+    "applicable": 4,
+    "fail": 0,
+    "pass": 4,
+    "passing": 4,
+    "score": 1.0,
+    "skip": 3,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "file_structure": {
+    "applicable": 6,
+    "fail": 0,
+    "pass": 5,
+    "passing": 6,
+    "score": 1.0,
+    "skip": 2,
+    "suppressed": 0,
+    "warn": 1
+   },
+   "security": {
+    "applicable": 1,
+    "fail": 0,
+    "pass": 1,
+    "passing": 1,
+    "score": 1.0,
+    "skip": 1,
+    "suppressed": 0,
+    "warn": 0
+   },
+   "tests": {
+    "applicable": 3,
+    "fail": 0,
+    "pass": 3,
+    "passing": 3,
+    "score": 1.0,
+    "skip": 5,
+    "suppressed": 0,
+    "warn": 0
+   }
+  },
+  "fail": 0,
+  "pass": 16,
+  "passing": 18,
+  "score": 1.0,
+  "skip": 19,
+  "suppressed": 0,
+  "warn": 2
+ },
+ "status": "linted",
+ "task_paths": [
+  "src/openbookqa_eval/openbookqa.py"
+ ]
+}

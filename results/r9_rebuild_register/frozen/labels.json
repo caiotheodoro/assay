@@ -1,0 +1,18 @@
+{
+ "indeterminate": {
+  "manta": "lint reports IEBP010 fail/IEBP011 fail, but the records are parse failures caused by a byte-order mark in manta_scorer.py: evidence A and B disagree",
+  "narcbench": "the IEBP011 hit is StratifiedKFold(..., random_state=seed) in an evaluation helper, not task construction: evidence A and B disagree"
+ },
+ "negative_labels": "none. static absence of a shuffle is not evidence of absence; nothing is priced against a negative in this study",
+ "positive_evidence": {
+  "hangman-bench": {
+   "lint": "IEBP011 warn",
+   "source_excerpt": "src/hangman_bench/hangman.py: `shuffle: bool = True` in the task signature; MemoryDataset(samples) followed by dataset.shuffle() without a seed"
+  },
+  "openbookqa": {
+   "lint": "IEBP011 warn",
+   "source_excerpt": "src/openbookqa_eval/openbookqa.py: `shuffle: bool = True` in the task signature, passed into hf_dataset without a seed"
+  }
+ },
+ "truth_name": "STATICALLY_EVIDENCED_UNSEEDED_SHUFFLE"
+}

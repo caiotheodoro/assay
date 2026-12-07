@@ -1,0 +1,15 @@
+{
+ "checked_at": "2026-12-07T05:21:10+00:00",
+ "commit": "01ec6e132e1cccdc204bed8b20a8473bb82c3ca7",
+ "error": "arxivrollbench_inspect.py is not inside a package (no __init__.py next to it); inspect-evals-lint checks one package per evaluation",
+ "id": "arxivrollbench",
+ "layouts": [],
+ "lint": null,
+ "lint_version": null,
+ "repository_url": "https://github.com/liangzid/ArxivRoll",
+ "score": null,
+ "status": "unsupported_layout",
+ "task_paths": [
+  "arxivrollbench_inspect.py"
+ ]
+}

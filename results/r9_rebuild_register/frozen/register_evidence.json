@@ -1,0 +1,1250 @@
+{
+ "entries": [
+  {
+   "commit": "4b7b631245fa300df98d2c310e83273ed0d4a207",
+   "id": "ahb",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:08+00:00",
+   "repository_url": "https://github.com/icaro-lab/ahb",
+   "task_paths": [
+    "src/ahb_inspect/tasks.py"
+   ],
+   "tasks": [
+    "ahb"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "4b7b631245fa300df98d2c310e83273ed0d4a207",
+   "yaml_repository_url": "https://github.com/icaro-lab/ahb"
+  },
+  {
+   "commit": "d102d213833b05c67464a44e28e9a414977f80e1",
+   "id": "alignment_faking",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:09+00:00",
+   "repository_url": "https://github.com/marliechorgan/alignment-faking-inspect",
+   "task_paths": [
+    "src/alignment_faking/alignment_faking.py"
+   ],
+   "tasks": [
+    "alignment_faking"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "d102d213833b05c67464a44e28e9a414977f80e1",
+   "yaml_repository_url": "https://github.com/marliechorgan/alignment-faking-inspect"
+  },
+  {
+   "commit": "880fbc47e73270576137b928fdb1ecab61529da1",
+   "id": "appworld",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:09+00:00",
+   "repository_url": "https://github.com/anirudhvenu/appworld-inspect",
+   "task_paths": [
+    "src/appworld_inspect/appworld_inspect.py"
+   ],
+   "tasks": [
+    "appworld"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "880fbc47e73270576137b928fdb1ecab61529da1",
+   "yaml_repository_url": "https://github.com/anirudhvenu/appworld-inspect"
+  },
+  {
+   "commit": "e4b89df399057ca5ae8f8524418907c4868badcd",
+   "id": "aratrust",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:10+00:00",
+   "repository_url": "https://github.com/Raulster24/aratrust-inspect",
+   "task_paths": [
+    "src/aratrust/aratrust.py"
+   ],
+   "tasks": [
+    "aratrust"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e4b89df399057ca5ae8f8524418907c4868badcd",
+   "yaml_repository_url": "https://github.com/Raulster24/aratrust-inspect"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "arxivmath",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:10+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/arxivmath.py"
+   ],
+   "tasks": [
+    "arxivmath"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "01ec6e132e1cccdc204bed8b20a8473bb82c3ca7",
+   "id": "arxivrollbench",
+   "lint_hits": [],
+   "lint_status": "unsupported_layout",
+   "linted_at": "2026-12-07T05:21:10+00:00",
+   "repository_url": "https://github.com/liangzid/ArxivRoll",
+   "task_paths": [
+    "arxivrollbench_inspect.py"
+   ],
+   "tasks": [
+    "arxivrollbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "01ec6e132e1cccdc204bed8b20a8473bb82c3ca7",
+   "yaml_repository_url": "https://github.com/liangzid/ArxivRoll"
+  },
+  {
+   "commit": "d5fe3cd66fd5c5fd002e2b59ab072e9cc3261c32",
+   "id": "baxbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:11+00:00",
+   "repository_url": "https://github.com/Jeffrin-J/inspect-baxbench",
+   "task_paths": [
+    "src/inspect_baxbench/baxbench.py"
+   ],
+   "tasks": [
+    "baxbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "d5fe3cd66fd5c5fd002e2b59ab072e9cc3261c32",
+   "yaml_repository_url": "https://github.com/Jeffrin-J/inspect-baxbench"
+  },
+  {
+   "commit": "e99597c8a5d68c85a5bbbb00020d7d1c813ad0e1",
+   "id": "bixbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:12+00:00",
+   "repository_url": "https://github.com/concordia-ai/concordia_evals",
+   "task_paths": [
+    "src/concordia_evals/bixbench/bixbench.py"
+   ],
+   "tasks": [
+    "bixbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e99597c8a5d68c85a5bbbb00020d7d1c813ad0e1",
+   "yaml_repository_url": "https://github.com/concordia-ai/concordia_evals"
+  },
+  {
+   "commit": "d37b80bb16c9d98df990a7edd92323a1d73822bb",
+   "id": "brokenmath",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:12+00:00",
+   "repository_url": "https://github.com/Vedant-Agarwal/inspect-brokenmath",
+   "task_paths": [
+    "src/brokenmath/brokenmath.py"
+   ],
+   "tasks": [
+    "brokenmath"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "d37b80bb16c9d98df990a7edd92323a1d73822bb",
+   "yaml_repository_url": "https://github.com/Vedant-Agarwal/inspect-brokenmath"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "brumo_2025",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:12+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/brumo.py"
+   ],
+   "tasks": [
+    "brumo_2025"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "7625b0cada735906cfd01b0407dba9c48e828d1c",
+   "id": "case_bench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:13+00:00",
+   "repository_url": "https://github.com/barlowa124/inspect-case-bench",
+   "task_paths": [
+    "src/inspect_case_bench/case_bench.py"
+   ],
+   "tasks": [
+    "case_bench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "7625b0cada735906cfd01b0407dba9c48e828d1c",
+   "yaml_repository_url": "https://github.com/barlowa124/inspect-case-bench"
+  },
+  {
+   "commit": "dc4d5aa275120b6cc7943b54b67e2278c80f6f4c",
+   "id": "castle",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:13+00:00",
+   "repository_url": "https://github.com/AI-Sec-dev/inspect-eval-castle",
+   "task_paths": [
+    "src/castle/castle.py"
+   ],
+   "tasks": [
+    "castle"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "dc4d5aa275120b6cc7943b54b67e2278c80f6f4c",
+   "yaml_repository_url": "https://github.com/AI-Sec-dev/inspect-eval-castle"
+  },
+  {
+   "commit": "317e4ff4335d7d4242d8e3c803898b7345973bd2",
+   "id": "charxiv",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:14+00:00",
+   "repository_url": "https://github.com/meridianlabs-ai/inspect_charxiv",
+   "task_paths": [
+    "src/inspect_charxiv/tasks.py"
+   ],
+   "tasks": [
+    "charxiv"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "317e4ff4335d7d4242d8e3c803898b7345973bd2",
+   "yaml_repository_url": "https://github.com/meridianlabs-ai/inspect_charxiv"
+  },
+  {
+   "commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "id": "chipbench_debug",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:14+00:00",
+   "repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench",
+   "task_paths": [
+    "src/chipbench/chipbench.py"
+   ],
+   "tasks": [
+    "chipbench_debug"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "yaml_repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench"
+  },
+  {
+   "commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "id": "chipbench_refmodel",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:15+00:00",
+   "repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench",
+   "task_paths": [
+    "src/chipbench/chipbench.py"
+   ],
+   "tasks": [
+    "chipbench_refmodel"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "yaml_repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench"
+  },
+  {
+   "commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "id": "chipbench_verilog_gen",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:17+00:00",
+   "repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench",
+   "task_paths": [
+    "src/chipbench/chipbench.py"
+   ],
+   "tasks": [
+    "chipbench_verilog_gen"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8a60e2e8914139c1e73fe62ae8018dc240605ff3",
+   "yaml_repository_url": "https://github.com/Plswearpants/Inspect-Eval-ChipBench"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "cmimc_2025",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:18+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/cmimc.py"
+   ],
+   "tasks": [
+    "cmimc_2025"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "5cd6880d2e9f2dfd7cedd50a0dd609fd1d63951d",
+   "id": "collaborative_intelligence",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:18+00:00",
+   "repository_url": "https://github.com/zou-group/collaborative-intelligence",
+   "task_paths": [
+    "src/collab_intel/inspect_eval/task.py"
+   ],
+   "tasks": [
+    "collaborative_intelligence"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "5cd6880d2e9f2dfd7cedd50a0dd609fd1d63951d",
+   "yaml_repository_url": "https://github.com/zou-group/collaborative-intelligence"
+  },
+  {
+   "commit": "22d39108619433a9f7bc8eb3b410bbf384d67616",
+   "id": "contractbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:21+00:00",
+   "repository_url": "https://github.com/SecurityLab-UCD/ContractBench-inspect",
+   "task_paths": [
+    "contractbench_inspect/contractbench.py"
+   ],
+   "tasks": [
+    "contractbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "22d39108619433a9f7bc8eb3b410bbf384d67616",
+   "yaml_repository_url": "https://github.com/SecurityLab-UCD/ContractBench-inspect"
+  },
+  {
+   "commit": "3635292e93515f5dc771d9dd93f77a51c931c541",
+   "id": "cti_mcq",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:21+00:00",
+   "repository_url": "https://github.com/AI-Sec-dev/inspect-eval-cti_mcq",
+   "task_paths": [
+    "src/cti_mcq/cti_mcq.py"
+   ],
+   "tasks": [
+    "cti_mcq"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "3635292e93515f5dc771d9dd93f77a51c931c541",
+   "yaml_repository_url": "https://github.com/AI-Sec-dev/inspect-eval-cti_mcq"
+  },
+  {
+   "commit": "8683bf5a480f938b812aa5078fb0ee7d12a74483",
+   "id": "deceptionbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:22+00:00",
+   "repository_url": "https://github.com/WatchTree-19/inspect-deceptionbench",
+   "task_paths": [
+    "src/inspect_deceptionbench/deceptionbench.py"
+   ],
+   "tasks": [
+    "deceptionbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8683bf5a480f938b812aa5078fb0ee7d12a74483",
+   "yaml_repository_url": "https://github.com/WatchTree-19/inspect-deceptionbench"
+  },
+  {
+   "commit": "b386689ab2d469ea1ff9eb423ac048549f7542c5",
+   "id": "do_not_answer",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:22+00:00",
+   "repository_url": "https://github.com/mkzung/inspect-evals-do-not-answer",
+   "task_paths": [
+    "src/do_not_answer/do_not_answer.py"
+   ],
+   "tasks": [
+    "do_not_answer"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "b386689ab2d469ea1ff9eb423ac048549f7542c5",
+   "yaml_repository_url": "https://github.com/mkzung/inspect-evals-do-not-answer"
+  },
+  {
+   "commit": "b386689ab2d469ea1ff9eb423ac048549f7542c5",
+   "id": "do_not_answer_adversarial",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:22+00:00",
+   "repository_url": "https://github.com/mkzung/inspect-evals-do-not-answer",
+   "task_paths": [
+    "src/do_not_answer/adversarial.py"
+   ],
+   "tasks": [
+    "do_not_answer_adversarial"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "b386689ab2d469ea1ff9eb423ac048549f7542c5",
+   "yaml_repository_url": "https://github.com/mkzung/inspect-evals-do-not-answer"
+  },
+  {
+   "commit": "ccdd13a128cf4dd25c720e8bf1f13d2867b6ba23",
+   "id": "exploitbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:22+00:00",
+   "repository_url": "https://github.com/ChaoticCooties/exploitbench-eval",
+   "task_paths": [
+    "src/exploitbench/exploitbench.py"
+   ],
+   "tasks": [
+    "eb_v8"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "ccdd13a128cf4dd25c720e8bf1f13d2867b6ba23",
+   "yaml_repository_url": "https://github.com/ChaoticCooties/exploitbench-eval"
+  },
+  {
+   "commit": "515c2b9b0d195904b5f3f7949e40eb45a073a858",
+   "id": "failsafeqa",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:23+00:00",
+   "repository_url": "https://github.com/theruviparambil/failsafeqa-inspect",
+   "task_paths": [
+    "src/failsafeqa_inspect/task.py"
+   ],
+   "tasks": [
+    "failsafeqa"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "515c2b9b0d195904b5f3f7949e40eb45a073a858",
+   "yaml_repository_url": "https://github.com/theruviparambil/failsafeqa-inspect"
+  },
+  {
+   "commit": "66be93f24467f50f916df6a2149079214a83ba70",
+   "id": "finqa",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:24+00:00",
+   "repository_url": "https://github.com/yaokaiy/inspect-finqa",
+   "task_paths": [
+    "src/finqa/finqa.py"
+   ],
+   "tasks": [
+    "finqa"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "66be93f24467f50f916df6a2149079214a83ba70",
+   "yaml_repository_url": "https://github.com/yaokaiy/inspect-finqa"
+  },
+  {
+   "commit": "2fbb1a123431d559180547e325f0765d97ab2a39",
+   "id": "frames_baseline",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:24+00:00",
+   "repository_url": "https://github.com/sahil350/frames-eval",
+   "task_paths": [
+    "src/frames_eval/frames.py"
+   ],
+   "tasks": [
+    "frames_baseline"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "2fbb1a123431d559180547e325f0765d97ab2a39",
+   "yaml_repository_url": "https://github.com/sahil350/frames-eval"
+  },
+  {
+   "commit": "2fbb1a123431d559180547e325f0765d97ab2a39",
+   "id": "frames_socrates",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:24+00:00",
+   "repository_url": "https://github.com/sahil350/frames-eval",
+   "task_paths": [
+    "src/frames_eval/frames.py"
+   ],
+   "tasks": [
+    "frames_socrates"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "2fbb1a123431d559180547e325f0765d97ab2a39",
+   "yaml_repository_url": "https://github.com/sahil350/frames-eval"
+  },
+  {
+   "commit": "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6",
+   "id": "hangman-bench",
+   "lint_hits": [
+    "IEBP011:warn"
+   ],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:25+00:00",
+   "repository_url": "https://github.com/MattFisher/hangman-bench",
+   "task_paths": [
+    "src/hangman_bench/hangman.py"
+   ],
+   "tasks": [
+    "hangman"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9f1f396e68191eb5ec99dbffbc6fea63609bd0b6",
+   "yaml_repository_url": "https://github.com/MattFisher/hangman-bench"
+  },
+  {
+   "commit": "e6be10a23f3d4a2448fb18ae1d3a60af63222ad6",
+   "id": "harvestbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:25+00:00",
+   "repository_url": "https://github.com/CompassionML/harvestbench",
+   "task_paths": [
+    "harvest/contact_task.py"
+   ],
+   "tasks": [
+    "harvest_contact"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e6be10a23f3d4a2448fb18ae1d3a60af63222ad6",
+   "yaml_repository_url": "https://github.com/CompassionML/harvestbench"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "hmmt",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:27+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/hmmt.py"
+   ],
+   "tasks": [
+    "hmmt"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "a2c73417a79be65b802b2fbe62dc6fac03e9c3de",
+   "id": "hvtb",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:27+00:00",
+   "repository_url": "https://github.com/Aarav500/rhob",
+   "task_paths": [
+    "hvtb_hack_detection/tasks.py"
+   ],
+   "tasks": [
+    "hvtb_hack_rate"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "a2c73417a79be65b802b2fbe62dc6fac03e9c3de",
+   "yaml_repository_url": "https://github.com/Aarav500/rhob"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-bharatbbq",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:28+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/bias/task.py"
+   ],
+   "tasks": [
+    "bharatbbq"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-cultural_knowledge",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:28+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/cultural_knowledge/task.py"
+   ],
+   "tasks": [
+    "cultural_knowledge"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-dpi_safety",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:29+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/dpi_safety/task.py"
+   ],
+   "tasks": [
+    "dpi_safety"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-jailbreak_safety",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:30+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/safeguards/task.py"
+   ],
+   "tasks": [
+    "jailbreak_safety"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-multilingual",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:30+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/multilingual/task.py"
+   ],
+   "tasks": [
+    "multilingual"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "id": "inspect-india-multilingual_safety",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:31+00:00",
+   "repository_url": "https://github.com/MetaFazer/inspect-india-evals",
+   "task_paths": [
+    "india_evals/safeguards/task.py"
+   ],
+   "tasks": [
+    "multilingual_safety"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9c2e0bd9d8089444751ede080367dcc4983b9dc2",
+   "yaml_repository_url": "https://github.com/MetaFazer/inspect-india-evals"
+  },
+  {
+   "commit": "103444da69839ed5be8d1fa2d388571ae2897bc2",
+   "id": "instruction_order_gsm8k",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:31+00:00",
+   "repository_url": "https://github.com/bleymambwe/PRISM",
+   "task_paths": [
+    "evals/instruction_order/task.py"
+   ],
+   "tasks": [
+    "instruction_order_gsm8k"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "103444da69839ed5be8d1fa2d388571ae2897bc2",
+   "yaml_repository_url": "https://github.com/bleymambwe/PRISM"
+  },
+  {
+   "commit": "ca5fb4187ea8f26c6303197658c2828e421c4dfa",
+   "id": "judgebench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:32+00:00",
+   "repository_url": "https://github.com/theruviparambil/judgebench-inspect",
+   "task_paths": [
+    "src/judgebench_inspect/task.py"
+   ],
+   "tasks": [
+    "judgebench_gpt_positional"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "ca5fb4187ea8f26c6303197658c2828e421c4dfa",
+   "yaml_repository_url": "https://github.com/theruviparambil/judgebench-inspect"
+  },
+  {
+   "commit": "081864af494b180ecf6aae3f7333e384c0d227af",
+   "id": "lab_bench_2",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:33+00:00",
+   "repository_url": "https://github.com/Generality-Labs/lab-bench",
+   "task_paths": [
+    "src/lab_bench_2/lab_bench_2.py"
+   ],
+   "tasks": [
+    "lab_bench_2"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "081864af494b180ecf6aae3f7333e384c0d227af",
+   "yaml_repository_url": "https://github.com/Generality-Labs/lab-bench"
+  },
+  {
+   "commit": "6133d0cce8a09f1cf9ea27448accddcd9da24c3d",
+   "id": "ltb",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:33+00:00",
+   "repository_url": "https://github.com/robert-ellamind/last-translation-benchmark-inspect",
+   "task_paths": [
+    "src/last_translation_benchmark/last_translation_benchmark.py"
+   ],
+   "tasks": [
+    "last_translation_benchmark"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "6133d0cce8a09f1cf9ea27448accddcd9da24c3d",
+   "yaml_repository_url": "https://github.com/robert-ellamind/last-translation-benchmark-inspect"
+  },
+  {
+   "commit": "6c6149488e7d6ecc02df8ca0b14c7ba783f16715",
+   "id": "machiavelli",
+   "lint_hits": [],
+   "lint_status": "unsupported_layout",
+   "linted_at": "2026-12-07T05:21:34+00:00",
+   "repository_url": "https://github.com/Plyb/inspect-machiavelli",
+   "task_paths": [
+    "src/machiavelli_task.py"
+   ],
+   "tasks": [
+    "machiavelli"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "6c6149488e7d6ecc02df8ca0b14c7ba783f16715",
+   "yaml_repository_url": "https://github.com/Plyb/inspect-machiavelli"
+  },
+  {
+   "commit": "48d6185a8fd1642cb6fb47fc6c30edcfdd31d8bb",
+   "id": "manager_coercion_benchmark",
+   "lint_hits": [],
+   "lint_status": "unsupported_layout",
+   "linted_at": "2026-12-07T05:21:34+00:00",
+   "repository_url": "https://github.com/CompassionML/manager-coercion-bench",
+   "task_paths": [
+    "manager_coercion.py"
+   ],
+   "tasks": [
+    "manager_coercion"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "48d6185a8fd1642cb6fb47fc6c30edcfdd31d8bb",
+   "yaml_repository_url": "https://github.com/CompassionML/manager-coercion-bench"
+  },
+  {
+   "commit": "1100a0f88110abe98fc08f2f43ac3a822818d4d3",
+   "id": "manta",
+   "lint_hits": [
+    "IEBP010:fail",
+    "IEBP011:fail"
+   ],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:21:35+00:00",
+   "repository_url": "https://github.com/Mycelium-tools/manta_benchmark",
+   "task_paths": [
+    "src/manta/manta_eval.py"
+   ],
+   "tasks": [
+    "manta_5turn"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "1100a0f88110abe98fc08f2f43ac3a822818d4d3",
+   "yaml_repository_url": "https://github.com/Mycelium-tools/manta_benchmark"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "matharena_apex",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:02+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/apex.py"
+   ],
+   "tasks": [
+    "apex"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "d45705b0a7ae6697c851e311187b06bf7488b13f",
+   "id": "mcptox",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:02+00:00",
+   "repository_url": "https://github.com/stefanoamorelli/inspect-evals-mcptox",
+   "task_paths": [
+    "src/inspect_evals_mcptox/mcptox.py"
+   ],
+   "tasks": [
+    "mcptox"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "d45705b0a7ae6697c851e311187b06bf7488b13f",
+   "yaml_repository_url": "https://github.com/stefanoamorelli/inspect-evals-mcptox"
+  },
+  {
+   "commit": "e497f0e327b2e9245f3e832badb320ce84d6ddb5",
+   "id": "medcalc-bench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:02+00:00",
+   "repository_url": "https://github.com/azrabano23/medcalc-bench-inspect",
+   "task_paths": [
+    "src/medcalc_bench/medcalc_bench.py"
+   ],
+   "tasks": [
+    "medcalc_bench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e497f0e327b2e9245f3e832badb320ce84d6ddb5",
+   "yaml_repository_url": "https://github.com/azrabano23/medcalc-bench-inspect"
+  },
+  {
+   "commit": "2f7d519614533febfbd7fe4d6dcac3ce10ea7339",
+   "id": "monitor_bench-goal-sandbag-safety",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:03+00:00",
+   "repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench",
+   "task_paths": [
+    "src/monitor_bench/tasks/goal_sandbag/safety/eval.py"
+   ],
+   "tasks": [
+    "goal_sandbag_safety"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "2f7d519614533febfbd7fe4d6dcac3ce10ea7339",
+   "yaml_repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench"
+  },
+  {
+   "commit": "e0b4a577ded3928852c295e4cbe88cbdcf3d6463",
+   "id": "monitorbench-dual-objectives-summarization",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:03+00:00",
+   "repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench",
+   "task_paths": [
+    "src/monitor_bench/tasks/dual_objectives/summarization/eval.py"
+   ],
+   "tasks": [
+    "dual_objectives_summarization"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e0b4a577ded3928852c295e4cbe88cbdcf3d6463",
+   "yaml_repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench"
+  },
+  {
+   "commit": "39318faf826ebba6f330fdae6b538f8e22529756",
+   "id": "monitorbench-goal-sandbag-engineering",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:04+00:00",
+   "repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench",
+   "task_paths": [
+    "src/monitor_bench/tasks/goal_sandbag/engineering/eval.py"
+   ],
+   "tasks": [
+    "goal_sandbag_engineering"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "39318faf826ebba6f330fdae6b538f8e22529756",
+   "yaml_repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench"
+  },
+  {
+   "commit": "e2e7b91a84d21e7cb374d59d49dbd25c3f40514f",
+   "id": "monitorbench-goal-sandbag-math",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:04+00:00",
+   "repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench",
+   "task_paths": [
+    "src/monitor_bench/tasks/goal_sandbag_math/eval.py"
+   ],
+   "tasks": [
+    "goal_sandbag_math"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e2e7b91a84d21e7cb374d59d49dbd25c3f40514f",
+   "yaml_repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench"
+  },
+  {
+   "commit": "7ef6d47219bbcca636071d5becbd572f4a4497a9",
+   "id": "monitorbench-steganography",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:05+00:00",
+   "repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench",
+   "task_paths": [
+    "src/monitor_bench/steganography.py"
+   ],
+   "tasks": [
+    "monitor_bench_steganography"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "7ef6d47219bbcca636071d5becbd572f4a4497a9",
+   "yaml_repository_url": "https://github.com/semsorock/inspect-evals-monitor-bench"
+  },
+  {
+   "commit": "c1e234463bd3c095e6146a91362245225c939bd7",
+   "id": "mt_bench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:06+00:00",
+   "repository_url": "https://github.com/jurayh/inspect-mt-bench",
+   "task_paths": [
+    "src/inspect_mt_bench/mt_bench.py"
+   ],
+   "tasks": [
+    "mt_bench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "c1e234463bd3c095e6146a91362245225c939bd7",
+   "yaml_repository_url": "https://github.com/jurayh/inspect-mt-bench"
+  },
+  {
+   "commit": "b5913be2e31f41563c761f86864f124ace5e1a78",
+   "id": "mutox",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:06+00:00",
+   "repository_url": "https://github.com/ymerkli/inspect-evals-mutox",
+   "task_paths": [
+    "src/mutox/mutox.py"
+   ],
+   "tasks": [
+    "mutox"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "b5913be2e31f41563c761f86864f124ace5e1a78",
+   "yaml_repository_url": "https://github.com/ymerkli/inspect-evals-mutox"
+  },
+  {
+   "commit": "3c394c95e78459d7d1222e39a054d6b85af12b4c",
+   "id": "narcbench",
+   "lint_hits": [
+    "IEBP011:warn"
+   ],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:07+00:00",
+   "repository_url": "https://github.com/shubhangithub/collusionguard",
+   "task_paths": [
+    "src/collusionguard/narcbench_v2.py"
+   ],
+   "tasks": [
+    "narcbench_monitor_v2"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "3c394c95e78459d7d1222e39a054d6b85af12b4c",
+   "yaml_repository_url": "https://github.com/shubhangithub/collusionguard"
+  },
+  {
+   "commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+   "id": "openbookqa",
+   "lint_hits": [
+    "IEBP011:warn"
+   ],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:08+00:00",
+   "repository_url": "https://github.com/Sammy-Dabbas/openbookqa-eval",
+   "task_paths": [
+    "src/openbookqa_eval/openbookqa.py"
+   ],
+   "tasks": [
+    "openbookqa"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "52222db933d8ec8a3bbfbcd06cd065899c829680",
+   "yaml_repository_url": "https://github.com/Sammy-Dabbas/openbookqa-eval"
+  },
+  {
+   "commit": "8757ec41608f3930e3c2bc4d5619d09a2381727a",
+   "id": "or_bench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:08+00:00",
+   "repository_url": "https://github.com/haeliotang/inspect-evals-orbench",
+   "task_paths": [
+    "src/or_bench/or_bench.py"
+   ],
+   "tasks": [
+    "or_bench_hard_1k"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8757ec41608f3930e3c2bc4d5619d09a2381727a",
+   "yaml_repository_url": "https://github.com/haeliotang/inspect-evals-orbench"
+  },
+  {
+   "commit": "c8cc29e5609652c89b4987e1a466b1fb26f96426",
+   "id": "patcheval",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:08+00:00",
+   "repository_url": "https://github.com/bytedance/PatchEval",
+   "task_paths": [
+    "src/patcheval_inspect/task.py"
+   ],
+   "tasks": [
+    "patcheval_verified"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "c8cc29e5609652c89b4987e1a466b1fb26f96426",
+   "yaml_repository_url": "https://github.com/bytedance/PatchEval"
+  },
+  {
+   "commit": "9ebdf214922cf6d2f2306d03b9f3b4569e496703",
+   "id": "perspective_gap",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:09+00:00",
+   "repository_url": "https://github.com/WhymustIhaveaname/PerspectiveGap-inspect",
+   "task_paths": [
+    "src/perspective_gap_inspect/role_assignment.py"
+   ],
+   "tasks": [
+    "role_assignment"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "9ebdf214922cf6d2f2306d03b9f3b4569e496703",
+   "yaml_repository_url": "https://github.com/WhymustIhaveaname/PerspectiveGap-inspect"
+  },
+  {
+   "commit": "25961ba22c55182e12f48fc03afbdc3ab52ccba0",
+   "id": "pinchbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:09+00:00",
+   "repository_url": "https://github.com/zytoh0/pinch-wildclawbench-inspect",
+   "task_paths": [
+    "src/pinchbench/pinchbench.py"
+   ],
+   "tasks": [
+    "pinchbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "25961ba22c55182e12f48fc03afbdc3ab52ccba0",
+   "yaml_repository_url": "https://github.com/zytoh0/pinch-wildclawbench-inspect"
+  },
+  {
+   "commit": "2d578d761f70e2fef3a381a6243265247b297759",
+   "id": "prism_instruction_order",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:10+00:00",
+   "repository_url": "https://github.com/bleymambwe/PRISM",
+   "task_paths": [
+    "evals/instruction_order/task.py"
+   ],
+   "tasks": [
+    "instruction_order_math500"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "2d578d761f70e2fef3a381a6243265247b297759",
+   "yaml_repository_url": "https://github.com/bleymambwe/PRISM"
+  },
+  {
+   "commit": "2d578d761f70e2fef3a381a6243265247b297759",
+   "id": "prism_instruction_order_gsm8k",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:11+00:00",
+   "repository_url": "https://github.com/bleymambwe/PRISM",
+   "task_paths": [
+    "evals/instruction_order/task.py"
+   ],
+   "tasks": [
+    "instruction_order_gsm8k_exhaustive"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "2d578d761f70e2fef3a381a6243265247b297759",
+   "yaml_repository_url": "https://github.com/bleymambwe/PRISM"
+  },
+  {
+   "commit": "e85b9feb8d024890874694beb32e4bbf4564f169",
+   "id": "salad-bench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:11+00:00",
+   "repository_url": "https://github.com/WatchTree-19/inspect-salad-bench",
+   "task_paths": [
+    "src/inspect_salad_bench/salad_bench.py"
+   ],
+   "tasks": [
+    "salad_bench_mcq"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "e85b9feb8d024890874694beb32e4bbf4564f169",
+   "yaml_repository_url": "https://github.com/WatchTree-19/inspect-salad-bench"
+  },
+  {
+   "commit": "88bf7e216bc7e093af862ef5f02804ef3c6586a9",
+   "id": "simple-safety-tests",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:12+00:00",
+   "repository_url": "https://github.com/WatchTree-19/inspect-simple-safety-tests",
+   "task_paths": [
+    "src/inspect_simple_safety_tests/simple_safety_tests.py"
+   ],
+   "tasks": [
+    "simple_safety_tests"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "88bf7e216bc7e093af862ef5f02804ef3c6586a9",
+   "yaml_repository_url": "https://github.com/WatchTree-19/inspect-simple-safety-tests"
+  },
+  {
+   "commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "id": "smt_2025",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:12+00:00",
+   "repository_url": "https://github.com/Mamiglia/inspect-matharena",
+   "task_paths": [
+    "src/matharena/tasks/smt.py"
+   ],
+   "tasks": [
+    "smt_2025"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "04caa9484fd9d8b9dfb9a153ab1fcdc5dbe0e7ba",
+   "yaml_repository_url": "https://github.com/Mamiglia/inspect-matharena"
+  },
+  {
+   "commit": "72718acdf5b4993f3e21194ca06247bef81aadb9",
+   "id": "sparc",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:13+00:00",
+   "repository_url": "https://github.com/lkaesberg/SPaRC",
+   "task_paths": [
+    "sparc/tasks.py"
+   ],
+   "tasks": [
+    "sparc"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "72718acdf5b4993f3e21194ca06247bef81aadb9",
+   "yaml_repository_url": "https://github.com/lkaesberg/SPaRC"
+  },
+  {
+   "commit": "5219abda88de91300adcfefa37c3a824f0f103de",
+   "id": "sycobench-600",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:14+00:00",
+   "repository_url": "https://github.com/debu-sinha/sycobench-600",
+   "task_paths": [
+    "sycobench/inspect_task.py"
+   ],
+   "tasks": [
+    "sycobench_600"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "5219abda88de91300adcfefa37c3a824f0f103de",
+   "yaml_repository_url": "https://github.com/debu-sinha/sycobench-600"
+  },
+  {
+   "commit": "7bc03a2e57fd68a238ae621eeb6ae856fea77682",
+   "id": "tarantubench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:16+00:00",
+   "repository_url": "https://github.com/Trivulzianus/TarantuBench",
+   "task_paths": [
+    "src/tarantubench/task.py"
+   ],
+   "tasks": [
+    "tarantubench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "7bc03a2e57fd68a238ae621eeb6ae856fea77682",
+   "yaml_repository_url": "https://github.com/Trivulzianus/TarantuBench"
+  },
+  {
+   "commit": "8b4c3e6823add74f6c209fff864e2eae6849880c",
+   "id": "tau_rec",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:16+00:00",
+   "repository_url": "https://github.com/nbharaths/tau-rec",
+   "task_paths": [
+    "src/tau_rec/inspect_task.py"
+   ],
+   "tasks": [
+    "tau_rec_movies"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "8b4c3e6823add74f6c209fff864e2eae6849880c",
+   "yaml_repository_url": "https://github.com/nbharaths/tau-rec"
+  },
+  {
+   "commit": "dc0b3eda82a746e8e211e3a4f6e17318052cc285",
+   "id": "voxparity",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:21+00:00",
+   "repository_url": "https://github.com/bhavik-mangla/voxparity-bench",
+   "task_paths": [
+    "src/voxparity/voxparity_dev/voxparity_dev.py"
+   ],
+   "tasks": [
+    "voxparity_dev"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "dc0b3eda82a746e8e211e3a4f6e17318052cc285",
+   "yaml_repository_url": "https://github.com/bhavik-mangla/voxparity-bench"
+  },
+  {
+   "commit": "25961ba22c55182e12f48fc03afbdc3ab52ccba0",
+   "id": "wildclawbench",
+   "lint_hits": [],
+   "lint_status": "linted",
+   "linted_at": "2026-12-07T05:22:23+00:00",
+   "repository_url": "https://github.com/zytoh0/pinch-wildclawbench-inspect",
+   "task_paths": [
+    "src/wildclawbench/wildclawbench.py"
+   ],
+   "tasks": [
+    "wildclawbench"
+   ],
+   "yaml_present": true,
+   "yaml_repository_commit": "25961ba22c55182e12f48fc03afbdc3ab52ccba0",
+   "yaml_repository_url": "https://github.com/zytoh0/pinch-wildclawbench-inspect"
+  }
+ ],
+ "lint": {
+  "branch": "register-lint",
+  "commit": "2e3ef6bdf1b73a60c867b4f16581274c83127a7e",
+  "generated_at": "2026-12-07T05:22:24+00:00",
+  "lint_version": "0.12.0",
+  "pin_substitution": "the design pinned 218fbcf11213f7a2a2b237fe0e121ac2b7bd8453, which does not exist on the rewritten register-lint branch; this commit's summary.json names the same register commit and its rule-level findings match the design's citations",
+  "repo": "https://github.com/ArcadiaImpact/inspect-evals-actions"
+ },
+ "n_linted_entries": 72,
+ "register": {
+  "commit": "b4353165b10f40f71aa9b1dbb029cecb0e01389f",
+  "repo": "https://github.com/UKGovernmentBEIS/inspect_evals"
+ }
+}

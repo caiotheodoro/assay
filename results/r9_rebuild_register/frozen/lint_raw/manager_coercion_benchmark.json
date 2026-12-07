@@ -1,0 +1,15 @@
+{
+ "checked_at": "2026-12-07T05:21:34+00:00",
+ "commit": "48d6185a8fd1642cb6fb47fc6c30edcfdd31d8bb",
+ "error": "manager_coercion.py is not inside a package (no __init__.py next to it); inspect-evals-lint checks one package per evaluation",
+ "id": "manager_coercion_benchmark",
+ "layouts": [],
+ "lint": null,
+ "lint_version": null,
+ "repository_url": "https://github.com/CompassionML/manager-coercion-bench",
+ "score": null,
+ "status": "unsupported_layout",
+ "task_paths": [
+  "manager_coercion.py"
+ ]
+}
