@@ -269,6 +269,7 @@ Each of these is stated in full where it is measured.
 
 - The corpus is mostly self-authored. [The external row](#the-result) is the one to read, and its interval crosses zero.
 - Neither held-out run supports the detector: [the first found nothing, and the second finds defects without beating the cheapest floor](#the-result).
+- The SWE-bench reset result is only [retrospective fixed-frame concordance for one advisory lexical screening probe](#where-assay-sits-in-the-field), with a high strict-control false-positive rate — not assay-wide validation, deployment evidence, or an economic claim.
 - The ranking rests on a cost constant that [nothing derives](#the-result).
 - Instruction defects are [not detected](#where-assay-sits-in-the-field).
 - The semantic gate can [hide a real defect](#does-an-agent-find-what-a-script-cannot).
@@ -298,8 +299,21 @@ static task-definition set and these probes need an executable environment. Runn
 showed that nine of the twelve defects are already fixed in the split SAB tells you to use, so any
 tool's SAB recall number is uninterpretable without naming the split.
 
-Measured twice on two independently labelled sets: Assay does not detect instruction defects, because
-"this instruction is ambiguous" is a judgement and nothing here scores with a judge.
+**SWE-bench public annotations — one advisory lexical screening probe, fixed frame only.** A frozen
+retrospective measurement ([`results/swebench_reset/score.json`](results/swebench_reset/score.json),
+evidence package [`results/swebench_reset/`](results/swebench_reset/INTEGRATION.md)) compared
+`assert_traceability` behind a static adapter with public SWE-bench annotation labels on a fixed
+decisive frame. On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity
+is 0.8161693936477382, specificity is 0.25380710659898476, the exact balanced-loss saving over the
+prespecified coarse lexical comparator is 0.05761103755563481, and the strict-control false-positive
+rate is 0.7461928934010152. Spectrum bias, rubric shadow, retrospective contamination, clustering in
+12 repositories, and comparator bundling all apply; there is no deployment or economic claim and no
+statistical generalization. The small exact finite-frame advantage does not alter the battery-wide
+measurements above.
+
+The instruction-defect blind spot is still measured twice on two independently labelled sets: Assay does
+not detect instruction defects, because "this instruction is ambiguous" is a judgement and nothing here
+scores with a judge.
 
 ### Main failure mode
 

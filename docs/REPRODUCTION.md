@@ -628,3 +628,21 @@ uv run --extra adapters --extra sweep python scripts/v2_heldout.py score --tag v
 It needs the network, about 16 CPU-minutes, and at least 20 GB of free disk: the original run had 7.4 GB and two
 downloads were killed (`results/v2_heldout/deviations.json`). Datasets move, so a replication can admit a
 different set of tasks; that would be a finding about the frame, not an error.
+
+## The SWE-bench reset evidence package (`results/swebench_reset/`)
+
+This package is integrated as frozen evidence, not as a measurement the normal
+reproduction path reruns. The offline consistency check is:
+
+```bash
+uv run --extra dev pytest -q tests/test_swebench_reset.py
+```
+
+It verifies the committed evidence byte-for-byte, checks the prediction row
+grammar/order/cardinality, recomputes the finite-frame endpoint arithmetic, and
+enforces the public claim cap. It uses no network and downloads no SWE-bench
+asset. The production source archive and public benchmark assets are deliberately
+not redistributed; their hashes and URLs are in `results/swebench_reset/score.json`
+and the validation reports. Re-running the original measurement would be a new
+measurement invocation, not reproduction of this integration, and is outside this
+guide's default path.
