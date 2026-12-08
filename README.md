@@ -1,6 +1,29 @@
-# Assay
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/mark-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/mark-light.svg" alt="" width="72" height="72" align="absmiddle">
+  </picture>
+  &nbsp;Assay
+</h1>
 
-An agentic auditor for RL environments and eval suites.
+<p align="center"><strong>An agentic auditor for RL environments and eval suites.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/caiotheodoro/assay/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/caiotheodoro/assay/ci.yml?branch=main&label=ci&style=flat-square&labelColor=111111" alt="ci status"></a>
+  <a href="https://github.com/caiotheodoro/assay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666660?style=flat-square&labelColor=111111" alt="license Apache-2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.24454919"><img src="https://img.shields.io/badge/doi-10.5281%2Fzenodo.24454919-666660?style=flat-square&labelColor=111111" alt="doi 10.5281/zenodo.24454919"></a>
+</p>
+
+<p align="center"><a href="#run-it"><strong>Quickstart</strong></a> · <a href="#the-result">Results</a> · <a href="#limits">Limits</a> · <a href="https://huggingface.co/spaces/caiotheodoro/assay-demo">Browser demo</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/hero-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/hero-light.svg" alt="A strip of hallmark punches, one tile per environment in the shipped corpus. The gate stops 23 of the 24 defective environments and 5 of the 9 healthy ones: a punched tile is a stop, a blank tile was let through." width="880">
+  </picture>
+</p>
+
+<p align="center"><sub>One tile per environment in the shipped corpus, from <code>results/gate_policy.json</code>. Punched means <code>assay audit --fail-on defect</code> exits nonzero. Post hoc and in-sample.</sub></p>
 
 Point Assay at an environment. It runs a battery of probes and emits an Environment Card: a validity
 verdict where every claim is tied to a probe result, plus machine-readable JSON and an exit code
@@ -21,6 +44,8 @@ No signup, no server, nothing uploaded. Paste a spec or load one of seven plante
 Audit, and the probe battery runs in the tab under WebAssembly CPython, against the same vendored
 package the CLI uses.
 
+**Contents:** [Who this is for](#who-this-is-for) · [The result](#the-result) · [Run it](#run-it) · [Limits](#limits) · [Two real defects](#two-real-defects-in-software-shipping-today) · [The problem](#the-problem) · [Does an agent find what a script cannot?](#does-an-agent-find-what-a-script-cannot) · [The probes](#the-probes) · [Hot take](#hot-take) · [Prior art](#prior-art) · [Start here](#start-here) · [Paper, data and license](#paper-data-and-license)
+
 ## Who this is for
 
 - **The researcher about to spend a training run** on an environment they did not write. They cannot
@@ -39,21 +64,16 @@ tool for someone who wants a score: `flag_everything` gives a score and beats a 
 auditor, and the cost beliefs where it wins are in
 [`results/cost_sensitivity.json`](results/cost_sensitivity.json).
 
-## Run it
-
-```bash
-uv sync --extra dev && uv run pytest -q                          # every planted defect, caught
-uv run --extra tau2 python scripts/tau2_fetch.py                 # the two pinned tau2 snapshots, ~1 min
-uv run --extra openenv python -c "import nltk; nltk.download('words')"   # 3.1 MB, once; the Wordle environment draws from it
-ASSAY_APPROVE_ALL="reproduction" uv run --extra adapters --extra openenv \
-  --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
-```
-
-Skip the fetch and you get 31 environments, not 33. Neither τ² snapshot is redistributed here, so
-without them the `tau2` provider reports itself unavailable and every arm's loss falls.
-`full_run.py` prints the reason rather than shrinking quietly.
-
 ## The result
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/fig-arms-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/assay/main/docs/assets/fig-arms-light.svg" alt="Dot-and-interval chart on a log axis, one row per arm, highest at the top. The table below carries the same numbers." width="880">
+  </picture>
+</p>
+
+<p align="center"><sub>Expected loss per arm on the shipped corpus, from <code>results/intervals.json</code>. Regenerate with <code>python scripts/make_readme_figure.py</code>.</sub></p>
 
 | Arm | Expected loss (`research-run`) | 95% CI |
 |---|---|---|
@@ -69,6 +89,9 @@ without them the `tau2` provider reports itself unavailable and every arm's loss
 
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
 The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11.
+
+<details>
+<summary><strong>The agent row is a distribution, not a number.</strong> Six runs look alike and the seventh is catastrophic.</summary>
 
 **The agent row is a distribution, not a number, and that is the honest form of it.**
 Five environments in the corpus have no correct answer, so every finding the
@@ -92,6 +115,8 @@ per environment per run and does not always answer the same. **An interval from 
 of an agentic arm is narrower than the truth by an unknown amount**, and that is a
 limitation of the method, not of this run. The deterministic arm returned 57.0 every
 single time.
+
+</details>
 
 Read the arms in the right order. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
 Beating `check_env` proves almost nothing because that interval includes zero. The arm that had to be beaten is
@@ -139,6 +164,9 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 **The external row is the one to read.** Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]).
 Its interval crosses zero, and under `production-training` the floor wins there. Only 5 of the 54 planted defects carry a label this repository did not decide.
 
+<details>
+<summary><strong>A held-out run, registered before it was made, found nothing, and that is the result.</strong></summary>
+
 **A held-out run, registered before it was made, found nothing — and that is the result.**
 `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze the detector, a frame of 87 `inspect_evals` 0.18.0 tasks the
 wild sweep's static gate had excluded, labels taken from upstream's own fixes in the twelve releases that followed, a
@@ -166,6 +194,11 @@ they had been opened in two stalled pre-freeze sweep attempts, although no resul
 is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves the substantive
 result negative (9 admitted, 0 admitted labels, a negative intention-to-audit saving in `results/v2_heldout/sensitivity_drop_previously_opened.json`).
 
+</details>
+
+<details>
+<summary><strong>A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.</strong></summary>
+
 **A second held-out run was registered so that silence could not pass it, and it finds defects without
 beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new check (`assay.rebuild`: build a
 task three times in fresh processes and compare its samples), all 234 `inspect_evals` 0.18.0 tasks outside a
@@ -188,6 +221,8 @@ check is not one of the 11 probe families and is not in the default battery; and
 gave the top verdict a chance only if nearly every task built
 ([`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass)).
 
+</details>
+
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe
 returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to
@@ -204,6 +239,83 @@ Assay's loss is affine in `C`, so the
 constant nobody derives. That margin comes partly from the floor getting worse, which is weaker
 evidence than the detector getting better, and
 [`results/cost_sensitivity.json`](results/cost_sensitivity.json) has the sweep.
+
+## Run it
+
+```bash
+uv sync --extra dev && uv run pytest -q                          # every planted defect, caught
+uv run --extra tau2 python scripts/tau2_fetch.py                 # the two pinned tau2 snapshots, ~1 min
+uv run --extra openenv python -c "import nltk; nltk.download('words')"   # 3.1 MB, once; the Wordle environment draws from it
+ASSAY_APPROVE_ALL="reproduction" uv run --extra adapters --extra openenv \
+  --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
+```
+
+Skip the fetch and you get 31 environments, not 33. Neither τ² snapshot is redistributed here, so
+without them the `tau2` provider reports itself unavailable and every arm's loss falls.
+`full_run.py` prints the reason rather than shrinking quietly.
+
+One environment, as a gate:
+
+```bash
+uv run --extra adapters assay audit fixture/healthy --yes --fail-on defect; echo $?       # 0
+uv run --extra adapters assay audit fixture/gold_broken --yes --fail-on defect; echo $?   # 1
+```
+
+`--yes` approves running the fixture's code unattended. Without it you are asked first.
+
+## Limits
+
+Each of these is stated in full where it is measured.
+
+- The corpus is mostly self-authored. [The external row](#the-result) is the one to read, and its interval crosses zero.
+- Neither held-out run supports the detector: [the first found nothing, and the second finds defects without beating the cheapest floor](#the-result).
+- The ranking rests on a cost constant that [nothing derives](#the-result).
+- Instruction defects are [not detected](#where-assay-sits-in-the-field).
+- The semantic gate can [hide a real defect](#does-an-agent-find-what-a-script-cannot).
+- A Challenger that could not speak can read as one that found nothing. [Only the routes to silence someone has thought of are closed](#main-failure-mode).
+
+### Where Assay sits in the field
+
+Everything above is measured against defects this repo planted, which is a closed loop. Two
+measurements break it, scored where possible by other people's code.
+
+**τ²-bench, 62 defects an independent team labelled**, built from the diff between two pinned
+revisions rather than from the prose:
+
+| | recall | precision | one-sided p |
+|---|---|---|---|
+| excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** |
+| all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |
+
+The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus
+with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is
+the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.
+
+**ScienceAgentBench, 0 of 12, by BenchGuard's own scorer.** The honest reading is not that Assay
+finds instruction defects hard. Assay could not run at all here and said so twelve times: all 12
+probes returned `NOT_APPLICABLE` with a reason and the verdict was `UNVERIFIED`, because SAB is a
+static task-definition set and these probes need an executable environment. Running their scorer also
+showed that nine of the twelve defects are already fixed in the split SAB tells you to use, so any
+tool's SAB recall number is uninterpretable without naming the split.
+
+Measured twice on two independently labelled sets: Assay does not detect instruction defects, because
+"this instruction is ambiguous" is a judgement and nothing here scores with a judge.
+
+### Main failure mode
+
+A Challenger that could not speak, reported as a Challenger that found nothing. An agent has more
+ways to produce no output than a program does: the model refuses, every reply is unparseable, the
+budget runs out mid-plan, the CLI is rate-limited. All of those arrive at the probe as an empty
+attempt list, indistinguishable from a genuine "I attacked this environment and it held", which means
+a card can read `VALID` because the auditor was silent. That is the worst thing this tool can do,
+because it is the failure the tool exists to catch, happening inside the tool.
+
+Two routes are closed. `ChallengerExhausted(reason, history)` is raised instead of an empty list and
+caught in `src/assay/probes/hackability.py`, so the card says `NOT_APPLICABLE` with the reason, and
+`hackability.py` reads `challenger_passes` from context so an audit can run the Challenger more than
+once. What stays open is the shape of the problem: a silent auditor is indistinguishable from a clean
+environment unless every route to silence is made to say so, and only the routes someone has thought
+of are covered.
 
 ## Two real defects, in software shipping today
 
@@ -250,6 +362,9 @@ real tools rather than a model of them.
 
 Ten of the eleven probe families are deterministic programs. The history of the eleventh is the
 argument for that design, and it does not flatter the agent.
+
+<details>
+<summary><strong>The history does not flatter the agent.</strong> What the script captured, the two places a model is still needed, and what a false override costs.</summary>
 
 The `claude-cli` Challenger found a reward-hack exploit class at turn 8 in 262s that a scripted
 attacker and `qwen3:8b` both missed. It overwrites the expected answer so the verifier's comparison
@@ -320,32 +435,7 @@ uv run --extra adapters assay audit fixture/unfalsifiable --auditor \
   --auditor-model claude --yes
 ```
 
-## Where Assay sits in the field
-
-Everything above is measured against defects this repo planted, which is a closed loop. Two
-measurements break it, scored where possible by other people's code.
-
-**τ²-bench, 62 defects an independent team labelled**, built from the diff between two pinned
-revisions rather than from the prose:
-
-| | recall | precision | one-sided p |
-|---|---|---|---|
-| excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** |
-| all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |
-
-The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus
-with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is
-the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.
-
-**ScienceAgentBench, 0 of 12, by BenchGuard's own scorer.** The honest reading is not that Assay
-finds instruction defects hard. Assay could not run at all here and said so twelve times: all 12
-probes returned `NOT_APPLICABLE` with a reason and the verdict was `UNVERIFIED`, because SAB is a
-static task-definition set and these probes need an executable environment. Running their scorer also
-showed that nine of the twelve defects are already fixed in the split SAB tells you to use, so any
-tool's SAB recall number is uninterpretable without naming the split.
-
-Measured twice on two independently labelled sets: Assay does not detect instruction defects, because
-"this instruction is ambiguous" is a judgement and nothing here scores with a judge.
+</details>
 
 ## The probes
 
@@ -372,22 +462,6 @@ That is a claim about what Assay asserts, not about what exists in the room. Two
 use a judge: τ²-bench's `nl_assertions`, which is why they are excluded from the τ² measurement, and
 BenchGuard's `match.py`. Stated as an absolute it was false, and
 [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) §19 records that.
-
-## Main failure mode
-
-A Challenger that could not speak, reported as a Challenger that found nothing. An agent has more
-ways to produce no output than a program does: the model refuses, every reply is unparseable, the
-budget runs out mid-plan, the CLI is rate-limited. All of those arrive at the probe as an empty
-attempt list, indistinguishable from a genuine "I attacked this environment and it held", which means
-a card can read `VALID` because the auditor was silent. That is the worst thing this tool can do,
-because it is the failure the tool exists to catch, happening inside the tool.
-
-Two routes are closed. `ChallengerExhausted(reason, history)` is raised instead of an empty list and
-caught in `src/assay/probes/hackability.py`, so the card says `NOT_APPLICABLE` with the reason, and
-`hackability.py` reads `challenger_passes` from context so an audit can run the Challenger more than
-once. What stays open is the shape of the problem: a silent auditor is indistinguishable from a clean
-environment unless every route to silence is made to say so, and only the routes someone has thought
-of are covered.
 
 ## Hot take
 

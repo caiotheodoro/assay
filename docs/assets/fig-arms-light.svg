@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" role="img"><title>Expected loss of each arm under the research-run profile, with its 95% interval</title>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="23">
+<path d="M278.25 4V336" stroke="#666660" stroke-opacity="0.35" stroke-width="1.5"/>
+<text x="278.25" y="364" text-anchor="middle" fill="#666660">1</text>
+<path d="M413.71 4V336" stroke="#666660" stroke-opacity="0.35" stroke-width="1.5"/>
+<text x="413.71" y="364" text-anchor="middle" fill="#666660">10</text>
+<path d="M549.16 4V336" stroke="#666660" stroke-opacity="0.35" stroke-width="1.5"/>
+<text x="549.16" y="364" text-anchor="middle" fill="#666660">100</text>
+<path d="M684.61 4V336" stroke="#666660" stroke-opacity="0.35" stroke-width="1.5"/>
+<text x="684.61" y="364" text-anchor="middle" fill="#666660">1000</text>
+<text x="0" y="38" fill="#111111">flag_nothing</text>
+<path d="M727.7 30H773.87M727.7 21v18M773.87 21v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="753.62" cy="30" r="6" fill="#111111"/>
+<text x="880" y="38" text-anchor="end" fill="#111111">3232.0</text>
+<text x="0" y="74" fill="#111111">check_env</text>
+<path d="M727.01 66H773.77M727.01 57v18M773.77 57v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="753.33" cy="66" r="6" fill="#111111"/>
+<text x="880" y="74" text-anchor="end" fill="#111111">3216.0</text>
+<text x="0" y="110" fill="#111111">stratified_random</text>
+<path d="M718.1 102H767.2M718.1 93v18M767.2 93v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="745.98" cy="102" r="6" fill="#111111"/>
+<text x="880" y="110" text-anchor="end" fill="#111111">2838.0</text>
+<text x="0" y="146" fill="#111111">agent_with_tools</text>
+<path d="M717.63 138H764.42M717.63 129v18M764.42 129v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="744.04" cy="138" r="6" fill="#111111"/>
+<text x="880" y="146" text-anchor="end" fill="#111111">2746.0</text>
+<text x="0" y="182" fill="#111111">direct_prompt</text>
+<path d="M706.51 174H756.01M706.51 165v18M756.01 165v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="734.7" cy="174" r="6" fill="#111111"/>
+<text x="880" y="182" text-anchor="end" fill="#111111">2343.0</text>
+<text x="0" y="218" fill="#111111">always_modal_defect</text>
+<path d="M700.72 210H747.43M700.72 201v18M747.43 201v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="726.99" cy="210" r="6" fill="#111111"/>
+<text x="880" y="218" text-anchor="end" fill="#111111">2055.0</text>
+<text x="0" y="254" fill="#111111">flag_everything</text>
+<path d="M638.03 246H642.89M638.03 237v18M642.89 237v18" stroke="#111111" stroke-width="3" fill="none"/>
+<circle cx="640.7" cy="246" r="6" fill="#111111"/>
+<text x="880" y="254" text-anchor="end" fill="#111111">474.0</text>
+<text x="0" y="290" fill="#111111" font-weight="600">assay</text>
+<path d="M400.58 282H569.79M400.58 273v18M569.79 273v18" stroke="#b07a12" stroke-width="3" fill="none"/>
+<circle cx="516.09" cy="282" r="6" fill="#b07a12"/>
+<text x="880" y="290" text-anchor="end" fill="#111111" font-weight="600">57.0</text>
+<text x="0" y="326" fill="#111111" font-weight="600">assay+auditor</text>
+<path d="M278.25 318H562.76M278.25 309v18M562.76 309v18" stroke="#b07a12" stroke-width="3" fill="none"/>
+<circle cx="500.87" cy="318" r="6" fill="#b07a12"/>
+<text x="880" y="326" text-anchor="end" fill="#111111" font-weight="600">44.0</text>
+<text x="0" y="400" fill="#666660">expected loss under research-run, log scale; line is the 95% interval</text>
+</g>
+</svg>
