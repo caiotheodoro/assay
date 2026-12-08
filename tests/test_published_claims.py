@@ -2805,39 +2805,188 @@ _ABOUT_THE_GATE = re.compile(
 )
 
 
-def _k1_offences(text: str, where: str) -> list[str]:
-    """Retracted figures on a line, in text that is talking about the gate.
+_MARKDOWN_UNIT_START = re.compile(
+    r"^\s*(?:\||#{1,6}\s|(?:[-+*]|\d+[.)])\s|>\s?)"
+)
 
-    The topic is read over three lines either side and the figure over one.
-    `AGENTS.md` wrapped "1 of 1 with 0 false / overrides" across a line break,
-    so a line-scoped topic test walked past the very instance this was written
-    for; a line-scoped *figure* test is what keeps "1 of 1" from being an
-    ordinary phrase anywhere else. A retired marker on the line retires it --
-    the README's own retraction of these numbers has to survive this gate.
+
+def _logical_units(
+    numbered_lines: list[tuple[int, str]],
+) -> list[list[tuple[int, str]]]:
+    """Markdown units in one blank-line block.
+
+    Table rows, headings, list items and blockquote lines are separate claims
+    even when Markdown does not put blank lines between them. Continuation
+    lines stay with the unit they continue, so hard-wrapped prose and bullets
+    can still form one sentence.
+    """
+    units: list[list[tuple[int, str]]] = []
+    current: list[tuple[int, str]] = []
+    for numbered in numbered_lines:
+        line = numbered[1]
+        structural = bool(_MARKDOWN_UNIT_START.match(line))
+        if structural and current:
+            units.append(current)
+            current = []
+        current.append(numbered)
+        if structural and line.lstrip().startswith("|"):
+            units.append(current)
+            current = []
+    if current:
+        units.append(current)
+    return units
+
+
+def _sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Sentence spans under the gate's deliberately narrow grammar.
+
+    A sentence ends at `.`, `!` or `?` followed by whitespace or the end of
+    the unit. Abbreviations are not special-cased; that is documented rather
+    than silently inferred. Markdown unit boundaries are harder boundaries and
+    are handled before this splitter.
+    """
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for mark in re.finditer(r"[.!?](?=\s|$)", text):
+        end = mark.end()
+        spans.append((start, end))
+        tail = mark.end()
+        while tail < len(text) and text[tail].isspace():
+            tail += 1
+        start = tail
+    if start < len(text):
+        spans.append((start, len(text)))
+    return spans
+
+
+def _line_map(unit: list[tuple[int, str]]) -> tuple[str, list[tuple[int, int]]]:
+    """Join hard-wrapped lines and map character positions to source lines."""
+    parts = [(number, line.strip()) for number, line in unit]
+    joined = " ".join(part for _, part in parts if part)
+    positions: list[tuple[int, int]] = []
+    cursor = 0
+    for number, part in parts:
+        if not part:
+            continue
+        positions.append((cursor, number))
+        cursor += len(part) + 1
+    return joined, positions
+
+
+def _line_at(positions: list[tuple[int, int]], position: int, fallback: int) -> int:
+    line_number = fallback
+    for start, number in positions:
+        if start <= position:
+            line_number = number
+        else:
+            break
+    return line_number
+
+
+def _retirement_units(text: str):
+    """Yield `(joined_text, line_positions, first_line)` retirement units.
+
+    The exact retirement rule is intentionally narrow: a marker in `RETIRED`
+    retires only a retracted figure in the same sentence, apart from an
+    immediately adjacent explicit negation/comparison such as "not 0 of 1".
+    Sentences are read after joining hard-wrapped lines. A blank line ends the
+    block, but does not itself confer retirement on anything; table rows,
+    headings, list items and blockquote lines start independent sentence-like
+    units even without blank lines. A marker elsewhere in the same paragraph,
+    table or list does not retire an unrelated figure.
+    """
+    lines = text.splitlines()
+    block: list[tuple[int, str]] = []
+
+    def emit():
+        for unit in _logical_units(block):
+            joined, positions = _line_map(unit)
+            if joined:
+                yield joined, positions, unit[0][0]
+
+    for number, line in enumerate(lines):
+        if line.strip():
+            block.append((number, line))
+            continue
+        if block:
+            yield from emit()
+            block = []
+    if block:
+        yield from emit()
+
+
+def _k1_offences(text: str, where: str) -> list[str]:
+    """Retracted figures in text that is talking about the gate.
+
+    Retirement is sentence-scoped, not paragraph-scoped. A `RETIRED` marker
+    must appear in the same sentence (after hard-wrapped lines are joined) as
+    the retracted figure, or the figure must be immediately preceded by an
+    explicit negation/comparison (`not`, `rather than`, `instead of`,
+    `superseded`). This is deliberately stricter than the former
+    blank-line-block rule, which let one meta-reference retire unrelated
+    figures elsewhere in a paragraph, table or list. The topic test remains a
+    three-line context window so an ordinary phrase such as "1 of 1" outside
+    the semantic-gate discussion is not an offence.
     """
     lines = text.splitlines()
     found = []
-    for index, line in enumerate(lines):
-        # Markdown hard-wraps one sentence over several physical lines. Retirement
-        # is grammatical scope, so read the containing paragraph (the blank-line
-        # bounded block), not just the line carrying the figure. The wider topic
-        # window below stays separate: three lines either side is topical context,
-        # not grammatical scope.
-        start = index
-        while start > 0 and lines[start - 1].strip():
-            start -= 1
-        end = index
-        while end + 1 < len(lines) and lines[end + 1].strip():
-            end += 1
-        retirement_context = " ".join(lines[start : end + 1]).lower()
-        if any(marker in retirement_context for marker in RETIRED):
-            continue
-        if not _RETRACTED_K1.search(line):
-            continue
-        about = " ".join(lines[max(0, index - 3) : index + 4]).lower()
-        if _ABOUT_THE_GATE.search(about):
-            found.append(f"{where}:{index + 1}: {line.strip()[:100]}")
+    for joined, starts, first_line in _retirement_units(text):
+        spans = _sentence_spans(joined)
+        for match in _RETRACTED_K1.finditer(joined):
+            containing = next(
+                (span for span in spans if span[0] <= match.start() < span[1]),
+                (0, len(joined)),
+            )
+            sentence = joined[containing[0] : containing[1]].lower()
+            if any(marker in sentence for marker in RETIRED):
+                continue
+            # An immediately negated/comparative mention is a reference to the
+            # retracted figure, not a publication of it as a current value:
+            # "4 of 6, not 0 of 1" does not claim 0 of 1. The construction must
+            # end immediately before the figure; a negation elsewhere in the
+            # sentence does not retire it.
+            prefix = joined[containing[0] : match.start()].lower()
+            if re.search(r"(?:not|rather than|instead of|superseded)\s+$", prefix):
+                continue
+            line_index = _line_at(starts, match.start(), first_line)
+            if line_index >= len(lines):
+                line_index = len(lines) - 1
+            about = " ".join(lines[max(0, line_index - 3) : line_index + 4]).lower()
+            if _ABOUT_THE_GATE.search(about):
+                found.append(f"{where}:{line_index + 1}: {lines[line_index].strip()[:100]}")
     return found
+
+
+def test_k1_retirement_is_sentence_scoped_not_block_scoped():
+    """The exact retirement semantics, pinned because the old rule over-retired."""
+    text = (
+        "The auditor was previously mismeasured.\n"
+        "A later semantic_gate run reported 0 of 1 and that figure is live.\n"
+    )
+    offences = _k1_offences(text, "inline")
+    assert offences and offences[0].startswith("inline:2")
+
+    wrapped = (
+        "The auditor was previously measured as\n"
+        "0 of 1 in the semantic_gate run.\n"
+    )
+    assert _k1_offences(wrapped, "inline") == []
+
+    table = (
+        "| note | previously measured |\n"
+        "| semantic_gate auditor | 0 of 1 |\n"
+    )
+    assert _k1_offences(table, "inline"), "one table row must not retire the next"
+
+    comparative = "The semantic_gate auditor now returns 4 of 6, not 0 of 1.\n"
+    assert _k1_offences(comparative, "inline") == []
+
+    unrelated_block = (
+        "This paragraph is historical and discusses the auditor.\n"
+        "\n"
+        "The semantic_gate figure is 0 of 1.\n"
+    )
+    assert _k1_offences(unrelated_block, "inline"), "blank lines do not carry retirement"
 
 
 def test_the_retracted_k1_semantic_gate_figures_are_gone_including_from_help():

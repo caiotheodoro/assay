@@ -24,24 +24,20 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from assay.runconfig import git_revision  # noqa: E402
+
 from assay.corpus import scored_entries  # noqa: E402
 from assay.runner import audit  # noqa: E402
 
 
 def _revision() -> dict[str, object]:
-    def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
-
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+    return git_revision()
 
 
 def one_pass(corpus, label: str) -> dict[str, dict]:

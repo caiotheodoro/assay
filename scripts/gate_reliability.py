@@ -30,6 +30,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from assay.runconfig import git_revision  # noqa: E402
 
 #: Environments the gate is *supposed* to withhold on: nothing is planted in
 #: them and they have no correct answer. Anything else it withholds is a real
@@ -44,10 +47,7 @@ LEGITIMATE = (
 
 
 def _revision() -> dict[str, object]:
-    def git(*a: str) -> str:
-        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+    return git_revision()
 
 
 def summarise(payload: dict) -> dict:

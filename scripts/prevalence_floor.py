@@ -34,12 +34,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+from assay.runconfig import git_revision  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from assay.corpus import EnvAuthor, provenance  # noqa: E402
@@ -52,12 +53,7 @@ PROFILES = ["research-run", "production-training", "benchmark-publication", "fla
 
 
 def _revision() -> dict[str, object]:
-    def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
-
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+    return git_revision()
 
 
 def _threshold(miss_cost: float, false_alarm: float) -> float:

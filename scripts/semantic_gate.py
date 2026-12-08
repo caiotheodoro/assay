@@ -31,13 +31,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+from assay.runconfig import git_revision  # noqa: E402
 
 from assay.auditor import Auditor  # noqa: E402
 from assay.fixtures import CATALOG, build  # noqa: E402
@@ -129,13 +130,8 @@ def _adapter(env_id: str):
     )
 
 
-def _revision() -> dict[str, str]:
-    def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
-
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+def _revision() -> dict[str, object]:
+    return git_revision()
 
 
 def main() -> int:

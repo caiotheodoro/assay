@@ -832,14 +832,20 @@ class Auditor:
 
     # -- the whole pass ------------------------------------------------------
 
-    def audit(self, adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport:
+    def audit(
+        self,
+        adapter: EnvAdapter,
+        ctx: dict[str, Any] | None = None,
+        *,
+        command: list[str] | None = None,
+    ) -> AuditReport:
         """Run the battery, then read what it produced.
 
         The battery call is untouched and still deterministic given `ctx`; the
         judgement happens around it, not inside it. Dropping the Auditor
         reproduces the deterministic numbers exactly.
         """
-        report = _run_battery(adapter, ctx)
+        report = _run_battery(adapter, ctx, command=command)
         report = self.review(adapter, self.resolve(adapter, report))
         report.auditor_overrides = [o.to_dict() for o in self.overrides]
         return report

@@ -21,13 +21,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+
+from assay.runconfig import git_revision  # noqa: E402
 
 from assay.auditor import _SYSTEM as NEW_SYSTEM, Auditor, decide, _parse  # noqa: E402
 from assay.corpus import scored_entries  # noqa: E402
@@ -77,10 +78,8 @@ def _old_decide(answer: dict) -> str | None:
     return "has_correct_answer"
 
 
-def _revision() -> dict:
-    def git(*a: str) -> str:
-        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+def _revision() -> dict[str, object]:
+    return git_revision()
 
 
 def main() -> int:

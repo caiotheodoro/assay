@@ -17,6 +17,7 @@ import contextlib
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 from . import audit
@@ -147,19 +148,45 @@ def _build_challenger(args):
     return CompositeChallenger([ScriptedChallenger(), model_arm])
 
 
-@contextlib.contextmanager
-def _audit_stdout_as_diagnostic(json_mode: bool):
-    """Keep audited-code output out of the machine-output stream.
+def _write_all_fd(fd: int, text: str) -> None:
+    """Write every byte, because `os.write` is allowed to write a prefix."""
+    data = text.encode("utf-8")
+    view = memoryview(data)
+    while view:
+        written = os.write(fd, view)
+        if written == 0:
+            raise OSError("stdout accepted zero bytes")
+        view = view[written:]
 
-    `contextlib.redirect_stdout` catches Python-level `print`, but a subprocess
-    or extension inside the environment being audited can write directly to fd
-    1. In `--json` mode fd 1 belongs exclusively to the final report, so while
-    the audit runs both Python stdout and the underlying stdout file descriptor
-    are sent to stderr. Where the runtime exposes no real file descriptors
-    (Pyodide, some test harnesses), the Python-level redirect still applies.
+
+@contextlib.contextmanager
+def _machine_stdout_channel(json_mode: bool):
+    """Yield the writer for machine output in `--json` mode.
+
+    The channel is opened before the command body runs and fd 1 is diagnostics
+    for the whole command lifetime. The final JSON document is written to a
+    private duplicate of the original stdout open file description, so prints,
+    direct `os.write(1, ...)` calls, serialization-time `__str__` side effects,
+    card rendering, and threads surviving the audit region all land on stderr.
+
+    This is an output-discipline boundary, not a security sandbox. Audited code
+    executes in this process: malicious code that deliberately enumerates or
+    guesses open file descriptors can write the private channel directly, and
+    code that corrupts or monkeypatches the interpreter can prevent any output.
+    If the caller deliberately merges stdout and stderr, no stream-level
+    mechanism can keep them separate in the merged file. The guarantee is
+    against writes to the public stdout channel (Python stdout or fd 1) while
+    the CLI owns the process. If an audited thread is still alive when the
+    command returns, fd 1 is deliberately left pointed at stderr rather than
+    re-exposing stdout during the remainder of the process lifetime.
+
+    In embedded runtimes with no process fds, or where `sys.stdout` is not fd 1
+    (notably pytest's Python-level capture), the original `sys.stdout` object
+    remains the machine channel and only Python-level redirection is possible
+    for that object. fd 1 is still redirected when the process has one.
     """
     if not json_mode:
-        yield
+        yield lambda text: print(text, end="")
         return
 
     stdout_obj = sys.stdout
@@ -168,25 +195,95 @@ def _audit_stdout_as_diagnostic(json_mode: bool):
         stdout_obj.flush()
     except Exception:  # noqa: BLE001 -- flushing must never change a gate decision
         pass
-    # Machine output means the process's fds 1/2, not whatever temporary object
-    # a test harness or embedding runtime has bound to sys.stdout. Pytest, for
-    # example, gives sys.stdout a private captured fileno while a subprocess or
-    # os.write(1, ...) still writes the real fd 1.
+
+    try:
+        stdout_fileno = stdout_obj.fileno()
+    except Exception:  # noqa: BLE001 -- capture objects often have no fileno
+        stdout_fileno = None
+
     try:
         os.fstat(1)
         os.fstat(2)
-        out_fd, err_fd = 1, 2
+        have_fds = True
     except OSError:
-        out_fd = err_fd = None
+        have_fds = False
 
-    if out_fd is None or err_fd is None:
+    machine_fd = os.dup(1) if have_fds and stdout_fileno == 1 else None
+    machine_obj = None if machine_fd is not None else stdout_obj
+    saved_fd = os.dup(1) if have_fds else None
+    fd_left_as_diagnostic = False
+
+    def write_machine(text: str) -> None:
+        if machine_fd is not None:
+            _write_all_fd(machine_fd, text)
+        else:
+            machine_obj.write(text)
+            machine_obj.flush()
+
+    try:
+        if have_fds:
+            os.dup2(2, 1)
+        with contextlib.redirect_stdout(stderr_obj):
+            yield write_machine
+    finally:
+        try:
+            sys.stdout.flush()
+        except Exception:  # noqa: BLE001
+            pass
+        if machine_fd is not None:
+            os.close(machine_fd)
+        if saved_fd is not None:
+            # A live audited thread is evidence that third-party code is still
+            # executing. Restoring fd 1 then would hand it the machine stream
+            # after the report had been emitted, so the process keeps fd 1 as
+            # a diagnostic stream. This is deliberately one-way; `assay audit`
+            # is a process-owning CLI, not an embedding-friendly sandbox.
+            live_threads = any(
+                thread is not threading.current_thread() and thread.is_alive()
+                for thread in threading.enumerate()
+            )
+            if live_threads:
+                fd_left_as_diagnostic = True
+            else:
+                os.dup2(saved_fd, 1)
+            os.close(saved_fd)
+        if fd_left_as_diagnostic:
+            print(
+                "assay: audited code left a thread alive; stdout remains diagnostic "
+                "for the rest of this process",
+                file=sys.stderr,
+            )
+
+
+@contextlib.contextmanager
+def _audit_stdout_as_diagnostic(json_mode: bool):
+    """Defense in depth around audit discovery/construction/execution.
+
+    The process-lifetime boundary is `_machine_stdout_channel` in `main()`.
+    This inner region keeps direct embedded uses of `_audit` honest and makes
+    the audit region explicit, but it is no longer the mechanism that protects
+    serialization or post-audit threads.
+    """
+    if not json_mode:
+        yield
+        return
+
+    stderr_obj = sys.stderr
+    try:
+        os.fstat(1)
+        os.fstat(2)
+        have_fds = True
+    except OSError:
+        have_fds = False
+
+    if not have_fds:
         with contextlib.redirect_stdout(stderr_obj):
             yield
         return
 
-    saved_fd = os.dup(out_fd)
+    saved_fd = os.dup(1)
     try:
-        os.dup2(err_fd, out_fd)
+        os.dup2(2, 1)
         with contextlib.redirect_stdout(stderr_obj):
             yield
     finally:
@@ -194,7 +291,7 @@ def _audit_stdout_as_diagnostic(json_mode: bool):
             sys.stdout.flush()
         except Exception:  # noqa: BLE001
             pass
-        os.dup2(saved_fd, out_fd)
+        os.dup2(saved_fd, 1)
         os.close(saved_fd)
 
 
@@ -269,9 +366,9 @@ def _audit(args) -> int:
                 from .auditor import Auditor
 
                 auditor = Auditor(_auditor_client(args))
-                report = auditor.audit(adapter, ctx)
+                report = auditor.audit(adapter, ctx, command=args.provenance_command)
             else:
-                report = audit(adapter, ctx)
+                report = audit(adapter, ctx, command=args.provenance_command)
     finally:
         close_adapter(adapter)
 
@@ -327,7 +424,19 @@ def _audit(args) -> int:
         print(f"wrote {path}", file=sys.stderr)
 
     if args.json:
-        print(report.to_json(gate_policy=args.fail_on))
+        try:
+            rendered = report.to_json(gate_policy=args.fail_on)
+        except Exception as exc:  # noqa: BLE001 -- malformed evidence must not emit a partial answer
+            print(
+                f"could not serialize the audit report as JSON: {type(exc).__name__}: {exc}",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            args.machine_write(rendered + "\n")
+        except Exception as exc:  # noqa: BLE001
+            print(f"could not write the audit report to stdout: {exc}", file=sys.stderr)
+            return 2
     else:
         print(f"{report.env_id}  [{report.ecosystem}]  verdict: {report.verdict}")
         print(f"coverage: {report.coverage}")
@@ -477,8 +586,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.set_defaults(func=_reap)
 
-    args = parser.parse_args(argv)
-    return args.func(args)
+    input_argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(input_argv)
+    # `sys.argv` is the exact process invocation for the console script. When
+    # `main(argv)` is called as a library there is no actual CLI argv; record
+    # the logical assay invocation rather than pretending the caller's Python
+    # process was invoked as assay.
+    args.provenance_command = list(sys.argv) if argv is None else ["assay", *input_argv]
+    json_mode = args.cmd == "audit" and bool(getattr(args, "json", False))
+    with _machine_stdout_channel(json_mode) as machine_write:
+        args.machine_write = machine_write
+        return args.func(args)
 
 
 if __name__ == "__main__":

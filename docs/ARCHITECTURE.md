@@ -6,11 +6,11 @@ been read as one thing. Two questions: does the architecture still hold, and can
 a stranger find the result.
 
 Everything below was checked against the code, not against the write-ups.
-`uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q`
+`uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q`
 is green before and after every change here. The command named here carried neither
 `--extra tau2` nor `--extra space` at the time of the review, and gave 493 passed;
 the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first the
-current suite has **978 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
+current suite has **986 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
 extras are not decoration: without `space` the seven Gradio tests are not
 collected, and the 0-skipped claim was only ever reachable on a machine that
 already had gradio from outside any documented command.
@@ -343,6 +343,36 @@ attempt, not a contribution". That reads as something a person signed.
   change that would alter what probes report, and probe reports are the product.
   They are written down here so the next person changing the protocol starts from
   the list rather than rediscovering it.
+
+---
+
+## Operational machine-output boundary (corrective addendum)
+
+`assay audit --json` now opens a private duplicate of the original stdout fd
+before the command body runs, redirects fd 1 to stderr for the whole CLI command
+lifetime, and writes only the final JSON document to the private fd. This covers
+accidental or adapter-controlled writes to Python stdout/fd 1 during discovery,
+adapter construction, probing, card rendering, JSON serialization (including
+serialization-time `__str__` side effects), and writes made by in-process threads
+that survive the audit region. If such a thread is still alive when the command
+returns, fd 1 is deliberately left redirected to stderr for the remainder of the
+process lifetime.
+
+The exact nonclaim matters: this is **output discipline, not a security sandbox**.
+The audited adapter executes in the auditor's process. Malicious code that
+deliberately enumerates or guesses open fds can find and write the private
+machine-output fd; code can corrupt the interpreter, monkeypatch the JSON or fd
+machinery, overwrite memory through a native extension, kill the process, or
+prevent any output. If the caller deliberately merges stdout and stderr
+(`2>&1` or equivalent), diagnostics and machine output necessarily share that
+merged file; the boundary applies to the streams before such a caller-selected
+merge. The boundary also does not make a child process honest: a subprocess
+inherits the diagnostic fd 1 unless the audited code deliberately searches for
+other open fds. What is claimed
+is narrower and testable: writes addressed to the public stdout channel — Python
+`sys.stdout` or fd 1 — do not become machine output while the CLI owns the
+process, including the post-audit serialization/window cases in
+`tests/test_correctness_hardening.py`.
 
 ---
 

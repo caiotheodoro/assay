@@ -259,7 +259,12 @@ class AuditReport:
         return canonical_json(self.to_dict(gate_policy=gate_policy))
 
 
-def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport:
+def audit(
+    adapter: EnvAdapter,
+    ctx: dict[str, Any] | None = None,
+    *,
+    command: list[str] | None = None,
+) -> AuditReport:
     started_at = datetime.now(timezone.utc)
     started_perf_ns = monotonic_ns()
     manifest = adapter.manifest()
@@ -283,5 +288,6 @@ def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport
         finished_at=finished_at,
         finished_perf_ns=finished_perf_ns,
         effort_scope="one call of assay.runner.audit: manifest plus every registered probe once",
+        command=command,
     )
     return report

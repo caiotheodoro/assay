@@ -279,16 +279,31 @@ The construction and three predictions are in
 
 ## Tests
 
-The snapshot fetch is a real prerequisite, so it goes first. `.tau2_cache/` is not
-committed, and `uv sync` will not put it there:
+On a truly fresh clone the order matters. `pytest` is in the `dev` extra, not the
+project's default dependencies, so on a machine with no unrelated `pytest`
+already on `PATH`, a test command that names every runtime extra but omits
+`--extra dev` fails before collection with `pytest: command not found` (or the
+shell's equivalent). If an unrelated `pytest` is on `PATH`, command resolution
+is environment-dependent and is not evidence that the locked dev dependency was
+installed. The Setup command above is therefore part of the test procedure, not
+optional convenience. Equivalently, put `--extra dev` on the test invocation
+itself.
+
+The snapshot fetch is also a real prerequisite, so it goes first. `.tau2_cache/`
+is gitignored, is not committed, and `uv sync` will not put it there. A fresh
+clone that skips the fetch can still collect and run much of the suite, but the
+tau2-dependent tests skip; commands whose expected output is "one skip" or
+"zero skips" are describing a tree with the cache already fetched. The fetch
+writes only the local cache and does not redistribute the snapshots in git.
 
 ```bash
+uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
 uv run --extra tau2 python scripts/tau2_fetch.py
 uv run --extra openenv python -c "import nltk; nltk.download('words')"
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
+uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**978 collected** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Collection is not a completed-run claim. The round-21 head contained no complete-run artifact showing every collected test passing with zero skips or failures; an earlier revision asserted that outcome without an artifact, and that assertion is withdrawn. The 978 is the former 940 plus the thirty-eight correctness/provenance hardening regression tests in `tests/test_correctness_hardening.py`. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact completed-run count requires a run artifact and is not asserted here. The zero-skip figure previously stood here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**986 collected** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Collection is not a completed-run claim. The round-21 head contained no complete-run artifact showing every collected test passing with zero skips or failures; an earlier revision asserted that outcome without an artifact, and that assertion is withdrawn. The 986 is the former 978 plus seven correctness/provenance boundary/provenance regression tests in `tests/test_correctness_hardening.py` and one published-claims retirement-semantics test. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact completed-run count requires a run artifact and is not asserted here. The zero-skip figure previously stood here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. The 128 s figure is one old
 measurement of a smaller suite on one machine — an earlier revision quoted 594
@@ -297,7 +312,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 978 after the later held-out, gate-policy, rebuild, post hoc and correctness/provenance regression tests were added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 986 after the later held-out, gate-policy, rebuild, post hoc and correctness/provenance regression tests were added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 
