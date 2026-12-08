@@ -2,7 +2,8 @@
 
 `README.md` carries the headline. This file carries the argument underneath it:
 every arm, every cost profile, every caveat that makes a number smaller than it
-first reads, and the two external measurements that break the closed loop.
+first reads, the two external measurements that break the closed loop, and one
+deliberately narrow fixed-frame probe-concordance measurement.
 
 Numbers here are read from `results/*.json`. `docs/REPRODUCTION.md` says how to
 regenerate each one; `tests/test_published_claims.py` fails if the prose and the
@@ -794,8 +795,9 @@ Challenger is the floor, and the reproduction guide never asks for a GPU.
 ## Breaking the closed loop: recall on defect lists other people confirmed
 
 Everything above is measured against defects **this repo planted**. That is a closed
-loop. These two measurements break it — scored where possible by someone else's code
-rather than ours.
+loop. Two measurements below break it for the battery — scored where possible by someone
+else's code rather than ours. A third measurement is narrower: it concerns one advisory
+lexical probe on a fixed public frame and does not validate the battery.
 
 ### τ²-bench — 62 defects an independent team labelled
 
@@ -880,9 +882,62 @@ One thing fell out of running their scorer, and one argument did not:
 
 Full write-up: `docs/SCIENCEAGENTBENCH.md`.
 
+### SWE-bench public annotations — one advisory lexical screening probe on a fixed frame
+
+`results/swebench_reset/score.json` is the terminal artifact of a frozen, independently
+witnessed and post-hoc byte-reproduced measurement on public SWE-bench annotations. The
+frame contains 1,236 decisive instances: 1,039 positives under the frozen severe
+false-negative rule and 197 strict all-zero human-labelled controls, with 463 census
+instances excluded rather than treated as ordinary negatives. Rows cluster in 12
+repositories. The evidence package is [`results/swebench_reset/`](../results/swebench_reset/INTEGRATION.md);
+its prediction artifact carries binary arm predictions and hashes only, not benchmark text,
+test patches, annotation notes, or row-level labels.
+
+On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity is
+0.8161693936477382, specificity is 0.25380710659898476, the exact balanced-loss saving over
+the prespecified coarse lexical comparator is 0.05761103755563481, and the strict-control
+false-positive rate is 0.7461928934010152. The verdict `FIXED_FRAME_ADVANTAGE` is exact
+finite-frame arithmetic, not statistical significance. There is no sampling inference,
+bootstrap, confidence interval, deployment claim, economic claim, or statistical
+generalization.
+
+| arm | TP | FP | TN | FN | balanced loss |
+|---|---:|---:|---:|---:|---:|
+| `assay_assert_traceability` | 848 | 147 | 50 | 191 | 0.930023499753277 |
+| `static_coarse_testname_overlap` | 593 | 110 | 87 | 446 | 0.9876345373089118 |
+
+The small positive saving is bounded by every one of these caveats:
+
+- **Spectrum bias.** The controls are unusually clean strict all-zero instances, so the
+  reported specificity is best-case fixed-frame specificity for this contrast, not realistic
+  deployment specificity.
+- **Rubric shadow.** The annotation rubric directed annotators toward exactly the kind of
+  lexical absence the probe screens for, so concordance may partly recover the rubric's
+  lexical shadow rather than independent semantic understanding.
+- **Retrospective contamination.** SWE-bench and its annotations are public and heavily
+  discussed. No parameters were fit to these labels, but indirect human design contamination
+  cannot be ruled out.
+- **Clustered units.** Rows are not independent transportable sampling units: they cluster
+  in 12 repositories and the annotation rows are ensemble products.
+- **Comparator bundling.** The production path evaluates individual parsed test identities
+  and behavioral added test-patch lines, while the comparator evaluates a coarse union of
+  test-name content words. The contrast bundles per-claim granularity with behavioral-line
+  input enrichment and isolates neither.
+- **Label, witness, anchor, and accounting trust limits.** The labels cannot be certified
+  by this measurement; the witness and hosted anchor are evidence rather than proof against
+  collusion or host tampering; final-close resource accounting is externally observed rather
+  than completely self-measured.
+
+The independent post-measurement validator re-downloaded the public inputs, loaded the
+pinned production logic from the byte-verified archive without executing the measurement
+harness, reproduced `predictions.jsonl` byte-for-byte, and found no measurement discrepancy
+([`validation/postmeasure-validation.md`](../results/swebench_reset/validation/postmeasure-validation.md)).
+That independently checks artifact provenance and arithmetic. It does not convert the result
+into an assay-wide validation, and it does not alter the battery-wide measurements above.
+
 ### What this changes about the claims above
 
-The blind spot is now measured twice, on two independently labelled sets: **Assay does
+The instruction-defect blind spot is now measured twice, on two independently labelled sets: **Assay does
 not detect instruction defects, because "this instruction is ambiguous" is a judgement
 and nothing here scores with a judge.** That was published as a limitation before it was
 measured; it is now a number.

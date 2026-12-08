@@ -13,8 +13,8 @@ row is forbidden by the ordered-table rule; repeated self-describing sentences a
 Protected surface, deliberately narrow: expected-loss/cost/price assignments
 for measured arms, paired expected-loss savings/margins/intervals for measured
 arm pairs, auditor reliability/paired-saving distributions, corpus floor
-decomposition, corpus split measurements, r8/v2 held-out measurements, and cost
-sensitivity.  Numeric comparison syntax is closed even when its subject or
+decomposition, corpus split measurements, r8/v2 held-out measurements, cost
+sensitivity, and the SWE-bench reset fixed-frame concordance/confusion surface.  Numeric comparison syntax is closed even when its subject or
 comparator is generic, pronominal, or absent; detection can only force exact
 canonical equality or rejection, never validate a value.
 
@@ -174,6 +174,7 @@ def build_inventory(root: Path) -> RenderedInventory:
         for profile in ("flat", "research-run", "production-training", "benchmark-publication")
     }
     gate_reliability = _load_json(root, "results/gate_reliability.json")
+    swebench_reset = _load_json(root, "results/swebench_reset/score.json")
 
     instances: list[CanonicalInstance] = []
     tables: list[CanonicalTable] = []
@@ -479,6 +480,23 @@ def build_inventory(root: Path) -> RenderedInventory:
         margin_pct=margin_pct,
     )
 
+    sw_endpoint = swebench_reset["primary_endpoint"]
+    sw_assay = sw_endpoint["arms"]["assay_assert_traceability"]
+    sw_control = swebench_reset["negative_control"]
+    add(
+        "swebench-reset-concordance-sentence",
+        "On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity is "
+        f"{_number(sw_assay['sensitivity'])}, specificity is {_number(sw_assay['specificity'])}, "
+        "the exact balanced-loss saving over the prespecified coarse lexical comparator is "
+        f"{_number(sw_endpoint['balanced_loss_saving'])}, and the strict-control false-positive "
+        f"rate is {_number(sw_control['assay_false_positive_rate'])}.",
+        "results/swebench_reset/score.json",
+        arm="assay_assert_traceability",
+        comparator="static_coarse_testname_overlap",
+        frame="swebench-reset-fixed-frame",
+        saving=sw_endpoint["balanced_loss_saving"],
+    )
+
     # Complete ordered table blocks.  These are the structural unit for every
     # contextual measurement table: header, separator, row order, and row text
     # are one artifact-bound template.  A correct row copied elsewhere therefore
@@ -737,6 +755,25 @@ def build_inventory(root: Path) -> RenderedInventory:
         "## Every profile, including the ones that used to lose",
     )
 
+    sw_rows = []
+    for arm in ("assay_assert_traceability", "static_coarse_testname_overlap"):
+        row = sw_endpoint["arms"][arm]
+        sw_rows.append(
+            f"| `{arm}` | {row['tp']} | {row['fp']} | {row['tn']} | {row['fn']} | {_number(row['balanced_loss'])} |"
+        )
+    add_table(
+        "results-swebench-reset-confusion-table",
+        [
+            "| arm | TP | FP | TN | FN | balanced loss |",
+            "|---|---:|---:|---:|---:|---:|",
+            *sw_rows,
+        ],
+        "results/swebench_reset/score.json",
+        "docs/RESULTS.md",
+        "### SWE-bench public annotations — one advisory lexical screening probe on a fixed frame",
+        frame="swebench-reset-fixed-frame",
+    )
+
     template_ids = tuple(
         (
             "corpus-loss-row-ci",
@@ -755,6 +792,7 @@ def build_inventory(root: Path) -> RenderedInventory:
             "auditor-reliability-sentence",
             "auditor-paired-saving-sentence",
             "cost-sensitivity-sentence",
+            "swebench-reset-concordance-sentence",
         )
     )
     return RenderedInventory(tuple(instances), template_ids, tuple(tables))
@@ -1123,6 +1161,13 @@ def required_canonical_presence_failures(
             if all(bound.get(key) == value for key, value in binding.items()):
                 return instance
         raise AssertionError(f"inventory lacks {template_id} {binding}")
+
+    for doc in ("README.md", "docs/RESULTS.md"):
+        require(
+            doc,
+            sentence_by("swebench-reset-concordance-sentence", frame="swebench-reset-fixed-frame"),
+            "SWE-bench reset fixed-frame concordance claim cap",
+        )
 
     for doc in CANONICAL_DOCS:
         require(
