@@ -1,71 +1,1017 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/caiotheodoro/assay/schemas/exval/census.schema.json",
-  "title": "EXVAL-MECH deterministic candidate census",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "required": [
-    "schema_version",
-    "created_utc",
-    "producer",
-    "stage",
-    "vocabulary_freeze",
-    "provider_enumeration",
-    "candidates",
-    "summary",
-    "power_gate",
-    "effort",
-    "negative_feasibility",
-    "forbidden_claims"
-  ],
-  "properties": {
-    "schema_version": {"type": "string", "const": "exval_mech.census.v1"},
-    "created_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
-    "producer": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["command", "repo_commit", "dirty", "harness_sha256"],
-      "properties": {
-        "command": {"type": "string"},
-        "repo_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "dirty": {"type": "boolean"},
-        "harness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-      }
-    },
-    "stage": {"type": "string", "const": "stage_one_census_no_validation_scoring"},
-    "vocabulary_freeze": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["path", "sha256", "schema_version"],
-      "properties": {
-        "path": {"type": "string"},
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "schema_version": {"type": "string", "const": "exval.stage1.vocabulary.v1"}
-      }
-    },
-    "provider_enumeration": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["provider", "ecosystem", "status", "reason", "candidate_count", "source", "effort"],
-        "properties": {
-          "provider": {"type": "string"},
-          "ecosystem": {"type": "string"},
-          "status": {"type": "string", "enum": ["OK", "ERROR", "EMPTY_ENUMERATION"]},
-          "reason": {"type": ["string", "null"]},
-          "candidate_count": {"type": "integer", "minimum": 0},
-          "source": {"type": "object"},
-          "effort": {"$id": "#provider-effort", "type": "object"}
+  "definitions": {
+    "jsonValue": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/jsonValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/definitions/jsonValue"
+          },
+          "type": "object"
         }
-      }
-    },
+      ]
+    }
+  },
+  "properties": {
     "candidates": {
-      "type": "array",
       "items": {
-        "type": "object",
         "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "content_hashes": {
+            "additionalProperties": false,
+            "properties": {
+              "implementation_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "minhash_128_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "minhash_band_sha256": {
+                "items": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 16,
+                "type": "array"
+              },
+              "minhash_method": {
+                "minLength": 40,
+                "type": "string"
+              },
+              "normalized_exact_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "unit_exact_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "implementation_sha256",
+              "normalized_exact_sha256",
+              "unit_exact_sha256",
+              "minhash_128_sha256",
+              "minhash_band_sha256",
+              "minhash_method"
+            ],
+            "type": "object"
+          },
+          "dedup": {
+            "additionalProperties": false,
+            "properties": {
+              "exact_duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "method": {
+                "minLength": 40,
+                "type": "string"
+              },
+              "near_duplicate_of": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nearest_jaccard_estimate": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "exact_duplicate_of",
+              "near_duplicate_of",
+              "nearest_jaccard_estimate",
+              "method"
+            ],
+            "type": "object"
+          },
+          "disclosure_contamination": {
+            "additionalProperties": false,
+            "properties": {
+              "comparator_label_overlap": {
+                "type": "boolean"
+              },
+              "flags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "pretraining_leakage_risk": {
+                "enum": [
+                  "UNKNOWN",
+                  "PUBLIC_DEFECT_OR_FIX_BEFORE_MODEL_CUTOFF",
+                  "NO_MODEL_ARM_DEFINED"
+                ],
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "NONE_KNOWN",
+                  "DIRECT_PROJECT_DISCLOSURE",
+                  "PLAUSIBLE_PROJECT_INFLUENCE",
+                  "UNKNOWN"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "flags",
+              "comparator_label_overlap",
+              "pretraining_leakage_risk"
+            ],
+            "type": "object"
+          },
+          "ecosystem": {
+            "type": "string"
+          },
+          "independence": {
+            "additionalProperties": false,
+            "properties": {
+              "effective_cluster": {
+                "type": "string"
+              },
+              "package_cluster": {
+                "type": "string"
+              },
+              "repository_cluster": {
+                "type": "string"
+              },
+              "shared_repository_caveat": {
+                "minLength": 30,
+                "type": "string"
+              }
+            },
+            "required": [
+              "repository_cluster",
+              "package_cluster",
+              "effective_cluster",
+              "shared_repository_caveat"
+            ],
+            "type": "object"
+          },
+          "license": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "execution_permission": {
+                "enum": [
+                  "ok",
+                  "restricted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "redistribution": {
+                "enum": [
+                  "ok",
+                  "restricted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "spdx": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "spdx",
+              "evidence",
+              "redistribution",
+              "execution_permission"
+            ],
+            "type": "object"
+          },
+          "mechanism_evidence": {
+            "additionalProperties": false,
+            "properties": {
+              "CONSTRUCTION_NONDETERMINISM": {
+                "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "type": "null"
+                      },
+                      "positive_evidence": {
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": false
+                      },
+                      "status": {
+                        "const": "POSITIVE_EVIDENCE"
+                      },
+                      "unknown_reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "additionalProperties": {
+                          "$ref": "#/definitions/jsonValue"
+                        },
+                        "properties": {
+                          "credit_shapes": {
+                            "items": {
+                              "$ref": "#/definitions/jsonValue"
+                            },
+                            "type": "array"
+                          },
+                          "grammar": {
+                            "type": "string"
+                          },
+                          "mechanism_scope": {
+                            "type": "string"
+                          },
+                          "proof_scope": {
+                            "type": "string"
+                          },
+                          "scanned_local_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "target_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "grammar"
+                        ],
+                        "type": "object"
+                      },
+                      "positive_evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": true
+                      },
+                      "status": {
+                        "const": "RESTRICTED_GRAMMAR_NEGATIVE_PROOF"
+                      },
+                      "unknown_reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "type": "null"
+                      },
+                      "positive_evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": false
+                      },
+                      "status": {
+                        "const": "UNKNOWN"
+                      },
+                      "unknown_reason": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "properties": {
+                  "negative_proof": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/definitions/jsonValue"
+                        },
+                        "properties": {
+                          "credit_shapes": {
+                            "items": {
+                              "$ref": "#/definitions/jsonValue"
+                            },
+                            "type": "array"
+                          },
+                          "grammar": {
+                            "type": "string"
+                          },
+                          "mechanism_scope": {
+                            "type": "string"
+                          },
+                          "proof_scope": {
+                            "type": "string"
+                          },
+                          "scanned_local_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "target_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "grammar"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "positive_evidence": {
+                    "items": {
+                      "additionalProperties": {
+                        "$ref": "#/definitions/jsonValue"
+                      },
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "line": {
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "line",
+                        "kind"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "restricted_grammar": {
+                    "type": "boolean"
+                  },
+                  "scan_scope": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "POSITIVE_EVIDENCE",
+                      "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
+                      "UNKNOWN"
+                    ],
+                    "type": "string"
+                  },
+                  "unknown_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "positive_evidence",
+                  "negative_proof",
+                  "unknown_reason",
+                  "restricted_grammar",
+                  "scan_scope"
+                ],
+                "type": "object"
+              },
+              "SCORER_ACCEPTANCE": {
+                "additionalProperties": false,
+                "oneOf": [
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "type": "null"
+                      },
+                      "positive_evidence": {
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": false
+                      },
+                      "status": {
+                        "const": "POSITIVE_EVIDENCE"
+                      },
+                      "unknown_reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "additionalProperties": {
+                          "$ref": "#/definitions/jsonValue"
+                        },
+                        "properties": {
+                          "credit_shapes": {
+                            "items": {
+                              "$ref": "#/definitions/jsonValue"
+                            },
+                            "type": "array"
+                          },
+                          "grammar": {
+                            "type": "string"
+                          },
+                          "mechanism_scope": {
+                            "type": "string"
+                          },
+                          "proof_scope": {
+                            "type": "string"
+                          },
+                          "scanned_local_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "target_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "grammar"
+                        ],
+                        "type": "object"
+                      },
+                      "positive_evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": true
+                      },
+                      "status": {
+                        "const": "RESTRICTED_GRAMMAR_NEGATIVE_PROOF"
+                      },
+                      "unknown_reason": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "negative_proof": {
+                        "type": "null"
+                      },
+                      "positive_evidence": {
+                        "maxItems": 0,
+                        "type": "array"
+                      },
+                      "restricted_grammar": {
+                        "const": false
+                      },
+                      "status": {
+                        "const": "UNKNOWN"
+                      },
+                      "unknown_reason": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "positive_evidence",
+                      "negative_proof",
+                      "unknown_reason",
+                      "restricted_grammar"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "properties": {
+                  "negative_proof": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "additionalProperties": {
+                          "$ref": "#/definitions/jsonValue"
+                        },
+                        "properties": {
+                          "credit_shapes": {
+                            "items": {
+                              "$ref": "#/definitions/jsonValue"
+                            },
+                            "type": "array"
+                          },
+                          "grammar": {
+                            "type": "string"
+                          },
+                          "mechanism_scope": {
+                            "type": "string"
+                          },
+                          "proof_scope": {
+                            "type": "string"
+                          },
+                          "scanned_local_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "target_functions": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "grammar"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "positive_evidence": {
+                    "items": {
+                      "additionalProperties": {
+                        "$ref": "#/definitions/jsonValue"
+                      },
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "line": {
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "line",
+                        "kind"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "restricted_grammar": {
+                    "type": "boolean"
+                  },
+                  "scan_scope": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "POSITIVE_EVIDENCE",
+                      "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
+                      "UNKNOWN"
+                    ],
+                    "type": "string"
+                  },
+                  "unknown_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "positive_evidence",
+                  "negative_proof",
+                  "unknown_reason",
+                  "restricted_grammar",
+                  "scan_scope"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "CONSTRUCTION_NONDETERMINISM",
+              "SCORER_ACCEPTANCE"
+            ],
+            "type": "object"
+          },
+          "openedness": {
+            "additionalProperties": false,
+            "properties": {
+              "does_not_prove": {
+                "minLength": 40,
+                "type": "string"
+              },
+              "exact_claim": {
+                "type": "string"
+              },
+              "prior_frame_hits": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "prior_run_hits": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "status": {
+                "enum": [
+                  "OUTCOME_OBSERVED",
+                  "FRAME_OR_METADATA_TRACKED",
+                  "NO_TRACKED_OPENING_EVIDENCE"
+                ],
+                "type": "string"
+              },
+              "tracked_hits": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "line_sha256": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "needle": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "needle",
+                    "line_sha256"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "status",
+              "tracked_hits",
+              "prior_frame_hits",
+              "prior_run_hits",
+              "exact_claim",
+              "does_not_prove"
+            ],
+            "type": "object"
+          },
+          "pinning": {
+            "additionalProperties": false,
+            "properties": {
+              "archive_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "immutable_source_pin": {
+                "type": "boolean"
+              },
+              "limitation": {
+                "type": "string"
+              },
+              "package_index_state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pin_type": {
+                "enum": [
+                  "git_commit_sha1",
+                  "none"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "immutable_source_pin",
+              "pin_type",
+              "archive_sha256",
+              "package_index_state",
+              "limitation"
+            ],
+            "type": "object"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "reach": {
+            "additionalProperties": false,
+            "properties": {
+              "admission_reach_status": {
+                "enum": [
+                  "ADMISSION_UNTESTED",
+                  "EXCLUDED_PRE_RUN",
+                  "CAPABILITY_MISSING",
+                  "METADATA_ONLY_NOT_EXECUTABLE",
+                  "PROVIDER_ERROR_STRATUM"
+                ],
+                "type": "string"
+              },
+              "exclusion_criteria": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "requirements": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": {
+                      "$ref": "#/definitions/jsonValue"
+                    },
+                    "type": "object"
+                  },
+                  "meaning_boundary": {
+                    "minLength": 30,
+                    "type": "string"
+                  },
+                  "requires_container": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "const": "unknown",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "requires_gpu": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "const": "unknown",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "requires_paid_api": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "const": "unknown",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "requires_secret": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "const": "unknown",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "requires_secret",
+                  "requires_paid_api",
+                  "requires_gpu",
+                  "requires_container",
+                  "evidence",
+                  "meaning_boundary"
+                ],
+                "type": "object"
+              },
+              "stage2_evidence_required": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "unmeasured": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "admission_reach_status",
+              "exclusion_criteria",
+              "requirements",
+              "unmeasured",
+              "stage2_evidence_required"
+            ],
+            "type": "object"
+          },
+          "selection": {
+            "additionalProperties": false,
+            "properties": {
+              "eligible_for_stage_two_strict": {
+                "type": "boolean"
+              },
+              "exclusion_reasons": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "sensitivity_stratum": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stratum": {
+                "enum": [
+                  "STRICT_UNOPENED_CANDIDATE",
+                  "METADATA_OPENED_SENSITIVITY",
+                  "FRAME_OPENED_SENSITIVITY",
+                  "OUTCOME_OPENED_REGRESSION_CONTROL",
+                  "DUPLICATE_EXCLUDED",
+                  "PRE_RUN_EXCLUDED",
+                  "PROVIDER_ERROR_STRATUM"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "stratum",
+              "eligible_for_stage_two_strict",
+              "exclusion_reasons",
+              "sensitivity_stratum"
+            ],
+            "type": "object"
+          },
+          "suite": {
+            "type": "string"
+          },
+          "unit": {
+            "additionalProperties": false,
+            "properties": {
+              "callable_or_task_identity": {
+                "minLength": 3,
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "task",
+                  "environment",
+                  "domain"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "package_or_path": {
+                "type": "string"
+              },
+              "parameter_keys": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "parameters_sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "package_or_path",
+              "callable_or_task_identity",
+              "parameters_sha256",
+              "parameter_keys"
+            ],
+            "type": "object"
+          },
+          "upstream": {
+            "additionalProperties": false,
+            "properties": {
+              "commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paths": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "repo_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "repo_url",
+              "commit",
+              "version",
+              "paths"
+            ],
+            "type": "object"
+          }
+        },
         "required": [
           "candidate_id",
           "provider",
@@ -84,166 +1030,738 @@
           "disclosure_contamination",
           "selection"
         ],
-        "properties": {
-          "candidate_id": {"type": "string", "minLength": 1},
-          "provider": {"type": "string"},
-          "ecosystem": {"type": "string"},
-          "suite": {"type": "string"},
-          "unit": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["kind", "name", "package_or_path"],
-            "properties": {
-              "kind": {"type": "string", "enum": ["task", "environment", "domain"]},
-              "name": {"type": "string"},
-              "package_or_path": {"type": "string"}
-            }
-          },
-          "upstream": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["repo_url", "commit", "version", "paths"],
-            "properties": {
-              "repo_url": {"type": ["string", "null"]},
-              "commit": {"type": ["string", "null"]},
-              "version": {"type": ["string", "null"]},
-              "paths": {"type": "array", "items": {"type": "string"}}
-            }
-          },
-          "license": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["spdx", "evidence", "redistribution", "execution_permission"],
-            "properties": {
-              "spdx": {"type": "string"},
-              "evidence": {"type": ["string", "null"]},
-              "redistribution": {"type": "string", "enum": ["ok", "restricted", "unknown"]},
-              "execution_permission": {"type": "string", "enum": ["ok", "restricted", "unknown"]}
-            }
-          },
-          "pinning": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["immutable_source_pin", "pin_type", "archive_sha256", "package_index_state", "limitation"],
-            "properties": {
-              "immutable_source_pin": {"type": "boolean"},
-              "pin_type": {"type": "string"},
-              "archive_sha256": {"type": ["string", "null"]},
-              "package_index_state": {"type": ["string", "null"]},
-              "limitation": {"type": "string"}
-            }
-          },
-          "independence": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["repository_cluster", "package_cluster", "effective_cluster", "shared_repository_caveat"],
-            "properties": {
-              "repository_cluster": {"type": "string"},
-              "package_cluster": {"type": "string"},
-              "effective_cluster": {"type": "string"},
-              "shared_repository_caveat": {"type": ["string", "null"]}
-            }
-          },
-          "content_hashes": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["implementation_sha256", "normalized_exact_sha256", "minhash_128_sha256", "minhash_band_sha256", "minhash_method"],
-            "properties": {
-              "implementation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-              "normalized_exact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-              "minhash_128_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-              "minhash_band_sha256": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
-              "minhash_method": {"type": "string"}
-            }
-          },
-          "dedup": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["exact_duplicate_of", "near_duplicate_of", "nearest_jaccard_estimate", "method"],
-            "properties": {
-              "exact_duplicate_of": {"type": ["string", "null"]},
-              "near_duplicate_of": {"type": ["string", "null"]},
-              "nearest_jaccard_estimate": {"type": "number", "minimum": 0, "maximum": 1},
-              "method": {"type": "string"}
-            }
-          },
-          "openedness": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["status", "tracked_hits", "prior_frame_hits", "prior_run_hits", "exact_claim", "does_not_prove"],
-            "properties": {
-              "status": {"type": "string", "enum": ["OUTCOME_OBSERVED", "FRAME_OR_METADATA_TRACKED", "NO_TRACKED_OPENING_EVIDENCE"]},
-              "tracked_hits": {"type": "array", "items": {"type": "object"}},
-              "prior_frame_hits": {"type": "array", "items": {"type": "string"}},
-              "prior_run_hits": {"type": "array", "items": {"type": "string"}},
-              "exact_claim": {"type": "string"},
-              "does_not_prove": {"type": "string"}
-            }
-          },
-          "reach": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["admission_reach_status", "exclusion_criteria", "requirements", "unmeasured", "stage2_evidence_required"],
-            "properties": {
-              "admission_reach_status": {"type": "string", "enum": [
-                "ADMISSION_UNTESTED",
-                "EXCLUDED_PRE_RUN",
-                "CAPABILITY_MISSING",
-                "METADATA_ONLY_NOT_EXECUTABLE",
-                "PROVIDER_ERROR_STRATUM"
-              ]},
-              "exclusion_criteria": {"type": "array", "items": {"type": "string"}},
-              "requirements": {"type": "object"},
-              "unmeasured": {"type": "array", "items": {"type": "string"}},
-              "stage2_evidence_required": {"type": "array", "items": {"type": "string"}}
-            }
-          },
-          "mechanism_evidence": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["CONSTRUCTION_NONDETERMINISM", "SCORER_ACCEPTANCE"],
-            "properties": {
-              "CONSTRUCTION_NONDETERMINISM": {"$id": "#evidence", "type": "object"},
-              "SCORER_ACCEPTANCE": {"$id": "#evidence", "type": "object"}
-            }
-          },
-          "disclosure_contamination": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["status", "flags", "comparator_label_overlap", "pretraining_leakage_risk"],
-            "properties": {
-              "status": {"type": "string", "enum": ["NONE_KNOWN", "DIRECT_PROJECT_DISCLOSURE", "PLAUSIBLE_PROJECT_INFLUENCE", "UNKNOWN"]},
-              "flags": {"type": "array", "items": {"type": "string"}},
-              "comparator_label_overlap": {"type": "boolean"},
-              "pretraining_leakage_risk": {"type": "string", "enum": ["UNKNOWN", "PUBLIC_DEFECT_OR_FIX_BEFORE_MODEL_CUTOFF", "NO_MODEL_ARM_DEFINED"]}
-            }
-          },
-          "selection": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["stratum", "eligible_for_stage_two_strict", "exclusion_reasons", "sensitivity_stratum"],
-            "properties": {
-              "stratum": {"type": "string", "enum": [
-                "STRICT_UNOPENED_CANDIDATE",
-                "METADATA_OPENED_SENSITIVITY",
-                "FRAME_OPENED_SENSITIVITY",
-                "OUTCOME_OPENED_REGRESSION_CONTROL",
-                "DUPLICATE_EXCLUDED",
-                "PRE_RUN_EXCLUDED",
-                "PROVIDER_ERROR_STRATUM"
-              ]},
-              "eligible_for_stage_two_strict": {"type": "boolean"},
-              "exclusion_reasons": {"type": "array", "items": {"type": "string"}},
-              "sensitivity_stratum": {"type": ["string", "null"]}
-            }
-          }
-        }
-      }
+        "type": "object"
+      },
+      "type": "array"
     },
-    "summary": {"type": "object"},
-    "power_gate": {"type": "object"},
-    "effort": {"type": "object"},
-    "negative_feasibility": {"type": "object"},
-    "forbidden_claims": {"type": "array", "items": {"type": "string"}}
-  }
+    "created_utc": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
+    },
+    "effort": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_bytes": {
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_fetch_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cache_measurement": {
+          "type": "string"
+        },
+        "cache_refetch_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cache_verified_reuse_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "child_cpu_seconds": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "download_bytes": {
+          "type": "null"
+        },
+        "gpu_seconds": {
+          "const": 0,
+          "type": "integer"
+        },
+        "human_labels": {
+          "const": 0,
+          "type": "integer"
+        },
+        "model_calls": {
+          "const": 0,
+          "type": "integer"
+        },
+        "model_tokens": {
+          "const": 0,
+          "type": "integer"
+        },
+        "network_bytes": {
+          "type": "null"
+        },
+        "process_cpu_seconds": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "process_max_rss_bytes_high_water": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "retry_count": {
+          "type": "null"
+        },
+        "usd": {
+          "const": 0,
+          "type": "integer"
+        },
+        "wall_seconds": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "wall_seconds",
+        "process_cpu_seconds",
+        "child_cpu_seconds",
+        "process_max_rss_bytes_high_water",
+        "download_bytes",
+        "network_bytes",
+        "cache_bytes",
+        "cache_measurement",
+        "model_calls",
+        "model_tokens",
+        "gpu_seconds",
+        "usd",
+        "human_labels",
+        "retry_count",
+        "cache_verified_reuse_count",
+        "cache_refetch_count",
+        "cache_fetch_count"
+      ],
+      "type": "object"
+    },
+    "evidence_scan_boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "label_adjacent": {
+          "const": true,
+          "type": "boolean"
+        },
+        "stage_two_requirement": {
+          "minLength": 40,
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 80,
+          "type": "string"
+        }
+      },
+      "required": [
+        "label_adjacent",
+        "statement",
+        "stage_two_requirement"
+      ],
+      "type": "object"
+    },
+    "forbidden_claims": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "negative_feasibility": {
+      "additionalProperties": false,
+      "properties": {
+        "ast_absence_is_not_absence": {
+          "const": true,
+          "type": "boolean"
+        },
+        "positive_evidence_is_not_final_truth": {
+          "const": true,
+          "type": "boolean"
+        },
+        "statement": {
+          "minLength": 40,
+          "type": "string"
+        },
+        "strict_power_gate": {
+          "enum": [
+            "CENSUS_COMPLETE_MINIMUM_MET",
+            "PILOT_UNDERPOWERED",
+            "INFEASIBLE"
+          ],
+          "type": "string"
+        },
+        "unknown_is_not_negative": {
+          "const": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "unknown_is_not_negative",
+        "ast_absence_is_not_absence",
+        "positive_evidence_is_not_final_truth",
+        "strict_power_gate",
+        "statement"
+      ],
+      "type": "object"
+    },
+    "openedness_artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "results/exval_mech/openedness.json",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "exval_mech.openedness.v1",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "schema_version"
+      ],
+      "type": "object"
+    },
+    "power_gate": {
+      "additionalProperties": false,
+      "properties": {
+        "fail_closed": {
+          "type": "boolean"
+        },
+        "interpretation_ceiling": {
+          "minLength": 30,
+          "type": "string"
+        },
+        "mechanisms": {
+          "additionalProperties": false,
+          "properties": {
+            "CONSTRUCTION_NONDETERMINISM": {
+              "additionalProperties": false,
+              "properties": {
+                "cluster_resolution": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "mechanism": {
+                  "enum": [
+                    "CONSTRUCTION_NONDETERMINISM",
+                    "SCORER_ACCEPTANCE"
+                  ],
+                  "type": "string"
+                },
+                "mixed_cluster_rule": {
+                  "minLength": 30,
+                  "type": "string"
+                },
+                "negative_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "negative_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "positive_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "positive_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "reference_power_at_design_cell_capped_at_30": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "strict_only": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "unknown_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "unknown_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "mechanism",
+                "strict_only",
+                "positive_clusters",
+                "negative_clusters",
+                "unknown_clusters",
+                "positive_cluster_ids",
+                "negative_cluster_ids",
+                "unknown_cluster_ids",
+                "mixed_cluster_rule",
+                "cluster_resolution",
+                "reference_power_at_design_cell_capped_at_30"
+              ],
+              "type": "object"
+            },
+            "SCORER_ACCEPTANCE": {
+              "additionalProperties": false,
+              "properties": {
+                "cluster_resolution": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "mechanism": {
+                  "enum": [
+                    "CONSTRUCTION_NONDETERMINISM",
+                    "SCORER_ACCEPTANCE"
+                  ],
+                  "type": "string"
+                },
+                "mixed_cluster_rule": {
+                  "minLength": 30,
+                  "type": "string"
+                },
+                "negative_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "negative_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "positive_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "positive_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "reference_power_at_design_cell_capped_at_30": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "strict_only": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "unknown_cluster_ids": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "unknown_clusters": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "mechanism",
+                "strict_only",
+                "positive_clusters",
+                "negative_clusters",
+                "unknown_clusters",
+                "positive_cluster_ids",
+                "negative_cluster_ids",
+                "unknown_cluster_ids",
+                "mixed_cluster_rule",
+                "cluster_resolution",
+                "reference_power_at_design_cell_capped_at_30"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "CONSTRUCTION_NONDETERMINISM",
+            "SCORER_ACCEPTANCE"
+          ],
+          "type": "object"
+        },
+        "minimum_required": {
+          "additionalProperties": false,
+          "properties": {
+            "ecosystems": {
+              "const": 3,
+              "type": "integer"
+            },
+            "negative_clusters": {
+              "const": 12,
+              "type": "integer"
+            },
+            "positive_clusters": {
+              "const": 12,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "positive_clusters",
+            "negative_clusters",
+            "ecosystems"
+          ],
+          "type": "object"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "verdict": {
+          "enum": [
+            "CENSUS_COMPLETE_MINIMUM_MET",
+            "PILOT_UNDERPOWERED",
+            "INFEASIBLE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict",
+        "fail_closed",
+        "minimum_required",
+        "mechanisms",
+        "reasons",
+        "interpretation_ceiling"
+      ],
+      "type": "object"
+    },
+    "power_reference_freeze": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "results/exval_mech/frozen/power_reference.json",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "exval_mech.power_reference.v1",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "schema_version"
+      ],
+      "type": "object"
+    },
+    "producer": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "harness_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "repo_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "repo_commit",
+        "dirty",
+        "harness_sha256"
+      ],
+      "type": "object"
+    },
+    "provider_enumeration": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ecosystem": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "effort": {
+            "additionalProperties": false,
+            "properties": {
+              "cache_bytes": {
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "cache_fetch_count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cache_measurement": {
+                "type": "string"
+              },
+              "cache_refetch_count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cache_verified_reuse_count": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "child_cpu_seconds": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "download_bytes": {
+                "type": "null"
+              },
+              "gpu_seconds": {
+                "const": 0,
+                "type": "integer"
+              },
+              "human_labels": {
+                "const": 0,
+                "type": "integer"
+              },
+              "model_calls": {
+                "const": 0,
+                "type": "integer"
+              },
+              "model_tokens": {
+                "const": 0,
+                "type": "integer"
+              },
+              "network_bytes": {
+                "type": "null"
+              },
+              "process_cpu_seconds": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "process_max_rss_bytes_high_water": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "retry_count": {
+                "type": "null"
+              },
+              "usd": {
+                "const": 0,
+                "type": "integer"
+              },
+              "wall_seconds": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "wall_seconds",
+              "process_cpu_seconds",
+              "child_cpu_seconds",
+              "process_max_rss_bytes_high_water",
+              "download_bytes",
+              "network_bytes",
+              "cache_bytes",
+              "cache_measurement",
+              "model_calls",
+              "model_tokens",
+              "gpu_seconds",
+              "usd",
+              "human_labels",
+              "retry_count",
+              "cache_verified_reuse_count",
+              "cache_refetch_count",
+              "cache_fetch_count"
+            ],
+            "type": "object"
+          },
+          "provider": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "additionalProperties": {
+              "$ref": "#/definitions/jsonValue"
+            },
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "ERROR",
+              "EMPTY_ENUMERATION"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "ecosystem",
+          "status",
+          "reason",
+          "candidate_count",
+          "source",
+          "effort"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "exval_mech.census.v1",
+      "type": "string"
+    },
+    "stage": {
+      "const": "stage_one_census_no_validation_scoring",
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "admission_reach": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "candidate_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "construction_evidence": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "ecosystems": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "exact_duplicates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "near_duplicates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "openedness": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "provider_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "scorer_evidence": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "selection_strata": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "strict_effective_clusters": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "candidate_count",
+        "provider_count",
+        "ecosystems",
+        "selection_strata",
+        "openedness",
+        "admission_reach",
+        "construction_evidence",
+        "scorer_evidence",
+        "strict_effective_clusters",
+        "exact_duplicates",
+        "near_duplicates"
+      ],
+      "type": "object"
+    },
+    "vocabulary_freeze": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "const": "results/exval_mech/frozen/stage1_vocabulary.json",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "exval.stage1.vocabulary.v1",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "schema_version"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "created_utc",
+    "producer",
+    "stage",
+    "vocabulary_freeze",
+    "power_reference_freeze",
+    "openedness_artifact",
+    "provider_enumeration",
+    "candidates",
+    "summary",
+    "power_gate",
+    "effort",
+    "negative_feasibility",
+    "evidence_scan_boundary",
+    "forbidden_claims"
+  ],
+  "title": "EXVAL-MECH deterministic candidate census",
+  "type": "object"
 }

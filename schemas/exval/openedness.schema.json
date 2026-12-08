@@ -1,42 +1,139 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/caiotheodoro/assay/schemas/exval/openedness.schema.json",
-  "title": "EXVAL-MECH openedness ledger",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "required": ["schema_version", "created_utc", "method", "entries", "negative_claim_boundary"],
   "properties": {
-    "schema_version": {"type": "string", "const": "exval_mech.openedness.v1"},
-    "created_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
-    "method": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["tracked_tree", "git_history", "prior_frames", "prior_runs", "excluded_self_paths"],
-      "properties": {
-        "tracked_tree": {"type": "string"},
-        "git_history": {"type": "string"},
-        "prior_frames": {"type": "array", "items": {"type": "string"}},
-        "prior_runs": {"type": "array", "items": {"type": "string"}},
-        "excluded_self_paths": {"type": "array", "items": {"type": "string"}}
-      }
+    "created_utc": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
     },
     "entries": {
-      "type": "array",
       "items": {
-        "type": "object",
         "additionalProperties": false,
-        "required": ["candidate_id", "needles", "status", "tracked_hits", "prior_frame_hits", "prior_run_hits", "exact_claim"],
         "properties": {
-          "candidate_id": {"type": "string"},
-          "needles": {"type": "array", "items": {"type": "string"}},
-          "status": {"type": "string", "enum": ["OUTCOME_OBSERVED", "FRAME_OR_METADATA_TRACKED", "NO_TRACKED_OPENING_EVIDENCE"]},
-          "tracked_hits": {"type": "array", "items": {"type": "object"}},
-          "prior_frame_hits": {"type": "array", "items": {"type": "string"}},
-          "prior_run_hits": {"type": "array", "items": {"type": "string"}},
-          "exact_claim": {"type": "string"}
-        }
-      }
+          "candidate_id": {
+            "type": "string"
+          },
+          "exact_claim": {
+            "type": "string"
+          },
+          "needles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prior_frame_hits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prior_run_hits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "OUTCOME_OBSERVED",
+              "FRAME_OR_METADATA_TRACKED",
+              "NO_TRACKED_OPENING_EVIDENCE"
+            ],
+            "type": "string"
+          },
+          "tracked_hits": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "line_sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "needle": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "needle",
+                "line_sha256"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "needles",
+          "status",
+          "tracked_hits",
+          "prior_frame_hits",
+          "prior_run_hits",
+          "exact_claim"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
-    "negative_claim_boundary": {"type": "string", "minLength": 40}
-  }
+    "method": {
+      "additionalProperties": false,
+      "properties": {
+        "excluded_self_paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "git_history": {
+          "type": "string"
+        },
+        "prior_frames": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "prior_runs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tracked_tree": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tracked_tree",
+        "git_history",
+        "prior_frames",
+        "prior_runs",
+        "excluded_self_paths"
+      ],
+      "type": "object"
+    },
+    "negative_claim_boundary": {
+      "minLength": 40,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "exval_mech.openedness.v1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "created_utc",
+    "method",
+    "entries",
+    "negative_claim_boundary"
+  ],
+  "title": "EXVAL-MECH openedness ledger",
+  "type": "object"
 }

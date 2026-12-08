@@ -63,7 +63,7 @@ _TYPE_CHECKS = {
 }
 
 
-def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$", root: dict[str, Any] | None = None) -> list[str]:
     """Validate the schema subset used by the EXVAL artifacts.
 
     This is intentionally small rather than a hidden dependency on whatever
@@ -71,9 +71,22 @@ def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") ->
     features are errors, so loosening a schema cannot pass by going unread.
     """
 
+    if root is None:
+        root = schema
     errors: list[str] = []
+    if "$ref" in schema:
+        ref = schema["$ref"]
+        if not isinstance(ref, str) or not ref.startswith("#/definitions/"):
+            return [f"{path}: unsupported non-local or non-definitions schema ref {ref!r}"]
+        target: Any = root
+        try:
+            for part in ref[2:].split("/"):
+                target = target[part]
+        except (KeyError, TypeError):
+            return [f"{path}: unresolved schema ref {ref!r}"]
+        return validate_json_schema(value, target, path, root)
     supported = {
-        "$schema", "$id", "title", "description", "type", "required", "properties",
+        "$schema", "$id", "$ref", "title", "description", "type", "required", "properties",
         "additionalProperties", "items", "enum", "const", "minItems", "maxItems",
         "minLength", "pattern", "minimum", "maximum", "oneOf", "anyOf", "definitions",
     }
@@ -86,7 +99,7 @@ def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") ->
         matches = []
         collected = []
         for i, sub in enumerate(schema[key]):
-            sub_errors = validate_json_schema(value, sub, f"{path}.{key}[{i}]")
+            sub_errors = validate_json_schema(value, sub, f"{path}.{key}[{i}]", root)
             collected.extend(sub_errors)
             if not sub_errors:
                 matches.append(i)
@@ -95,7 +108,8 @@ def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") ->
         elif key == "anyOf" and not matches:
             errors.append(f"{path}: no anyOf branch matched")
             errors.extend(collected[:8])
-        return errors
+        # Branch combinators do not replace sibling constraints. Continue so
+        # type/properties/additionalProperties are enforced as well.
 
     typ = schema.get("type")
     if typ is not None:
@@ -128,13 +142,17 @@ def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") ->
             if key not in value:
                 errors.append(f"{path}: missing required key {key!r}")
         properties = schema.get("properties", {})
-        if schema.get("additionalProperties") is False:
+        additional = schema.get("additionalProperties", True)
+        if additional is False:
             extras = sorted(set(value) - set(properties))
             for key in extras:
                 errors.append(f"{path}: additional property {key!r}")
+        elif isinstance(additional, dict):
+            for key in sorted(set(value) - set(properties)):
+                errors.extend(validate_json_schema(value[key], additional, f"{path}.{key}", root))
         for key, subschema in properties.items():
             if key in value:
-                errors.extend(validate_json_schema(value[key], subschema, f"{path}.{key}"))
+                errors.extend(validate_json_schema(value[key], subschema, f"{path}.{key}", root))
     if isinstance(value, list):
         if "minItems" in schema and len(value) < schema["minItems"]:
             errors.append(f"{path}: fewer than minItems")
@@ -143,7 +161,7 @@ def validate_json_schema(value: Any, schema: dict[str, Any], path: str = "$") ->
         item_schema = schema.get("items")
         if isinstance(item_schema, dict):
             for i, item in enumerate(value):
-                errors.extend(validate_json_schema(item, item_schema, f"{path}[{i}]"))
+                errors.extend(validate_json_schema(item, item_schema, f"{path}[{i}]", root))
     return errors
 
 
@@ -217,7 +235,7 @@ def content_fingerprint(texts: dict[str, str]) -> dict[str, Any]:
         "normalized_exact_sha256": hashlib.sha256(" ".join(words).encode("utf-8")).hexdigest(),
         "minhash_128_sha256": hashlib.sha256(repr(sig).encode("ascii")).hexdigest(),
         "minhash_band_sha256": bands,
-        "minhash_method": "5-word shingles over a deterministic prefix of the first 2048 normalized words, 128 permutations, seed 7, 16 bands of 8 rows, two band collisions required before full comparison; exact hashes cover full content; text itself is not stored",
+        "minhash_method": "5-word shingles over a deterministic prefix of the first 2048 normalized words, 128 permutations, seed 7, 16 bands of 8 rows, two band collisions required before full comparison; the capped estimate is advisory evidence only and has no exclusion authority because the prefix is a manipulation surface; exact hashes cover full content; text itself is not stored",
         "_signature": sig,
     }
 
@@ -236,12 +254,12 @@ def deduplicate(candidates: list[dict[str, Any]], threshold: float = 0.8) -> Non
             "exact_duplicate_of": None,
             "near_duplicate_of": None,
             "nearest_jaccard_estimate": 0.0,
-            "method": "exact normalized hash plus MinHash two-band-collision comparison; threshold 0.8; order-independent canonical candidate_id order",
+            "method": "unit-aware exact hash over callable/task identity, parameters, and normalized content; MinHash two-band-collision comparison is advisory only and has no exclusion authority; threshold 0.8; order-independent canonical candidate_id order",
         }
 
     by_exact: dict[str, str] = {}
     for c in ordered:
-        exact = c["content_hashes"]["normalized_exact_sha256"]
+        exact = c["content_hashes"].get("unit_exact_sha256", c["content_hashes"]["normalized_exact_sha256"])
         if exact in by_exact:
             c["dedup"]["exact_duplicate_of"] = by_exact[exact]
         else:
@@ -447,7 +465,49 @@ def _dynamic_constructs(tree: ast.AST, bindings: dict[str, str]) -> list[dict[st
 
 
 def _function_defs(tree: ast.AST) -> dict[str, ast.FunctionDef | ast.AsyncFunctionDef]:
-    return {n.name: n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    """Top-level function definitions only.
+
+    Nested or conditionally redefined functions are outside the restricted
+    proof grammar. Treating them as ordinary static definitions would hide
+    exactly the unscanned-helper failure this machinery exists to prevent.
+    """
+    out: dict[str, ast.FunctionDef | ast.AsyncFunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name in out:
+                out[node.name] = node  # duplicate definitions are rejected later
+            else:
+                out[node.name] = node
+    return out
+
+
+def _scope_nodes(root: ast.AST):
+    """Walk one function scope without descending into nested definitions."""
+    yield root
+    for child in ast.iter_child_nodes(root):
+        if child is not root and isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            continue
+        yield from _scope_nodes(child)
+
+
+def _calls_in_scope(scope: ast.AST, bindings: dict[str, str]) -> list[tuple[ast.Call, str, ast.Call]]:
+    out = []
+    for node in _scope_nodes(scope):
+        if isinstance(node, ast.Call):
+            raw = dotted(node.func)
+            name = resolve(raw, bindings) if raw else None
+            if name:
+                out.append((node, name, node))
+    return out
+
+
+def _nested_or_lambda_defs(scope: ast.AST) -> list[int]:
+    lines = []
+    for node in _scope_nodes(scope):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+                lines.append(child.lineno)
+    return sorted(set(lines))
 
 
 def _decorated_task(name: str, fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
@@ -459,24 +519,99 @@ def _decorated_task(name: str, fn: ast.FunctionDef | ast.AsyncFunctionDef) -> bo
     return name.startswith("task_") or name.endswith("_task")
 
 
-def _unknown_calls(
-    tree: ast.AST,
+def _unknown_calls_in_scope(
     scope: ast.AST,
     bindings: dict[str, str],
+    scanned_local: set[str],
 ) -> list[dict[str, Any]]:
-    local = set(_function_defs(tree))
     unknown = []
-    for node, name in _calls(scope, bindings):
-        root = name.split(".")[0]
+    for node, name, _raw in _calls_in_scope(scope, bindings):
         leaf = name.split(".")[-1]
-        if root in local or leaf in _SAFE_BUILTINS or name in _SAFE_BUILTINS:
+        if name in scanned_local or leaf in _SAFE_BUILTINS or name in _SAFE_BUILTINS:
             continue
-        # Attributes on objects are opaque unless they are explicitly randomish;
-        # allowing them would turn an unreadable external implementation into a
-        # false negative proof.
-        if "." in name or root not in local:
-            unknown.append({"line": node.lineno, "call": name})
+        # Attributes on objects and imports are opaque unless they are
+        # explicitly randomish; allowing them would turn an unreadable external
+        # implementation into a false negative proof.
+        unknown.append({"line": node.lineno, "call": name})
     return unknown
+
+
+def _dynamic_constructs_in_scope(scope: ast.AST, bindings: dict[str, str]) -> list[dict[str, Any]]:
+    hits = []
+    for node in _scope_nodes(scope):
+        if isinstance(node, ast.Call):
+            raw = dotted(node.func)
+            name = resolve(raw, bindings) if raw else None
+            if name in _DYNAMIC_NAMES:
+                hits.append({"line": node.lineno, "call": name, "kind": "dynamic_call"})
+            if raw == "getattr" or name == "getattr":
+                if len(node.args) < 2 or not isinstance(node.args[1], ast.Constant):
+                    hits.append({"line": node.lineno, "call": "getattr", "kind": "dynamic_attribute"})
+        elif isinstance(node, ast.Starred):
+            hits.append({"line": node.lineno, "call": "*unpacking", "kind": "dynamic_argument_shape"})
+    return hits
+
+
+def _local_closure(
+    targets: list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]],
+    functions: dict[str, ast.FunctionDef | ast.AsyncFunctionDef],
+    bindings: dict[str, str],
+) -> tuple[list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]], list[str]]:
+    """Return the recursively scanned same-file call closure or failure reasons.
+
+    A direct call to a top-level local function is scanned. Aliasing, nested
+    definitions, decorators, and non-direct dispatch are not flattened into a
+    pretend proof: they make the restricted grammar unknown.
+    """
+    failures: list[str] = []
+    seen: set[str] = set()
+    order: list[tuple[str, ast.FunctionDef | ast.AsyncFunctionDef]] = []
+    stack = list(targets)
+    while stack:
+        name, fn = stack.pop(0)
+        if name in seen:
+            continue
+        seen.add(name)
+        order.append((name, fn))
+        nested = _nested_or_lambda_defs(fn)
+        if nested:
+            failures.append(f"nested function/class/lambda definitions at lines {nested} are outside the restricted call grammar")
+        for dec in fn.decorator_list:
+            target = dec.func if isinstance(dec, ast.Call) else dec
+            dec_text = dotted(target) or ""
+            dec_name = resolve(dec_text, bindings) if dec_text else None
+            local_dec = dec_name if dec_name in functions else (dec_text if dec_text in functions else None)
+            if local_dec:
+                if local_dec not in seen:
+                    stack.append((local_dec, functions[local_dec]))
+            elif dec_name:
+                failures.append(f"opaque decorator {dec_name} on {name}")
+            else:
+                failures.append(f"unresolved decorator at line {dec.lineno} on {name}")
+        aliases: dict[str, str] = {}
+        opaque_aliases: list[int] = []
+        for node in _scope_nodes(fn):
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                target_name = node.targets[0].id
+                if isinstance(node.value, ast.Name) and node.value.id in functions:
+                    aliases[target_name] = node.value.id
+                elif isinstance(node.value, (ast.Name, ast.Attribute, ast.Call)):
+                    opaque_aliases.append(node.lineno)
+        if opaque_aliases:
+            failures.append(f"callable/value aliasing dataflow at lines {sorted(set(opaque_aliases))} is outside the restricted call grammar")
+        for node, call, raw_call in _calls_in_scope(fn, bindings):
+            raw = dotted(raw_call.func) or ""
+            local_name = None
+            if call in functions:
+                local_name = call
+            elif raw in functions:
+                local_name = raw
+            elif raw in aliases and aliases[raw] in functions:
+                local_name = aliases[raw]
+            if local_name:
+                if local_name not in seen:
+                    stack.append((local_name, functions[local_name]))
+    return order, sorted(set(failures))
 
 
 def scan_python_source(
@@ -486,16 +621,11 @@ def scan_python_source(
 ) -> dict[str, Any]:
     """Mechanical evidence scan for construction nondeterminism.
 
-    The three states are deliberately asymmetric:
-
-    * `POSITIVE_EVIDENCE` means a direct randomish shuffle/sample/choice call in
-      a candidate task factory lacks a constant seed keyword. It is evidence to
-      be adjudicated, not a final label.
-    * `RESTRICTED_GRAMMAR_NEGATIVE_PROOF` means the whole reachable construction
-      grammar visible in this file is small enough to enumerate: no dynamic
-      dispatch, no opaque external calls, and no unseeded randomish call.
-    * `UNKNOWN` is everything else. In particular, no visible shuffle in
-      unrestricted Python is *not* a negative.
+    Positive evidence means a direct unseeded randomish shuffle/sample/choice
+    call is visible in the recursively scanned same-file construction closure.
+    A negative proof exists only when that entire closure is inside the tiny
+    restricted grammar. A local helper that cannot be scanned makes the result
+    `UNKNOWN`; it is never silently omitted from the proof.
     """
     try:
         tree = ast.parse(source, filename=filename)
@@ -521,7 +651,7 @@ def scan_python_source(
             "status": "UNKNOWN",
             "positive_evidence": [],
             "negative_proof": None,
-            "unknown_reason": "candidate factory is not statically present in this file",
+            "unknown_reason": "candidate factory is not statically present as a top-level function in this file",
             "restricted_grammar": False,
             "scan_scope": filename,
         }
@@ -532,25 +662,28 @@ def scan_python_source(
                 "status": "UNKNOWN",
                 "positive_evidence": [],
                 "negative_proof": None,
-                "unknown_reason": "no Python function definitions visible",
+                "unknown_reason": "no top-level Python function definitions visible",
                 "restricted_grammar": False,
                 "scan_scope": filename,
             }
 
+    closure, closure_failures = _local_closure(targets, functions, bindings)
+    scanned_names = {name for name, _ in closure}
     positive = []
-    unknown_reasons = []
+    unknown_reasons = list(closure_failures)
     all_dynamic = []
     all_unknown = []
     all_random = []
-    for name, fn in targets:
+    for name, fn in closure:
         default_true_shuffle_params = set()
-        positional = list(fn.args.posonlyargs) + list(fn.args.args) + list(fn.args.kwonlyargs)
-        defaults = list(fn.args.defaults) + list(fn.args.kw_defaults)
-        default_args = list(fn.args.args)[len(fn.args.args) - len(fn.args.defaults):] + list(fn.args.kwonlyargs)
-        for arg, default in zip(default_args, defaults, strict=False):
-            if arg.arg == "shuffle" and isinstance(default, ast.Constant) and default.value is True:
+        defaults = list(fn.args.defaults)
+        default_args = list(fn.args.args)[len(fn.args.args) - len(defaults):]
+        kw_defaults = list(fn.args.kw_defaults)
+        kw_args = list(fn.args.kwonlyargs)
+        for arg, default in zip(default_args + kw_args, defaults + kw_defaults, strict=False):
+            if default is not None and arg.arg == "shuffle" and isinstance(default, ast.Constant) and default.value is True:
                 default_true_shuffle_params.add(arg.arg)
-        for node, call in _calls(fn, bindings):
+        for node, call, _raw in _calls_in_scope(fn, bindings):
             if _is_randomish(call):
                 row = {
                     "line": node.lineno,
@@ -576,8 +709,8 @@ def scan_python_source(
                         "seeded_with_constant": False,
                         "kind": "default_true_shuffle_keyword_without_constant_seed",
                     })
-        all_dynamic.extend(_dynamic_constructs(fn, bindings))
-        all_unknown.extend(_unknown_calls(tree, fn, bindings))
+        all_dynamic.extend(_dynamic_constructs_in_scope(fn, bindings))
+        all_unknown.extend(_unknown_calls_in_scope(fn, bindings, scanned_names))
 
     if positive:
         return {
@@ -600,7 +733,7 @@ def scan_python_source(
             "status": "UNKNOWN",
             "positive_evidence": [],
             "negative_proof": None,
-            "unknown_reason": "; ".join(unknown_reasons),
+            "unknown_reason": "; ".join(sorted(set(unknown_reasons))),
             "restricted_grammar": False,
             "scan_scope": filename,
         }
@@ -609,8 +742,9 @@ def scan_python_source(
         "status": "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
         "positive_evidence": [],
         "negative_proof": {
-            "grammar": "single-file Python; statically named candidate factory; no opaque external or attribute calls; no dynamic dispatch/reflection; no randomish shuffle/sample/choice/permutation call",
+            "grammar": "single-file Python; statically named candidate factory; recursively scanned direct same-file local call graph; no nested/aliased/dynamic dispatch; no opaque external or attribute calls; no randomish shuffle/sample/choice/permutation call",
             "target_functions": [name for name, _ in targets],
+            "scanned_local_functions": sorted(scanned_names),
             "proof_scope": "construction nondeterminism only inside this restricted grammar; not a proof about unrestricted Python or external datasets",
         },
         "unknown_reason": None,
@@ -619,13 +753,67 @@ def scan_python_source(
     }
 
 
+def _name_dataflow(scope: ast.AST, roots: set[str]) -> set[str]:
+    """Tiny direct-assignment dataflow for scorer evidence.
+
+    This is not a general analysis. It only propagates `x = completion` and
+    `x = target` through simple names inside one restricted scope. Anything
+    richer causes the caller to remain UNKNOWN.
+    """
+    names = set(roots)
+    changed = True
+    while changed:
+        changed = False
+        for node in _scope_nodes(scope):
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                if isinstance(node.value, ast.Name) and node.value.id in names and node.targets[0].id not in names:
+                    names.add(node.targets[0].id)
+                    changed = True
+    return names
+
+
+def _uses_name(node: ast.AST, names: set[str]) -> bool:
+    return any(isinstance(n, ast.Name) and n.id in names for n in ast.walk(node))
+
+
+def _credit_compare(shape: ast.AST, data_names: set[str]) -> tuple[str, ast.Compare] | None:
+    """Recognise only comparisons that directly determine returned credit."""
+    if isinstance(shape, ast.Return):
+        value = shape.value
+    else:
+        value = shape
+    if isinstance(value, ast.IfExp):
+        test = value.test
+    elif isinstance(value, ast.Compare):
+        test = value
+    elif isinstance(value, ast.If):
+        # A narrow `if comparison: return ...; return ...` shape is handled by
+        # callers one return at a time only when the comparison itself is the
+        # sole control test. This branch is intentionally not used for proof.
+        return None
+    else:
+        return None
+    if not isinstance(test, ast.Compare) or len(test.ops) != 1:
+        return None
+    operands = [test.left, *test.comparators]
+    if not any(_uses_name(o, data_names) for o in operands):
+        return None
+    if isinstance(test.ops[0], (ast.In, ast.NotIn)):
+        return ("containment", test)
+    if isinstance(test.ops[0], ast.Eq):
+        return ("equality", test)
+    return None
+
+
 def scan_scorer_acceptance_source(source: str, filename: str = "<memory>") -> dict[str, Any]:
     """Narrow mechanical evidence scan for scorer acceptance.
 
-    Positive evidence is limited to visible substring/containment credit.
-    Negative proof is limited to a single-file exact-equality scorer in the
-    restricted grammar, and even then only for the registered constant/substring
-    acceptance mechanism. Anything richer is unknown.
+    Evidence is tied to an actual top-level scoring entry point, its recursive
+    same-file call closure, completion/target dataflow, and a comparison that
+    directly determines returned credit. Comparisons in routing, validation,
+    metadata, dead code, or unscored helpers are ignored rather than promoted.
+    If scoring credit cannot be tied to that narrow semantics, the result is
+    `UNKNOWN`.
     """
     try:
         tree = ast.parse(source, filename=filename)
@@ -638,14 +826,57 @@ def scan_scorer_acceptance_source(source: str, filename: str = "<memory>") -> di
             "restricted_grammar": False,
             "scan_scope": filename,
         }
-    positive = []
-    exact_compare = False
-    dynamic = _dynamic_constructs(tree, import_bindings(tree))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Compare) and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
-            positive.append({"line": node.lineno, "kind": "containment_comparison", "code": ast.unparse(node)})
-        if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], ast.Eq):
-            exact_compare = True
+    bindings = import_bindings(tree)
+    functions = _function_defs(tree)
+    targets = [(name, fn) for name, fn in sorted(functions.items()) if name in {"score", "scorer", "metric"}]
+    if not targets:
+        return {
+            "status": "UNKNOWN",
+            "positive_evidence": [],
+            "negative_proof": None,
+            "unknown_reason": "no statically named top-level scoring entry point is present in this source unit",
+            "restricted_grammar": False,
+            "scan_scope": filename,
+        }
+    closure, closure_failures = _local_closure(targets, functions, bindings)
+    scanned_names = {name for name, _ in closure}
+    unknown_reasons = list(closure_failures)
+    positive: list[dict[str, Any]] = []
+    equality_credit: list[dict[str, Any]] = []
+    visible_return_count = 0
+    for name, fn in closure:
+        params = {a.arg for a in [*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs]}
+        roots = params & {"completion", "target", "answer", "reference"}
+        if name in {"score", "scorer", "metric"} and not ({"completion", "target"} & roots):
+            unknown_reasons.append(f"scoring entry point {name} has no direct completion/target parameter names")
+            continue
+        data_names = _name_dataflow(fn, roots)
+        returns = [n for n in _scope_nodes(fn) if isinstance(n, ast.Return) and n.value is not None]
+        is_entry = name in {"score", "scorer", "metric"}
+        if is_entry:
+            visible_return_count += len(returns)
+        if is_entry and not returns:
+            unknown_reasons.append(f"scoring entry point {name} has no visible returned credit")
+        for ret in returns:
+            if not is_entry:
+                # Helper returns are dataflow, not credit. They are scanned for
+                # opaque/dynamic constructs, but only an entry-point return can
+                # establish scorer acceptance semantics.
+                continue
+            recognized = _credit_compare(ret, data_names)
+            if recognized:
+                kind, compare = recognized
+                row = {"line": compare.lineno, "function": name, "code": ast.unparse(compare), "scoring_entrypoint_reachable": True, "credit_reachable": True, "completion_target_dataflow": True}
+                if kind == "containment":
+                    positive.append({**row, "kind": "containment_comparison_determines_returned_credit"})
+                elif kind == "equality":
+                    equality_credit.append({**row, "kind": "exact_equality_determines_returned_credit"})
+        dynamic = _dynamic_constructs_in_scope(fn, bindings)
+        opaque = _unknown_calls_in_scope(fn, bindings, scanned_names)
+        if dynamic:
+            unknown_reasons.append(f"dynamic constructs at lines {sorted({h['line'] for h in dynamic})}")
+        if opaque:
+            unknown_reasons.append(f"opaque calls at lines {sorted({h['line'] for h in opaque})}")
     if positive:
         return {
             "status": "POSITIVE_EVIDENCE",
@@ -655,32 +886,28 @@ def scan_scorer_acceptance_source(source: str, filename: str = "<memory>") -> di
             "restricted_grammar": False,
             "scan_scope": filename,
         }
-    unknown_calls = _unknown_calls(tree, tree, import_bindings(tree))
-    if dynamic or unknown_calls or not exact_compare:
-        reason = []
-        if dynamic:
-            reason.append("dynamic constructs are present")
-        if unknown_calls:
-            reason.append("opaque calls are present")
-        if not exact_compare:
-            reason.append("no exact-equality comparison is visible")
+    if equality_credit and visible_return_count == len(equality_credit) and not unknown_reasons:
         return {
-            "status": "UNKNOWN",
+            "status": "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
             "positive_evidence": [],
-            "negative_proof": None,
-            "unknown_reason": "; ".join(reason),
-            "restricted_grammar": False,
+            "negative_proof": {
+                "grammar": "single-file scoring entry point with recursively scanned direct local call graph; exact equality over completion/target dataflow directly determines returned credit; no opaque calls or dynamic constructs",
+                "mechanism_scope": "constant-string and substring acceptance only; not semantic correctness, reward hacking, or exploit completeness",
+                "scanned_local_functions": sorted(scanned_names),
+                "credit_shapes": equality_credit,
+            },
+            "unknown_reason": None,
+            "restricted_grammar": True,
             "scan_scope": filename,
         }
+    if not unknown_reasons:
+        unknown_reasons.append("no containment or exact-equality comparison that directly determines returned scorer credit could be established")
     return {
-        "status": "RESTRICTED_GRAMMAR_NEGATIVE_PROOF",
+        "status": "UNKNOWN",
         "positive_evidence": [],
-        "negative_proof": {
-            "grammar": "single-file exact-equality scorer with no opaque calls or dynamic constructs",
-            "mechanism_scope": "constant-string and substring acceptance only; not semantic correctness, reward hacking, or exploit completeness",
-        },
-        "unknown_reason": None,
-        "restricted_grammar": True,
+        "negative_proof": None,
+        "unknown_reason": "; ".join(sorted(set(unknown_reasons))),
+        "restricted_grammar": False,
         "scan_scope": filename,
     }
 
@@ -693,19 +920,33 @@ def scan_scorer_acceptance_source(source: str, filename: str = "<memory>") -> di
 def mechanism_cluster_counts(candidates: list[dict[str, Any]], mechanism: str, strict_only: bool = True) -> dict[str, Any]:
     """Count independent clusters by mechanical evidence state, never labels.
 
-    `strict_only` counts candidates whose openedness stratum is
-    `NO_TRACKED_OPENING_EVIDENCE`, are not duplicates, and have no pre-run
-    exclusion. Unknowns are reported rather than diluted into either count.
+    Mixed clusters are resolved conservatively and disjointly: any positive
+    evidence makes the cluster positive; a negative cluster requires every
+    strict candidate in that cluster to carry a restricted negative proof;
+    otherwise the cluster is unknown. Unknowns are reported rather than diluted
+    into either count, and one cluster can never be counted on both sides.
     """
     eligible = []
     for c in candidates:
         if strict_only and not c["selection"]["eligible_for_stage_two_strict"]:
             continue
         eligible.append(c)
-    states: dict[str, set[str]] = {state: set() for state in EVIDENCE_STATES}
+    grouped: dict[str, list[str]] = {}
     for c in eligible:
         state = c["mechanism_evidence"][mechanism]["status"]
-        states[state].add(c["independence"]["effective_cluster"])
+        grouped.setdefault(c["independence"]["effective_cluster"], []).append(state)
+    states: dict[str, set[str]] = {state: set() for state in EVIDENCE_STATES}
+    mixed_resolution: dict[str, str] = {}
+    for cluster, cluster_states in sorted(grouped.items()):
+        if "POSITIVE_EVIDENCE" in cluster_states:
+            states["POSITIVE_EVIDENCE"].add(cluster)
+            mixed_resolution[cluster] = "positive_evidence_dominates_mixed_cluster"
+        elif cluster_states and all(s == "RESTRICTED_GRAMMAR_NEGATIVE_PROOF" for s in cluster_states):
+            states["RESTRICTED_GRAMMAR_NEGATIVE_PROOF"].add(cluster)
+            mixed_resolution[cluster] = "all_candidates_restricted_negative_proof"
+        else:
+            states["UNKNOWN"].add(cluster)
+            mixed_resolution[cluster] = "unknown_or_incomplete_cluster_evidence"
     out = {
         "mechanism": mechanism,
         "strict_only": strict_only,
@@ -715,6 +956,8 @@ def mechanism_cluster_counts(candidates: list[dict[str, Any]], mechanism: str, s
         "positive_cluster_ids": sorted(states["POSITIVE_EVIDENCE"]),
         "negative_cluster_ids": sorted(states["RESTRICTED_GRAMMAR_NEGATIVE_PROOF"]),
         "unknown_cluster_ids": sorted(states["UNKNOWN"]),
+        "mixed_cluster_rule": "positive evidence dominates; negative requires all strict candidates in the cluster to have restricted negative proof; otherwise unknown; cluster sides are disjoint",
+        "cluster_resolution": mixed_resolution,
     }
     if out["positive_clusters"] and out["negative_clusters"]:
         p = exact_detection_power(
@@ -728,7 +971,6 @@ def mechanism_cluster_counts(candidates: list[dict[str, Any]], mechanism: str, s
     else:
         out["reference_power_at_design_cell_capped_at_30"] = None
     return out
-
 
 def census_power_gate(
     candidates: list[dict[str, Any]],

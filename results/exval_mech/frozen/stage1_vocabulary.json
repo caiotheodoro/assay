@@ -95,7 +95,7 @@
    ]
   }
  },
- "created_utc": "2026-12-07T23:36:22Z",
+ "created_utc": "2026-12-08T00:44:31Z",
  "detector": {
   "files": [
    {
@@ -172,7 +172,27 @@
    },
    {
     "path": "src/assay/exval_stage1.py",
-    "sha256": "cfbadea8ba4aac3772577ac694144688de3a257dc99062f2f1d613132f44e5a4"
+    "sha256": "2ffda799e12cbad00fb3b5518f7588a4bcc3a329798c7b22b8103c70ffb9b94f"
+   },
+   {
+    "path": "scripts/exval_mech_stage1.py",
+    "sha256": "1b8de4860735ba312c7d8ccdad92d6eab51052e347a7507384686164a93efeac"
+   },
+   {
+    "path": "schemas/exval/stage1-vocabulary.schema.json",
+    "sha256": "6549cb07f402205cf57af172a27bf7d4b555d8bdd40e30c2b092cbda9a88f489"
+   },
+   {
+    "path": "schemas/exval/power-reference.schema.json",
+    "sha256": "3c7353534c3af6476600859bd6d672e9ed5cd4555cddd95985a04df4a9291d79"
+   },
+   {
+    "path": "schemas/exval/census.schema.json",
+    "sha256": "7c8d605fa3b32c62f31c98aa99910388cf131a904dbcc8b8c2dd4b21e02f45c4"
+   },
+   {
+    "path": "schemas/exval/openedness.schema.json",
+    "sha256": "a9eb7605263d251990889ba7cb4817bc01791c38538e0076581e9cb7eabc13be"
    },
    {
     "path": "src/assay/costs/profiles/benchmark-publication.yaml",
@@ -193,7 +213,7 @@
   ],
   "rebuild_is_default_battery_member": false,
   "semantic_auditor_included_in_assay_full": false,
-  "tree_sha256": "9b557db57ea0e04b77466514fe8f95183fd783eb91d4f89b3bb46a1b6a063de3"
+  "tree_sha256": "50e64b79735413d97e1a82f052f1ea39f8d92b833e620c0dd136d31fb0d3be5b"
  },
  "forbidden_claims": [
   "external validation",
@@ -369,8 +389,8 @@
  "producer": {
   "command": "python scripts/exval_mech_stage1.py vocabulary",
   "dirty": true,
-  "harness_sha256": "d56b415624533b7f23d14d89652213d744e78dc9095ec996330611d867f5b53b",
-  "repo_commit": "cafb29ed9e86a866330963cd726e81af4e17d280"
+  "harness_sha256": "1b8de4860735ba312c7d8ccdad92d6eab51052e347a7507384686164a93efeac",
+  "repo_commit": "43bbe141bfb97ceb32e59c0cdffac7712439e81d"
  },
  "registration_clock": {
   "external_immutable_deposit": null,

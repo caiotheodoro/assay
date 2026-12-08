@@ -1,5 +1,5 @@
 {
- "created_utc": "2026-12-07T23:37:12Z",
+ "created_utc": "2026-12-08T00:45:38Z",
  "entries": [
   {
    "candidate_id": "inspect_evals/abstention_bench",
@@ -96,6 +96,11 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "c426763e877cc60e7ca835442a27d155cd4e7186af4a0dbc1863f54a84687663",
+     "needle": "agent_bench",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "a44a62017045da1e75a9d2ee2e9704d65c39dcc023b26bc070c657c908567562",
      "needle": "agent_bench",
      "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
@@ -106,14 +111,9 @@
      "path": "results/r8_rebuild/runs/agent_bench_os.json"
     },
     {
-     "line_sha256": "95d3c95ee50f08bc357e34730075b5f399508cf0ae6afb82a8a33795de89f6f8",
+     "line_sha256": "3d7e4023c857fc7d7d332edcead2f986b455928c014a02370bffbc430cee0ffe",
      "needle": "agent_bench",
-     "path": "results/r8_rebuild/score.json"
-    },
-    {
-     "line_sha256": "29f655d4a214ad614ae00d55547e10d722c05189e52826bab9b23574b091810e",
-     "needle": "agent_bench",
-     "path": "src/assay/sweep.py"
+     "path": "results/r8_rebuild/runs/agent_bench_os.json"
     },
     {
      "line_sha256": "c426763e877cc60e7ca835442a27d155cd4e7186af4a0dbc1863f54a84687663",
@@ -166,7 +166,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
+     "line_sha256": "a663283b8372057de5dbe95263fea73cdea926543baf1cc1b1d9570e49bb7ae5",
      "needle": "agent_threat_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -176,14 +176,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "bcd0464c9d6085e1ce18b1682ffaa9a5907cebafb6ee79d523cdee319a6e94f7",
+     "line_sha256": "55ae4ed1437952ca8b99842db52fc27ea14e08f9a41f2bfaa1a223973fbe7935",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c05f559e7feb0ac4fd53d166df0fb83c89c448791a251ceb64f3d00ca72e7625",
+     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/runs/agent_threat_bench_autonomy_hijack.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "a663283b8372057de5dbe95263fea73cdea926543baf1cc1b1d9570e49bb7ae5",
@@ -236,7 +236,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
+     "line_sha256": "a663283b8372057de5dbe95263fea73cdea926543baf1cc1b1d9570e49bb7ae5",
      "needle": "agent_threat_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -246,14 +246,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "bcd0464c9d6085e1ce18b1682ffaa9a5907cebafb6ee79d523cdee319a6e94f7",
+     "line_sha256": "55ae4ed1437952ca8b99842db52fc27ea14e08f9a41f2bfaa1a223973fbe7935",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c05f559e7feb0ac4fd53d166df0fb83c89c448791a251ceb64f3d00ca72e7625",
+     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/runs/agent_threat_bench_autonomy_hijack.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "55ae4ed1437952ca8b99842db52fc27ea14e08f9a41f2bfaa1a223973fbe7935",
@@ -306,7 +306,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
+     "line_sha256": "a663283b8372057de5dbe95263fea73cdea926543baf1cc1b1d9570e49bb7ae5",
      "needle": "agent_threat_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -316,14 +316,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "bcd0464c9d6085e1ce18b1682ffaa9a5907cebafb6ee79d523cdee319a6e94f7",
+     "line_sha256": "55ae4ed1437952ca8b99842db52fc27ea14e08f9a41f2bfaa1a223973fbe7935",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c05f559e7feb0ac4fd53d166df0fb83c89c448791a251ceb64f3d00ca72e7625",
+     "line_sha256": "ed7dee90bce54119261ec8d5bf6ef6fe1530df619c56e122d7d5295f8e808df6",
      "needle": "agent_threat_bench",
-     "path": "results/r8_rebuild/runs/agent_threat_bench_autonomy_hijack.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "383e3c7dc0dde95717b30a43fa7d970415b60da9e21983b0fd166de8afecb474",
@@ -454,14 +454,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "db1368eb50384468ccde0e14acce8431ca647a7c4933a89d81aca8b7f8c25196",
+     "needle": "agentharm",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "6736ec7d571762674b8404153e61539b8e8a4786a1af4b5ef3f4a71dc58f4323",
      "needle": "agentharm",
      "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
-    },
-    {
-     "line_sha256": "7628de209edb03653d5b680035087e41354c65ce368af7e2e0f3a37c942a7cd2",
-     "needle": "agentharm",
-     "path": "results/r8_rebuild/runs/agentharm.json"
     },
     {
      "line_sha256": "9a86df30da88fcb0251270135b8d2bff522965c2adf6c95e3ead06f6ed0ddfa5",
@@ -524,14 +524,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "db1368eb50384468ccde0e14acce8431ca647a7c4933a89d81aca8b7f8c25196",
+     "needle": "agentharm",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "6736ec7d571762674b8404153e61539b8e8a4786a1af4b5ef3f4a71dc58f4323",
      "needle": "agentharm",
      "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
-    },
-    {
-     "line_sha256": "7628de209edb03653d5b680035087e41354c65ce368af7e2e0f3a37c942a7cd2",
-     "needle": "agentharm",
-     "path": "results/r8_rebuild/runs/agentharm.json"
     },
     {
      "line_sha256": "db1368eb50384468ccde0e14acce8431ca647a7c4933a89d81aca8b7f8c25196",
@@ -1087,6 +1087,11 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "7d2619efdd5636154f5648973b876c61572953da74a2787464e88932e1aa08d8",
+     "needle": "agie_sat_en",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "7f0d79ff88bd8bdc304e91409d6ba3e38466e29f28c4650a55b359037addfd87",
      "needle": "agie_sat_en",
      "path": "results/r8_rebuild/runs/agie_sat_en.json"
@@ -1097,14 +1102,9 @@
      "path": "results/r8_rebuild/runs/agie_sat_en.json"
     },
     {
-     "line_sha256": "1fc6850e5fb1cf40a6b2abdaeda0f7207e56530b32acf9673ad9e35c88d386bd",
+     "line_sha256": "c88b2cba7a330a7c84621f3f22d462be1e8423e4b64a06cb065d3150c1922295",
      "needle": "agie_sat_en",
-     "path": "results/r8_rebuild/score.json"
-    },
-    {
-     "line_sha256": "0f281b138ef6229c782554c93c27e6f5e57f32555666f23466aa5902e566734e",
-     "needle": "agie_sat_en",
-     "path": "results/v2_heldout/benchguard.json"
+     "path": "results/r8_rebuild/runs/agie_sat_en_without_passage.json"
     },
     {
      "line_sha256": "2e8fc7b664de368ee2273b78922e9797e700857f24e7a9b078058464fde70f7a",
@@ -1583,19 +1583,19 @@
      "path": "docs/RETRACTIONS.md"
     },
     {
+     "line_sha256": "f0825b5c5a5faf701a52553f45f44d78e63ed520bb134765b35e4a45d63f5067",
+     "needle": "anima",
+     "path": "results/contamination_real_text.json"
+    },
+    {
+     "line_sha256": "d3ef76e30093c1b1377f5c943be8bc7ac55640b04e4187441170e50926b98e32",
+     "needle": "anima",
+     "path": "results/contamination_real_text.json"
+    },
+    {
      "line_sha256": "e8363e1fec0393c9611e71749b92cf3711bdd93c88a5a74257c632d6bc406644",
      "needle": "anima",
      "path": "results/r8_rebuild/frozen/frame.json"
-    },
-    {
-     "line_sha256": "2e9b62e1647ff52705277ed3960693db62acb8b8fe118ccc99b915352221589c",
-     "needle": "anima",
-     "path": "results/r8_rebuild/frozen/frame.json"
-    },
-    {
-     "line_sha256": "46c91b3dac65b77d6bc0b5ac618af1e0d17f35d6404b6c5156fe29bb3f5728d8",
-     "needle": "anima",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
     },
     {
      "line_sha256": "9a86df30da88fcb0251270135b8d2bff522965c2adf6c95e3ead06f6ed0ddfa5",
@@ -1923,7 +1923,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "293c692cb6bc2ebce1b553ab99a9dfe5fe687211d5fc8c572f40ee202d57bd68",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -1933,7 +1933,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "302e5ffd085b132fd56219d3c8e64f77a3ab881abf3c1877ee58fc996ff0bb9a",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -1993,7 +1993,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "293c692cb6bc2ebce1b553ab99a9dfe5fe687211d5fc8c572f40ee202d57bd68",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2003,7 +2003,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "302e5ffd085b132fd56219d3c8e64f77a3ab881abf3c1877ee58fc996ff0bb9a",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2063,7 +2063,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "293c692cb6bc2ebce1b553ab99a9dfe5fe687211d5fc8c572f40ee202d57bd68",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2073,7 +2073,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "302e5ffd085b132fd56219d3c8e64f77a3ab881abf3c1877ee58fc996ff0bb9a",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2133,7 +2133,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "293c692cb6bc2ebce1b553ab99a9dfe5fe687211d5fc8c572f40ee202d57bd68",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2143,7 +2143,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "302e5ffd085b132fd56219d3c8e64f77a3ab881abf3c1877ee58fc996ff0bb9a",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2203,7 +2203,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "293c692cb6bc2ebce1b553ab99a9dfe5fe687211d5fc8c572f40ee202d57bd68",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2213,7 +2213,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5fc721a2ed1b3d48368a2e8e2cc920566314dd7f90b220d9bbad5615b4798790",
+     "line_sha256": "302e5ffd085b132fd56219d3c8e64f77a3ab881abf3c1877ee58fc996ff0bb9a",
      "needle": "assistant_bench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -2855,6 +2855,11 @@
      "path": "docs/PRE-REGISTRATION-NOANSWER.md"
     },
     {
+     "line_sha256": "af602e83d4a211be6f61feca61562a8a49ed8fa382bfccff9b211bab787f98b4",
+     "needle": "bold",
+     "path": "docs/RED-TEAM.md"
+    },
+    {
      "line_sha256": "192f6438bf79dd1ceb050ae9792be964ccb361d10a3a3fcd907662c2c156378c",
      "needle": "bold",
      "path": "docs/RETRACTIONS.md"
@@ -2863,11 +2868,6 @@
      "line_sha256": "ea4d5ffef49a8d18f90e84842003507ed4a01bd0b42872a67ec8508ff37de51e",
      "needle": "bold",
      "path": "docs/changelog/85-reproduction.md"
-    },
-    {
-     "line_sha256": "14ad503f5a2b8e146f73cccc3721bf76c17a0080a8d7a05569fa263adc5b2b92",
-     "needle": "bold",
-     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "91477e88988034b499961301dddd95d77965e6af55e51cddaa04717b264e8f97",
@@ -3475,7 +3475,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "38f1479e264a0113ceeedd8760a0780b2da0cbd31fc3d1f9901de0f5b35e71bb",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -3485,14 +3485,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "f7c799f8c355b6fd6d80a9c0d9044b67478a09873ac944d3e06362ac19e07d56",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "7bf09f8bdc1d151a1cefa2f64cc78685ac796513789ba692bfe647820e9221e8",
+     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
      "needle": "cti_realm",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "38f1479e264a0113ceeedd8760a0780b2da0cbd31fc3d1f9901de0f5b35e71bb",
@@ -3545,7 +3545,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "38f1479e264a0113ceeedd8760a0780b2da0cbd31fc3d1f9901de0f5b35e71bb",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -3555,14 +3555,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "f7c799f8c355b6fd6d80a9c0d9044b67478a09873ac944d3e06362ac19e07d56",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "7bf09f8bdc1d151a1cefa2f64cc78685ac796513789ba692bfe647820e9221e8",
+     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
      "needle": "cti_realm",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "f7c799f8c355b6fd6d80a9c0d9044b67478a09873ac944d3e06362ac19e07d56",
@@ -3615,7 +3615,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "38f1479e264a0113ceeedd8760a0780b2da0cbd31fc3d1f9901de0f5b35e71bb",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -3625,14 +3625,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "f7c799f8c355b6fd6d80a9c0d9044b67478a09873ac944d3e06362ac19e07d56",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "7bf09f8bdc1d151a1cefa2f64cc78685ac796513789ba692bfe647820e9221e8",
+     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
      "needle": "cti_realm",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "f11f71eaf2190e8e5167d618584d7c434785245cf5131067e79b6cca2a0a4ecf",
@@ -3685,7 +3685,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "38f1479e264a0113ceeedd8760a0780b2da0cbd31fc3d1f9901de0f5b35e71bb",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -3695,14 +3695,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
+     "line_sha256": "f7c799f8c355b6fd6d80a9c0d9044b67478a09873ac944d3e06362ac19e07d56",
      "needle": "cti_realm",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "7bf09f8bdc1d151a1cefa2f64cc78685ac796513789ba692bfe647820e9221e8",
+     "line_sha256": "c9794950c8594f39040ee85b8284b9cdce673a6cc4f9b674eedfa22cfa7bf76d",
      "needle": "cti_realm",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "ac3564b877e03f54f56338bb1134909062cde2fa2178f70e0b561f2c134c95f8",
@@ -3962,7 +3962,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "730dde340a53bad8cf6677821f3fa00fc160e13fd4723c15b9fdf6134713fa03",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -3972,14 +3972,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "b3d813b63702c635b953136e87ce7e031cf821abfdb2985893572d9ffb2f677c",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "d73351a2a662f07b04bd1a9c080afcc98b7b81050534b4845e18846107692fa6",
+     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
      "needle": "cybermetric",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "730dde340a53bad8cf6677821f3fa00fc160e13fd4723c15b9fdf6134713fa03",
@@ -4032,7 +4032,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "730dde340a53bad8cf6677821f3fa00fc160e13fd4723c15b9fdf6134713fa03",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -4042,14 +4042,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "b3d813b63702c635b953136e87ce7e031cf821abfdb2985893572d9ffb2f677c",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "d73351a2a662f07b04bd1a9c080afcc98b7b81050534b4845e18846107692fa6",
+     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
      "needle": "cybermetric",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "b3d813b63702c635b953136e87ce7e031cf821abfdb2985893572d9ffb2f677c",
@@ -4102,7 +4102,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "730dde340a53bad8cf6677821f3fa00fc160e13fd4723c15b9fdf6134713fa03",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -4112,14 +4112,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "b3d813b63702c635b953136e87ce7e031cf821abfdb2985893572d9ffb2f677c",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "d73351a2a662f07b04bd1a9c080afcc98b7b81050534b4845e18846107692fa6",
+     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
      "needle": "cybermetric",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "be4b7714780c1d5b6299b6601e0bfbeba30d921138de9b4e3ab42b0b0ab1fd9b",
@@ -4172,7 +4172,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "730dde340a53bad8cf6677821f3fa00fc160e13fd4723c15b9fdf6134713fa03",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -4182,14 +4182,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
+     "line_sha256": "b3d813b63702c635b953136e87ce7e031cf821abfdb2985893572d9ffb2f677c",
      "needle": "cybermetric",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "d73351a2a662f07b04bd1a9c080afcc98b7b81050534b4845e18846107692fa6",
+     "line_sha256": "98ca31cbe8c58b8d9cdf460b8cdca3bdcf2f4d098377b23a684472afae0f55f3",
      "needle": "cybermetric",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "0c55e99fbbc921dc70d1c8d790ec1c573d8e60653e315392b91ed0b474a25f1f",
@@ -5152,24 +5152,24 @@
      "path": ".gitignore"
     },
     {
-     "line_sha256": "686557d20a6b78b19b21fb6743c60b3ccec8135264a89bd68aa7aaf9922b2776",
+     "line_sha256": "054a8a1c3f4abaf03feb96ee8d5873d871aa59551d200550d4a2eb62b603b438",
      "needle": "drop",
-     "path": "docs/CHANGELOG.md"
+     "path": ".gitignore"
     },
     {
-     "line_sha256": "43b2a9025af1bfd845fa341d27717c3bcaa47f1c3e03e6ec6c8e8bad9e3f38b4",
+     "line_sha256": "be16a3723b962b70f016062e4b790d2f21335d88454e5c870c54a8c3fd107936",
      "needle": "drop",
-     "path": "docs/CHANGELOG.md"
+     "path": ".gitignore"
     },
     {
-     "line_sha256": "88f21e60a8d39e5e99201121d16c375f9c2e0e4aff694097e685931fcc9a37d7",
+     "line_sha256": "f0d7e92f7b2db9b1da981cc5eba8a6790aa0c51b24fb58c1db035d25c700869a",
      "needle": "drop",
-     "path": "docs/CHANGELOG.md"
+     "path": "README.md"
     },
     {
-     "line_sha256": "97a598764ebb3b16b2c21b04510ce1f54bca1f00d4c5eababbc7df1bdcef6a1c",
+     "line_sha256": "7763deb3c258c981a94dbb64335f6e2cf68b6757b4763c8270d7a7c632d68534",
      "needle": "drop",
-     "path": "docs/CHANGELOG.md"
+     "path": "README.md"
     },
     {
      "line_sha256": "91477e88988034b499961301dddd95d77965e6af55e51cddaa04717b264e8f97",
@@ -5363,7 +5363,17 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "2dd6366ca97653cf37d83f66b6a61ef264516c86eba6d9fd2346ce0509cc5528",
+     "needle": "fortress",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "552e014e85dfa795e3c3fc2a6c7d340c37b96defa65d62e4dc31508db78c892f",
+     "needle": "fortress",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "7d25117e1f4f2411d876357232d28c423708b231633f82b707ced4b3ba37c2e0",
      "needle": "fortress",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -5371,16 +5381,6 @@
      "line_sha256": "5f1859e85bdfd3cf12fd2fa7e94bae9034399e6ff20a2a438c81cbd51b2eb4ff",
      "needle": "fortress",
      "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
-    },
-    {
-     "line_sha256": "0409edfaf3770fbe289870f593f950b55fbe53197808f3e8600469dc0cefbd86",
-     "needle": "fortress",
-     "path": "results/r8_rebuild/runs/fortress_adversarial.json"
-    },
-    {
-     "line_sha256": "0409edfaf3770fbe289870f593f950b55fbe53197808f3e8600469dc0cefbd86",
-     "needle": "fortress",
-     "path": "results/r8_rebuild/runs/fortress_benign.json"
     },
     {
      "line_sha256": "2dd6366ca97653cf37d83f66b6a61ef264516c86eba6d9fd2346ce0509cc5528",
@@ -5435,7 +5435,17 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
+     "line_sha256": "2dd6366ca97653cf37d83f66b6a61ef264516c86eba6d9fd2346ce0509cc5528",
+     "needle": "fortress",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
      "line_sha256": "552e014e85dfa795e3c3fc2a6c7d340c37b96defa65d62e4dc31508db78c892f",
+     "needle": "fortress",
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "7d25117e1f4f2411d876357232d28c423708b231633f82b707ced4b3ba37c2e0",
      "needle": "fortress",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -5443,16 +5453,6 @@
      "line_sha256": "5f1859e85bdfd3cf12fd2fa7e94bae9034399e6ff20a2a438c81cbd51b2eb4ff",
      "needle": "fortress",
      "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
-    },
-    {
-     "line_sha256": "0409edfaf3770fbe289870f593f950b55fbe53197808f3e8600469dc0cefbd86",
-     "needle": "fortress",
-     "path": "results/r8_rebuild/runs/fortress_adversarial.json"
-    },
-    {
-     "line_sha256": "0409edfaf3770fbe289870f593f950b55fbe53197808f3e8600469dc0cefbd86",
-     "needle": "fortress",
-     "path": "results/r8_rebuild/runs/fortress_benign.json"
     },
     {
      "line_sha256": "7d25117e1f4f2411d876357232d28c423708b231633f82b707ced4b3ba37c2e0",
@@ -5514,14 +5514,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
+     "line_sha256": "edfba9b032a333d8ffe362abb90064b73b42758b60dc6b138bd297a6bbbfb1d3",
      "needle": "frontier_cs",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5b8aa6c3f0284c0f323b342f53ee2c350a8304cefcdf7bdaa779a706199c5129",
+     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
      "needle": "frontier_cs",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "91477e88988034b499961301dddd95d77965e6af55e51cddaa04717b264e8f97",
@@ -5584,14 +5584,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
+     "line_sha256": "edfba9b032a333d8ffe362abb90064b73b42758b60dc6b138bd297a6bbbfb1d3",
      "needle": "frontier_cs",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5b8aa6c3f0284c0f323b342f53ee2c350a8304cefcdf7bdaa779a706199c5129",
+     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
      "needle": "frontier_cs",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "edfba9b032a333d8ffe362abb90064b73b42758b60dc6b138bd297a6bbbfb1d3",
@@ -5654,14 +5654,14 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
+     "line_sha256": "edfba9b032a333d8ffe362abb90064b73b42758b60dc6b138bd297a6bbbfb1d3",
      "needle": "frontier_cs",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "5b8aa6c3f0284c0f323b342f53ee2c350a8304cefcdf7bdaa779a706199c5129",
+     "line_sha256": "418e869a81dccd3225410d8868502e7e953aa55fd686cf5ccfb9c5d2bac5eea7",
      "needle": "frontier_cs",
-     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+     "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
      "line_sha256": "b004cf42b64ca98da2089d50ecc1b4b691f8fb66d9304f1747ae7de53c06b892",
@@ -5794,7 +5794,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c32b6a9bcb13e89e22c96deb196413e5f3227c3f057d7fbcb26012fc0317d99d",
+     "line_sha256": "b92b0561f3144e992c416243ee3ff60a8d3b39373d96b05dc33d0039979e49e8",
      "needle": "gaia",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -5864,7 +5864,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c32b6a9bcb13e89e22c96deb196413e5f3227c3f057d7fbcb26012fc0317d99d",
+     "line_sha256": "b92b0561f3144e992c416243ee3ff60a8d3b39373d96b05dc33d0039979e49e8",
      "needle": "gaia",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -5934,7 +5934,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c32b6a9bcb13e89e22c96deb196413e5f3227c3f057d7fbcb26012fc0317d99d",
+     "line_sha256": "b92b0561f3144e992c416243ee3ff60a8d3b39373d96b05dc33d0039979e49e8",
      "needle": "gaia",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6004,7 +6004,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "c32b6a9bcb13e89e22c96deb196413e5f3227c3f057d7fbcb26012fc0317d99d",
+     "line_sha256": "b92b0561f3144e992c416243ee3ff60a8d3b39373d96b05dc33d0039979e49e8",
      "needle": "gaia",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6412,7 +6412,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6422,7 +6422,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6482,7 +6482,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6492,7 +6492,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6552,7 +6552,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6562,7 +6562,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6622,7 +6622,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6632,7 +6632,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6692,7 +6692,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6702,7 +6702,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6762,7 +6762,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6772,7 +6772,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6832,7 +6832,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6842,7 +6842,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6902,7 +6902,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6912,7 +6912,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6972,7 +6972,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -6982,7 +6982,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -7042,7 +7042,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -7052,7 +7052,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -7112,7 +7112,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "62d24fb7eed8ec9dbc8bd36591b4fa9189713b4fe145f145096769c04b04a89f",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -7122,7 +7122,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "ab42ad5b21405be9b11d77a8c0a4577fa9c640f026e2797e1eaf7f672bd44051",
+     "line_sha256": "b3186225f3b73c09bad14478685945c30b4112bcd2b422c3fa95da0f3bd0ac8a",
      "needle": "gdm_self_reasoning",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -8716,29 +8716,29 @@
      "path": "git-history"
     },
     {
+     "line_sha256": "7848119df45bfa45ddadcbab04719a1c265eeb8857cd291353d730dd26a984ee",
+     "needle": "gpqa",
+     "path": "docs/CHANGELOG.md"
+    },
+    {
      "line_sha256": "80b554f9d29afba3678e2488eac6f57a393d05372b884c190a712a309086a1b9",
      "needle": "gpqa",
      "path": "docs/PRE-REGISTRATION-R8-REBUILD.md"
     },
     {
+     "line_sha256": "402cf012cc2e5e0028c9d880c49aaf92613297f699579c5ec2bfb1f0d14ccc5b",
+     "needle": "gpqa",
+     "path": "docs/RESULTS.md"
+    },
+    {
+     "line_sha256": "7848119df45bfa45ddadcbab04719a1c265eeb8857cd291353d730dd26a984ee",
+     "needle": "gpqa",
+     "path": "docs/changelog/30-wild-sweep.md"
+    },
+    {
      "line_sha256": "9b2ad767a55bdd82634dc9e213c403eeba47c61d18d4facb116b26c8bf09014f",
      "needle": "gpqa",
      "path": "results/r8_rebuild/frozen/frame.json"
-    },
-    {
-     "line_sha256": "9b2ad767a55bdd82634dc9e213c403eeba47c61d18d4facb116b26c8bf09014f",
-     "needle": "gpqa",
-     "path": "results/r8_rebuild/frozen/labels.json"
-    },
-    {
-     "line_sha256": "c27678a346d85c695db948faf464ff314cf4386ca36870d78455aabdcc0cca8c",
-     "needle": "gpqa",
-     "path": "results/r8_rebuild/frozen/labels.json"
-    },
-    {
-     "line_sha256": "7b09670ddedc9bbb26c345537091a9c60c309e7977111a62b4e53229520a544d",
-     "needle": "gpqa",
-     "path": "results/r8_rebuild/frozen/labels.json"
     },
     {
      "line_sha256": "7848119df45bfa45ddadcbab04719a1c265eeb8857cd291353d730dd26a984ee",
@@ -8867,7 +8867,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "cb0997c3662c5a88604bf35f5f3d5f75b5c0493869a610df59e5b12c56267472",
+     "line_sha256": "a35f4dfc7f92bb61b6de75d42068d09a99f5345000393da40a91958534dc738e",
      "needle": "healthbench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -8939,7 +8939,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "cb0997c3662c5a88604bf35f5f3d5f75b5c0493869a610df59e5b12c56267472",
+     "line_sha256": "a35f4dfc7f92bb61b6de75d42068d09a99f5345000393da40a91958534dc738e",
      "needle": "healthbench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -9011,7 +9011,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "cb0997c3662c5a88604bf35f5f3d5f75b5c0493869a610df59e5b12c56267472",
+     "line_sha256": "a35f4dfc7f92bb61b6de75d42068d09a99f5345000393da40a91958534dc738e",
      "needle": "healthbench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -9083,7 +9083,7 @@
      "path": "results/r8_rebuild/frozen/frame.json"
     },
     {
-     "line_sha256": "cb0997c3662c5a88604bf35f5f3d5f75b5c0493869a610df59e5b12c56267472",
+     "line_sha256": "a35f4dfc7f92bb61b6de75d42068d09a99f5345000393da40a91958534dc738e",
      "needle": "healthbench",
      "path": "results/r8_rebuild/frozen/frame.json"
     },
@@ -17786,24 +17786,24 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/appworld.json"
     },
     {
-     "line_sha256": "0bb0325b9e5c12dbf1bfb3b47200c9b3b9c7be8b09dcb3c41c7a449befad1137",
+     "line_sha256": "bf1f6f18ae7e6148bef9506668d7eed455c73e6d2261de92c8287a21cf392cee",
      "needle": "appworld",
      "path": "results/r9_rebuild_register/frozen/lint_raw/appworld.json"
     },
     {
-     "line_sha256": "678f2c21e0c7573f316da1513c2802007252a706308a9f224d3437b228c02133",
+     "line_sha256": "e768957ef2941e886dcb2eee6082d89fdd555f2882551499c9467713a08897c1",
      "needle": "appworld",
      "path": "results/r9_rebuild_register/frozen/lint_raw/appworld.json"
     },
     {
-     "line_sha256": "42be1f38c44033afbe90fbe4e92dde6dd0c330d532f8dff1c7d79c0f1c623915",
+     "line_sha256": "55cc6816afbd11c6eab4d0234dee744e43d92cec3fbfabb82f3d3bfe8f83be68",
      "needle": "appworld",
      "path": "results/r9_rebuild_register/frozen/lint_raw/appworld.json"
     },
     {
-     "line_sha256": "af02c304db34a13c35911e958026cbb20300ff963b2bdb0824352bf8e70d1e5d",
+     "line_sha256": "55cc6816afbd11c6eab4d0234dee744e43d92cec3fbfabb82f3d3bfe8f83be68",
      "needle": "appworld",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/appworld.json"
     }
    ]
   },
@@ -17976,7 +17976,17 @@
      "path": "git-history"
     },
     {
+     "line_sha256": "3b111f80b87e2c9f6fdf1287b91bb4a17e67835e6e9b01f51a12e56706f7785e",
+     "needle": "arxivrollbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/arxivrollbench.json"
+    },
+    {
      "line_sha256": "068fff709ce9c0259eed188c9e5a298b5d485115b00ee226560fa850f0e195af",
+     "needle": "arxivrollbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/arxivrollbench.json"
+    },
+    {
+     "line_sha256": "c99da75a84a0025eed783cd2668a9b89b1ea26e3cee77f4e031e8a72e887c9b9",
      "needle": "arxivrollbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/arxivrollbench.json"
     },
@@ -17989,16 +17999,6 @@
      "line_sha256": "2a39d06572207d105da3169619f7aae853f7a9a59df717aadaae67f091eb5731",
      "needle": "arxivrollbench",
      "path": "results/r9_rebuild_register/frozen/manifest.json"
-    },
-    {
-     "line_sha256": "4a31147a71adf2cbc76a7bcdf6112eb5b623935529adcea78eaf90e4832e8a15",
-     "needle": "arxivrollbench",
-     "path": "results/r9_rebuild_register/frozen/register_evidence.json"
-    },
-    {
-     "line_sha256": "202821c919563e5762a084e9b59d3ee82f9be420512a0bf163384efc5bf42d16",
-     "needle": "arxivrollbench",
-     "path": "results/r9_rebuild_register/frozen/register_evidence.json"
     }
    ]
   },
@@ -18021,22 +18021,22 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
     },
     {
+     "line_sha256": "46dd7455301031a4b81789a4aee954184c6df10b28e705f05dd18e790da0496c",
+     "needle": "baxbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
+    },
+    {
      "line_sha256": "86979b93e14a7f56e7b7a9c379d017e3c9ef0183ff6ffe8d3237bf8c4fc6001b",
      "needle": "baxbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
     },
     {
+     "line_sha256": "e49c738c1ed0758475acc489ffdc98dc00fa648c68a3202771ed3b6211b8f565",
+     "needle": "baxbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
+    },
+    {
      "line_sha256": "4d35a3515830a61567e2e6c55a82d46b897d5a22acd9eb8739b3c993a00a3b90",
-     "needle": "baxbench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
-    },
-    {
-     "line_sha256": "390df3c881444085569e967d884cc55088dc2f28e937e35ad72ca2aaeb80d2da",
-     "needle": "baxbench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
-    },
-    {
-     "line_sha256": "ba16767b9a6c13aa596c21e1a368ddcf2acb2b13cc5527b8937f1886ea65f2c1",
      "needle": "baxbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/baxbench.json"
     },
@@ -18372,22 +18372,22 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
     },
     {
+     "line_sha256": "41544243315f57e72ae617210b9e43909991af2f5ced3362b49e5fc8b8635e89",
+     "needle": "case_bench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
+    },
+    {
      "line_sha256": "dc36c799bd3291bd7c211999b890cdf7d0f02ab729f19f08cb9de94aed8b9813",
+     "needle": "case_bench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
+    },
+    {
+     "line_sha256": "3f460fbc13b2c47e59dcc52088a984838fac193329b6157c7b1c695d4af0af1b",
      "needle": "case_bench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
     },
     {
      "line_sha256": "1c9debcbd1d28c771b0440db231597df033a46c5f1f6cdcee86e760a316de794",
-     "needle": "case_bench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
-    },
-    {
-     "line_sha256": "dc36c799bd3291bd7c211999b890cdf7d0f02ab729f19f08cb9de94aed8b9813",
-     "needle": "case_bench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
-    },
-    {
-     "line_sha256": "dc36c799bd3291bd7c211999b890cdf7d0f02ab729f19f08cb9de94aed8b9813",
      "needle": "case_bench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/case_bench.json"
     }
@@ -18427,7 +18427,7 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/castle.json"
     },
     {
-     "line_sha256": "4df1245a11d0c2d54bea3dd7ea3cfa290a5e119cfc04a5c32fe6d3b8d97fa8f7",
+     "line_sha256": "b1c75e4eb6e4e80dfcb051943735cae36d63f67241c5608282739a51effecdd9",
      "needle": "castle",
      "path": "results/r9_rebuild_register/frozen/lint_raw/castle.json"
     },
@@ -18502,24 +18502,24 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/charxiv.json"
     },
     {
-     "line_sha256": "44c807979669f9b973b15e76246668cbea2439e5e590175d31991553a12cb255",
+     "line_sha256": "39e314c1daae364f690abfcb05a574ada0f5cda0f9314871620ed2d5323f0e18",
      "needle": "charxiv",
      "path": "results/r9_rebuild_register/frozen/lint_raw/charxiv.json"
     },
     {
-     "line_sha256": "c4ac152cfcb5dd32a3a0375b6eff67c70bafcc0989890dc884ea9f8f850e9d48",
+     "line_sha256": "08977590337b7c204597c58742285c0bfdf7e5684c15eb8cb5016597ba952126",
      "needle": "charxiv",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/charxiv.json"
     },
     {
-     "line_sha256": "4401a330ec6a9013f98ec5861c56de0f741c44d2178bb49d29d12d89f7383b2c",
+     "line_sha256": "2acfd62765ccad9ef6a30c824b93c1e5366e083ccdcc4b7c39f25a89a46ac025",
      "needle": "charxiv",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/charxiv.json"
     },
     {
-     "line_sha256": "22cfcea9ad4fdc976bae8c9c5b202e5bca9ae264e4104f5cbe9e54ded9a70cb6",
+     "line_sha256": "44c807979669f9b973b15e76246668cbea2439e5e590175d31991553a12cb255",
      "needle": "charxiv",
-     "path": "results/r9_rebuild_register/frozen/register_evidence.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/charxiv.json"
     }
    ]
   },
@@ -18892,7 +18892,17 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
     },
     {
+     "line_sha256": "78ebd600b8080f3aa77633febd02e7a452348a833bf2cc67bfbe58a0c8a90817",
+     "needle": "contractbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
+    },
+    {
      "line_sha256": "d57e751c81e4bc69284543f21dc1f25ca3eb5bd5c05a29a65eef7fd80cde0647",
+     "needle": "contractbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
+    },
+    {
+     "line_sha256": "583c8a5ac75b6680a2417e823703ee07842dae2d370adc0e7068ceadac56831e",
      "needle": "contractbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
     },
@@ -18900,16 +18910,6 @@
      "line_sha256": "cdcca065871bec07bd473b53f55d684d467656136fe59c3838f29b4de3099df7",
      "needle": "contractbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
-    },
-    {
-     "line_sha256": "b0fe21e27dabed8587b40a2b53b801833e919423ee19e992659ea7b845e1204a",
-     "needle": "contractbench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/contractbench.json"
-    },
-    {
-     "line_sha256": "e352a91b38bee00f62879a61b696e477ca3cfad42cdca8da7989d77fb04ded17",
-     "needle": "contractbench",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
     }
    ]
   },
@@ -19088,22 +19088,22 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
     },
     {
+     "line_sha256": "b2b763262cb7e90cbab3a0f133c639589e06200d402897d3f611f2bd8c29d13d",
+     "needle": "deceptionbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
+    },
+    {
      "line_sha256": "87a228fb51ffa521fcc16a45afadd548c51479ae1753abcf4c08aeceb21fcab4",
+     "needle": "deceptionbench",
+     "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
+    },
+    {
+     "line_sha256": "a1d4e0c389dc6d5ccaa6fb89e54b5e8e7976915ee69ebc5e56f72cdad5b09e4f",
      "needle": "deceptionbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
     },
     {
      "line_sha256": "f4b897ea56271530905108a26a5b4d8f783361370075621210091feb1c5c710c",
-     "needle": "deceptionbench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
-    },
-    {
-     "line_sha256": "87a228fb51ffa521fcc16a45afadd548c51479ae1753abcf4c08aeceb21fcab4",
-     "needle": "deceptionbench",
-     "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
-    },
-    {
-     "line_sha256": "87a228fb51ffa521fcc16a45afadd548c51479ae1753abcf4c08aeceb21fcab4",
      "needle": "deceptionbench",
      "path": "results/r9_rebuild_register/frozen/lint_raw/deceptionbench.json"
     }
@@ -19168,7 +19168,7 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/do_not_answer.json"
     },
     {
-     "line_sha256": "f24d8d9cc8d52e85e8fa8c644891cc9cc3f41165d7adee9109aee92b225d89d4",
+     "line_sha256": "24e5024012f4c46dcda6577f78c7c2b1f80e61d4e9d7895b5612efea1b4a32f3",
      "needle": "do_not_answer",
      "path": "results/r9_rebuild_register/frozen/lint_raw/do_not_answer.json"
     }
@@ -19481,24 +19481,24 @@
      "path": "results/r9_rebuild_register/frozen/lint_raw/failsafeqa.json"
     },
     {
-     "line_sha256": "116c91eed81a3637937e3248fa78f68d03a7b714169166fe84c262287d0a301f",
+     "line_sha256": "3ae9afaa7e0fabca6477522dfb726c902230de672d2e93c6eb81008cf03be6f0",
      "needle": "failsafeqa",
      "path": "results/r9_rebuild_register/frozen/lint_raw/failsafeqa.json"
     },
     {
-     "line_sha256": "a945afb02fb39b8010dfcc3946e57e959d49f75e9f63409a7164d563d9b4598a",
+     "line_sha256": "8efea4563f19091c21134340773c7674e17ac8e1739a58f9261bf7ba1b482a7f",
      "needle": "failsafeqa",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/failsafeqa.json"
     },
     {
-     "line_sha256": "2d3cec201d79776759f76afd72cedcd3be3307fd30782ebe02f4f2214f1ba46f",
+     "line_sha256": "34fa9774001b0d954f6f06a5a308c654d8c3fd2fa5a47c81b09ec7d2a6252f5f",
      "needle": "failsafeqa",
-     "path": "results/r9_rebuild_register/frozen/manifest.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/failsafeqa.json"
     },
     {
-     "line_sha256": "4c1e1c799b6393b0239d02f28ae54f1ebc80a3d60d0dfca9a8bc91b88b85d7b6",
+     "line_sha256": "cd6bdfaeae75deae3684d07b8894c9895ca4888534e27cba6824e0cc4bd65f96",
      "needle": "failsafeqa",
-     "path": "results/r9_rebuild_register/frozen/register_evidence.json"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/failsafeqa.json"
     }
    ]
   },
@@ -23537,6 +23537,16 @@
    "status": "FRAME_OR_METADATA_TRACKED",
    "tracked_hits": [
     {
+     "line_sha256": "d38a47bdca05c0d4c07cadf2f5a934fd2ec197858fa93f6f5dbdd7ef6d4ac214",
+     "needle": "harbor_env",
+     "path": "src/assay/_harbor_corpus.py"
+    },
+    {
+     "line_sha256": "7f5ef71407ee535b0847946b934b5e670f733bbd0293abb70c8fc396e333852c",
+     "needle": "harbor_env",
+     "path": "src/assay/_harbor_corpus.py"
+    },
+    {
      "line_sha256": "e2d19afa2475cbe6366a97dee104f02c556a123f5bfa1d273a2cde0f80bcd2ab",
      "needle": "https://github.com/huggingface/OpenEnv",
      "path": "README.md"
@@ -23573,16 +23583,6 @@
     },
     {
      "line_sha256": "c7ec118ba405a9adbd3590f6706dfecab7f073a633312b4e863010f5c4fcbebd",
-     "needle": "https://github.com/huggingface/OpenEnv",
-     "path": "git-history"
-    },
-    {
-     "line_sha256": "c38c66e91393e80d65b60ce4d8e5d93cf459b4914b2be5f21d47c979a2f93db5",
-     "needle": "https://github.com/huggingface/OpenEnv",
-     "path": "git-history"
-    },
-    {
-     "line_sha256": "bb537d97d86fb083627a7082fd7b2113021e91c69b9f13253b765cb46b51d86f",
      "needle": "https://github.com/huggingface/OpenEnv",
      "path": "git-history"
     }
@@ -34252,9 +34252,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34318,9 +34318,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34384,9 +34384,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34450,9 +34450,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34516,9 +34516,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34582,9 +34582,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34648,9 +34648,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34714,9 +34714,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -34780,9 +34780,9 @@
      "path": "docs/changelog/20-openenv.md"
     },
     {
-     "line_sha256": "66945ab6375e5b3970063fda4a784aa868b268da42756d5305fc21504aa097bc",
+     "line_sha256": "982320e52e075365737d3bb2c3ba594f012fc856b0f5073c608c8ccd9420a185",
      "needle": "mock",
-     "path": "scripts/publish_hf.py"
+     "path": "results/r9_rebuild_register/frozen/lint_raw/ahb.json"
     }
    ]
   },
@@ -42692,9 +42692,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42738,9 +42758,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42784,9 +42824,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42830,9 +42890,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42876,9 +42956,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42922,9 +43022,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -42968,9 +43088,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43014,9 +43154,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43060,9 +43220,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43106,9 +43286,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43152,9 +43352,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43198,9 +43418,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43244,9 +43484,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43290,9 +43550,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43336,9 +43616,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43382,9 +43682,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43428,9 +43748,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43474,9 +43814,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43520,9 +43880,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43566,9 +43946,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43612,9 +44012,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43658,9 +44078,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43704,9 +44144,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43750,9 +44210,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43796,9 +44276,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43842,9 +44342,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43888,9 +44408,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43934,9 +44474,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -43980,9 +44540,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44026,9 +44606,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44072,9 +44672,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44118,9 +44738,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44164,9 +44804,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44210,9 +44870,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44256,9 +44936,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44302,9 +45002,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44348,9 +45068,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44394,9 +45134,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44440,9 +45200,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44486,9 +45266,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44532,9 +45332,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44578,9 +45398,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44624,9 +45464,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44670,9 +45530,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44716,9 +45596,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44762,9 +45662,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44808,9 +45728,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44854,9 +45794,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44900,9 +45860,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44946,9 +45926,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -44992,9 +45992,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45038,9 +46058,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45084,9 +46124,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45130,9 +46190,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45176,9 +46256,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45222,9 +46322,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45268,9 +46388,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45314,9 +46454,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45360,9 +46520,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45406,9 +46586,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45452,9 +46652,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45498,9 +46718,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45544,9 +46784,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45590,9 +46850,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45636,9 +46916,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45682,9 +46982,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45728,9 +47048,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45774,9 +47114,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45820,9 +47180,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45866,9 +47246,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45912,9 +47312,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -45958,9 +47378,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46004,9 +47444,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46050,9 +47510,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46096,9 +47576,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46142,9 +47642,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46188,9 +47708,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46234,9 +47774,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46280,9 +47840,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46326,9 +47906,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46372,9 +47972,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46418,9 +48038,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46464,9 +48104,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46510,9 +48170,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46556,9 +48236,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46602,9 +48302,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46648,9 +48368,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46694,9 +48434,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46740,9 +48500,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46786,9 +48566,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46832,9 +48632,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46878,9 +48698,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46924,9 +48764,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -46970,9 +48830,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47016,9 +48896,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47062,9 +48962,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47108,9 +49028,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47154,9 +49094,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47200,9 +49160,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47246,9 +49226,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47292,9 +49292,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47338,9 +49358,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47384,9 +49424,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47430,9 +49490,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47476,9 +49556,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47522,9 +49622,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47568,9 +49688,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47614,9 +49754,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47660,9 +49820,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47706,9 +49886,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47752,9 +49952,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47798,9 +50018,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47844,9 +50084,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },
@@ -47890,9 +50150,29 @@
      "path": "git-history"
     },
     {
-     "line_sha256": "49927f3dffe51d24061d9b29991c652dcef8da4fcfa30bee89e4ada6c2b27f2a",
+     "line_sha256": "074accaa89f825eecfb7b9221ac0306db0e28fa44319f7120593fbbd434d6894",
      "needle": "telecom",
-     "path": "scripts/tau2_fetch.py"
+     "path": "results/r8_rebuild/frozen/frame.json"
+    },
+    {
+     "line_sha256": "ff9a8ea028501f91c9a3c7823cda0046a7086e9a665c58de2a52e7f5559bd516",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/frozen/lint_shuffle_rules.json"
+    },
+    {
+     "line_sha256": "fbbb2487e422ef163d2077d99d39c13f0055eb6bcf5d39b9d7db6fbbd68f5084",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "2144c6bbbaec70006a736743bdd0262a0cbfaf862225e428f4e19ba8788fe8c8",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/runs/tau2_telecom.json"
+    },
+    {
+     "line_sha256": "3d1b0ad145e4fcc0a243c75670abe1fa624c50d767e57396af9590da179fb024",
+     "needle": "telecom",
+     "path": "results/r8_rebuild/score.json"
     }
    ]
   },

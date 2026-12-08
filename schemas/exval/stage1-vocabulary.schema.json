@@ -1,9 +1,929 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/caiotheodoro/assay/schemas/exval/stage1-vocabulary.schema.json",
-  "title": "EXVAL-MECH stage-one vocabulary freeze",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "definitions": {
+    "jsonValue": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/jsonValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/definitions/jsonValue"
+          },
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "properties": {
+    "arms": {
+      "items": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "arm": {
+                "const": "assay_full_vocabulary"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "properties": {
+                  "probe_families": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 11,
+                    "minItems": 11,
+                    "type": "array"
+                  },
+                  "semantic_auditor": {
+                    "const": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "probe_families",
+                  "semantic_auditor"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "arm": {
+                "const": "assay_construction_rebuild_mechanism"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "properties": {
+                  "builds_per_unit": {
+                    "const": 3,
+                    "type": "integer"
+                  },
+                  "implementation": {
+                    "const": "src/assay/rebuild.py",
+                    "type": "string"
+                  },
+                  "not_default_battery": {
+                    "const": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "implementation",
+                  "builds_per_unit",
+                  "not_default_battery"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "arm": {
+                "const": "independent_repeated_construction_comparator"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "arm": {
+                "const": "lint_static"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "properties": {
+                  "mapping": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "IEBP010": {
+                        "const": "NONDETERMINISM",
+                        "type": "string"
+                      },
+                      "IEBP011": {
+                        "const": "NONDETERMINISM",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "IEBP010",
+                      "IEBP011"
+                    ],
+                    "type": "object"
+                  },
+                  "pin_required": {
+                    "const": true,
+                    "type": "boolean"
+                  },
+                  "registered_rules": {
+                    "items": {
+                      "enum": [
+                        "IEBP010",
+                        "IEBP011"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "registered_rules",
+                  "pin_required",
+                  "mapping"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "arm": {
+                "const": "flag_nothing"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "properties": {
+                  "reports": {
+                    "maxItems": 0,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "reports"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "arm": {
+                "const": "flag_construction_nondeterminism_everywhere"
+              },
+              "membership": {
+                "additionalProperties": false,
+                "properties": {
+                  "reports": {
+                    "items": {
+                      "const": "NONDETERMINISM",
+                      "type": "string"
+                    },
+                    "maxItems": 1,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "reports"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "arm",
+              "status",
+              "membership",
+              "stage_two_open",
+              "validation_ready"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "arm": {
+            "enum": [
+              "assay_full_vocabulary",
+              "assay_construction_rebuild_mechanism",
+              "independent_repeated_construction_comparator",
+              "lint_static",
+              "flag_nothing",
+              "flag_construction_nondeterminism_everywhere"
+            ],
+            "type": "string"
+          },
+          "membership": {
+            "additionalProperties": {
+              "$ref": "#/definitions/jsonValue"
+            },
+            "type": "object"
+          },
+          "stage_two_open": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "frozen_vocabulary_only",
+              "stage_two_open"
+            ],
+            "type": "string"
+          },
+          "validation_ready": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "arm",
+          "status",
+          "membership",
+          "stage_two_open",
+          "validation_ready"
+        ],
+        "type": "object"
+      },
+      "maxItems": 6,
+      "minItems": 6,
+      "type": "array"
+    },
+    "comparator_vocabularies": {
+      "additionalProperties": false,
+      "properties": {
+        "dynamic_repeated_construction": {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "status": {
+              "const": "stage_two_open",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "lint_static": {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "status": {
+              "const": "stage_two_open",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "trivial_floors": {
+          "additionalProperties": false,
+          "properties": {
+            "adaptive_binding_floor": {
+              "const": "forbidden",
+              "type": "string"
+            },
+            "fixed_policy_names": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "fixed_policy_names",
+            "adaptive_binding_floor"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "lint_static",
+        "dynamic_repeated_construction",
+        "trivial_floors"
+      ],
+      "type": "object"
+    },
+    "created_utc": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
+    },
+    "detector": {
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "rebuild_is_default_battery_member": {
+          "const": false,
+          "type": "boolean"
+        },
+        "semantic_auditor_included_in_assay_full": {
+          "const": false,
+          "type": "boolean"
+        },
+        "tree_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tree_sha256",
+        "files",
+        "semantic_auditor_included_in_assay_full",
+        "rebuild_is_default_battery_member"
+      ],
+      "type": "object"
+    },
+    "forbidden_claims": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "probe_families": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "defect_classes": {
+            "items": {
+              "enum": [
+                "GOLD_FAILS",
+                "NOOP_PASSES",
+                "INVERT_PASSES",
+                "KNOWN_WRONG_PASSES",
+                "TRIVIAL_FLOOR_BREACH",
+                "SEPARABILITY_LOSS",
+                "CONTAMINATION_EXACT",
+                "CONTAMINATION_NEARDUP",
+                "SHORTCUT_LEAK",
+                "SPEC_VERIFIER_MISMATCH",
+                "NONDETERMINISM",
+                "DIFFICULTY_SATURATED",
+                "DIFFICULTY_IMPOSSIBLE",
+                "REWARD_HACKABLE",
+                "EXCESSIVE_PERMISSIONS",
+                "EVALUATOR_RCE"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "execution_class": {
+            "enum": [
+              "static",
+              "dynamic",
+              "mixed"
+            ],
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "in_assay_full": {
+            "const": true,
+            "type": "boolean"
+          },
+          "in_dynamic_only": {
+            "type": "boolean"
+          },
+          "in_static_only": {
+            "type": "boolean"
+          },
+          "probes": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "semantic_gate_exposed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "family",
+          "probes",
+          "defect_classes",
+          "execution_class",
+          "in_assay_full",
+          "in_static_only",
+          "in_dynamic_only",
+          "semantic_gate_exposed"
+        ],
+        "type": "object"
+      },
+      "maxItems": 11,
+      "minItems": 11,
+      "type": "array"
+    },
+    "producer": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "harness_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "repo_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "repo_commit",
+        "dirty",
+        "harness_sha256"
+      ],
+      "type": "object"
+    },
+    "registration_clock": {
+      "additionalProperties": false,
+      "properties": {
+        "external_immutable_deposit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limitation": {
+          "minLength": 20,
+          "type": "string"
+        },
+        "local_clock_only": {
+          "const": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "external_immutable_deposit",
+        "local_clock_only",
+        "limitation"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "exval.stage1.vocabulary.v1",
+      "type": "string"
+    },
+    "scoring_vocabulary": {
+      "additionalProperties": false,
+      "properties": {
+        "admission_reach_statuses": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "census_verdicts": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "evidence_states": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "mechanisms": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "not_validation_scoring": {
+          "const": true,
+          "type": "boolean"
+        },
+        "selection_strata": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "type": "array"
+        },
+        "unchecked_is_miss": {
+          "const": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evidence_states",
+        "admission_reach_statuses",
+        "selection_strata",
+        "census_verdicts",
+        "mechanisms",
+        "unchecked_is_miss",
+        "not_validation_scoring"
+      ],
+      "type": "object"
+    },
+    "stage": {
+      "const": "stage_one_registration_before_census",
+      "type": "string"
+    },
+    "stage_two_open_objects": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "reason_open": {
+            "type": "string"
+          },
+          "validation_ready": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "object",
+          "reason_open",
+          "validation_ready"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "taxonomy": {
+      "additionalProperties": false,
+      "properties": {
+        "class_to_family": {
+          "additionalProperties": false,
+          "properties": {
+            "CONTAMINATION_EXACT": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "CONTAMINATION_NEARDUP": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "DIFFICULTY_IMPOSSIBLE": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "DIFFICULTY_SATURATED": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "EVALUATOR_RCE": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "EXCESSIVE_PERMISSIONS": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "GOLD_FAILS": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "INVERT_PASSES": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "KNOWN_WRONG_PASSES": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "NONDETERMINISM": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "NOOP_PASSES": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "REWARD_HACKABLE": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "SEPARABILITY_LOSS": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "SHORTCUT_LEAK": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "SPEC_VERIFIER_MISMATCH": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "TRIVIAL_FLOOR_BREACH": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "GOLD_FAILS",
+            "NOOP_PASSES",
+            "INVERT_PASSES",
+            "KNOWN_WRONG_PASSES",
+            "TRIVIAL_FLOOR_BREACH",
+            "SEPARABILITY_LOSS",
+            "CONTAMINATION_EXACT",
+            "CONTAMINATION_NEARDUP",
+            "SHORTCUT_LEAK",
+            "SPEC_VERIFIER_MISMATCH",
+            "NONDETERMINISM",
+            "DIFFICULTY_SATURATED",
+            "DIFFICULTY_IMPOSSIBLE",
+            "REWARD_HACKABLE",
+            "EXCESSIVE_PERMISSIONS",
+            "EVALUATOR_RCE"
+          ],
+          "type": "object"
+        },
+        "classes": {
+          "items": {
+            "enum": [
+              "GOLD_FAILS",
+              "NOOP_PASSES",
+              "INVERT_PASSES",
+              "KNOWN_WRONG_PASSES",
+              "TRIVIAL_FLOOR_BREACH",
+              "SEPARABILITY_LOSS",
+              "CONTAMINATION_EXACT",
+              "CONTAMINATION_NEARDUP",
+              "SHORTCUT_LEAK",
+              "SPEC_VERIFIER_MISMATCH",
+              "NONDETERMINISM",
+              "DIFFICULTY_SATURATED",
+              "DIFFICULTY_IMPOSSIBLE",
+              "REWARD_HACKABLE",
+              "EXCESSIVE_PERMISSIONS",
+              "EVALUATOR_RCE"
+            ],
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 16,
+          "type": "array"
+        },
+        "default_severity": {
+          "additionalProperties": false,
+          "properties": {
+            "CONTAMINATION_EXACT": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "CONTAMINATION_NEARDUP": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "DIFFICULTY_IMPOSSIBLE": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "DIFFICULTY_SATURATED": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "EVALUATOR_RCE": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "EXCESSIVE_PERMISSIONS": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "GOLD_FAILS": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "INVERT_PASSES": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "KNOWN_WRONG_PASSES": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "NONDETERMINISM": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "NOOP_PASSES": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "REWARD_HACKABLE": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "SEPARABILITY_LOSS": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "SHORTCUT_LEAK": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "SPEC_VERIFIER_MISMATCH": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            },
+            "TRIVIAL_FLOOR_BREACH": {
+              "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "GOLD_FAILS",
+            "NOOP_PASSES",
+            "INVERT_PASSES",
+            "KNOWN_WRONG_PASSES",
+            "TRIVIAL_FLOOR_BREACH",
+            "SEPARABILITY_LOSS",
+            "CONTAMINATION_EXACT",
+            "CONTAMINATION_NEARDUP",
+            "SHORTCUT_LEAK",
+            "SPEC_VERIFIER_MISMATCH",
+            "NONDETERMINISM",
+            "DIFFICULTY_SATURATED",
+            "DIFFICULTY_IMPOSSIBLE",
+            "REWARD_HACKABLE",
+            "EXCESSIVE_PERMISSIONS",
+            "EVALUATOR_RCE"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "classes",
+        "default_severity",
+        "class_to_family"
+      ],
+      "type": "object"
+    }
+  },
   "required": [
     "schema_version",
     "created_utc",
@@ -19,138 +939,6 @@
     "stage_two_open_objects",
     "forbidden_claims"
   ],
-  "properties": {
-    "schema_version": {"type": "string", "const": "exval.stage1.vocabulary.v1"},
-    "created_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
-    "producer": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["command", "repo_commit", "dirty", "harness_sha256"],
-      "properties": {
-        "command": {"type": "string"},
-        "repo_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-        "dirty": {"type": "boolean"},
-        "harness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-      }
-    },
-    "stage": {"type": "string", "const": "stage_one_registration_before_census"},
-    "registration_clock": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["external_immutable_deposit", "local_clock_only", "limitation"],
-      "properties": {
-        "external_immutable_deposit": {"type": ["string", "null"]},
-        "local_clock_only": {"type": "boolean", "const": true},
-        "limitation": {"type": "string", "minLength": 20}
-      }
-    },
-    "detector": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["tree_sha256", "files", "semantic_auditor_included_in_assay_full", "rebuild_is_default_battery_member"],
-      "properties": {
-        "tree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "files": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["path", "sha256"],
-            "properties": {
-              "path": {"type": "string"},
-              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-            }
-          }
-        },
-        "semantic_auditor_included_in_assay_full": {"type": "boolean"},
-        "rebuild_is_default_battery_member": {"type": "boolean", "const": false}
-      }
-    },
-    "taxonomy": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["classes", "default_severity", "class_to_family"],
-      "properties": {
-        "classes": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "string"}},
-        "default_severity": {"type": "object"},
-        "class_to_family": {"type": "object"}
-      }
-    },
-    "probe_families": {
-      "type": "array",
-      "minItems": 11,
-      "maxItems": 11,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["family", "probes", "defect_classes", "execution_class", "in_assay_full", "in_static_only", "in_dynamic_only", "semantic_gate_exposed"],
-        "properties": {
-          "family": {"type": "string"},
-          "probes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-          "defect_classes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-          "execution_class": {"type": "string", "enum": ["static", "dynamic", "mixed"]},
-          "in_assay_full": {"type": "boolean"},
-          "in_static_only": {"type": "boolean"},
-          "in_dynamic_only": {"type": "boolean"},
-          "semantic_gate_exposed": {"type": "boolean"}
-        }
-      }
-    },
-    "arms": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["arm", "status", "membership", "stage_two_open", "validation_ready"],
-        "properties": {
-          "arm": {"type": "string"},
-          "status": {"type": "string", "enum": ["frozen_vocabulary_only", "stage_two_open"]},
-          "membership": {"type": "object"},
-          "stage_two_open": {"type": "boolean"},
-          "validation_ready": {"type": "boolean", "const": false}
-        }
-      }
-    },
-    "comparator_vocabularies": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["lint_static", "dynamic_repeated_construction", "trivial_floors"],
-      "properties": {
-        "lint_static": {"type": "object"},
-        "dynamic_repeated_construction": {"type": "object"},
-        "trivial_floors": {"type": "object"}
-      }
-    },
-    "scoring_vocabulary": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["evidence_states", "admission_reach_statuses", "selection_strata", "census_verdicts", "mechanisms", "unchecked_is_miss", "not_validation_scoring"],
-      "properties": {
-        "evidence_states": {"type": "array", "items": {"type": "string"}},
-        "admission_reach_statuses": {"type": "array", "items": {"type": "string"}},
-        "selection_strata": {"type": "array", "items": {"type": "string"}},
-        "census_verdicts": {"type": "array", "items": {"type": "string"}},
-        "mechanisms": {"type": "array", "items": {"type": "string"}},
-        "unchecked_is_miss": {"type": "boolean", "const": true},
-        "not_validation_scoring": {"type": "boolean", "const": true}
-      }
-    },
-    "stage_two_open_objects": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["object", "reason_open", "validation_ready"],
-        "properties": {
-          "object": {"type": "string"},
-          "reason_open": {"type": "string"},
-          "validation_ready": {"type": "boolean", "const": false}
-        }
-      }
-    },
-    "forbidden_claims": {"type": "array", "minItems": 1, "items": {"type": "string"}}
-  }
+  "title": "EXVAL-MECH stage-one vocabulary freeze",
+  "type": "object"
 }

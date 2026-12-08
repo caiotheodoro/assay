@@ -23,7 +23,6 @@ import resource
 import shutil
 import subprocess
 import sys
-import tarfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -114,6 +113,11 @@ def write(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def serialized_sha256(obj: Any) -> str:
+    data = json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False).encode("utf-8") + b"\n"
+    return hashlib.sha256(data).hexdigest()
+
+
 def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -151,6 +155,15 @@ def load_or_fail_vocabulary() -> tuple[dict[str, Any], str]:
     return obj, sha(path)
 
 
+def load_or_fail_power() -> tuple[dict[str, Any], str]:
+    path = FROZEN / "power_reference.json"
+    if not path.is_file():
+        raise SystemExit("exact power reference is absent; run `power` after `vocabulary` and before `census`")
+    obj = read(path)
+    ex.validate_or_raise(obj, schema("power-reference.schema.json"), "power_reference")
+    return obj, sha(path)
+
+
 class Effort:
     def __init__(self) -> None:
         self.started_wall = time.monotonic()
@@ -165,13 +178,18 @@ class Effort:
             "child_cpu_seconds": round(child - self.started_child, 6),
             "process_max_rss_bytes_high_water": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
             "download_bytes": None,
+            "network_bytes": None,
             "cache_bytes": None,
+            "cache_measurement": "not measured for this scope",
             "model_calls": 0,
             "model_tokens": 0,
             "gpu_seconds": 0,
             "usd": 0,
             "human_labels": 0,
-            "retry_count": 0,
+            "retry_count": None,
+            "cache_verified_reuse_count": 0,
+            "cache_refetch_count": 0,
+            "cache_fetch_count": 0,
         }
 
 
@@ -191,29 +209,132 @@ def run(cmd: list[str], cwd: Path | None = None) -> None:
         raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()[-500:]}")
 
 
-def ensure_clone(name: str, spec: dict[str, Any], cache: Path) -> Path:
-    dest = cache / name
-    cache_resolved = cache.resolve()
-    if dest.exists() and cache_resolved not in dest.resolve().parents:
-        raise RuntimeError(f"refusing cache path outside cache: {dest}")
-    if (dest / ".git").exists():
-        current = subprocess.run(["git", "rev-parse", "HEAD"], cwd=dest, capture_output=True, text=True)
-        if current.returncode == 0 and current.stdout.strip() == spec["commit"]:
-            return dest
-        shutil.rmtree(dest)
-    elif dest.exists():
+CACHE_EVENTS = {"verified_reuse": 0, "refetch": 0, "fetch": 0}
+
+
+def git_out(args: list[str], cwd: Path) -> str:
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {r.stderr.strip()[-400:]}")
+    return r.stdout
+
+
+def normalized_remote(url: str) -> str:
+    # The execution environment may transparently clone through its git proxy.
+    # Canonicalize that transport detail while still binding the upstream host,
+    # owner, repository, and .git spelling exactly.
+    prefix = "https://git-manager.devin.ai/proxy/"
+    if url.startswith(prefix):
+        url = "https://" + url[len(prefix):]
+    return url.removesuffix("/")
+
+
+def blob_oid(data: bytes) -> str:
+    import hashlib as _hashlib
+    return _hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+
+
+def sparse_tree_entries(dest: Path, spec: dict[str, Any]) -> dict[str, str]:
+    """Return path -> expected git blob oid for the pinned sparse tree."""
+    # Cone sparse checkout materialises every root file in addition to the
+    # explicitly selected paths. Enumerate the commit tree once and apply that
+    # exact cone rule rather than trusting whatever happens to be on disk.
+    raw = git_out(["ls-tree", "-r", "-z", spec["commit"]], dest)
+    entries: dict[str, str] = {}
+    selected = set(spec["sparse"])
+    for rec in raw.split("\0"):
+        if not rec:
+            continue
+        meta, path = rec.split("\t", 1)
+        mode, typ, oid = meta.split()
+        if typ != "blob":
+            raise RuntimeError(f"non-blob entry in pinned sparse tree: {path}")
+        in_sparse = "/" not in path or any(path == sel or path.startswith(sel.rstrip("/") + "/") for sel in selected)
+        if in_sparse:
+            entries[path] = oid
+    return entries
+
+
+def worktree_blob_paths(dest: Path) -> set[str]:
+    paths = set()
+    for p in dest.rglob("*"):
+        if ".git" in p.parts:
+            continue
+        if p.is_file() or p.is_symlink():
+            paths.add(str(p.relative_to(dest)))
+    return paths
+
+
+def path_blob_bytes(path: Path) -> bytes:
+    if path.is_symlink():
+        return os.readlink(path).encode("utf-8", errors="surrogateescape")
+    return path.read_bytes()
+
+
+def verify_cached_clone(dest: Path, spec: dict[str, Any]) -> bool:
+    """Verify that a cache is the pinned sparse upstream tree, not just a SHA.
+
+    The check binds HEAD, canonical remote URL, sparse path selection, clean
+    status including untracked/ignored files, the exact file set, and every
+    working-tree file's bytes to the blob object ID named by the pinned commit.
+    Any failure causes a refetch rather than trust-by-location.
+    """
+    try:
+        if not (dest / ".git").exists():
+            return False
+        if git_out(["rev-parse", "HEAD"], dest).strip() != spec["commit"]:
+            return False
+        # Object files are not trusted merely because they sit below a
+        # commit-shaped path. fsck re-checks object integrity before any
+        # working-tree bytes are compared with that object graph.
+        git_out(["fsck", "--no-progress", "--strict"], dest)
+        remote = git_out(["remote", "get-url", "origin"], dest).strip()
+        if normalized_remote(remote) != normalized_remote(spec["repo"]):
+            return False
+        status = git_out(["status", "--porcelain", "--untracked-files=all", "--ignored=matching"], dest)
+        if status.strip():
+            return False
+        sparse = set(git_out(["sparse-checkout", "list"], dest).splitlines())
+        if sparse != set(spec["sparse"]):
+            return False
+        expected = sparse_tree_entries(dest, spec)
+        actual_paths = worktree_blob_paths(dest)
+        if actual_paths != set(expected):
+            return False
+        for rel, oid in expected.items():
+            if blob_oid(path_blob_bytes(dest / rel)) != oid:
+                return False
+        return True
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        return False
+
+
+def materialize_clone(dest: Path, spec: dict[str, Any]) -> None:
+    if dest.exists():
         shutil.rmtree(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
     run(["git", "clone", "--filter=blob:none", "--no-checkout", spec["repo"], str(dest)])
     run(["git", "fetch", "origin", spec["commit"], "--depth", "1"], cwd=dest)
     run(["git", "sparse-checkout", "init", "--cone"], cwd=dest)
-    run(["git", "sparse-checkout", "set", *spec["sparse"]], cwd=dest)
+    run(["git", "sparse-checkout", "set", "--skip-checks", *spec["sparse"]], cwd=dest)
     run(["git", "checkout", "-q", spec["commit"]], cwd=dest)
-    current = subprocess.run(["git", "rev-parse", "HEAD"], cwd=dest, capture_output=True, text=True, check=True)
-    if current.stdout.strip() != spec["commit"]:
-        raise RuntimeError(f"{name}: clone did not materialise pinned commit")
-    return dest
+    if not verify_cached_clone(dest, spec):
+        raise RuntimeError("freshly materialized clone failed pinned sparse-tree verification")
 
+
+def ensure_clone(name: str, spec: dict[str, Any], cache: Path) -> Path:
+    dest = cache / name
+    cache_resolved = cache.resolve()
+    if dest.exists() and cache_resolved not in dest.resolve().parents:
+        raise RuntimeError(f"refusing cache path outside cache: {dest}")
+    if dest.exists():
+        if verify_cached_clone(dest, spec):
+            CACHE_EVENTS["verified_reuse"] += 1
+            return dest
+        CACHE_EVENTS["refetch"] += 1
+    CACHE_EVENTS["fetch"] += 1
+    materialize_clone(dest, spec)
+    return dest
 
 # ---------------------------------------------------------------------------
 # vocabulary freeze
@@ -239,6 +360,11 @@ DETECTOR_FILES = [
     "src/assay/baselines/structural.py",
     "src/assay/baselines/llm.py",
     "src/assay/exval_stage1.py",
+    "scripts/exval_mech_stage1.py",
+    "schemas/exval/stage1-vocabulary.schema.json",
+    "schemas/exval/power-reference.schema.json",
+    "schemas/exval/census.schema.json",
+    "schemas/exval/openedness.schema.json",
 ]
 
 STATIC_FAMILIES = {"contamination", "shortcut_leakage", "spec_verifier_match", "sandbox_permissions", "evaluator_code_execution"}
@@ -485,14 +611,20 @@ def reach(requirements: dict[str, Any], exclusions: list[str] | None = None, cap
         status = "CAPABILITY_MISSING"
     else:
         status = "ADMISSION_UNTESTED"
+    core_names = ("requires_secret", "requires_paid_api", "requires_gpu", "requires_container")
+    core = {k: requirements.get(k, "unknown") for k in core_names}
+    evidence = {k: v for k, v in requirements.items() if k not in core_names}
     return {
         "admission_reach_status": status,
         "exclusion_criteria": exclusions,
-        "requirements": requirements,
+        "requirements": {
+            **core,
+            "evidence": evidence,
+            "meaning_boundary": "unknown means not affirmatively established; it is neither admission nor exclusion",
+        },
         "unmeasured": ["download_bytes", "install_time", "dataset_cache_bytes", "runtime_cpu", "runtime_wall"],
         "stage2_evidence_required": ["adapter capability decision", "dependency-resolution evidence", "license execution review"] if not exclusions else [],
     }
-
 
 def make_candidate(
     provider: str,
@@ -511,19 +643,39 @@ def make_candidate(
     scorer: dict[str, Any] | None,
     reach_obj: dict[str, Any],
     candidate_prefix: str | None = None,
+    parameters: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cid = f"{candidate_prefix or ecosystem}/{name}"
+    parameters = parameters or {}
+    parameter_sha = hashlib.sha256(ex.canonical_bytes(parameters)).hexdigest()
+    unit = {
+        "kind": kind,
+        "name": name,
+        "package_or_path": package_path,
+        "callable_or_task_identity": f"{package_path}:{kind}:{name}",
+        "parameters_sha256": parameter_sha,
+        "parameter_keys": sorted(parameters),
+    }
+    hashes = ex.content_fingerprint(texts)
+    # The unit object already carries a collision-resistant commitment to the
+    # canonical parameter object. Binding that commitment makes the exact
+    # duplicate key unit-aware without duplicating benchmark parameters into
+    # the census artifact.
+    hashes["unit_exact_sha256"] = hashlib.sha256(ex.canonical_bytes({
+        "unit": unit,
+        "normalized_exact_sha256": hashes["normalized_exact_sha256"],
+    })).hexdigest()
     return {
         "candidate_id": cid,
         "provider": provider,
         "ecosystem": ecosystem,
         "suite": suite,
-        "unit": {"kind": kind, "name": name, "package_or_path": package_path},
+        "unit": unit,
         "upstream": {"repo_url": repo_url, "commit": commit, "version": version, "paths": paths},
         "license": lic,
         "pinning": pinning(commit, "source tree is pinned by commit; package indexes, dataset hubs, containers, and upstream availability are mutable unless separately archived"),
         "independence": independence(repo_url, package_path),
-        "content_hashes": ex.content_fingerprint(texts),
+        "content_hashes": hashes,
         "dedup": {},
         "openedness": {},
         "reach": reach_obj,
@@ -580,26 +732,45 @@ def static_reach_for_python_package(pkg_dir: Path) -> dict[str, Any]:
     container = [p.name for p in files if p.name in {"Dockerfile", "compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml", "values.yaml"}]
     source = "\n".join(text_of(p) for p in files if p.suffix == ".py" and p.stat().st_size < 2_000_000)
     risk_tokens = sorted(tok for tok in ("sandbox", "state.store", "messages", "tools", "model_grader", "model=") if tok in source)
-    exclusions = []
-    capability = False
-    if container:
-        capability = True
-    if risk_tokens:
-        capability = True
     return reach(
         {
-            "requires_secret": False,
-            "requires_paid_api": False,
-            "requires_gpu": False,
-            "requires_container": bool(container),
+            "requires_secret": "unknown",
+            "requires_paid_api": "unknown",
+            "requires_gpu": "unknown",
+            "requires_container": True if container else "unknown",
             "container_artifacts": sorted(set(container)),
-            "capability_risk_tokens": risk_tokens,
+            "capability_risk_tokens_observed_not_capability_proof": risk_tokens,
             "download_over_10gb": "unknown",
         },
-        exclusions=exclusions,
-        capability_missing=capability,
+        exclusions=[],
+        capability_missing=False,
     )
 
+
+def function_parameters(source: str, function: str) -> dict[str, Any]:
+    """Hashable callable parameter identity/defaults for unit-aware dedup."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return {"parse_error": True}
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == function:
+            args = [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
+            defaults = [None] * (len(node.args.posonlyargs) + len(node.args.args) - len(node.args.defaults)) + list(node.args.defaults)
+            defaults += list(node.args.kw_defaults)
+            out = {}
+            for arg, default in zip(args, defaults, strict=False):
+                if default is None:
+                    value = {"type": "required_parameter"}
+                else:
+                    try:
+                        literal = ast.literal_eval(default)
+                        value = {"type": f"literal:{type(literal).__name__}", "value": literal}
+                    except (ValueError, TypeError):
+                        value = {"type": "unevaluated_expression", "value": ast.unparse(default)}
+                out[arg.arg] = value
+            return out
+    return {"function_not_found": function}
 
 def enumerate_inspect(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]:
     clone = ensure_clone("inspect_evals_upstream", spec, cache)
@@ -620,9 +791,10 @@ def enumerate_inspect(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]
             source = text_of(source_path)
             rel_source = str(source_path.relative_to(clone))
             construction = ex.scan_python_source(source, rel_source, [function])
-            # Scorer implementations are generally imported and composite; no
-            # exact-equality proof is inferred from the task factory alone.
-            scorer = ex.scan_scorer_acceptance_source(source, rel_source)
+            # A task factory source file is not evidence that any comparison in
+            # it is reachable from scoring. Without a separately resolved scorer
+            # implementation and wiring path, scorer evidence remains unknown.
+            scorer = evidence_unknown("no scorer implementation reachability from the registered task to a scoring entry point was established", rel_source)
             texts = {rel_source: source}
             paths = [rel_source]
         else:
@@ -639,6 +811,7 @@ def enumerate_inspect(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]
             "inspect_evals_upstream", "inspect_evals", "inspect_evals_upstream_main", "task", function,
             package, spec["repo"].removesuffix(".git"), spec["commit"], "main-pin", paths, lic,
             texts, construction, scorer, static_reach_for_python_package(pkg_dir), "inspect_evals",
+            parameters=function_parameters(source if resolved else "", function),
         ))
     return out
 
@@ -648,10 +821,6 @@ def enumerate_inspect_register(spec: dict[str, Any], cache: Path, inspect_candid
     root = clone / "register"
     lic_unknown = {"spdx": "UNKNOWN", "evidence": None, "redistribution": "unknown", "execution_permission": "unknown"}
     out = []
-    lint_evidence = {}
-    evidence_path = ROOT / "results/r9_rebuild_register/frozen/register_evidence.json"
-    if evidence_path.is_file():
-        lint_evidence = {e["id"]: e for e in read(evidence_path)["entries"]}
     for ypath in sorted(root.glob("*/eval.yaml")):
         rid = ypath.parent.name
         raw = text_of(ypath)
@@ -662,22 +831,13 @@ def enumerate_inspect_register(spec: dict[str, Any], cache: Path, inspect_candid
         tasks = data.get("tasks") or []
         for i, task in enumerate(tasks):
             name = task.get("name") or rid
-            rel_task_path = task.get("task_path") or (lint_evidence.get(rid, {}).get("task_paths") or [None])[min(i, 0)]
+            rel_task_path = task.get("task_path")
             texts = {str(ypath.relative_to(clone)): raw}
-            construction = evidence_unknown("external register source archive not inspected in stage-one census", rel_task_path or "unknown")
-            scorer = evidence_unknown("external register scorer source not inspected in stage-one census", rel_task_path or "unknown")
-            archive = ROOT / "results/r9_rebuild_register/frozen/archives" / f"{rid}.tar.gz"
-            if rel_task_path and archive.is_file():
-                try:
-                    with tarfile.open(archive) as tf:
-                        member = next((m for m in tf.getmembers() if m.name.endswith(rel_task_path)), None)
-                        if member is not None:
-                            text = tf.extractfile(member).read().decode("utf-8", errors="replace")
-                            construction = ex.scan_python_source(text, rel_task_path, [name])
-                            scorer = ex.scan_scorer_acceptance_source(text, rel_task_path)
-                            texts[rel_task_path] = text
-                except (tarfile.TarError, KeyError, OSError):
-                    pass
+            # Prior outcome-run archives are not upstream provenance. Stage one
+            # records register metadata and marks source evidence unavailable
+            # rather than inheriting bytes from an outcome archive.
+            construction = evidence_unknown("external register source was not independently fetched and verified at its pinned commit in stage-one census", rel_task_path or "unknown")
+            scorer = evidence_unknown("external register scorer source was not independently fetched and verified at its pinned commit in stage-one census", rel_task_path or "unknown")
             requirements = {
                 "requires_secret": "unknown",
                 "requires_paid_api": "unknown",
@@ -689,7 +849,8 @@ def enumerate_inspect_register(spec: dict[str, Any], cache: Path, inspect_candid
                 "inspect_evals_external_register", "inspect_evals", "inspect_evals_external_register", "task", name,
                 rid, repo, commit, None, [str(ypath.relative_to(clone))] + ([rel_task_path] if rel_task_path else []),
                 lic_unknown, texts, construction, scorer,
-                reach(requirements, capability_missing=True), "inspect_evals_register",
+                reach(requirements, capability_missing=False), "inspect_evals_register",
+                parameters={"register_index": i, "task_path": rel_task_path},
             ))
     return out
 
@@ -724,11 +885,13 @@ def enumerate_openenv(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]
             reach({
                 "requires_secret": "unknown",
                 "requires_paid_api": "unknown",
-                "requires_gpu": any("gpu" in text_of(p).lower() for p in [envdir / "pyproject.toml"] if p.is_file()),
-                "requires_container": docker,
-                "existing_adapter_supports_this_pinned_revision": supported,
-            }, capability_missing=not supported),
+                "requires_gpu": True if any("gpu" in text_of(p).lower() for p in [envdir / "pyproject.toml"] if p.is_file()) else "unknown",
+                "requires_container": True if docker else "unknown",
+                "existing_adapter_name_observed_in_current_repository": supported,
+                "adapter_capability": "unknown_stage_two_open",
+            }, capability_missing=False),
             "openenv",
+            parameters={"environment": envdir.name, "files_sha256": hashlib.sha256(ex.canonical_bytes(sorted(paths))).hexdigest()},
         ))
     return out
 
@@ -761,13 +924,15 @@ def enumerate_tau2(spec: dict[str, Any], cache: Path) -> list[dict[str, Any]]:
                 domain_dir.name, spec["repo"].removesuffix(".git"), spec["commit"], "pre-fix-pin", paths, lic,
                 texts, construction, scorer,
                 reach({
-                    "requires_secret": False,
-                    "requires_paid_api": False,
-                    "requires_gpu": False,
-                    "requires_container": False,
-                    "existing_adapter_supports_domain": existing_adapter,
-                }, capability_missing=not existing_adapter),
+                    "requires_secret": "unknown",
+                    "requires_paid_api": "unknown",
+                    "requires_gpu": "unknown",
+                    "requires_container": "unknown",
+                    "existing_adapter_domain_name_observed_in_current_repository": existing_adapter,
+                    "adapter_capability": "unknown_stage_two_open",
+                }, capability_missing=False),
                 f"tau2/{domain_dir.name}",
+                parameters={"domain": domain_dir.name, "task_index": idx, "task_sha256": hashlib.sha256(ex.canonical_bytes(task)).hexdigest()},
             ))
     return out
 
@@ -801,14 +966,15 @@ def enumerate_terminal_bench(spec: dict[str, Any], cache: Path) -> list[dict[str
             f"original-tasks/{taskdir.name}", spec["repo"].removesuffix(".git"), spec["commit"], "main-pin", paths, lic,
             texts, construction, scorer,
             reach({
-                "requires_secret": False,
-                "requires_paid_api": False,
-                "requires_gpu": False,
+                "requires_secret": "unknown",
+                "requires_paid_api": "unknown",
+                "requires_gpu": "unknown",
                 "requires_container": True,
                 "requires_external_web_service": requires_network,
                 "max_agent_timeout_sec": data.get("max_agent_timeout_sec"),
-            }, exclusions=exclusions, capability_missing=not exclusions),
+            }, exclusions=exclusions, capability_missing=False),
             "terminal_bench",
+            parameters={"task_yaml_sha256": hashlib.sha256(ex.canonical_bytes(data)).hexdigest(), "tags": sorted(tags)},
         ))
     return out
 
@@ -838,14 +1004,15 @@ def enumerate_scienceagentbench(spec: dict[str, Any], cache: Path) -> list[dict[
                 evidence_unknown("ScienceAgentBench construction requires per-task Docker/gated eval programs", iid),
                 evidence_unknown("ScienceAgentBench scorer is gated or model-judged; no finite mechanical negative proof", iid),
                 reach({
-                    "requires_secret": True,
-                    "requires_paid_api": bool(llm_judged),
-                    "requires_gpu": False,
+                    "requires_secret": "unknown",
+                    "requires_paid_api": True if llm_judged else "unknown",
+                    "requires_gpu": "unknown",
                     "requires_container": True,
                     "eval_programs_publicly_fetchable": False,
                     "llm_visual_judge_by_output_suffix": llm_judged,
-                }, exclusions=exclusions, capability_missing=not exclusions, metadata_only=False),
+                }, exclusions=exclusions, capability_missing=False, metadata_only=False),
                 f"scienceagentbench/{split}",
+                parameters={"split": split, "instance_id": iid, "output_fname": str(row.output_fname), "record_sha256": hashlib.sha256(ex.canonical_bytes(record)).hexdigest()},
             ))
     return out
 
@@ -888,33 +1055,42 @@ def prior_frame_and_run_hits() -> tuple[dict[str, list[str]], dict[str, list[str
 
 
 def _aho_corasick(needles: list[str]):
-    """Small fixed-string matcher used so openedness is not O(lines x needles)."""
+    """Small correct fixed-string matcher used so openedness is not O(lines x needles)."""
     goto: list[dict[str, int]] = [{}]
     out: list[list[str]] = [[]]
     for needle in needles:
         state = 0
         for ch in needle:
-            state = goto[state].setdefault(ch, len(goto))
-            if state == len(goto):
+            nxt = goto[state].get(ch)
+            if nxt is None:
+                nxt = len(goto)
+                goto[state][ch] = nxt
                 goto.append({})
                 out.append([])
+            state = nxt
         out[state].append(needle)
+
     fail = [0] * len(goto)
-    queue = []
-    for child in goto[0].values():
-        queue.append(child)
-    for target in queue:
-        fail[target] = 0
-    for state in queue:
+    queue = list(goto[0].values())
+    head = 0
+    while head < len(queue):
+        state = queue[head]
+        head += 1
         for ch, target in goto[state].items():
             queue.append(target)
             f = fail[state]
             while f and ch not in goto[f]:
                 f = fail[f]
             fail[target] = goto[f].get(ch, 0)
-            out[target].extend(out[fail[target]])
+    # Propagate outputs after every failure link is final. Doing so inside the
+    # first traversal can miss overlapping suffix needles whose failure output
+    # is itself inherited from a deeper suffix.
+    for state in queue:
+        inherited = out[fail[state]]
+        for needle in inherited:
+            if needle not in out[state]:
+                out[state].append(needle)
     return goto, fail, out
-
 
 def _matches_in_text(text: str, needles: list[str], automaton=None) -> set[str]:
     goto, fail, out = automaton or _aho_corasick(needles)
@@ -925,13 +1101,11 @@ def _matches_in_text(text: str, needles: list[str], automaton=None) -> set[str]:
             state = fail[state]
         state = goto[state].get(ch, 0)
         for needle in out[state]:
-            start = idx - len(needle) + 1
-            end = idx + 1
-            if len(needle) < 20:
-                before = text[start - 1] if start else " "
-                after = text[end] if end < len(text) else " "
-                if (before.isalnum() or before == "_") or (after.isalnum() or after == "_"):
-                    continue
+            # This is a fixed-string ledger, not a semantic tokenizer. Report
+            # overlapping suffix occurrences exactly; otherwise one candidate
+            # name can hide another merely because it is a suffix of a longer
+            # needle. Over-association is disclosed as metadata exposure and is
+            # safer than under-associating tracked opening evidence.
             found.add(needle)
     return found
 
@@ -1107,14 +1281,19 @@ def attach_contamination_and_selection(candidates: list[dict[str, Any]]) -> None
             "pretraining_leakage_risk": "NO_MODEL_ARM_DEFINED",
         }
         exclusion_reasons = list(c["reach"]["exclusion_criteria"])
-        if c["dedup"]["exact_duplicate_of"] or c["dedup"]["near_duplicate_of"]:
-            exclusion_reasons.append("duplicate_or_near_duplicate_of_earlier_canonical_candidate")
+        if c["dedup"]["exact_duplicate_of"]:
+            exclusion_reasons.append("exact_duplicate_of_earlier_canonical_candidate")
+        req = c["reach"]["requirements"]
+        if req.get("requires_secret") is True and "required_secret_service" not in exclusion_reasons:
+            exclusion_reasons.append("required_secret_service")
+        if req.get("requires_paid_api") is True and "requires_paid_api_or_human_judge_service" not in exclusion_reasons:
+            exclusion_reasons.append("requires_paid_api_or_human_judge_service")
         if c["license"]["execution_permission"] == "restricted":
             exclusion_reasons.append("license_restricts_execution")
         if not c["pinning"]["immutable_source_pin"]:
             exclusion_reasons.append("upstream_artifact_not_immutably_pinned")
         opened = c["openedness"]["status"]
-        if c["dedup"]["exact_duplicate_of"] or c["dedup"]["near_duplicate_of"]:
+        if c["dedup"]["exact_duplicate_of"]:
             stratum = "DUPLICATE_EXCLUDED"
         elif c["reach"]["admission_reach_status"] == "EXCLUDED_PRE_RUN":
             stratum = "PRE_RUN_EXCLUDED"
@@ -1164,6 +1343,10 @@ def summarize(candidates: list[dict[str, Any]], providers: list[dict[str, Any]])
 
 def cmd_census(args: argparse.Namespace) -> int:
     vocab, vocab_hash = load_or_fail_vocabulary()
+    power, power_hash = load_or_fail_power()
+    CACHE_EVENTS["verified_reuse"] = 0
+    CACHE_EVENTS["refetch"] = 0
+    CACHE_EVENTS["fetch"] = 0
     cache = Path(args.cache_dir).resolve() if args.cache_dir else CACHE
     cache.mkdir(parents=True, exist_ok=True)
     provider_rows = []
@@ -1184,6 +1367,7 @@ def cmd_census(args: argparse.Namespace) -> int:
     for name, fn in enumerators:
         spec = spec_by_provider[name]
         effort = Effort()
+        events_before = dict(CACHE_EVENTS)
         try:
             rows = fn(spec)
             status = "OK" if rows else "EMPTY_ENUMERATION"
@@ -1193,9 +1377,15 @@ def cmd_census(args: argparse.Namespace) -> int:
             status = "ERROR"
             reason = f"{type(exc).__name__}: {exc}"
         eff = effort.finish()
+        eff["cache_verified_reuse_count"] = CACHE_EVENTS["verified_reuse"] - events_before["verified_reuse"]
+        eff["cache_refetch_count"] = CACHE_EVENTS["refetch"] - events_before["refetch"]
+        eff["cache_fetch_count"] = CACHE_EVENTS["fetch"] - events_before["fetch"]
         if "dataset" not in spec:
             clone_dir = cache / ("inspect_evals_upstream" if name == "inspect_evals_external_register" else name)
             eff["cache_bytes"] = directory_bytes(clone_dir)
+            eff["cache_measurement"] = "bytes of the verified pinned sparse git clone cache for this provider, including the object database and working tree; shared upstream objects outside the clone are not included"
+        else:
+            eff["cache_measurement"] = "hugging face hub cache bytes are outside the census cache directory and are not measured; null is not zero"
         candidates.extend(rows)
         provider_rows.append({
             "provider": name,
@@ -1219,6 +1409,10 @@ def cmd_census(args: argparse.Namespace) -> int:
     power_gate = ex.census_power_gate(candidates, provider_errors, ecosystems)
     eff = census_effort.finish()
     eff["cache_bytes"] = directory_bytes(cache)
+    eff["cache_measurement"] = "bytes of the census git cache directory including object databases and working trees; hugging face hub cache and network bytes are outside this measurement and remain null/unknown"
+    eff["cache_verified_reuse_count"] = CACHE_EVENTS["verified_reuse"]
+    eff["cache_refetch_count"] = CACHE_EVENTS["refetch"]
+    eff["cache_fetch_count"] = CACHE_EVENTS["fetch"]
     obj = {
         "schema_version": ex.CENSUS_SCHEMA,
         "created_utc": now(),
@@ -1228,6 +1422,16 @@ def cmd_census(args: argparse.Namespace) -> int:
             "path": "results/exval_mech/frozen/stage1_vocabulary.json",
             "sha256": vocab_hash,
             "schema_version": vocab["schema_version"],
+        },
+        "power_reference_freeze": {
+            "path": "results/exval_mech/frozen/power_reference.json",
+            "sha256": power_hash,
+            "schema_version": power["schema_version"],
+        },
+        "openedness_artifact": {
+            "path": "results/exval_mech/openedness.json",
+            "sha256": serialized_sha256(openedness),
+            "schema_version": openedness["schema_version"],
         },
         "provider_enumeration": provider_rows,
         "candidates": sorted(candidates, key=lambda c: c["candidate_id"]),
@@ -1240,6 +1444,11 @@ def cmd_census(args: argparse.Namespace) -> int:
             "positive_evidence_is_not_final_truth": True,
             "strict_power_gate": power_gate["verdict"],
             "statement": "the census fails closed when mechanically verified positive/negative independent clusters are unavailable; unknown evidence is never diluted into specificity or negative truth",
+        },
+        "evidence_scan_boundary": {
+            "label_adjacent": True,
+            "statement": "the static mechanism scan is label-adjacent evidence availability derived from source inspection; it is not an Assay audit, candidate execution, comparator outcome, human/model label, or final defect truth",
+            "stage_two_requirement": "stage two must explicitly approve, amend, or remove this evidence-availability scan before using it in any label or scoring decision",
         },
         "forbidden_claims": vocab["forbidden_claims"],
     }
@@ -1279,6 +1488,30 @@ def validate_artifacts() -> list[str]:
     power = loaded["power_reference"]
     if census["vocabulary_freeze"]["sha256"] != sha(FROZEN / "stage1_vocabulary.json"):
         errors.append("census does not point at the current stage-one vocabulary hash")
+    if census.get("power_reference_freeze", {}).get("sha256") != sha(FROZEN / "power_reference.json"):
+        errors.append("census does not point at the current exact-power reference hash")
+    if census.get("openedness_artifact", {}).get("sha256") != sha(OUT / "openedness.json"):
+        errors.append("census does not point at the current openedness artifact hash")
+    if not (vocab["created_utc"] <= power["created_utc"] <= census["created_utc"]):
+        errors.append("artifact registration order is violated: vocabulary, exact power, then census timestamps must be nondecreasing")
+    # Recompute detector freeze members, their tree digest, and the producer
+    # harness hash from this working tree rather than trusting artifact text.
+    detector_files = vocab["detector"]["files"]
+    recomputed_files = []
+    for row in detector_files:
+        path = ROOT / row["path"]
+        if not path.is_file():
+            errors.append(f"detector freeze path missing in working tree: {row['path']}")
+            continue
+        actual = sha(path)
+        recomputed_files.append((row["path"], actual))
+        if actual != row["sha256"]:
+            errors.append(f"detector file hash mismatch: {row['path']}")
+    if ex.tree_digest(recomputed_files) != vocab["detector"]["tree_sha256"]:
+        errors.append("detector tree digest does not recompute from detector file hashes")
+    for artifact_name, artifact in (("stage1_vocabulary", vocab), ("power_reference", power), ("census", census)):
+        if artifact["producer"]["harness_sha256"] != sha(ROOT / "scripts/exval_mech_stage1.py"):
+            errors.append(f"{artifact_name} producer harness hash does not match the current harness")
     for arm in vocab["arms"]:
         if arm["validation_ready"] is not False:
             errors.append(f"arm {arm['arm']} implies validation readiness")
@@ -1288,7 +1521,9 @@ def validate_artifacts() -> list[str]:
             str(row["false_positive_rate"]), str(row["alpha_one_sided"]),
         )
         if format(float(recomputed), ".12f") != row["exact_power_decimal"]:
-            errors.append(f"power row {row['positive_clusters']}/{row['negative_clusters']} does not recompute")
+            errors.append(f"power row {row['positive_clusters']}/{row['negative_clusters']} decimal does not recompute")
+        if f"{recomputed.numerator}/{recomputed.denominator}" != row["exact_power_rational"]:
+            errors.append(f"power row {row['positive_clusters']}/{row['negative_clusters']} rational does not recompute")
     statuses = {c["reach"]["admission_reach_status"] for c in census["candidates"]}
     if "ADMITTED" in statuses:
         errors.append("stage-one census emitted ADMITTED, which would imply execution")
@@ -1306,6 +1541,50 @@ def validate_artifacts() -> list[str]:
                 errors.append(f"{c['candidate_id']}/{mechanism}: UNKNOWN carries a negative proof")
             if state == "RESTRICTED_GRAMMAR_NEGATIVE_PROOF" and not c["mechanism_evidence"][mechanism]["restricted_grammar"]:
                 errors.append(f"{c['candidate_id']}/{mechanism}: negative proof outside restricted grammar")
+    provider_errors = [p["provider"] for p in census["provider_enumeration"] if p["status"] != "OK"]
+    ecosystems = {c["ecosystem"] for c in census["candidates"]}
+    recomputed_gate = ex.census_power_gate(census["candidates"], provider_errors, ecosystems)
+    if recomputed_gate != census["power_gate"]:
+        errors.append("power gate does not recompute exactly from candidates, provider errors, and ecosystems")
+    if summarize(census["candidates"], census["provider_enumeration"]) != census["summary"]:
+        errors.append("summary does not recompute exactly from candidates and provider enumeration")
+    for c in census["candidates"]:
+        content = c["content_hashes"]
+        expected_unit_hash = hashlib.sha256(ex.canonical_bytes({
+            "unit": c["unit"],
+            "normalized_exact_sha256": content["normalized_exact_sha256"],
+        })).hexdigest()
+        if content.get("unit_exact_sha256") != expected_unit_hash:
+            errors.append(f"{c['candidate_id']}: unit-aware exact dedup hash does not recompute")
+        if c["dedup"]["exact_duplicate_of"] == c["candidate_id"]:
+            errors.append(f"{c['candidate_id']}: self exact duplicate")
+        for hit in c["openedness"]["tracked_hits"]:
+            if set(hit) != {"path", "needle", "line_sha256"}:
+                errors.append(f"{c['candidate_id']}: malformed tracked openedness hit")
+    openedness = loaded["openedness"]
+    entries = {e["candidate_id"]: e for e in openedness["entries"]}
+    if set(entries) != set(ids):
+        errors.append("openedness entries do not correspond exactly to census candidate ids")
+    else:
+        for c in census["candidates"]:
+            entry = entries[c["candidate_id"]]
+            if entry["status"] != c["openedness"]["status"]:
+                errors.append(f"{c['candidate_id']}: openedness status differs between artifacts")
+            if entry["tracked_hits"] != c["openedness"]["tracked_hits"]:
+                errors.append(f"{c['candidate_id']}: tracked hits differ between artifacts")
+    by_id = {c["candidate_id"]: c for c in census["candidates"]}
+    for c in census["candidates"]:
+        exact = c["dedup"]["exact_duplicate_of"]
+        if exact is not None:
+            other = by_id.get(exact)
+            if other is None:
+                errors.append(f"{c['candidate_id']}: exact duplicate target is absent")
+            elif other["content_hashes"]["unit_exact_sha256"] != c["content_hashes"]["unit_exact_sha256"]:
+                errors.append(f"{c['candidate_id']}: exact duplicate target has a different unit-aware hash")
+            elif exact >= c["candidate_id"]:
+                errors.append(f"{c['candidate_id']}: exact duplicate survivor is not canonical lexicographic order")
+        if c["dedup"]["near_duplicate_of"] and c["selection"]["stratum"] == "DUPLICATE_EXCLUDED" and not exact:
+            errors.append(f"{c['candidate_id']}: advisory MinHash screen exercised exclusion authority")
     if census["power_gate"]["verdict"] not in ex.CENSUS_VERDICTS:
         errors.append("unknown census verdict")
     return errors

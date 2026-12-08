@@ -3,7 +3,7 @@
   "corrected_row": "10/10 sensitivity 0.7 false-fire 0.1 exact power 0.666917247688",
   "prior_design_error": "the round-28 design displayed 0.675 for 10 positive/10 negative clusters at sensitivity 0.7; exact enumeration gives 0.666917247688"
  },
- "created_utc": "2026-12-07T23:38:37Z",
+ "created_utc": "2026-12-08T00:44:31Z",
  "design_requirement": {
   "minimum_negative_clusters": 12,
   "minimum_positive_clusters": 12,
@@ -18,8 +18,8 @@
  "producer": {
   "command": "python scripts/exval_mech_stage1.py power",
   "dirty": true,
-  "harness_sha256": "d56b415624533b7f23d14d89652213d744e78dc9095ec996330611d867f5b53b",
-  "repo_commit": "cafb29ed9e86a866330963cd726e81af4e17d280"
+  "harness_sha256": "1b8de4860735ba312c7d8ccdad92d6eab51052e347a7507384686164a93efeac",
+  "repo_commit": "43bbe141bfb97ceb32e59c0cdffac7712439e81d"
  },
  "rows": [
   {
