@@ -610,3 +610,67 @@ def test_enumerated_artifact_scripts_use_the_central_git_revision_helper():
             and node.func.attr == "run"
             for node in ast.walk(revision)
         ), f"{name}: local git subprocesses are the false-clean pattern"
+
+
+def test_nonfinite_numeric_objects_fail_closed_before_stringification():
+    """Decimal/complex/numeric scalar NaNs must not become strings in machine JSON."""
+    from decimal import Decimal
+
+    from assay.types import canonical_json
+
+    bad_values = [
+        Decimal("NaN"),
+        Decimal("Infinity"),
+        complex(float("nan"), 0),
+        complex(0, float("inf")),
+    ]
+    for value in bad_values:
+        with pytest.raises(ValueError, match="not JSON compliant"):
+            canonical_json({"reward": [value]}, allow_nan=False)
+    assert canonical_json({"reward": Decimal("1.25")}, allow_nan=False) == '{"reward":"1.25"}'
+
+
+def test_preexisting_embedder_thread_is_not_attributed_to_the_audit():
+    """Embedded restoration must not be disabled by a caller's unrelated thread."""
+    program = r'''
+import os
+import sys
+import threading
+
+from assay.adapter import BaseAdapter
+from assay.corpus import register
+from assay.types import Capability, Manifest, Observation, Task
+import assay.cli as cli
+
+stop = threading.Event()
+def background():
+    stop.wait(5)
+threading.Thread(target=background, daemon=True).start()
+
+class EmptyAdapter(BaseAdapter):
+    def manifest(self):
+        return Manifest('empty/env', 'test', [Task('t')], frozenset())
+    def reset(self, task_id, seed=0):
+        return Observation(True)
+
+register('attack', lambda: [('empty/env', EmptyAdapter, frozenset())])
+rc = cli.main(['audit', 'empty/env', '--yes', '--json', '--fail-on', 'defect'])
+os.write(1, b'AFTER-RETURN-FD-MARKER\n')
+print('AFTER-RETURN-PYTHON-STDOUT-MARKER')
+raise SystemExit(rc)
+'''
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "AFTER-RETURN-FD-MARKER" in proc.stdout
+    assert "AFTER-RETURN-PYTHON-STDOUT-MARKER" in proc.stdout
+    assert "AFTER-RETURN" not in proc.stderr
+    assert "thread created during the command" not in proc.stderr

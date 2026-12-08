@@ -499,7 +499,7 @@ def test_the_suite_size_the_docs_advertise_is_the_suite_size_that_ran(request):
     # historical records, and their old numbers are the point of keeping them.
     # Inside a live doc the same distinction is drawn per line -- a sentence that
     # says when it was true is a record, not a promise.
-    claim = re.compile(r"\b([0-9]{3,4}) passed\b")
+    claim = re.compile(r"\b([0-9]{3,4}) (?:passed|collected)\b")
     HISTORICAL = (
         "at the time",
         "an earlier",
@@ -535,7 +535,7 @@ def test_the_suite_size_the_docs_advertise_is_the_suite_size_that_ran(request):
             for number in set(claim.findall(line)):
                 if int(number) != collected:
                     wrong.append(
-                        f"{doc}: {number!r} passed is claimed in the present tense; "
+                        f"{doc}: {number!r} passed/collected is claimed in the present tense; "
                         f"the suite collected {collected}  --  {line.strip()[:90]}"
                     )
     assert not wrong, "stale suite-size claims:\n  " + "\n  ".join(wrong)

@@ -10,7 +10,7 @@ Everything below was checked against the code, not against the write-ups.
 is green before and after every change here. The command named here carried neither
 `--extra tau2` nor `--extra space` at the time of the review, and gave 493 passed;
 the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first the
-current suite has **990 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
+current suite has **992 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
 extras are not decoration: without `space` the seven Gradio tests are not
 collected, and the 0-skipped claim was only ever reachable on a machine that
 already had gradio from outside any documented command.
@@ -367,8 +367,8 @@ and ordinary pure-Python `atexit` shutdown hooks. In process-owning mode fd 1
 and `sys.stdout` are deliberately never restored after the command returns;
 shutdown-time writes therefore remain diagnostic output.
 
-Embedded/library calls restore the boundary when the command returns unless an
-audited thread is still alive. **All output after the embedded call returns is
+Embedded/library calls restore the boundary when the command returns unless a
+created-during-the-command thread is still alive. **All output after the embedded call returns is
 outside the embedded-use guarantee**, whether it comes from process shutdown,
 ordinary `atexit` hooks, signal timers, callbacks, or any other asynchronous
 mechanism. An embedding application that needs machine-output integrity must
@@ -391,8 +391,10 @@ Python `sys.stdout` or fd 1 — do not become machine output in a process-owning
 CLI invocation, including the post-audit serialization, surviving-thread, and
 ordinary `atexit` cases in `tests/test_correctness_hardening.py`. The final
 report serialization is also required to be strict JSON: nonfinite numeric
-evidence (`NaN` or infinity) fails closed before machine output rather than
-emitting Python's nonstandard literals.
+evidence represented as a Python `numbers.Number` — native floats, decimal or
+NumPy scalar numeric types, and complex values with a nonfinite component —
+fails closed before machine output rather than emitting Python's nonstandard
+literals or silently stringifying the object.
 
 ---
 

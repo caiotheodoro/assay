@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
+import numbers
 import os
 from dataclasses import dataclass, field
 from enum import Enum
@@ -346,11 +348,44 @@ def canonical_json(value: Any, *, allow_nan: bool = True) -> str:
     reject. The default preserves the existing internal canonicalization used
     by historical post hoc artifact generators.
     """
+    def nonfinite_number(item: Any) -> bool:
+        if isinstance(item, bool) or not isinstance(item, numbers.Number):
+            return False
+        if isinstance(item, numbers.Complex) and not isinstance(item, numbers.Real):
+            return not (math.isfinite(item.real) and math.isfinite(item.imag))
+        try:
+            return not math.isfinite(item)
+        except (TypeError, ValueError):
+            # Decimal signaling NaN is one example: it is numeric evidence but
+            # cannot even be inspected as a finite float. Treat it as nonfinite.
+            return True
+
+    def reject_nonfinite(item: Any) -> None:
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if nonfinite_number(key):
+                    raise ValueError(f"nonfinite numeric object is not JSON compliant: {key!r}")
+                reject_nonfinite(child)
+            return
+        if isinstance(item, (list, tuple, set, frozenset)):
+            for child in item:
+                reject_nonfinite(child)
+            return
+        if nonfinite_number(item):
+            raise ValueError(f"nonfinite numeric object is not JSON compliant: {item!r}")
+
+    def default(item: Any) -> str:
+        if nonfinite_number(item):
+            raise ValueError(f"nonfinite numeric object is not JSON compliant: {item!r}")
+        return str(item)
+
+    if not allow_nan:
+        reject_nonfinite(value)
     return json.dumps(
         value,
         sort_keys=True,
         separators=(",", ":"),
-        default=str,
+        default=default,
         allow_nan=allow_nan,
     )
 

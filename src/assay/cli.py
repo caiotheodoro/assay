@@ -215,6 +215,7 @@ def _machine_stdout_channel(json_mode: bool, *, process_owned: bool = False):
     machine_fd = os.dup(1) if have_fds and stdout_fileno == 1 else None
     machine_obj = None if machine_fd is not None else stdout_obj
     saved_fd = os.dup(1) if have_fds else None
+    baseline_threads = set(threading.enumerate())
     fd_left_as_diagnostic = False
     leave_stdout_diagnostic = bool(
         process_owned and saved_fd is not None and machine_fd is not None
@@ -253,13 +254,13 @@ def _machine_stdout_channel(json_mode: bool, *, process_owned: bool = False):
                 # ordinary shutdown-hook contamination. saved_fd can be closed.
                 os.close(saved_fd)
             else:
-                # A live audited thread is evidence that third-party code is still
-                # executing. Restoring fd 1 then would hand it the machine stream
-                # after the report had been emitted, so the process keeps fd 1 as
-                # a diagnostic stream. This is deliberately one-way; `assay audit`
-                # is a process-owning CLI, not an embedding-friendly sandbox.
+                # A thread created during the command may still be executing
+                # third-party code. Restoring fd 1 then would hand it the machine
+                # stream after the report had been emitted, so the process keeps
+                # fd 1 as a diagnostic stream. Threads that already existed when
+                # the embedded call began are not attributed to the audit.
                 live_threads = any(
-                    thread is not threading.current_thread() and thread.is_alive()
+                    thread not in baseline_threads and thread.is_alive()
                     for thread in threading.enumerate()
                 )
                 if live_threads:
@@ -269,8 +270,8 @@ def _machine_stdout_channel(json_mode: bool, *, process_owned: bool = False):
                 os.close(saved_fd)
         if fd_left_as_diagnostic:
             print(
-                "assay: audited code left a thread alive; stdout remains diagnostic "
-                "for the rest of this process",
+                "assay: a thread created during the command is still alive; stdout "
+                "remains diagnostic for the rest of this process",
                 file=sys.stderr,
             )
 

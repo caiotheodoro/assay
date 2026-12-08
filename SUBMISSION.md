@@ -92,7 +92,7 @@ the script now finds it in two seconds because the discovery was written down.
 
 ## Before you run it
 
-- The documented command installs every extra it names and has **986 collected tests**
+- The documented command installs every extra it names and has **992 collected tests**
   with `tectonic` on PATH. Collection is not a completed-run claim, and no complete zero-skip
   run artifact was present in the round-21 head. The minimal `uv sync --extra dev` install is honest about what it skips: the
   tests wanting Docker, Ollama, the pinned τ² snapshots and the optional providers announce
