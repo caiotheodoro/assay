@@ -126,9 +126,58 @@ def _approval_section(report: AuditReport) -> list[str]:
     return lines
 
 
-def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
+def _provenance_text(value) -> str:
+    """One provenance scalar, with absence visible rather than smoothed over."""
+    if isinstance(value, dict) and value.get("value") is None and value.get("unavailable"):
+        return f"unavailable — {value['unavailable']}"
+    if value is True:
+        return "`true`"
+    if value is False:
+        return "`false`"
+    return f"`{value}`"
+
+
+def _provenance_section(body: dict) -> list[str]:
+    """Render the stamp exactly as metadata, not as a property of the environment."""
+    prov = body.get("artifact_provenance") or {}
+    lines = ["## Artifact provenance", ""]
+    if "schema_version" not in prov:
+        reason = prov.get("unavailable", "no provenance field was serialised")
+        lines += [f"**Unavailable:** {reason}", ""]
+        return lines
+
+    harness = prov.get("harness", {})
+    revision = prov.get("assay_revision", {})
+    runtime = prov.get("runtime", {})
+    stamps = prov.get("timestamps", {})
+    effort = prov.get("effort", {})
+    version = harness.get("assay_distribution_version")
+    revision_value = revision.get("commit", revision)
+    dirty = revision.get("dirty", {"value": None, "unavailable": "git status did not complete"})
+    effort_value = effort.get("wall_clock_seconds", {"value": None, "unavailable": "not measured"})
+    lines += [
+        "| | |",
+        "|---|---|",
+        f"| Harness | `{harness.get('name', 'unknown')}` |",
+        f"| Assay distribution version | {_provenance_text(version)} |",
+        f"| Commit | {_provenance_text(revision_value)} |",
+        f"| Dirty working tree | {_provenance_text(dirty)} |",
+        f"| Python | {_provenance_text(runtime.get('python_implementation', {'value': None, 'unavailable': 'runtime provenance did not record the implementation'}))} {_provenance_text(runtime.get('python_version', {'value': None, 'unavailable': 'runtime provenance did not record the Python version'}))} |",
+        f"| Platform | {_provenance_text(runtime.get('platform', {'value': None, 'unavailable': 'runtime provenance did not record the platform'}))} |",
+        f"| Started | {_provenance_text(stamps.get('started_at'))} |",
+        f"| Finished | {_provenance_text(stamps.get('finished_at', {'value': None, 'unavailable': 'provenance did not record a finish timestamp'}))} |",
+        f"| Measured effort | {_provenance_text(effort_value)} seconds — {effort.get('scope', 'scope not recorded')} |",
+        "",
+    ]
+    return lines
+
+
+def to_markdown(
+    report: AuditReport, *, signed_by: str | None = None, gate_policy: str = "unverified"
+) -> str:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    body = report.to_dict()
+    body = report.to_dict(gate_policy=gate_policy)
+    gate = body["gate"]
 
     lines = [
         f"# Environment Card — `{report.env_id}`",
@@ -140,11 +189,13 @@ def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
         "|---|---|",
         f"| Ecosystem | `{report.ecosystem}` |",
         f"| Environment version | `{report.env_version}` |",
-        f"| Audited | {stamp} |",
-        f"| Exit code | `{report.exit_code}` |",
+        f"| Card rendered | {stamp} |",
+        f"| Gate policy | `{gate['policy']}` |",
+        f"| Exit code | `{gate['exit_code']}` |",
         f"| Content digest | `{body['content_digest'][:32]}…` |",
         "",
     ]
+    lines += _provenance_section(body)
 
     coverage = report.coverage
     lines += [
@@ -255,20 +306,28 @@ def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
         "",
         "---",
         "",
-        f"Produced by Assay. Unkeyed content digest over the full probe output: "
-        f"`{body['content_digest']}` — identifies this card and catches corruption, "
-        f"but anyone who edits the body can recompute it."
-        + (f" HMAC-SHA256: `{body['hmac_sha256']}`" if "hmac_sha256" in body else ""),
+        f"Produced by Assay. Unkeyed content digest over the environment evidence "
+        f"(not the provenance or gate metadata): "
+        f"`{body['content_digest']}` — identifies the measured content and catches "
+        f"corruption, but anyone who edits the body can recompute it."
+        + (
+            f" HMAC-SHA256 over the evidence, provenance and gate metadata: "
+            f"`{body['hmac_sha256']}`"
+            if "hmac_sha256" in body
+            else ""
+        ),
         "",
     ]
     return "\n".join(lines)
 
 
-def to_html(report: AuditReport, *, signed_by: str | None = None) -> str:
+def to_html(
+    report: AuditReport, *, signed_by: str | None = None, gate_policy: str = "unverified"
+) -> str:
     """Self-contained HTML, no external assets, readable in both themes."""
     import html as html_mod
 
-    markdown = to_markdown(report, signed_by=signed_by)
+    markdown = to_markdown(report, signed_by=signed_by, gate_policy=gate_policy)
     verdict_colour = {
         "VALID": "#1a7f37",
         "DEFECTIVE": "#9a6700",

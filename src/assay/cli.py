@@ -13,7 +13,9 @@ default, `unverified`, passes only `VALID` (`runner.GATE_POLICIES`).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -145,6 +147,57 @@ def _build_challenger(args):
     return CompositeChallenger([ScriptedChallenger(), model_arm])
 
 
+@contextlib.contextmanager
+def _audit_stdout_as_diagnostic(json_mode: bool):
+    """Keep audited-code output out of the machine-output stream.
+
+    `contextlib.redirect_stdout` catches Python-level `print`, but a subprocess
+    or extension inside the environment being audited can write directly to fd
+    1. In `--json` mode fd 1 belongs exclusively to the final report, so while
+    the audit runs both Python stdout and the underlying stdout file descriptor
+    are sent to stderr. Where the runtime exposes no real file descriptors
+    (Pyodide, some test harnesses), the Python-level redirect still applies.
+    """
+    if not json_mode:
+        yield
+        return
+
+    stdout_obj = sys.stdout
+    stderr_obj = sys.stderr
+    try:
+        stdout_obj.flush()
+    except Exception:  # noqa: BLE001 -- flushing must never change a gate decision
+        pass
+    # Machine output means the process's fds 1/2, not whatever temporary object
+    # a test harness or embedding runtime has bound to sys.stdout. Pytest, for
+    # example, gives sys.stdout a private captured fileno while a subprocess or
+    # os.write(1, ...) still writes the real fd 1.
+    try:
+        os.fstat(1)
+        os.fstat(2)
+        out_fd, err_fd = 1, 2
+    except OSError:
+        out_fd = err_fd = None
+
+    if out_fd is None or err_fd is None:
+        with contextlib.redirect_stdout(stderr_obj):
+            yield
+        return
+
+    saved_fd = os.dup(out_fd)
+    try:
+        os.dup2(err_fd, out_fd)
+        with contextlib.redirect_stdout(stderr_obj):
+            yield
+    finally:
+        try:
+            sys.stdout.flush()
+        except Exception:  # noqa: BLE001
+            pass
+        os.dup2(saved_fd, out_fd)
+        os.close(saved_fd)
+
+
 def _audit(args) -> int:
     from .sandbox import AutoApprove, PromptApprover, current_approver, set_approver
 
@@ -171,7 +224,8 @@ def _audit(args) -> int:
         from .adapters.spec import build as build_spec
 
         try:
-            adapter = build_spec(submitted.read_text())
+            with _audit_stdout_as_diagnostic(args.json):
+                adapter = build_spec(submitted.read_text())
         except Exception as exc:  # noqa: BLE001 -- a bad spec is a user error
             print(f"could not read {submitted} as an environment spec:", file=sys.stderr)
             print(f"  {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -183,7 +237,9 @@ def _audit(args) -> int:
             return 2
         factory = None
     else:
-        found = [e for e in entries() if e[0] == args.env]
+        with _audit_stdout_as_diagnostic(args.json):
+            available_entries = entries()
+        found = [e for e in available_entries if e[0] == args.env]
         if not found:
             print(f"unknown environment: {args.env}", file=sys.stderr)
             print(
@@ -192,24 +248,30 @@ def _audit(args) -> int:
                 file=sys.stderr,
             )
             print("available:", file=sys.stderr)
-            for env_id, _, _ in entries():
+            for env_id, _, _ in available_entries:
                 print(f"  {env_id}", file=sys.stderr)
             return 2
         env_id, factory, _ = found[0]
-        adapter = factory()
+        with _audit_stdout_as_diagnostic(args.json):
+            adapter = factory()
     ctx = {"challenger_passes": args.passes}
     auditor = None
     try:
-        challenger = _build_challenger(args)
-        if challenger is not None:
-            ctx["challenger"] = challenger
-        if args.auditor:
-            from .auditor import Auditor
+        # Machine output has one owner: the final JSON document. Third-party
+        # code can print while it is being audited, and even a well-meant probe
+        # message would otherwise make `--json` unparseable. In JSON mode those
+        # bytes are diagnostic output, so they go to stderr instead.
+        with _audit_stdout_as_diagnostic(args.json):
+            challenger = _build_challenger(args)
+            if challenger is not None:
+                ctx["challenger"] = challenger
+            if args.auditor:
+                from .auditor import Auditor
 
-            auditor = Auditor(_auditor_client(args))
-            report = auditor.audit(adapter, ctx)
-        else:
-            report = audit(adapter, ctx)
+                auditor = Auditor(_auditor_client(args))
+                report = auditor.audit(adapter, ctx)
+            else:
+                report = audit(adapter, ctx)
     finally:
         close_adapter(adapter)
 
@@ -250,12 +312,22 @@ def _audit(args) -> int:
 
         path = Path(args.card)
         render = to_html if path.suffix == ".html" else to_markdown
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(report, signed_by=args.signed_by))
-        print(f"wrote {path}")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                render(report, signed_by=args.signed_by, gate_policy=args.fail_on)
+            )
+        except OSError as exc:
+            # Fail closed before any machine output is emitted: `--json` must
+            # either be the whole of stdout or stdout must stay empty.
+            print(f"could not write Environment Card to {path}: {exc}", file=sys.stderr)
+            return 2
+        # A filesystem notification is not machine output. stdout is reserved
+        # for either the JSON document or the human verdict, never mixed.
+        print(f"wrote {path}", file=sys.stderr)
 
     if args.json:
-        print(report.to_json())
+        print(report.to_json(gate_policy=args.fail_on))
     else:
         print(f"{report.env_id}  [{report.ecosystem}]  verdict: {report.verdict}")
         print(f"coverage: {report.coverage}")

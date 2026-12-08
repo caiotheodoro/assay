@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Run the deterministic battery over the corpus twice and diff the two passes.
 
-`docs/REPRODUCTION.md` claims the headline reruns byte-identically, and that
-claim had never been checked by anything that runs. It came up because one
-auditor-arm run reported `openenv/textarena-wordle` with no defects where every
-other run reports NONDETERMINISM, and there was no instrument that could say
+`docs/REPRODUCTION.md` claims the deterministic arm measurements rerun
+identically, and that claim had never been checked by anything that runs. It
+came up because one auditor-arm run reported `openenv/textarena-wordle` with no
+defects where every other run reports NONDETERMINISM, and there was no instrument that could say
 whether the battery was reproducible or not -- only reruns that happened to
 agree.
 
@@ -92,7 +92,7 @@ def main() -> int:
     payload = {
         "what": "The same deterministic battery over the same corpus, twice in one "
                 "process, compared on detections and on every probe's status.",
-        "why": "docs/REPRODUCTION.md claims the headline reruns identically. Nothing "
+        "why": "docs/REPRODUCTION.md claims the deterministic measurements rerun identically. Nothing "
                "that runs had ever checked it, and one auditor-arm run disagreed with "
                "every other on openenv/textarena-wordle with no mechanism ever found.",
         "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 "

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -33,6 +34,7 @@ from assay.corpus import (  # noqa: E402
 )
 from assay.costs import all_profiles, load  # noqa: E402
 from assay.metrics import ArmResult, Outcome, normalized_loss, trivial_arms  # noqa: E402
+from assay.runconfig import artifact_provenance, monotonic_ns  # noqa: E402
 
 
 def _closing(adapter):
@@ -226,6 +228,8 @@ def _refuse_to_shrink(path: Path, arms: dict) -> None:
 
 
 def main() -> int:
+    started_at = datetime.now(timezone.utc)
+    started_perf_ns = monotonic_ns()
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results")
     ap.add_argument("--profile", default="research-run")
@@ -445,6 +449,20 @@ def main() -> int:
             for eco in sorted({_eco(o.env_id) for o in arms[label].outcomes})
         },
     }
+    finished_at = datetime.now(timezone.utc)
+    finished_perf_ns = monotonic_ns()
+    payload["artifact_provenance"] = artifact_provenance(
+        harness="scripts/full_run.py",
+        started_at=started_at,
+        started_perf_ns=started_perf_ns,
+        finished_at=finished_at,
+        finished_perf_ns=finished_perf_ns,
+        effort_scope=(
+            "full_run.py main() through corpus execution and payload assembly; "
+            "JSON serialisation and filesystem write are excluded"
+        ),
+        command=list(sys.argv),
+    )
     if unavailable() and not args.allow_reduced:
         raise SystemExit(
             "refusing to write a headline from a reduced corpus.\n"

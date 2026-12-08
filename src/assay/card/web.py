@@ -100,9 +100,10 @@ def ceiling(report) -> str:
     )
 
 
-def banner(report) -> str:
+def banner(report, *, gate_policy: str = "unverified") -> str:
     cov = report.coverage
     colour = VERDICT_COLOUR[report.verdict]
+    gate = report.gate(gate_policy)
     return f"""
 <div class="assay-banner" style="border-left:6px solid {colour}">
   <div class="assay-verdict" style="background:{colour}">{escape(report.verdict)}</div>
@@ -113,9 +114,9 @@ def banner(report) -> str:
     <span class="assay-skip"><b>{cov['NOT_APPLICABLE']}</b> could not run</span>
     <span><b>{cov['ERROR']}</b> errored</span>
   </div>
-{ceiling(report)}  <div class="assay-exit">Exit code <code>{escape(report.exit_code)}</code> &mdash;
-    nonzero for anything that is not <code>VALID</code>, including
-    <code>UNVERIFIED</code>. No defects found is not the same as no defects.</div>
+{ceiling(report)}  <div class="assay-exit">Exit code <code>{escape(gate['exit_code'])}</code>
+    under gate policy <code>{escape(gate['policy'])}</code>. No defects found is
+    not the same as no defects.</div>
 </div>"""
 
 
@@ -194,12 +195,15 @@ def findings(report) -> str:
     return f"<div class='assay-section'><h3>Findings</h3>{''.join(blocks)}</div>"
 
 
-def card(report) -> str:
+def card(report, *, gate_policy: str = "unverified") -> str:
     """The whole fragment: banner, then what could not be checked, then findings.
 
-    The order is the argument. Coverage before findings, always.
+    The order is the argument. Coverage before findings, always. The exact
+    execution stamp is carried by the Markdown and JSON artifacts returned with
+    this fragment; putting timestamps in the fragment itself would make two
+    correct audits of the same spec differ byte-for-byte solely by when they ran.
     """
-    return banner(report) + not_run(report) + findings(report)
+    return banner(report, gate_policy=gate_policy) + not_run(report) + findings(report)
 
 
 def error(title: str, detail: str = "") -> str:
@@ -244,7 +248,11 @@ def audit_spec(spec_text: str) -> tuple[str, str, str]:
         )
 
     report = audit(adapter)
-    return card(report), to_markdown(report), report.to_json()
+    return (
+        card(report, gate_policy="unverified"),
+        to_markdown(report, gate_policy="unverified"),
+        report.to_json(gate_policy="unverified"),
+    )
 
 
 #: The card's own styling, with no host framework assumed. `var(--...)` lookups

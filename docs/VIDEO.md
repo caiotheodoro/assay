@@ -33,6 +33,15 @@ the change that contributed most, and one experiment that was removed.
 > overstates, which is the direction to be wrong in.
 >
 > The re-record is scripted in [`VIDEO-NEXT.md`](VIDEO-NEXT.md) and not shot.
+>
+> ### Erratum — the upstream-defect status moved after the shoot
+>
+> The 2:30 section title, "software shipping today", described the upstream state
+> when the video was shot. Both defects were later fixed upstream
+> (`inspect_evals#2334` on 2026-09-16 and `OpenEnv#1127` on 2026-10-27), so the
+> section is evidence about those then-current releases, not a claim that current
+> upstream releases remain defective. The shooting script itself is left unchanged
+> for the reason stated above.
 
 **Status: recorded and hosted.**
 [assay.mp4](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4)

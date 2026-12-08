@@ -10,7 +10,7 @@ Everything below was checked against the code, not against the write-ups.
 is green before and after every change here. The command named here carried neither
 `--extra tau2` nor `--extra space` at the time of the review, and gave 493 passed;
 the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first the
-current suite has **940 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the 940-test suite (128 s was timed at 814 tests before the 12 paper tests were added). The
+current suite has **978 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
 extras are not decoration: without `space` the seven Gradio tests are not
 collected, and the 0-skipped claim was only ever reachable on a machine that
 already had gradio from outside any documented command.
@@ -317,7 +317,7 @@ attempt, not a contribution". That reads as something a person signed.
 
 ### What I left alone, and why
 
-- **`docs/CHANGELOG.md` — 119 KB of generated output committed beside the 21
+- **`docs/CHANGELOG.md` — 385 KB of generated output committed beside the 90
   fragments it is generated from.** Every row exists twice in the repo. It stays:
   it is the file README and REPRODUCTION link to, `merge_changelog.py --check`
   keeps it from drifting, and the fragment split is load-bearing for exactly the

@@ -6,6 +6,7 @@ import json
 
 from assay import audit
 from assay.fixtures import build
+from assay.runner import evidence_body
 from assay.types import CARD_KEY_ENV, ProbeStatus, digest, verify
 
 
@@ -39,9 +40,9 @@ def test_medium_only_defect_is_defective_not_invalid():
     assert report.exit_code == 1
 
 
-def test_content_digest_covers_the_body():
+def test_content_digest_covers_the_environment_evidence_not_artifact_metadata():
     body = audit(build("healthy"), IN_BAND).to_dict()
-    assert body.pop("content_digest") == digest(body)
+    assert body.pop("content_digest") == digest(evidence_body(body))
 
 
 def test_unkeyed_card_carries_no_hmac(monkeypatch):
@@ -63,8 +64,9 @@ def test_hmac_detects_the_forgery_a_digest_cannot(monkeypatch):
     assert not verify(body, sig), "forged body verified against the original signature"
     # ...while the unkeyed digest certifies the forgery: recompute and it is
     # self-consistent, which is exactly the three-line forgery the red-team ran.
-    forged = dict(body, content_digest=digest(body))
-    assert forged.pop("content_digest") == digest(body)
+    forged_evidence = evidence_body(body)
+    forged = dict(body, content_digest=digest(forged_evidence))
+    assert forged.pop("content_digest") == digest(forged_evidence)
 
 
 def test_report_is_json_serialisable():

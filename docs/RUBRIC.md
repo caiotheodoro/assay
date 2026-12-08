@@ -42,8 +42,9 @@ number is the more useful one and the table below it says why.*
   measured on, the comparable margin is 274.0.
 - **Reproducibility, 10 → 12.** The blocker at 10 was that there was no address
   to clone — that is fixed; `scripts/full_run.py` reproduces every deterministic arm of
-  `results/full_run.json` byte-identically (verified from a fresh tree; the two LLM
-  baseline arms need `--llm-arms` and a live Ollama), and `docs/REPRODUCTION.md` has
+  `results/full_run.json` (verified from a fresh tree; the generated artifact carries
+  a provenance stamp, so the comparison is over arm measurements rather than bytes;
+  the two LLM baseline arms need `--llm-arms` and a live Ollama), and `docs/REPRODUCTION.md` has
   cold-cache timings and a degradation table built by actually stopping things. Two new gates in
   `tests/test_published_claims.py` now check that every path cited in the
   reviewer-facing docs resolves, and that the suite size those docs advertise is the
@@ -52,13 +53,13 @@ number is the more useful one and the table below it says why.*
   closed: [`caiotheodoro/assay-demo`](https://huggingface.co/spaces/caiotheodoro/assay-demo)
   runs the battery in the browser. It does not lift the score, because it audits submitted
   specs rather than reproducing the headline — Docker and Ollama are still what that wants.)
-- **End to End Quality, 15 → 16.** The suite now has **940 collected tests** with `tectonic` on PATH; collection is not a completed-run claim
+- **End to End Quality, 15 → 16.** The suite now has **978 collected tests** with `tectonic` on PATH; collection is not a completed-run claim
   (at the time of that scoring: 493 passed / 18 skipped); the two Harbor misses are closed; the red-team fixes landed;
   the corpus, cards, arms and a Challenger model are published on the Hub. Held at 16
   by the two things below.
-- **Problem & User Value, 12 → 13.** Two defects in shipping upstream software are now
-  verified with Assay out of the loop, and drafted as disclosures in
-  `docs/disclosures/`.
+- **Problem & User Value, 12 → 13.** Two defects in then-current upstream software were
+  verified with Assay out of the loop, filed upstream, and later fixed there; the
+  disclosure record is in `docs/disclosures/`.
 - **Hot Take, 3 → 4.** "An auditor is an eval" is carried through to its conclusion:
   every instrument was turned on the tool, 12 published claims broke, and the breakage
   is published unedited in `docs/RED-TEAM.md`.

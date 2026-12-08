@@ -9,10 +9,12 @@ that judgement out of here is what makes the numbers reproducible.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
 
 from .adapter import EnvAdapter
 from .probes import all_probes
+from .runconfig import artifact_provenance, monotonic_ns, unavailable
 from .types import (
     DefectClass,
     Finding,
@@ -46,6 +48,19 @@ GATE_POLICIES: dict[str, frozenset[str]] = {
     "critical": frozenset({"INCONCLUSIVE", "INVALID"}),
 }
 
+#: Keys that describe the artifact rather than the environment evidence. The
+#: content digest deliberately excludes them so two identical measurements do
+#: not become different content solely because they were produced at different
+#: times or rendered under a different gate policy.
+ARTIFACT_METADATA_KEYS = frozenset(
+    {"artifact_provenance", "gate", "content_digest", "hmac_sha256"}
+)
+
+
+def evidence_body(artifact_body: dict[str, Any]) -> dict[str, Any]:
+    """The environment-evidence portion covered by `content_digest`."""
+    return {k: v for k, v in artifact_body.items() if k not in ARTIFACT_METADATA_KEYS}
+
 
 @dataclass
 class AuditReport:
@@ -67,6 +82,10 @@ class AuditReport:
     #: deterministic audit, and omitted from the card body when empty so
     #: that adding this field did not move a single existing digest.
     auditor_overrides: list[dict[str, Any]] = field(default_factory=list)
+    #: Provenance of the audit execution that produced this report. `None` is
+    #: possible only for a hand-built report (tests and embedding callers); the
+    #: serialised form states that explicitly rather than inventing a timestamp.
+    provenance: dict[str, Any] | None = None
 
     # -- views -------------------------------------------------------------
 
@@ -173,8 +192,21 @@ class AuditReport:
             ) from None
         return 1 if self.verdict in blocking else 0
 
-    def to_dict(self) -> dict[str, Any]:
-        body = {
+    def gate(self, fail_on: str = "unverified") -> dict[str, Any]:
+        """The one machine-readable gate decision shared by CLI, JSON and card.
+
+        Renderers must not invent their own exit-code rule: they receive the
+        policy and read this view, which is backed only by `GATE_POLICIES` and
+        `verdict`.
+        """
+        return {
+            "policy": fail_on,
+            "exit_code": self.exit_code_for(fail_on),
+            "blocking_verdicts": sorted(GATE_POLICIES[fail_on]),
+        }
+
+    def to_dict(self, *, gate_policy: str = "unverified") -> dict[str, Any]:
+        content = {
             "env_id": self.env_id,
             "ecosystem": self.ecosystem,
             "env_version": self.env_version,
@@ -201,22 +233,35 @@ class AuditReport:
             ],
         }
         if self.auditor_overrides:
-            body["auditor_overrides"] = self.auditor_overrides
-        # A content digest identifies this card and catches corruption. It is
-        # not tamper-evidence: anyone editing the body can recompute it. When
-        # ASSAY_CARD_KEY is set the card also carries a keyed HMAC, which is.
-        # Both attest the same bare body, so either can be checked alone.
+            content["auditor_overrides"] = self.auditor_overrides
+
+        body = dict(content)
+        body["artifact_provenance"] = self.provenance or unavailable(
+            "this AuditReport was not produced by assay.runner.audit, so no execution "
+            "timestamp, revision, runtime or effort measurement exists"
+        )
+        body["gate"] = self.gate(gate_policy)
+
+        # `content_digest` remains a digest of the environment evidence only:
+        # identical probe output has the same digest regardless of when or
+        # where it was produced or which gate policy a caller selected. The
+        # optional HMAC is stronger and covers the evidence *plus* the
+        # provenance/gate metadata. It is computed before the unkeyed digest is
+        # attached because that digest is a deterministic function of the
+        # evidence rather than independent information.
         sig = sign(body)
-        body["content_digest"] = digest(body)
+        body["content_digest"] = digest(content)
         if sig is not None:
             body["hmac_sha256"] = sig
         return body
 
-    def to_json(self) -> str:
-        return canonical_json(self.to_dict())
+    def to_json(self, *, gate_policy: str = "unverified") -> str:
+        return canonical_json(self.to_dict(gate_policy=gate_policy))
 
 
 def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport:
+    started_at = datetime.now(timezone.utc)
+    started_perf_ns = monotonic_ns()
     manifest = adapter.manifest()
     report = AuditReport(
         env_id=manifest.env_id, ecosystem=manifest.ecosystem, env_version=manifest.version
@@ -229,4 +274,14 @@ def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport
     log = getattr(adapter, "approval_log", None)
     if callable(log):
         report.approvals = list(log())
+    finished_at = datetime.now(timezone.utc)
+    finished_perf_ns = monotonic_ns()
+    report.provenance = artifact_provenance(
+        harness="assay.runner.audit",
+        started_at=started_at,
+        started_perf_ns=started_perf_ns,
+        finished_at=finished_at,
+        finished_perf_ns=finished_perf_ns,
+        effort_scope="one call of assay.runner.audit: manifest plus every registered probe once",
+    )
     return report

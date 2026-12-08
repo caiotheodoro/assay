@@ -28,8 +28,12 @@ than none because it asserts two different runs were comparable.
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
+import platform
 import subprocess
+import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -59,21 +63,136 @@ def eval_date() -> str:
 
 
 def git_revision() -> dict[str, Any]:
+    """The exact working-tree revision, with absence stated rather than guessed.
+
+    `dirty` is a boolean only when `git status` itself succeeded. A failed status
+    command used to read as a clean tree because its empty stdout was falsey;
+    that is precisely the kind of fabricated provenance this field exists to
+    prevent.
+    """
     try:
         proc = subprocess.run(
             ["git", "-C", str(_REPO), "rev-parse", "HEAD"],
             capture_output=True, text=True, timeout=30,
         )
-    except (OSError, subprocess.SubprocessError) as exc:
+    except Exception as exc:  # noqa: BLE001 -- provenance must degrade, never crash an audit
         return unavailable(f"git not usable: {exc}")
     if proc.returncode != 0:
         return unavailable(f"git rev-parse failed: {proc.stderr.strip()[:120]}")
     sha = proc.stdout.strip()
-    dirty = subprocess.run(
-        ["git", "-C", str(_REPO), "status", "--porcelain"],
-        capture_output=True, text=True, timeout=30,
-    ).stdout.strip()
-    return {"commit": sha, "dirty": bool(dirty)}
+    try:
+        status = subprocess.run(
+            ["git", "-C", str(_REPO), "status", "--porcelain"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception as exc:  # noqa: BLE001 -- a missing process facility is absence, not cleanliness
+        return {"commit": sha, "dirty": unavailable(f"git status not usable: {exc}")}
+    if status.returncode != 0:
+        return {
+            "commit": sha,
+            "dirty": unavailable(f"git status failed: {status.stderr.strip()[:120]}"),
+        }
+    return {"commit": sha, "dirty": bool(status.stdout.strip())}
+
+
+def _assay_distribution_version() -> dict[str, Any] | str:
+    """The installed harness version, or an explicit null-with-reason.
+
+    Source checkouts can run without the distribution being installed (notably
+    the browser/Pyodide build), so absence is normal there. It is still absence:
+    the source tree cannot truthfully claim which installed artifact produced a
+    report.
+    """
+    try:
+        return importlib.metadata.version("assay")
+    except importlib.metadata.PackageNotFoundError:
+        return unavailable("the assay distribution is not installed in this runtime")
+    except Exception as exc:  # noqa: BLE001 -- metadata backends differ by runtime
+        return unavailable(f"installed version could not be read: {exc}")
+
+
+def runtime_provenance() -> dict[str, Any]:
+    """Runtime facts that are directly observable in this process.
+
+    Even `platform` is not guaranteed under embedded Python/WebAssembly, so each
+    fact degrades independently rather than taking the audit down with it.
+    """
+    try:
+        implementation = platform.python_implementation()
+    except Exception as exc:  # noqa: BLE001
+        implementation = unavailable(f"python implementation could not be read: {exc}")
+    try:
+        system = platform.platform()
+    except Exception as exc:  # noqa: BLE001
+        system = unavailable(f"platform could not be read: {exc}")
+    return {
+        "python_version": sys.version.split()[0] if sys.version.split() else unavailable("sys.version is empty"),
+        "python_implementation": implementation,
+        "platform": system,
+    }
+
+
+def artifact_provenance(
+    *,
+    harness: str,
+    started_at: datetime | None = None,
+    started_perf_ns: int | None = None,
+    finished_at: datetime | None = None,
+    finished_perf_ns: int | None = None,
+    effort_scope: str,
+    command: list[str] | None = None,
+) -> dict[str, Any]:
+    """Provenance stamped into a newly generated artifact.
+
+    Every unknown is explicit. In particular, effort is populated only when the
+    caller passed both monotonic-clock measurements; the integer nanosecond
+    field is the measured value, not a duration guessed after the fact.
+    """
+    if finished_at is None:
+        finished_at = datetime.now(timezone.utc)
+    if started_at is None:
+        started: dict[str, Any] = unavailable("the harness did not pass a start timestamp")
+    else:
+        started = started_at.isoformat(timespec="microseconds")
+
+    if started_perf_ns is None or finished_perf_ns is None:
+        effort: dict[str, Any] = {
+            "scope": effort_scope,
+            "wall_clock_ns": unavailable(
+                "the harness did not pass both monotonic-clock measurements"
+            ),
+        }
+    else:
+        effort = {
+            "scope": effort_scope,
+            "wall_clock_ns": finished_perf_ns - started_perf_ns,
+            "wall_clock_seconds": (finished_perf_ns - started_perf_ns) / 1_000_000_000,
+        }
+
+    return {
+        "schema_version": 1,
+        "harness": {
+            "name": harness,
+            "assay_distribution_version": _assay_distribution_version(),
+        },
+        "assay_revision": git_revision(),
+        "assay_revision_scope": (
+            "the working tree when generation was measured; serialization and the "
+            "artifact write itself happen after that measurement"
+        ),
+        "runtime": runtime_provenance(),
+        "timestamps": {
+            "started_at": started,
+            "finished_at": finished_at.isoformat(timespec="microseconds"),
+        },
+        "effort": effort,
+        "command": command if command is not None else unavailable("the harness did not record its argv"),
+    }
+
+
+def monotonic_ns() -> int:
+    """One wrapper so callers measure effort with the same clock throughout."""
+    return time.perf_counter_ns()
 
 
 def ollama_model_revision(model: str, host: str) -> dict[str, Any]:

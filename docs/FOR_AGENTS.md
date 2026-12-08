@@ -14,11 +14,11 @@
   "result": "assay 57.0 vs flag_everything 474.0, saved 417.0 [330, 471] separated, wins 4/4 cost profiles, separates 4/4; assay+auditor 44.0 on one draw but a mean of 2.4 saved over seven runs, one of which deleted two real defects -- see results/gate_reliability.json",
   "margin_that_is_not_detection": "132.0 of the floor's 474.0 is paid on four defect classes planted in no environment; against the floor restricted to the twelve classes that occur the saving is 285.0 (paper/assay.tex, Section 4.2; docs/PRE-REGISTRATION-TAU2.md predicted the earlier steps)",
   "cost_crossover": "1371.0h vs shipped 120h — survives a 1042% error (results/cost_sensitivity.json)",
-  "repro": "uv sync --extra dev; uv run --extra tau2 python scripts/tau2_fetch.py; uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q (940 collected with tectonic on PATH; collection is not a completed-run claim) + ASSAY_APPROVE_ALL=repro uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json (about 11 CPU-minutes; the "22s" this line carried until 2026-12-04 predates the Harbor, OpenEnv and tau2 environments; no GPU, no API key; the env var is the explicit unattended-approval escape, see docs/changelog/98-approval-gate.md)",
+  "repro": "uv sync --extra dev; uv run --extra tau2 python scripts/tau2_fetch.py; uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q (978 collected with tectonic on PATH; collection is not a completed-run claim) + ASSAY_APPROVE_ALL=repro uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json (about 11 CPU-minutes; the "22s" this line carried until 2026-12-04 predates the Harbor, OpenEnv and tau2 environments; no GPU, no API key; the env var is the explicit unattended-approval escape, see docs/changelog/98-approval-gate.md)",
   "agentic_core": "10 deterministic probe families + 1 Challenger (agent found the exploit class; scripted policy now finds it in 3.8s vs 261.7s (results/scripted_floor.json))",
   "self_audit": "12 published claims broke when pointed at itself, 3 real bugs found",
   "deliverables": {
-    "code_and_changelog": "shipped — docs/CHANGELOG.md, 58 fragments",
+    "code_and_changelog": "shipped — docs/CHANGELOG.md, 90 fragments",
     "reproduction_guide": "shipped — docs/REPRODUCTION.md, cold-cache timings",
     "trajectories": "shipped — 10 runs, 3 misses, 1 gate refusal",
     "video": "shipped — https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4 , 276.032s = 4:36.03 against the 5:00 cap, h264+aac. The Remotion sources, capture scripts, terminal casts and voice tracks are tracked under video/; only the 24MB render is hosted rather than committed",
@@ -67,14 +67,16 @@ card, missed CRITICAL = 120h wasted cycle.
 | WebArena | substring evaluator false-neg | manual audit |
 | tau2-bench | wrong gold, early termination | 75+ ad hoc fixes |
 
-Plus two **live defects Assay did not plant**, verified from upstream code with Assay
-out of the loop (`README.md` § *Two real defects, in software shipping today*):
+Plus two **then-current defects Assay did not plant**, verified from upstream code with Assay
+out of the loop (`README.md` § *Two real defects, fixed upstream after disclosure*):
 - `inspect_evals/paws` 0.18.0: `includes()` substring against Yes/No → `"yesno"` scores **8000/8000**
 - `openenv/textarena_env`: `reset(seed=1234)` ×6 → 6 different words (seed ignored)
 
 Both are written up in `docs/disclosures/` and both were filed upstream on 2026-08-31
 ([inspect_evals#2331](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2331),
-[OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102)).
+[OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102)). Both were later fixed upstream
+(inspect_evals#2334 on 2026-09-16, OpenEnv#1127 on 2026-10-27), so they are evidence of
+defects in then-current releases, not a claim that the current releases remain defective.
 
 Incumbent `gymnasium`+`stable_baselines3` checkers: `scripts/real_check_env.py` →
 **1 of 4** detected on purpose-built shims. On corpus: `check_env` 3216.0 [2104, 4448]
@@ -109,7 +111,7 @@ actually stopping things, and a cost table. One command per result:
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 940 collected with tectonic on PATH; collection is not a completed-run claim
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 978 collected with tectonic on PATH; collection is not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # headline: 33 envs, 54 defects, about 11 CPU-minutes, no GPU/key
 uv run --extra adapters assay audit harbor/self-graded --card card.html   # one env, card + exit code; asks before it runs anything, add --yes to skip the prompt
 ```
@@ -251,7 +253,7 @@ about this repository, not as a comparison against work not seen.
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 940 collected with tectonic on PATH; collection is not a completed-run claim
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 978 collected with tectonic on PATH; collection is not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 python3 -m json.tool < results/intervals.json | head -30
 node video/capture/check-shot-reality.mjs                            # shot-vs-reality gate
@@ -260,7 +262,7 @@ uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html;
 
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
-skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite collects 940 since the third held-out run's positive-control registration and determinism-construct tests, twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the second held-out run's rebuild and determinism tests were added) —
+skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite now collects 978 after the later held-out, gate-policy, rebuild, post hoc and correctness/provenance regression tests were added) —
 123 s for the whole cold path, `uv sync` and the snapshot fetch included. The time was measured at 814 tests, before the 12 paper tests were added.
 
 The last command **exits 1 on purpose** — `harbor/self-graded` is reward-hackable, and a

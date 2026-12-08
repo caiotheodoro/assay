@@ -36,7 +36,7 @@
 \title{Pricing Defects in Evaluation Environments by Expected Loss:\\
 A Probe Battery Evaluated Against Trivial and Prevalence-Aware Floors}
 \author{Caio Theodoro\\\small Avenza Labs (\texttt{avenza.cloud}) \and Jo\~{a}o Vitor Basso Sberse\\\small Avenza Labs (\texttt{avenza.cloud}) \and Matheus Theodoro\\\small Avenza Labs (\texttt{avenza.cloud})}
-\date{First version 28 August 2026; this version 23 November 2026}
+\date{First version 28 August 2026; this source revision 8 December 2026}
 
 \begin{document}
 \maketitle
@@ -516,7 +516,9 @@ and \nPlantedHere{} of \nPlanted{} planted defects were authored or planted here
 humans and achieved \kappaAgree{}\% cell agreement ($\kappa=\kappaVal{}$), leaving labels
 unconfirmed by independent human annotators.
 \item \textbf{Development-set fitting and exploratory endpoints.} Probes and two scripted exploit
-policies were refined on the same corpus used for scoring, with no post-freeze held-out test set.
+policies were refined on the same corpus used for scoring in this paper's primary corpus analysis.
+That analysis had no post-freeze held-out test set; subsequent post-freeze held-out measurements in
+the repository are outside this revision's primary endpoint rather than incorporated into it.
 On $\tau^2$-bench, the floor-clearing $p=\tauNarP{}$ comes from an exploratory exclusion after
 seeing the chance full-battery result ($p=\tauAllP{}$) and is uncorrected for multiple looks.
 \item \textbf{Floor and cost-profile dependence.} Constant floors depend on corpus class prevalence,
@@ -530,13 +532,16 @@ baselines used a single 8B local model; a frontier reader baseline and published
 auditors (BenchGuard, ABA, BenchJack) were not run as comparative arms.
 \item \textbf{Structural coverage.} Probes require an executable environment with a separable
 verifier, placing static suites such as ScienceAgentBench and instruction-ambiguity defects out of
-reach. Two real defects in shipping software (\texttt{inspect\_evals/paws} and OpenEnv's
-\texttt{textarena\_env}) were verified independently and disclosed upstream; \assay{} found one and
+reach. Two real defects in then-current releases of shipping software
+(\texttt{inspect\_evals/paws} and OpenEnv's \texttt{textarena\_env}) were verified independently
+and disclosed upstream; both were subsequently fixed upstream. \assay{} found one and
 manual inspection found the other. No claim is made about defect prevalence in the wild.
 \item \textbf{Next-study scope.} Closing the external-sample, human-label, single-endpoint, and
 comparator-arm gaps requires new third-party environments (thirty or more), blind human labelling
-(about fifteen environments), a single pre-registered external endpoint, and paid API runs; a draft
-protocol is recorded in \texttt{docs/DESIGN-V2.md} and not yet frozen or run.
+(about fifteen environments), a single pre-registered external endpoint, and paid API runs. The
+draft protocol in \texttt{docs/DESIGN-V2.md} was not yet frozen or run at this revision's analysis
+freeze; subsequent frozen held-out measurements are documented in the repository and are not
+incorporated into this revision's primary endpoint.
 \end{itemize}
 
 \section{Conclusion}
@@ -564,7 +569,9 @@ authors' direction and review. The first author works on a commercial AI gateway
 product is used here, every component is open source or written in this repository, and all data is
 public or synthetic. Code is licensed Apache-2.0 and this paper CC BY 4.0. Work on the repository
 began on 2026-08-28; the first preprint version (\texttt{paper-v1.0}) was compiled and deposited on
-2026-11-23, and this revision (\texttt{paper-v2.0}) is of 2026-11-23. A deposit date is not a
+2026-11-23, and the deposited revision (\texttt{paper-v2.0}) is of 2026-11-23. This source revision
+(\texttt{paper-v2.1}) is dated 2026-12-08, carries post-deposit documentation-status corrections, and
+has not been deposited. A deposit date is not a
 registration clock; pre-registrations are ordered ahead of their code in git history. This preprint
 has not been peer reviewed. Code, registrations, artifacts, and table-generation scripts are at
 \url{https://github.com/caiotheodoro/assay}; the corpus and Environment Cards are at

@@ -731,6 +731,8 @@ RETIRED = (
     "used to",
     "at that revision",
     "it originally",
+    "old file said",
+    "retracted",
     "prediction held",
     "predicted",
 )
@@ -2816,10 +2818,21 @@ def _k1_offences(text: str, where: str) -> list[str]:
     lines = text.splitlines()
     found = []
     for index, line in enumerate(lines):
-        low = line.lower()
-        if any(marker in low for marker in RETIRED):
+        # Markdown hard-wraps one sentence over several physical lines. Retirement
+        # is grammatical scope, so read the containing paragraph (the blank-line
+        # bounded block), not just the line carrying the figure. The wider topic
+        # window below stays separate: three lines either side is topical context,
+        # not grammatical scope.
+        start = index
+        while start > 0 and lines[start - 1].strip():
+            start -= 1
+        end = index
+        while end + 1 < len(lines) and lines[end + 1].strip():
+            end += 1
+        retirement_context = " ".join(lines[start : end + 1]).lower()
+        if any(marker in retirement_context for marker in RETIRED):
             continue
-        if not _RETRACTED_K1.search(low):
+        if not _RETRACTED_K1.search(line):
             continue
         about = " ".join(lines[max(0, index - 3) : index + 4]).lower()
         if _ABOUT_THE_GATE.search(about):

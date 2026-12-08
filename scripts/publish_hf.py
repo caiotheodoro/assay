@@ -490,10 +490,12 @@ uv run --extra adapters --extra sweep --extra openenv python scripts/publish_hf.
 The last command re-derives this entire dataset, including this card, and
 uploads nothing without `--push`.
 
-## Two defects in software shipping today
+## Two upstream defects, fixed after disclosure
 
-Found during the sweep, both verified from the upstream project's own code with
-Assay out of the loop. Full write-up in `results/wild_sweep_triage.json`.
+Found during the sweep in then-current releases, both verified from the upstream
+project's own code with Assay out of the loop. Both were filed upstream and later
+fixed there; this section is evidence about the audited versions, not a claim that
+current upstream releases remain defective. Full write-up in `results/wild_sweep_triage.json`.
 
 - **`inspect_evals` `paws`** scores with `includes()`, a case-insensitive
   substring test, against the targets `Yes` and `No`. The constant string

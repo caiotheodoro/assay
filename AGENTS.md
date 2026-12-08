@@ -125,14 +125,14 @@ states can agree 8 times by chance (probability at most 0.0078 when the commones
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 940 collected with tectonic on PATH; collection is not a completed-run claim
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # 978 collected with tectonic on PATH; collection is not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
-skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite collects 940 since the third held-out run's positive-control registration and determinism-construct tests, twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the second held-out run's rebuild and determinism tests were added) —
+skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 in a smaller suite; the suite now collects 978 after the correctness/provenance hardening regression tests were added —
 123 s for the whole cold path, `uv sync` and the snapshot fetch included. The time was measured at 814 tests, before the paper and reconciliation tests were added.
 
 The last command **exits 1 on purpose** — `harbor/self-graded` is reward-hackable, and a
@@ -141,7 +141,7 @@ nonzero exit is what blocks a training run. That is why it is separated by `;` a
 
 ## Map
 
-`paper/assay.tex` is the paper (`paper-v2.0`); every number in it is a macro written from `results/` by `scripts/export_paper_tables.py`, and `tests/test_paper.py` holds it there. Read its §Limitations before quoting the headline: the restricted-floor, prevalence-aware-floor, unrestricted-floor, and external-environment analyses are artifact-bound there and in `results/`; the external interval crosses zero. The next-study protocol is drafted in `docs/DESIGN-V2.md`.
+`paper/assay.tex` is the working paper source (`paper-v2.1`, a post-deposit documentation-status correction; `paper-v2.0` is the deposited version); every number in it is a macro written from `results/` by `scripts/export_paper_tables.py`, and `tests/test_paper.py` holds it there. Read its §Limitations before quoting the headline: the restricted-floor, prevalence-aware-floor, unrestricted-floor, and external-environment analyses are artifact-bound there and in `results/`; the external interval crosses zero. The next-study protocol is drafted in `docs/DESIGN-V2.md`.
 
 | | |
 |---|---|

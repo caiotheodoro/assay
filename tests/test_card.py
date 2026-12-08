@@ -5,6 +5,7 @@ from __future__ import annotations
 from assay import audit
 from assay.card import to_html, to_markdown
 from assay.fixtures import build
+from assay.runner import evidence_body
 from assay.types import digest
 
 IN_BAND = {"solve_rates": {"t1": 0.4, "t2": 0.5, "t3": 0.6}}
@@ -51,7 +52,7 @@ def test_the_content_digest_in_the_card_matches_the_report():
     report = audit(build("healthy"), IN_BAND)
     body = report.to_dict()
     content_digest = body.pop("content_digest")
-    assert content_digest == digest(body)
+    assert content_digest == digest(evidence_body(body))
     assert content_digest in to_markdown(report)
 
 
