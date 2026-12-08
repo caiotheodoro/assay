@@ -7,7 +7,7 @@ Writes six SVGs into `docs/assets/`, a light and a dark file of each:
 
   mark-*.svg      four hallmark punches; no data
   hero-*.svg      one tile per environment in `results/gate_policy.json`:
-                  which ones `assay audit --fail-on defect` stops
+                  punched if `assay audit --fail-on defect` stops it
   fig-arms-*.svg  every arm in `results/intervals.json`: expected loss and
                   its bootstrap interval, on a log axis
 
@@ -29,16 +29,20 @@ OUT = ROOT / "docs" / "assets"
 GATE = ROOT / "results" / "gate_policy.json"
 INTERVALS = ROOT / "results" / "intervals.json"
 
-# One accent, ochre, with a value per ground. docs/brand.md has the contrast.
+# A tone ladder and one accent, ochre, with a value of each per ground.
+# docs/assets/brand.md says what each is for. `rule` and `line` are the two
+# stroke weights; light strokes on a dark ground read heavier, so they are thinner.
 PALETTE = {
-    "light": {"ink": "#111111", "accent": "#b07a12", "muted": "#666660"},
-    "dark": {"ink": "#fffff5", "accent": "#d9a441", "muted": "#9a9a90"},
+    "light": {"ink": "#111111", "mass": "#d9d8cb", "muted": "#666660", "accent": "#b07a12", "rule": 1.5, "line": 3.0},
+    "dark": {"ink": "#fffff5", "mass": "#2f3742", "muted": "#9a9a90", "accent": "#d9a441", "rule": 1.35, "line": 2.7},
 }
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
 # The four words in the hero, as outlines of Satoshi Medium at 100 units
 # (lowercase, tracking -0.04em). The font is not in this repository and is not
-# needed to run this: `word: (advance width, path data)`.
+# needed to run this: `word: (advance width, path data)`. In the same units, from
+# the top of the line box: where the ascenders start, the baseline, the x-height.
+ASCENDER, BASELINE, X_HEIGHT = 0.274, 1.01, 0.489
 WORDS = {
     "defective": (
         377.7,
@@ -67,6 +71,11 @@ def n(value: float) -> str:
 # -- the one primitive: a struck tile ------------------------------------------
 
 
+def disc(cx: float, cy: float, r: float) -> str:
+    """Path data for a circle: the punch."""
+    return f"M{n(cx - r)} {n(cy)}A{n(r)} {n(r)} 0 1 0 {n(cx + r)} {n(cy)}A{n(r)} {n(r)} 0 1 0 {n(cx - r)} {n(cy)}Z"
+
+
 def tile(x: float, y: float, size: float, cut: str | None = None) -> str:
     """Path data for a clipped-corner tile, with an optional punched cutout.
 
@@ -80,11 +89,7 @@ def tile(x: float, y: float, size: float, cut: str | None = None) -> str:
     )
     cx, cy = x + size / 2, y + size / 2
     if cut == "circle":
-        r = size * 0.25
-        d += (
-            f"M{n(cx - r)} {n(cy)}A{n(r)} {n(r)} 0 1 0 {n(cx + r)} {n(cy)}"
-            f"A{n(r)} {n(r)} 0 1 0 {n(cx - r)} {n(cy)}Z"
-        )
+        d += disc(cx, cy, size * 0.25)
     elif cut == "diamond":
         r = size * 0.3
         d += f"M{n(cx)} {n(cy - r)}L{n(cx + r)} {n(cy)}L{n(cx)} {n(cy + r)}L{n(cx - r)} {n(cy)}Z"
@@ -148,48 +153,57 @@ def gate_rows(gate: dict, policy: str = "defect") -> tuple[list[bool], list[bool
 
 
 def hero(theme: str, gate: dict) -> str:
+    """A table of tiles: a column of row labels, then twelve columns of tiles.
+
+    Every tile is the same quiet tone, so the picture is carried by the punches:
+    ink where a defective environment is stopped, the accent where a healthy
+    one is. The legend sits on the tile columns and all four words are one size.
+    """
     p = PALETTE[theme]
     defective, healthy = gate_rows(gate)
-    per_row, size, gap = 12, 60.0, 14.0
+    width, side, top = 880.0, 32.0, 30.0
+    per_row, size, gap, group_gap = 12, 46.0, 13.0, 26.0
     step = size + gap
-    width = per_row * size + (per_row - 1) * gap
-    label, label_box = 27.0, 34.0
+    grid = width - side - (per_row * size + (per_row - 1) * gap)
+    label = 26.0
 
-    def strip(flags: list[bool], top: float) -> tuple[str, str, float]:
-        struck, blank = "", ""
+    tiles, punches = "", {"ink": "", "accent": ""}
+
+    def place(x: float, y: float, s: float, stopped: bool, tone: str) -> None:
+        nonlocal tiles
+        tiles += tile(x, y, s)
+        if stopped:
+            punches[tone] += disc(x + s / 2, y + s / 2, s * 0.25)
+
+    # Legend: each key starts on a tile column and is as tall as its word, from
+    # ascender to descender. The two words share one baseline.
+    words = []
+    line = top - ASCENDER * label
+    baseline = line + BASELINE * label
+    x = grid
+    for text, stopped in (("stopped", True), ("let through", False)):
+        place(x, baseline - (X_HEIGHT + 1) * label / 2, label, stopped, "ink")
+        words.append(word(text, x + label + 10, line, label, p["muted"]))
+        end = x + label + 10 + WORDS[text][0] * label / 100
+        x = grid + math.ceil((end + 20 - grid) / step) * step
+
+    # Rows: the label is centred on the first row of its own tiles.
+    y = round(baseline + 30)
+    for text, flags, tone in (("defective", defective, "ink"), ("healthy", healthy, "accent")):
+        middle = y + size / 2 + X_HEIGHT * label / 2
+        words.append(word(text, side, middle - BASELINE * label, label, p["ink"]))
         for i, stopped in enumerate(flags):
-            x, y = (i % per_row) * step, top + (i // per_row) * step
-            if stopped:
-                struck += tile(x, y, size, "circle")
-            else:
-                blank += tile(x, y, size)
-        rows = math.ceil(len(flags) / per_row)
-        return struck, blank, top + rows * step - gap
+            place(grid + (i % per_row) * step, y + (i // per_row) * step, size, stopped, tone)
+        y += math.ceil(len(flags) / per_row) * step - gap + group_gap
 
-    body = []
-    # Legend, top right: a struck tile is a stop, a blank one was let through.
-    key = 22.0
-    x = width
-    for text, cut in (("let through", None), ("stopped", "circle")):
-        body.append(word(text, x, 0, label, p["muted"], anchor="end"))
-        x -= WORDS[text][0] * label / 100 + 9
-        body.append(f'<path fill="{p["muted"]}" fill-rule="evenodd" d="{tile(x - key, 7, key, cut)}"/>')
-        x -= key + 26
-
-    y = 0.0
-    for text, flags, fill in (("defective", defective, p["ink"]), ("healthy", healthy, p["accent"])):
-        body.append(word(text, 0, y, label, p["ink"]))
-        struck, blank, bottom = strip(flags, y + label_box + 8)
-        if struck:
-            body.append(f'<path fill="{fill}" fill-rule="evenodd" d="{struck}"/>')
-        if blank:
-            body.append(f'<path fill="{fill}" d="{blank}"/>')
-        y = bottom + 18
+    body = [f'<path fill="{p["mass"]}" d="{tiles}"/>']
+    body += [f'<path fill="{p[tone]}" d="{d}"/>' for tone, d in punches.items() if d]
+    body += words
     title = (
         "One tile per environment in the shipped corpus, defective and healthy apart. "
         "A punched tile is one the gate stops; a blank tile is one it lets through."
     )
-    return svg(width, y - 18, title, body)
+    return svg(width, y - group_gap + top, title, body)
 
 
 # -- figure ----------------------------------------------------------------------
@@ -215,25 +229,23 @@ def figure(theme: str, intervals: dict) -> str:
     body = [f'<g font-family="{FONT}" font-size="{text}">']
     for decade in range(math.ceil(d0), math.floor(d1) + 1):
         x = x_of(10**decade)
-        body.append(
-            f'<path d="M{n(x)} 4V{n(base)}" stroke="{p["muted"]}" stroke-opacity="0.35" stroke-width="1.5"/>'
-        )
+        body.append(f'<path d="M{n(x)} 4V{n(base)}" stroke="{p["mass"]}" stroke-width="{n(p["rule"])}"/>')
         body.append(f'<text x="{n(x)}" y="{n(base + 28)}" text-anchor="middle" fill="{p["muted"]}">{10**decade}</text>')
+    # Assay's own arms: accent marks, ink words. Every other arm is muted.
     for i, (name, point, ci) in enumerate(rows):
         y = 12 + pitch / 2 + i * pitch
         ours = name.startswith("assay")
-        colour = p["accent"] if ours else p["ink"]
-        weight = ' font-weight="600"' if ours else ""
+        colour, ink = (p["accent"], p["ink"]) if ours else (p["muted"], p["muted"])
         x0, x1 = x_of(ci[0]), x_of(ci[1])
-        body.append(f'<text x="0" y="{n(y + 8)}" fill="{p["ink"]}"{weight}>{name}</text>')
+        body.append(f'<text x="0" y="{n(y + 8)}" fill="{ink}">{name}</text>')
         body.append(
-            f'<path d="M{n(x0)} {n(y)}H{n(x1)}M{n(x0)} {n(y - 9)}v18M{n(x1)} {n(y - 9)}v18" '
-            f'stroke="{colour}" stroke-width="3" fill="none"/>'
+            f'<path d="M{n(x0)} {n(y)}H{n(x1)}M{n(x0)} {n(y - 8)}v16M{n(x1)} {n(y - 8)}v16" '
+            f'stroke="{colour}" stroke-width="{n(p["line"])}" fill="none"/>'
         )
         body.append(f'<circle cx="{n(x_of(point))}" cy="{n(y)}" r="6" fill="{colour}"/>')
-        body.append(f'<text x="{n(width)}" y="{n(y + 8)}" text-anchor="end" fill="{p["ink"]}"{weight}>{point}</text>')
-    caption = f"expected loss under {intervals['cost_profile']}, log scale; line is the {level[2:]}% interval"
-    body.append(f'<text x="0" y="{n(base + 64)}" fill="{p["muted"]}">{caption}</text>')
+        body.append(f'<text x="{n(width)}" y="{n(y + 8)}" text-anchor="end" fill="{ink}">{point}</text>')
+    note = f"expected loss under {intervals['cost_profile']}, log scale; line is the {level[2:]}% interval"
+    body.append(f'<text x="0" y="{n(base + 64)}" fill="{p["muted"]}">{note}</text>')
     body.append("</g>")
     title = f"Expected loss of each arm under the {intervals['cost_profile']} profile, with its {level[2:]}% interval"
     return svg(width, base + 74, title, body)
