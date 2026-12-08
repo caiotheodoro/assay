@@ -349,14 +349,17 @@ attempt, not a contribution". That reads as something a person signed.
 ## Operational machine-output boundary (corrective addendum)
 
 `assay audit --json` now opens a private duplicate of the original stdout fd
-before the command body runs, redirects fd 1 to stderr for the whole CLI command
-lifetime, and writes only the final JSON document to the private fd. This covers
-accidental or adapter-controlled writes to Python stdout/fd 1 during discovery,
-adapter construction, probing, card rendering, JSON serialization (including
-serialization-time `__str__` side effects), and writes made by in-process threads
-that survive the audit region. If such a thread is still alive when the command
-returns, fd 1 is deliberately left redirected to stderr for the remainder of the
-process lifetime.
+before the command body runs, redirects fd 1 to stderr for the whole CLI process
+lifetime in a process-owning invocation, and writes only the final JSON document
+to the private fd. This covers accidental or adapter-controlled writes to Python
+stdout/fd 1 during discovery, adapter construction, probing, card rendering,
+JSON serialization (including serialization-time `__str__` side effects),
+writes made by in-process threads that survive the audit region, and ordinary
+pure-Python `atexit` shutdown hooks. In process-owning mode fd 1 and
+`sys.stdout` are deliberately never restored after the command returns;
+shutdown-time writes therefore remain diagnostic output. Embedded/library calls
+restore the boundary when the command returns unless an audited thread is still
+alive, and process-shutdown output is outside the embedded-use guarantee.
 
 The exact nonclaim matters: this is **output discipline, not a security sandbox**.
 The audited adapter executes in the auditor's process. Malicious code that
@@ -370,9 +373,12 @@ merge. The boundary also does not make a child process honest: a subprocess
 inherits the diagnostic fd 1 unless the audited code deliberately searches for
 other open fds. What is claimed
 is narrower and testable: writes addressed to the public stdout channel — Python
-`sys.stdout` or fd 1 — do not become machine output while the CLI owns the
-process, including the post-audit serialization/window cases in
-`tests/test_correctness_hardening.py`.
+`sys.stdout` or fd 1 — do not become machine output in a process-owning CLI
+invocation, including the post-audit serialization, surviving-thread, and
+ordinary `atexit` cases in `tests/test_correctness_hardening.py`. The final
+report serialization is also required to be strict JSON: nonfinite numeric
+evidence (`NaN` or infinity) fails closed before machine output rather than
+emitting Python's nonstandard literals.
 
 ---
 

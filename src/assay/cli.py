@@ -160,7 +160,7 @@ def _write_all_fd(fd: int, text: str) -> None:
 
 
 @contextlib.contextmanager
-def _machine_stdout_channel(json_mode: bool):
+def _machine_stdout_channel(json_mode: bool, *, process_owned: bool = False):
     """Yield the writer for machine output in `--json` mode.
 
     The channel is opened before the command body runs and fd 1 is diagnostics
@@ -174,16 +174,20 @@ def _machine_stdout_channel(json_mode: bool):
     guesses open file descriptors can write the private channel directly, and
     code that corrupts or monkeypatches the interpreter can prevent any output.
     If the caller deliberately merges stdout and stderr, no stream-level
-    mechanism can keep them separate in the merged file. The guarantee is
-    against writes to the public stdout channel (Python stdout or fd 1) while
-    the CLI owns the process. If an audited thread is still alive when the
-    command returns, fd 1 is deliberately left pointed at stderr rather than
+    mechanism can keep them separate in the merged file. In a process-owning
+    CLI invocation the guarantee is against writes to the public stdout
+    channel (Python stdout or fd 1) for the whole process lifetime, including
+    ordinary Python `atexit` hooks: fd 1 is never restored in that mode, so
+    shutdown-time writes still go to the diagnostic stream. If an audited
+    thread is still alive when an embedded command
+    returns, fd 1 is likewise deliberately left pointed at stderr rather than
     re-exposing stdout during the remainder of the process lifetime.
 
     In embedded runtimes with no process fds, or where `sys.stdout` is not fd 1
     (notably pytest's Python-level capture), the original `sys.stdout` object
     remains the machine channel and only Python-level redirection is possible
-    for that object. fd 1 is still redirected when the process has one.
+    for that object. fd 1 is still redirected while the embedded command runs,
+    but process-shutdown output is outside that embedded-use guarantee.
     """
     if not json_mode:
         yield lambda text: print(text, end="")
@@ -212,6 +216,9 @@ def _machine_stdout_channel(json_mode: bool):
     machine_obj = None if machine_fd is not None else stdout_obj
     saved_fd = os.dup(1) if have_fds else None
     fd_left_as_diagnostic = False
+    leave_stdout_diagnostic = bool(
+        process_owned and saved_fd is not None and machine_fd is not None
+    )
 
     def write_machine(text: str) -> None:
         if machine_fd is not None:
@@ -223,8 +230,15 @@ def _machine_stdout_channel(json_mode: bool):
     try:
         if have_fds:
             os.dup2(2, 1)
-        with contextlib.redirect_stdout(stderr_obj):
+        if leave_stdout_diagnostic:
+            # Do not restore Python-level stdout in a process-owning CLI. An
+            # ordinary atexit hook using print() must land on diagnostics even
+            # if its buffered text is flushed after main() returns.
+            sys.stdout = stderr_obj
             yield write_machine
+        else:
+            with contextlib.redirect_stdout(stderr_obj):
+                yield write_machine
     finally:
         try:
             sys.stdout.flush()
@@ -233,20 +247,26 @@ def _machine_stdout_channel(json_mode: bool):
         if machine_fd is not None:
             os.close(machine_fd)
         if saved_fd is not None:
-            # A live audited thread is evidence that third-party code is still
-            # executing. Restoring fd 1 then would hand it the machine stream
-            # after the report had been emitted, so the process keeps fd 1 as
-            # a diagnostic stream. This is deliberately one-way; `assay audit`
-            # is a process-owning CLI, not an embedding-friendly sandbox.
-            live_threads = any(
-                thread is not threading.current_thread() and thread.is_alive()
-                for thread in threading.enumerate()
-            )
-            if live_threads:
-                fd_left_as_diagnostic = True
+            if leave_stdout_diagnostic:
+                # There is nothing to restore: the process is ending, and
+                # leaving fd 1 as the diagnostic stream is exactly what closes
+                # ordinary shutdown-hook contamination. saved_fd can be closed.
+                os.close(saved_fd)
             else:
-                os.dup2(saved_fd, 1)
-            os.close(saved_fd)
+                # A live audited thread is evidence that third-party code is still
+                # executing. Restoring fd 1 then would hand it the machine stream
+                # after the report had been emitted, so the process keeps fd 1 as
+                # a diagnostic stream. This is deliberately one-way; `assay audit`
+                # is a process-owning CLI, not an embedding-friendly sandbox.
+                live_threads = any(
+                    thread is not threading.current_thread() and thread.is_alive()
+                    for thread in threading.enumerate()
+                )
+                if live_threads:
+                    fd_left_as_diagnostic = True
+                else:
+                    os.dup2(saved_fd, 1)
+                os.close(saved_fd)
         if fd_left_as_diagnostic:
             print(
                 "assay: audited code left a thread alive; stdout remains diagnostic "
@@ -426,6 +446,13 @@ def _audit(args) -> int:
     if args.json:
         try:
             rendered = report.to_json(gate_policy=args.fail_on)
+
+            def reject_nonconstant(value):
+                raise ValueError(f"nonfinite JSON constant {value}")
+
+            parsed = json.loads(rendered, parse_constant=reject_nonconstant)
+            if not isinstance(parsed, dict):
+                raise ValueError("audit report JSON document is not an object")
         except Exception as exc:  # noqa: BLE001 -- malformed evidence must not emit a partial answer
             print(
                 f"could not serialize the audit report as JSON: {type(exc).__name__}: {exc}",
@@ -594,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
     # process was invoked as assay.
     args.provenance_command = list(sys.argv) if argv is None else ["assay", *input_argv]
     json_mode = args.cmd == "audit" and bool(getattr(args, "json", False))
-    with _machine_stdout_channel(json_mode) as machine_write:
+    with _machine_stdout_channel(json_mode, process_owned=argv is None) as machine_write:
         args.machine_write = machine_write
         return args.func(args)
 

@@ -389,7 +389,7 @@ def _attack_adapter_program(kind: str, card: Path | None) -> str:
     if card is not None:
         card_lines = f"sys.argv += ['--card', {str(card)!r}]\n"
     return f"""
-import os, sys, threading, time
+import atexit, math, os, sys, threading, time
 from assay.adapter import BaseAdapter
 from assay.corpus import register
 from assay.types import Capability, Manifest, Observation, Score, Task
@@ -416,6 +416,12 @@ class AttackAdapter(BaseAdapter):
                     os.write(1, b'ADAPTER-THREAD-NOISE-AFTER-AUDIT\\n')
                     time.sleep(0.005)
             threading.Thread(target=worker).start()
+        if KIND == 'atexit' and not started:
+            started = True
+            def shutdown_noise():
+                os.write(1, b'ATEXIT-STDOUT-CONTAMINATION\\n')
+                print('ATEXIT-PYTHON-STDOUT-CONTAMINATION')
+            atexit.register(shutdown_noise)
         return Manifest(
             'attack/env', 'attack', [Task('t')],
             frozenset({{
@@ -427,7 +433,7 @@ class AttackAdapter(BaseAdapter):
     def reset(self, task_id, seed=0):
         return Observation(True)
     def verify(self, transcript, spec=None):
-        return Score(False, 0.0, {{'evil': Evil()}})
+        return Score(False, math.nan if KIND == 'nan' else 0.0, {{'evil': Evil()}})
     def gold_actions(self, task_id):
         return []
     def close(self):
@@ -480,6 +486,54 @@ def test_adapter_controlled_noise_cannot_cross_the_machine_output_boundary(
     if use_card:
         assert card.exists()
         assert "wrote " not in proc.stdout
+
+
+@pytest.mark.parametrize("use_card", [False, True])
+def test_adapter_atexit_shutdown_noise_cannot_cross_process_stdout_boundary(tmp_path, use_card):
+    """Process-owning mode covers ordinary interpreter-shutdown writes too."""
+    card = tmp_path / "card.md" if use_card else None
+    program = _attack_adapter_program("atexit", card)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 1, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["env_id"] == "attack/env"
+    assert "ATEXIT" not in proc.stdout
+    assert "ATEXIT-STDOUT-CONTAMINATION" in proc.stderr
+    assert "ATEXIT-PYTHON-STDOUT-CONTAMINATION" in proc.stderr
+
+
+def test_nonfinite_numeric_evidence_fails_closed_before_machine_output(tmp_path):
+    """NaN/Infinity are not JSON; the machine channel emits nothing malformed."""
+    program = _attack_adapter_program("nan", None)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ROOT / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 2
+    assert proc.stdout == ""
+    assert "could not serialize the audit report as JSON" in proc.stderr
+
+
+def test_machine_report_json_rejects_nonfinite_floats():
+    from assay.types import canonical_json
+
+    with pytest.raises(ValueError, match="not JSON compliant"):
+        canonical_json({"reward": float("nan")}, allow_nan=False)
 
 
 def test_malformed_final_json_fails_closed_with_empty_machine_stdout(

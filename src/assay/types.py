@@ -337,9 +337,22 @@ class ProbeResult:
 # --------------------------------------------------------------------------
 
 
-def canonical_json(value: Any) -> str:
-    """Sorted keys, no incidental whitespace, stable across runs."""
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+def canonical_json(value: Any, *, allow_nan: bool = True) -> str:
+    """Sorted keys, no incidental whitespace, stable across runs.
+
+    `allow_nan=False` is for machine-emitted JSON documents: Python's default
+    `NaN`/`Infinity` spellings are not JSON under RFC 8259, so those values
+    must fail serialization rather than produce a document strict parsers
+    reject. The default preserves the existing internal canonicalization used
+    by historical post hoc artifact generators.
+    """
+    return json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        default=str,
+        allow_nan=allow_nan,
+    )
 
 
 def digest(value: Any) -> str:

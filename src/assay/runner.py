@@ -256,7 +256,7 @@ class AuditReport:
         return body
 
     def to_json(self, *, gate_policy: str = "unverified") -> str:
-        return canonical_json(self.to_dict(gate_policy=gate_policy))
+        return canonical_json(self.to_dict(gate_policy=gate_policy), allow_nan=False)
 
 
 def audit(
