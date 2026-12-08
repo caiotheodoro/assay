@@ -251,8 +251,8 @@ def _audit(args) -> int:
         path = Path(args.card)
         render = to_html if path.suffix == ".html" else to_markdown
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(report, signed_by=args.signed_by))
-        print(f"wrote {path}")
+        path.write_text(render(report, signed_by=args.signed_by, fail_on=args.fail_on))
+        print(f"wrote {path}", file=sys.stderr)
 
     if args.json:
         print(report.to_json())

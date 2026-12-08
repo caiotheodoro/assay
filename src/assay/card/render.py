@@ -126,9 +126,12 @@ def _approval_section(report: AuditReport) -> list[str]:
     return lines
 
 
-def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
+def to_markdown(
+    report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified"
+) -> str:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     body = report.to_dict()
+    exit_code = report.exit_code_for(fail_on)
 
     lines = [
         f"# Environment Card — `{report.env_id}`",
@@ -141,7 +144,8 @@ def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
         f"| Ecosystem | `{report.ecosystem}` |",
         f"| Environment version | `{report.env_version}` |",
         f"| Audited | {stamp} |",
-        f"| Exit code | `{report.exit_code}` |",
+        f"| Gate policy | `{fail_on}` |",
+        f"| Exit code | `{exit_code}` |",
         f"| Content digest | `{body['content_digest'][:32]}…` |",
         "",
     ]
@@ -264,11 +268,13 @@ def to_markdown(report: AuditReport, *, signed_by: str | None = None) -> str:
     return "\n".join(lines)
 
 
-def to_html(report: AuditReport, *, signed_by: str | None = None) -> str:
+def to_html(
+    report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified"
+) -> str:
     """Self-contained HTML, no external assets, readable in both themes."""
     import html as html_mod
 
-    markdown = to_markdown(report, signed_by=signed_by)
+    markdown = to_markdown(report, signed_by=signed_by, fail_on=fail_on)
     verdict_colour = {
         "VALID": "#1a7f37",
         "DEFECTIVE": "#9a6700",

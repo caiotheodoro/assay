@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -103,6 +104,70 @@ def test_the_cli_passes_a_healthy_fixture_under_fail_on_defect_and_only_then(cap
     assert main(["audit", "fixture/healthy", "--yes", "--fail-on", "defect"]) == 0
     assert main(["audit", "fixture/healthy", "--yes", "--fail-on", "critical"]) == 0
     assert main(["audit", "fixture/gold_broken", "--yes", "--fail-on", "defect"]) == 1
+
+
+@pytest.mark.parametrize("verdict", sorted(TABLE))
+@pytest.mark.parametrize("policy", sorted(GATE_POLICIES))
+@pytest.mark.parametrize("renderer", ["markdown", "html"])
+def test_rendered_card_exit_code_matches_the_requested_policy(verdict, policy, renderer):
+    """The card is a gate artifact: its exit-code row is the one the caller asked for."""
+    from assay.card import to_html, to_markdown
+
+    report, _ = TABLE[verdict]
+    render = to_html if renderer == "html" else to_markdown
+    card = render(report, fail_on=policy)
+    row = re.search(r"\| Exit code \| `([01])` \|", card)
+    assert row is not None
+    assert int(row.group(1)) == report.exit_code_for(policy)
+    assert f"| Gate policy | `{policy}` |" in card
+
+
+@pytest.mark.parametrize("policy", sorted(GATE_POLICIES))
+@pytest.mark.parametrize("json_output", [False, True])
+@pytest.mark.parametrize("suffix", [".md", ".html"])
+def test_cli_card_exit_code_and_stdout_follow_the_selected_outputs(
+    policy, json_output, suffix, tmp_path, capsys
+):
+    """`--fail-on` chooses the process exit and the card's exit-code row together.
+
+    The regression this pins was a healthy fixture exiting 0 under
+    `--fail-on defect` while its generated card still displayed the strict
+    default policy's 1. The same invocation also printed `wrote ...` on stdout
+    before the JSON document, so `--json --card` was not pipeable.
+    """
+    card_path = tmp_path / f"card{suffix}"
+    argv = [
+        "audit",
+        "fixture/healthy",
+        "--yes",
+        "--fail-on",
+        policy,
+        "--card",
+        str(card_path),
+    ]
+    if json_output:
+        argv.append("--json")
+
+    code = main(argv)
+    captured = capsys.readouterr()
+
+    expected = 1 if policy == "unverified" else 0
+    assert code == expected
+    card = card_path.read_text()
+    row = re.search(r"\| Exit code \| `([01])` \|", card)
+    assert row is not None
+    assert int(row.group(1)) == code
+    assert f"| Gate policy | `{policy}` |" in card
+
+    assert f"wrote {card_path}" in captured.err
+    assert f"wrote {card_path}" not in captured.out
+    if json_output:
+        payload = json.loads(captured.out)
+        assert payload["env_id"] == "toy-triage/healthy"
+        assert payload["verdict"] == "UNVERIFIED"
+        assert len(captured.out.strip().splitlines()) == 1
+    else:
+        assert "verdict: UNVERIFIED" in captured.out
 
 
 def test_the_cli_refuses_a_policy_it_does_not_know():
