@@ -40,11 +40,18 @@
    "why": "written in response to the registered run's eight lab_bench misses; lab_bench is its development set"
   },
   {
-   "date": "2026-12-04",
-   "effect_on_registered_result": "none: text only",
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: the CLI/card-writing surface is not imported by the probe battery, the sweep, scripts/v2_heldout.py, or the registered scoring path; the 87 run records and registered score are unchanged",
    "path": "src/assay/cli.py",
-   "what": "help text and one docstring for --auditor-model now quote the current semantic-gate measurement",
-   "why": "they quoted a superseded 20-environment run"
+   "what": "help text and one docstring for --auditor-model now quote the current semantic-gate measurement; the audit card writer now passes --fail-on into card rendering and writes the card path to stderr so JSON stdout remains machine-readable",
+   "why": "the text quoted a superseded 20-environment run, and the card writer previously rendered the default-policy exit code while the CLI exited under --fail-on and could contaminate JSON stdout with the card-path line"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: the card renderer is not imported by the probe battery, the sweep, scripts/v2_heldout.py, or the registered scoring path; the 87 run records and registered score are unchanged",
+   "path": "src/assay/card/render.py",
+   "what": "the Markdown and HTML card renderers accept the selected gate policy and display that policy plus the policy-specific exit code",
+   "why": "cards written with --fail-on previously displayed the default-policy exit code, so a card could contradict the CLI exit status for the same audit"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
