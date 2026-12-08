@@ -10,7 +10,7 @@ Everything below was checked against the code, not against the write-ups.
 is green before and after every change here. The command named here carried neither
 `--extra tau2` nor `--extra space` at the time of the review, and gave 493 passed;
 the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first the
-current suite has **986 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
+current suite has **990 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the then-current suite (128 s was timed at 814 tests before the 12 paper tests were added). The
 extras are not decoration: without `space` the seven Gradio tests are not
 collected, and the 0-skipped claim was only ever reachable on a machine that
 already had gradio from outside any documented command.
@@ -348,18 +348,32 @@ attempt, not a contribution". That reads as something a person signed.
 
 ## Operational machine-output boundary (corrective addendum)
 
-`assay audit --json` now opens a private duplicate of the original stdout fd
+`assay audit --json` opens a private duplicate of the original stdout fd
 before the command body runs, redirects fd 1 to stderr for the whole CLI process
 lifetime in a process-owning invocation, and writes only the final JSON document
-to the private fd. This covers accidental or adapter-controlled writes to Python
-stdout/fd 1 during discovery, adapter construction, probing, card rendering,
-JSON serialization (including serialization-time `__str__` side effects),
-writes made by in-process threads that survive the audit region, and ordinary
-pure-Python `atexit` shutdown hooks. In process-owning mode fd 1 and
-`sys.stdout` are deliberately never restored after the command returns;
-shutdown-time writes therefore remain diagnostic output. Embedded/library calls
-restore the boundary when the command returns unless an audited thread is still
-alive, and process-shutdown output is outside the embedded-use guarantee.
+to the private fd. The process-owning guarantee has two entry assumptions that
+cannot be enforced from inside the process: the assay entry point must be
+reached before any untrusted or adapter-controlled Python code executes, and no
+pre-existing duplicate of the original stdout open file description may exist.
+If attacker-controlled startup code, `sitecustomize`, an embedding caller, or
+any other pre-boundary code has already duplicated stdout, that duplicate is
+still a machine-output channel; the boundary does not claim to close it.
+
+Under those assumptions the boundary covers accidental or adapter-controlled
+writes to Python stdout/fd 1 during discovery, adapter construction, probing,
+card rendering, JSON serialization (including serialization-time `__str__`
+side effects), writes made by in-process threads that survive the audit region,
+and ordinary pure-Python `atexit` shutdown hooks. In process-owning mode fd 1
+and `sys.stdout` are deliberately never restored after the command returns;
+shutdown-time writes therefore remain diagnostic output.
+
+Embedded/library calls restore the boundary when the command returns unless an
+audited thread is still alive. **All output after the embedded call returns is
+outside the embedded-use guarantee**, whether it comes from process shutdown,
+ordinary `atexit` hooks, signal timers, callbacks, or any other asynchronous
+mechanism. An embedding application that needs machine-output integrity must
+treat the returned bytes captured during the call as the bounded region or run
+the CLI as a separate process under the process-owning assumptions above.
 
 The exact nonclaim matters: this is **output discipline, not a security sandbox**.
 The audited adapter executes in the auditor's process. Malicious code that
@@ -371,10 +385,10 @@ prevent any output. If the caller deliberately merges stdout and stderr
 merged file; the boundary applies to the streams before such a caller-selected
 merge. The boundary also does not make a child process honest: a subprocess
 inherits the diagnostic fd 1 unless the audited code deliberately searches for
-other open fds. What is claimed
-is narrower and testable: writes addressed to the public stdout channel — Python
-`sys.stdout` or fd 1 — do not become machine output in a process-owning CLI
-invocation, including the post-audit serialization, surviving-thread, and
+other open fds. What is claimed is narrower and testable: subject to the
+pre-boundary assumptions above, writes addressed to the public stdout channel —
+Python `sys.stdout` or fd 1 — do not become machine output in a process-owning
+CLI invocation, including the post-audit serialization, surviving-thread, and
 ordinary `atexit` cases in `tests/test_correctness_hardening.py`. The final
 report serialization is also required to be strict JSON: nonfinite numeric
 evidence (`NaN` or infinity) fails closed before machine output rather than

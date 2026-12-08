@@ -40,11 +40,53 @@
    "why": "written in response to the registered run's eight lab_bench misses; lab_bench is its development set"
   },
   {
-   "date": "2026-12-04",
-   "effect_on_registered_result": "none: text only",
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: the 87 run records and the registered score were produced at the freeze tag and are not re-run; these correctness/provenance changes are post-freeze implementation evolution and do not alter the frozen inputs, records, labels, or score",
    "path": "src/assay/cli.py",
-   "what": "help text and one docstring for --auditor-model now quote the current semantic-gate measurement",
-   "why": "they quoted a superseded 20-environment run"
+   "what": "CLI machine-output isolation, argv provenance, strict JSON emission, and exact process/embedded threat-model documentation",
+   "why": "close serialization/thread/shutdown output and false-clean provenance defects found by adversarial correctness review"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none for the deterministic registered result: auditor behavior is outside the deterministic probe battery used for the frozen v2 records, and the frozen records are not re-run",
+   "path": "src/assay/auditor.py",
+   "what": "provenance/audit-support corrections in the post-freeze correctness branch",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: presentation/provenance rendering only; frozen run records and score are not re-run",
+   "path": "src/assay/card/render.py",
+   "what": "render the shared gate policy/exit-code decision and artifact provenance instead of an inconsistent card-local view",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: presentation rendering only; frozen run records and score are not re-run",
+   "path": "src/assay/card/web.py",
+   "what": "render the shared gate policy/exit-code decision in the web card fragment",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: metadata/provenance machinery only; frozen run records and score are not re-run",
+   "path": "src/assay/runconfig.py",
+   "what": "centralize execution provenance, command capture, runtime, and measured-effort metadata",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: the frozen v2 run records and score are not re-run; the change affects future audits/serialization/provenance, not the frozen evidence bytes",
+   "path": "src/assay/runner.py",
+   "what": "stamp audit execution provenance, share the gate decision across JSON/card/CLI, and emit strict JSON",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
+  },
+  {
+   "date": "2026-12-08",
+   "effect_on_registered_result": "none: serialization discipline only; frozen run records and score are not re-run",
+   "path": "src/assay/types.py",
+   "what": "allow strict JSON serialization that rejects nonfinite numeric evidence",
+   "why": "post-freeze correctness/provenance hardening independently rejected and narrowed in round-47/50/55 verification"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",

@@ -303,7 +303,7 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**986 collected** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Collection is not a completed-run claim. The round-21 head contained no complete-run artifact showing every collected test passing with zero skips or failures; an earlier revision asserted that outcome without an artifact, and that assertion is withdrawn. The 986 is the former 978 plus seven correctness/provenance boundary/provenance regression tests in `tests/test_correctness_hardening.py` and one published-claims retirement-semantics test. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact completed-run count requires a run artifact and is not asserted here. The zero-skip figure previously stood here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
+**990 collected** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Collection is not a completed-run claim. The round-21 head contained no complete-run artifact showing every collected test passing with zero skips or failures; an earlier revision asserted that outcome without an artifact, and that assertion is withdrawn. The count is the exact current pytest collection count, not a derived historical sum. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact completed-run count requires a run artifact and is not asserted here. The zero-skip figure previously stood here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
 An earlier revision of this guide claimed 275 collected; the suite has roughly
 doubled since and that number was never re-measured. The 128 s figure is one old
 measurement of a smaller suite on one machine — an earlier revision quoted 594
@@ -312,7 +312,7 @@ in 82 s, and the wall clock is hardware, not a property of the suite.
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 986 after the later held-out, gate-policy, rebuild, post hoc and correctness/provenance regression tests were added), and dropping `--extra tau2` from it gives 7 failures. The
+verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 990 after the later held-out, gate-policy, rebuild, post hoc and correctness/provenance regression tests were added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried
 over: the count was re-measured when the suite grew and that number was not.
 
