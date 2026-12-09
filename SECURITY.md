@@ -3,9 +3,10 @@
 Assay executes code written by the environment it is auditing. The default is
 still **deny**: without an interactive approval, `assay audit --yes`, or
 `ASSAY_APPROVE_ALL="<reason>"`, no container command and no third-party scorer
-is executed. A keyboard answer of `a` is scoped to the same command/scorer
-request shape; the only process-wide approvals are the explicit unattended
-ones.
+is executed. A keyboard answer of `a` is scoped to the exact command/scorer
+request shape, including the complete sandbox policy (tmpfs included) and the
+scorer protections/residual-risk text shown at the prompt; the only
+process-wide approvals are the explicit unattended ones.
 
 ## Docker workloads
 
@@ -33,9 +34,11 @@ also covers subclass scoring overrides, including the wild sweep's:
   sample input rejected above 256 KiB rather than truncated;
 - default response cap: 64 KiB;
 - scorer profile values are depth/item/character bounded;
-- the worker environment is scrubbed, standard input/output/error are detached,
-  unrelated inherited file descriptors are closed, and file-size/address-space
-  rlimits are applied (default 1 GiB address space and 16 MiB per written file);
+- standard input/output/error are detached, unrelated inherited file
+  descriptors are closed, and file-size/address-space rlimits are applied
+  (default 1 GiB address space and 16 MiB per written file). The child's
+  `os.environ` lookup table is cleared as hygiene, but that is **not a
+  protection** and is deliberately not listed as one;
 - the worker process group is SIGKILLed when the scoring call ends, including
   after a timeout or protocol violation;
 - the parent never unpickles worker output.
@@ -43,11 +46,12 @@ also covers subclass scoring overrides, including the wild sweep's:
 Executable regression/breakout evidence is in `tests/test_contained_scorer.py`:
 `sys.exit` and `os._exit` do not exit the auditor, a hanging scorer is killed,
 oversized inputs are rejected before the scorer runs, oversized outputs are
-rejected, environment variables are scrubbed, child memory writes do not
-mutate the parent, and scorer state does not carry into the next scoring call.
-Two tests are deliberately negative evidence: a synthetic
-object already present in parent Python memory is visible to the forked scorer,
-and a same-user filesystem write still succeeds.
+rejected, ordinary child `os.environ` lookups are cleared, child memory writes
+do not mutate the parent, and scorer state does not carry into the next scoring
+call. Four tests are deliberately negative evidence: a synthetic object already
+present in parent Python memory is visible to the forked scorer, exec-time and
+parent environment bytes remain recoverable through procfs despite environment
+lookup scrubbing, and a same-user filesystem write still succeeds.
 
 ## What remains true, deliberately
 
@@ -58,11 +62,18 @@ network namespace, no seccomp filter, and no capability drop. The test named
 proves a scorer can still write a file in a writable directory.
 
 Because the worker is created by `fork`, it inherits a copy of the parent's
-memory as of fork time. Clearing `os.environ` in the child removes environment
-variables, but it cannot remove secrets already materialised into Python
-objects before the fork. Do not audit an untrusted inspect_ai task from a
-process that holds secrets in live Python objects. Prefer a dedicated audit
-process with only the minimum environment required.
+memory as of fork time. Clearing `os.environ` in the child removes ordinary
+environment lookups only; it does **not** erase memory and is not a secrecy
+control. On Linux, exec-time environment bytes remain recoverable through the
+worker's `/proc/self/environ`, and because there is no user or pid namespace
+boundary the same-user worker can also read the auditor parent's
+`/proc/<ppid>/environ`. Secrets already materialised into Python objects before
+the fork are copied with the memory image. Therefore environment scrubbing is
+not a protection against deliberate secret recovery. Do not audit an untrusted
+inspect_ai task from a process whose environment or memory holds secrets.
+Prefer a dedicated audit process started with only the minimum environment
+required, and use real container/VM isolation when environment secrecy is the
+requirement.
 
 Task construction is also outside this boundary. Importing a suite, calling its
 factory and materialising its dataset can all execute third-party Python before

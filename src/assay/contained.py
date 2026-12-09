@@ -14,18 +14,21 @@ The boundary that is real:
   never unpickles anything the scorer-controlled child wrote;
 * the child is a separate session/process group, so a timeout can SIGKILL the
   scorer and anything it spawned underneath it;
-* inherited stdout/stderr/stdin are redirected, the environment is scrubbed,
-  inherited unrelated file descriptors are closed, and file-size/address-space
-  rlimits are applied.
+* inherited stdout/stderr/stdin are redirected, `os.environ` lookups are
+  cleared as hygiene, inherited unrelated file descriptors are closed, and
+  file-size/address-space rlimits are applied.
 
 The boundary that is not real:
 
 * same user, same filesystem, same network. There is no user namespace, mount
   namespace, network namespace, seccomp filter or capability drop;
 * because the child is forked rather than cleanly re-entered, it inherits a
-  copy of the parent's memory as it existed at fork time. Environment variables
-  are scrubbed in the child, but a secret already materialised into a Python
-  object before the fork is copied with the memory image;
+  copy of the parent's memory as it existed at fork time. Clearing `os.environ`
+  in the child is lookup hygiene only, not secrecy: exec-time environment bytes
+  remain recoverable through `/proc/self/environ`, the same-user child can read
+  the auditor parent's `/proc/<ppid>/environ`, and a secret already
+  materialised into a Python object before the fork is copied with the memory
+  image;
 * forking a process that has other threads running can copy their locks in a
   held state. The shipped audit path is single-threaded at scoring time; a host
   application that embeds Assay and scores from multiple threads should not
@@ -177,10 +180,11 @@ def _harden_child(control_read: int, control_write: int, memory_bytes: int | Non
     except OSError:
         pass
 
-    # Environment variables are the ordinary way API keys reach a process. A
-    # forked memory image can still contain values already read into Python
-    # objects; that residual hole is documented in the module docstring rather
-    # than being claimed away here.
+    # Environment variables are the ordinary way API keys reach a process, so
+    # clearing the child's lookup table is still worthwhile hygiene against an
+    # accidental `os.environ` read. It is not secrecy and must never be presented
+    # as a protection: procfs can expose exec-time and parent environment bytes,
+    # and fork copies memory already materialised into Python objects.
     path = os.environ.get("PATH", "/usr/bin:/bin")
     os.environ.clear()
     os.environ["PATH"] = path

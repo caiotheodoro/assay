@@ -71,7 +71,7 @@ import shutil
 import subprocess
 import sys
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Callable, ClassVar, Protocol, TextIO
 
@@ -199,7 +199,7 @@ def describe(request: "ExecRequest | InProcessRequest") -> list[str]:
         f"  network      {'ON (bridge)' if p.network else 'off (--network none)'}",
         "  capabilities all dropped (--cap-drop ALL, --security-opt no-new-privileges)",
         f"  limits       cpus={p.cpus} memory={p.memory} pids={p.pids} "
-        f"wall={p.wall_seconds}s read_only_root={p.read_only_root}",
+        f"wall={p.wall_seconds}s read_only_root={p.read_only_root} tmpfs={p.tmpfs}",
     ]
     if request.mounts:
         lines += [
@@ -241,19 +241,27 @@ def approval_scope(request: "ExecRequest | InProcessRequest") -> tuple[Any, ...]
     same breadth.
     """
     if isinstance(request, InProcessRequest):
-        return ("python", request.execution, request.what, tuple(request.callables))
+        # Every field on the request is consent-relevant here: the scorer/task
+        # identity and callable set are not separable from the wall clock, byte
+        # caps, cleanup posture, or the residual risk the operator was shown.
+        # A shorter key would let one keyboard `a` silently authorise a weaker
+        # worker than the one described at the prompt.
+        shape = []
+        for item in fields(InProcessRequest):
+            value = getattr(request, item.name)
+            shape.append((item.name, tuple(value) if isinstance(value, list) else value))
+        return ("python", tuple(shape))
     p = request.policy
+    # Likewise, take the policy shape from the dataclass itself rather than
+    # remembering a hand-written list of security-relevant fields. `tmpfs` is
+    # a filesystem posture, and omitting it (or any future policy field) would
+    # make approval broader than the request the human actually saw.
+    policy_shape = tuple((item.name, getattr(p, item.name)) for item in fields(SandboxPolicy))
     return (
         "docker",
-        p.image,
+        policy_shape,
         tuple(request.command),
         request.workdir,
-        p.network,
-        p.cpus,
-        p.memory,
-        p.pids,
-        p.wall_seconds,
-        p.read_only_root,
         tuple((str(m.source), m.target, m.read_only) for m in request.mounts),
     )
 

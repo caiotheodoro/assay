@@ -71,6 +71,8 @@ def test_a_forked_worker_is_not_rendered_as_docker_or_in_process():
     )
     card = to_markdown(report)
     assert "outside Docker but not in the auditor's process" in card
+    assert "Environment lookup scrubbing is hygiene only" in card
+    assert "procfs" in card
     assert "**forked-worker**" in card
     assert "**in-process**" not in card
 

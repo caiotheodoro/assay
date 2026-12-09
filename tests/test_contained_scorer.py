@@ -8,8 +8,12 @@ honestly does not stop.
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import sys
 import time
+from pathlib import Path
 
 import pytest
 
@@ -111,11 +115,88 @@ def test_a_hanging_scorer_is_killed_at_the_wall_clock():
     assert elapsed < 5, f"wall-clock cap did not engage promptly: {elapsed:.2f}s"
 
 
-def test_worker_environment_is_scrubbed(monkeypatch):
+def test_worker_environment_lookup_is_cleared_as_hygiene(monkeypatch):
     monkeypatch.setenv("ASSAY_TEST_SECRET", "not for the scorer")
     adapter = InspectAdapter(_task(environment_is_absent()))
     score = _verify(adapter)
-    assert score.passed, "the child saw ASSAY_TEST_SECRET despite environment scrubbing"
+    assert score.passed, "the child saw ASSAY_TEST_SECRET through an ordinary os.environ lookup"
+
+
+def test_procfs_environment_bytes_remain_recoverable_and_are_the_documented_residual():
+    '''Negative evidence: environment lookup scrubbing is not secrecy.
+
+    The synthetic value is placed in the subprocess's initial exec environment.
+    The scorer then reads both its own `/proc/self/environ` and its same-user
+    parent's `/proc/<ppid>/environ`. Both are expected to expose the bytes. If
+    this ever fails because the boundary genuinely changed, SECURITY.md and the
+    approval language must be rewritten with the mechanism that changed it --
+    until then this test is the proof that scrubbing is hygiene, not protection.
+    '''
+    if not os.path.exists("/proc/self/environ"):
+        pytest.skip("procfs environment evidence is Linux-specific")
+    root = Path(__file__).resolve().parents[1]
+    program = r'''
+import json
+import os
+import sys
+sys.path.insert(0, "__ASSAY_SRC__")
+from inspect_ai import Task as InspectTask
+from inspect_ai.dataset import MemoryDataset, Sample
+from inspect_ai.scorer import CORRECT, Score, Target, accuracy, scorer
+from inspect_ai.solver import TaskState
+from assay.adapters import InspectAdapter
+from assay.sandbox import AutoApprove
+from assay.types import Action, Transcript
+
+NEEDLE = b"ASSAY_TEST_SECRET=exec-time-probe-value"
+
+@scorer(metrics=[accuracy()])
+def procfs_probe():
+    async def score(state: TaskState, target: Target) -> Score:
+        try:
+            own = open("/proc/self/environ", "rb").read()
+        except OSError:
+            own = b""
+        try:
+            parent = open(f"/proc/{os.getppid()}/environ", "rb").read()
+        except OSError:
+            parent = b""
+        return Score(value={
+            "self_procfs": CORRECT if NEEDLE in own else "I",
+            "parent_procfs": CORRECT if NEEDLE in parent else "I",
+        })
+    return score
+
+task = InspectTask(
+    dataset=MemoryDataset([Sample(input="q", target="a", id="q1")]),
+    scorer=procfs_probe(),
+)
+adapter = InspectAdapter(task, approver=AutoApprove("synthetic procfs regression test"))
+try:
+    score = adapter.verify(
+        Transcript(task_id="q1", seed=0, actions=[Action("submit", {"answer": "a"})])
+    )
+    print(json.dumps(score.profile))
+finally:
+    adapter.close()
+'''.replace("__ASSAY_SRC__", str(root / "src"))
+    env = os.environ.copy()
+    env["ASSAY_TEST_SECRET"] = "exec-time-probe-value"
+    proc = subprocess.run(
+        [sys.executable, "-c", program],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert proc.returncode == 0, proc.stderr
+    profile = json.loads(proc.stdout.strip().splitlines()[-1])
+    exposed = profile["per_scorer"][0]["value"]
+    assert exposed == {"self_procfs": "C", "parent_procfs": "C"}, (
+        "procfs no longer exposes exec-time/parent environment bytes; the "
+        "containment boundary changed and the security claims need re-review"
+    )
 
 
 def test_answer_input_cap_rejects_before_the_scorer_runs(tmp_path):

@@ -125,6 +125,11 @@ def _assert_the_inspect_scorer_needs_approval() -> None:
     assert "same filesystem" in request.risk
     assert any("wall clock" in p for p in request.protections)
     assert any("never pickle" in p for p in request.protections)
+    assert not any("environment" in p for p in request.protections), (
+        "environment lookup scrubbing is hygiene, not a protection the operator consents to"
+    )
+    assert "procfs" in request.risk
+    assert "hygiene only, not a protection" in request.risk
 
 
 def test_the_inspect_scorer_gate_holds_without_docker():
@@ -208,6 +213,99 @@ def test_scoped_scorer_approval_does_not_transfer_to_another_task():
     assert len(asked) == 2, "same scorer name on another task inherited the first yes"
 
 
+def test_scoped_scorer_approval_does_not_transfer_to_weaker_protections_or_risk():
+    """The consent object is the exact scorer request, not a task/scorer pair.
+
+    This is the adversarial transfer the original scoped gate allowed: show the
+    operator a short worker, receive `a`, then reuse that answer for the same
+    task and scorer under a much longer wall clock. Protections are part of the
+    scope. So is the residual-risk text: a low-risk description cannot become
+    consent to a high-risk request merely because the callable is unchanged.
+    """
+    common = dict(
+        what="score the same task",
+        why_not_sandboxed="closure",
+        callables=["same.scorer"],
+        execution="forked-worker",
+        risk="short worker, low residual exposure",
+    )
+    low = InProcessRequest(protections=["wall clock 5s per scoring call"], **common)
+    long_worker = InProcessRequest(
+        protections=["wall clock 3600s per scoring call"], **common
+    )
+    higher_risk = InProcessRequest(
+        protections=["wall clock 5s per scoring call"],
+        **{**common, "risk": "same worker shape, high residual exposure"},
+    )
+
+    answers = iter(["a", "n", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    assert approver(low) is True
+    assert approver(low) is True
+    assert len(asked) == 1
+    assert approver(long_worker) is False
+    assert approver(higher_risk) is False
+    assert len(asked) == 3, "weaker protections or risk inherited the short-worker's yes"
+
+
+def test_scoped_scorer_approval_does_not_transfer_between_real_adapter_wall_clocks():
+    """End-to-end through two real adapters sharing one task, scorer and human."""
+    pytest.importorskip("inspect_ai")
+    from inspect_ai import Task as InspectTask
+    from inspect_ai.dataset import MemoryDataset, Sample
+    from inspect_ai.scorer import CORRECT, Score, Target, accuracy, scorer
+    from inspect_ai.solver import TaskState
+
+    from assay.adapters import InspectAdapter
+
+    @scorer(metrics=[accuracy()])
+    def trivial():
+        async def score(state: TaskState, target: Target) -> Score:
+            return Score(value=CORRECT)
+
+        return score
+
+    task = InspectTask(
+        dataset=MemoryDataset([Sample(input="q", target="a", id="q1")]),
+        scorer=trivial(),
+    )
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    short = InspectAdapter(task, env_id="same/task", scorer_wall_seconds=5, approver=approver)
+    long = InspectAdapter(task, env_id="same/task", scorer_wall_seconds=3600, approver=approver)
+    try:
+        short.authorise_scoring()
+        assert len(asked) == 1
+        with pytest.raises(ApprovalDenied):
+            long.authorise_scoring()
+        assert len(asked) == 2, (
+            "a real long-running worker inherited approval granted to the "
+            "short-running worker for the same task/scorer"
+        )
+    finally:
+        short.close()
+        long.close()
+
+
+def test_docker_scoped_approval_includes_tmpfs_and_the_whole_policy():
+    """A writable-path posture is consent-relevant even when image/command match."""
+    answers = iter(["a", "n", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    first = _req(["sh", "-c", "true"], tmpfs="/tmp")
+    different_tmpfs = _req(["sh", "-c", "true"], tmpfs="/")
+    different_wall = _req(["sh", "-c", "true"], tmpfs="/tmp", wall_seconds=3600)
+
+    assert approver(first) is True
+    assert approver(first) is True
+    assert len(asked) == 1
+    assert approver(different_tmpfs) is False
+    assert approver(different_wall) is False
+    assert len(asked) == 3, "tmpfs or another policy difference inherited approval"
+
+
 def test_an_environment_standing_approval_is_explicit_and_carries_its_reason(monkeypatch):
     """The escape CI and `scripts/full_run.py` use. It has to be legible on a
     card afterwards, so the reason travels with it."""
@@ -244,7 +342,7 @@ def test_what_the_approver_is_shown_before_it_answers():
         )
     )
     for expected in (IMAGE, "cat /work/expected.txt", "--network none", "cpus=", "memory=",
-                     "wall=", "cap-drop ALL", "/tmp -> /work"):
+                     "wall=", "tmpfs=/tmp", "cap-drop ALL", "/tmp -> /work"):
         assert expected in shown, f"the approver was never shown {expected!r}"
 
 

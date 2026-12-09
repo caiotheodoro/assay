@@ -110,7 +110,9 @@ def _approval_section(report: AuditReport) -> list[str]:
             f"**{len(forked)} of these ran outside Docker but not in the auditor's "
             "process.** The forked-worker rows below have process isolation, bounded "
             "JSON I/O and a wall clock, but the worker is still the same user on the "
-            "same filesystem and network; it is not sandboxed.",
+            "same filesystem and network; it is not sandboxed. Environment lookup "
+            "scrubbing is hygiene only: fork memory and procfs can expose parent "
+            "or exec-time environment bytes.",
             "",
         ]
 

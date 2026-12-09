@@ -15,7 +15,9 @@ That is a real process boundary -- crashes, `sys.exit`, hangs and response
 floods stay out of the parent -- but it is not Docker containment. The worker
 is still the same user on the same filesystem and network, and because it is
 forked rather than cleanly re-entered it inherits a copy of the parent memory
-image. `assay.contained` states that boundary in full.
+image. Environment lookup scrubbing in the child is hygiene only, not secrecy:
+procfs can expose exec-time and parent environment bytes. `assay.contained`
+states that boundary in full.
 
 Scoring asks `current_approver()` once per adapter with an `InProcessRequest`
 (the historical request type) whose execution is `forked-worker`. The request
@@ -290,7 +292,7 @@ class InspectAdapter(BaseAdapter):
                 f"request cap {self._scorer_input_cap} bytes",
                 f"response cap {self._scorer_output_cap} bytes",
                 "responses are JSON, never pickle",
-                "child environment scrubbed; inherited stdout/stderr/stdin closed",
+                "inherited stdout/stderr/stdin closed",
                 f"child address-space rlimit {DEFAULT_MEMORY_BYTES} bytes",
                 f"child file-write size rlimit {DEFAULT_FILE_BYTES} bytes",
                 "child process group is SIGKILLed when the scoring call ends",
@@ -298,10 +300,12 @@ class InspectAdapter(BaseAdapter):
             ],
             risk=(
                 "the worker is still the same user with the same filesystem and "
-                "network access; it is forked, so secrets already materialised in "
-                "parent Python memory are copied even though environment variables "
-                "are scrubbed. Forking a multi-threaded host can copy held locks. "
-                "None of Docker's mount, network, user or capability isolation applies"
+                "network access. Clearing child os.environ is hygiene only, not a "
+                "protection: forked workers inherit or can recover parent and "
+                "exec-time environment bytes through procfs, and fork copies "
+                "secrets already materialised in parent Python memory. Forking a "
+                "multi-threaded host can copy held locks. None of Docker's mount, "
+                "network, user or capability isolation applies"
             ),
         )
 
