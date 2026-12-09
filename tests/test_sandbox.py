@@ -327,6 +327,11 @@ def test_a_timed_out_run_removes_the_container_before_returning(monkeypatch):
             return real_subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
         raise AssertionError(f"unexpected docker invocation: {argv}")
 
+    monkeypatch.setattr(
+        sandbox_mod.shutil,
+        "which",
+        lambda name: "/fake/docker" if name == "docker" else None,
+    )
     monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
     result = _box().run(_req(["sleep", "30"], wall_seconds=3))
 
@@ -362,6 +367,11 @@ def test_a_timed_out_run_that_cannot_be_removed_says_so(monkeypatch):
             return real_subprocess.CompletedProcess(argv, 1, stdout="", stderr="daemon wedged")
         raise AssertionError(f"unexpected docker invocation: {argv}")
 
+    monkeypatch.setattr(
+        sandbox_mod.shutil,
+        "which",
+        lambda name: "/fake/docker" if name == "docker" else None,
+    )
     monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
     result = _box().run(_req(["sleep", "30"], wall_seconds=3))
 

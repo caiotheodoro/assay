@@ -1,0 +1,5 @@
+## Cost derivation for named users, with assumptions marked (2026-12-09)
+
+| Stage | What was tried and why | Evidence | Decision / learning |
+|---|---|---|---|
+| c1 stakes | Derived low/point/high CRITICAL and false-alarm ranges for `research-run`, `production-training`, and `benchmark-publication` from measured repo inputs, a sourced BLS wage, a sourced benchmark-repair anchor, and explicitly marked assumed hour ranges; no network is needed to reproduce the calculation | `scripts/derive_costs.py`, `results/cost_derivation.json`, `tests/test_cost_derivation.py` | **Decision.** The shipped constants remain unchanged scenario inputs. The `research-run` CRITICAL constant is outside the derived range and that negative check is published rather than hidden; the other two scenario constants are inside their ranges. The false-alarm review-time input remains assumed until real blind human labels produce `minutes_logged`; recruiting those annotators is a human/owner trigger, not something an agent may simulate. |

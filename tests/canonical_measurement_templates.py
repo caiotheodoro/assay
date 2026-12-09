@@ -170,6 +170,7 @@ def build_inventory(root: Path) -> RenderedInventory:
     splits = _load_json(root, "results/corpus_splits.json")
     v2 = _load_json(root, "results/v2_heldout/score.json")
     cost_sensitivity = _load_json(root, "results/cost_sensitivity.json")
+    cost_derivation = _load_json(root, "results/cost_derivation.json")
     profile_intervals = {
         profile: _load_json(root, f"results/intervals-{profile}.json")
         for profile in ("flat", "research-run", "production-training", "benchmark-publication")
@@ -484,18 +485,60 @@ def build_inventory(root: Path) -> RenderedInventory:
         margin_pct=margin_pct,
     )
 
+
+    for profile_name, role in (
+        ("research-run", "researcher"),
+        ("production-training", "production team"),
+        ("benchmark-publication", "benchmark maintainer"),
+    ):
+        cd = cost_derivation["profiles"][profile_name]
+        derived = cd["derived"]
+        inside = "inside" if cd["shipped_inside"]["critical"] else "outside"
+        add(
+            "cost-derivation-sentence",
+            f"Canonical cost derivation (`results/cost_derivation.json`, profile `{profile_name}`): a missed CRITICAL "
+            f"defect costs the {role} {_number(derived['critical_hours']['low'])} to "
+            f"{_number(derived['critical_hours']['high'])} engineer-hours "
+            f"({_number(derived['critical_usd']['low'])} to {_number(derived['critical_usd']['high'])} USD), "
+            f"and the shipped {_number(cd['shipped']['critical'])} is {inside} that range.",
+            "results/cost_derivation.json",
+            profile=profile_name,
+        )
+        add(
+            "cost-user-stakes-sentence",
+            f"Cost stakes (`results/cost_derivation.json`, profile `{profile_name}`): a missed CRITICAL defect costs "
+            f"this user {_number(derived['critical_hours']['low'])} to {_number(derived['critical_hours']['high'])} "
+            f"engineer-hours ({_number(derived['critical_usd']['low'])} to {_number(derived['critical_usd']['high'])} USD); "
+            f"a false alarm costs {_number(derived['false_alarm_hours']['low'])} to "
+            f"{_number(derived['false_alarm_hours']['high'])} engineer-hours "
+            f"({_number(derived['false_alarm_usd']['low'])} to {_number(derived['false_alarm_usd']['high'])} USD).",
+            "results/cost_derivation.json",
+            profile=profile_name,
+        )
+
+    rr = cost_derivation["profiles"]["research-run"]
+    if not rr["shipped_inside"]["critical"]:
+        add(
+            "cost-derivation-outside-sentence",
+            "The shipped `research-run` CRITICAL cost of "
+            f"{_number(rr['shipped']['critical'])} engineer-hours sits outside the "
+            f"{_number(rr['derived']['critical_hours']['low'])}-{_number(rr['derived']['critical_hours']['high'])} "
+            "this repo derives for a researcher losing one training run (`results/cost_derivation.json`); "
+            f"at the derived point of {_number(rr['derived']['critical_hours']['point'])} the ranking still holds, "
+            f"because it holds up to {_number(rr['ranking_holds_up_to'])} (`results/cost_sensitivity.json`).",
+            "results/cost_derivation.json+results/cost_sensitivity.json",
+            profile="research-run",
+        )
+
     sw_endpoint = swebench_reset["primary_endpoint"]
     sw_assay = sw_endpoint["arms"]["assay_assert_traceability"]
     sw_control = swebench_reset["negative_control"]
     add(
         "swebench-reset-concordance-sentence",
-        "On public SWE-bench annotations, the result for the advisory lexical screening probe "
-        "`assert_traceability` is retrospective fixed-frame concordance, not assay-wide "
-        "validation: sensitivity is "
-        f"{_number(sw_assay['sensitivity'])}, specificity is {_number(sw_assay['specificity'])}, "
-        "the exact balanced-loss saving over the prespecified coarse lexical comparator is "
-        f"{_number(sw_endpoint['balanced_loss_saving'])}, and the strict-control false-positive "
-        f"rate is {_number(sw_control['assay_false_positive_rate'])}.",
+        "Canonical SWE-bench reset (`results/swebench_reset/score.json`, probe `assert_traceability`, fixed frame): "
+        f"sensitivity {sw_assay['sensitivity']:.3g}, specificity {sw_assay['specificity']:.3g}, balanced-loss saving "
+        f"{sw_endpoint['balanced_loss_saving']:.3g}, strict-control false-positive rate "
+        f"{sw_control['assay_false_positive_rate']:.3g}.",
         "results/swebench_reset/score.json",
         arm="assay_assert_traceability",
         comparator="static_coarse_testname_overlap",
@@ -804,6 +847,9 @@ def build_inventory(root: Path) -> RenderedInventory:
             "auditor-reliability-sentence",
             "auditor-paired-saving-sentence",
             "cost-sensitivity-sentence",
+            "cost-derivation-sentence",
+            "cost-user-stakes-sentence",
+            "cost-derivation-outside-sentence",
             "swebench-reset-concordance-sentence",
         )
     )
@@ -1218,6 +1264,20 @@ def required_canonical_presence_failures(
 
     for doc in ("README.md", "docs/RESULTS.md"):
         require(doc, inventory.by_id("cost-sensitivity-sentence")[0], "cost sensitivity")
+
+    require(
+        "README.md",
+        sentence_by("cost-derivation-sentence", profile="research-run"),
+        "research-run cost derivation",
+    )
+    for profile in ("research-run", "production-training", "benchmark-publication"):
+        require(
+            "README.md",
+            sentence_by("cost-user-stakes-sentence", profile=profile),
+            f"{profile} user stakes",
+        )
+    if inventory.by_id("cost-derivation-outside-sentence"):
+        require("README.md", inventory.by_id("cost-derivation-outside-sentence")[0], "outside-range cost disclosure")
 
     require(
         "docs/RESULTS.md",

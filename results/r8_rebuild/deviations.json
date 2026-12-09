@@ -1,7 +1,29 @@
 {
  "protocol": "docs/PRE-REGISTRATION-R8-REBUILD.md",
  "tag": "r8-rebuild-freeze-20261204T055321Z",
- "post_freeze_changes": [],
+ "post_freeze_changes": [
+  {
+   "path": "src/assay/costs/profiles/research-run.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+  },
+  {
+   "path": "src/assay/costs/profiles/production-training.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+  },
+  {
+   "path": "src/assay/costs/profiles/benchmark-publication.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+  }
+ ],
  "deviations": [
   {
    "date": "2026-12-04",

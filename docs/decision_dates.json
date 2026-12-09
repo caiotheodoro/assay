@@ -1,0 +1,390 @@
+{
+  "schema": "assay.decision-dates/v1",
+  "provenance_digest": "sha256(assay.decision-date/v1 NUL date NUL fragment-bytes)",
+  "fragments": {
+    "10-challenger.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "d831cc71e4980b37f337fb649df758586f0bd416bb3f205f2d4d526e4c5af533"
+    },
+    "11-composite-challenger.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "d16e2d532f0d3734c8495f0ed3431ffa3663646d70841528b4c30b50a03c05a5"
+    },
+    "12-harbor-fidelity.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "6011f9fddffeaad196cd156fd5d31dfee0c7a68ad2f2f3176ef160a8251f1291"
+    },
+    "13-contention.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "f01da86317e2f44ffaa2fb1f80dba7ba7cf4014a072bf2dbf285018a260cac81"
+    },
+    "14-safe-regex.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "37889232c05275dcd90d58f2ec86f00b46ac33f81840d4182334173704f06924"
+    },
+    "15-reliability.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "4944ed7fe0be1ab2fe4b1bfe760adae1c95a39851689f1b89c267a87c273ca1e"
+    },
+    "16-final-numbers.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "a0b203fc8395c1ed9f727cb9b665f7a0b670e46792925e74316ce2d1e76008ad"
+    },
+    "17-field-evaluation.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "47302148e40c9f94f829b708d0c5fb1f3541a9fca7c964829a4f8088cb3c8a00"
+    },
+    "18-real-incumbent.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "9ba1a7fec15b1efffaec319c4a6c4aa3577c1188e22112fee8154cba2e9361b5"
+    },
+    "19-wave-c.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "243f7fa147e4f879b73053279b5980f68d7366e5f4cafac6a1eaff6e90a40946"
+    },
+    "20-openenv.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "eac260a3f30c62e1990fe13e9cddb2d1c02c714b673e883e0d8fdb77641f8ef7"
+    },
+    "30-wild-sweep.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "9f69aee31d7a4a6b6d077f22dd123abe8a460aea921dafe6b70d2216575f5dbd"
+    },
+    "40-grpo-challenger.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "6b772d0a87228b5e6cb335af1a038a5a2d9d8de863232120cfe12ddc630feeee"
+    },
+    "50-scienceagentbench.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "d359177f9a94a6278b591f1020899c42c6e165efd26bac2551ebcad9de62974c"
+    },
+    "60-intervals.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "b0915082d20b617b805e1395d6c789eb92286d045ea5646cf5c96ea1c2003bcc"
+    },
+    "60-tau2-recall.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "4ae31a01e19b80dbccdf40cf2e2f49ac3e54694744815bc696c9e803614d696a"
+    },
+    "61-benchguard-recall.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "23ad4d95ddda421a226f4ab92b7b06c7490e904a4c207d3cd185876e767cc560"
+    },
+    "62-rigour.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "72467ca5f295d73732fb9618d4d7d61df37de2b6992cfcefc7bdd46828172578"
+    },
+    "63-kappa.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "28daf099cb9d660e821bd4690a16013b36c361192f1eb663e9188b23cebbdc1b"
+    },
+    "70-publish.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "7759966b4ecab0a81bf457611347d2b493fa883558b7e0c80fc7ff63c7b5052f"
+    },
+    "70-rubric.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "4c49764e001fb1dd8170f8a6e01a6e93de034e5a552801f37fd429927cd196fb"
+    },
+    "71-red-team.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "accb89600549729e2c2d52504a61f402423cedc501cd6fd3e5d80f8a93eb5836"
+    },
+    "72-arch.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "02757a30372fe0f3a28cfd17fa1d8adedc84fc40f631e7d7f91e12408b407c3d"
+    },
+    "73-remediation.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "eeaf1a418782c943e280fe906b75543c6f06760c940280a8613e9873a7a4d2b8"
+    },
+    "74-finishing.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "8ac5f8e8318e41956fe8cc9bf87429a7992909fd0492eb9dbd91a780f3d93a22"
+    },
+    "75-protocol.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "abd68d40cfe3e44c99f0b88196af507681ae667731fefae713827be9833965a6"
+    },
+    "76-training-postmortem.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "ac640032f9aba029fec1b86a522ad886009c7149071f7703e9916e92079cb786"
+    },
+    "77-external-corpus.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "548c739a6a73dbd40831a5ef04810f7f580d7b04f2c5f876a95df44e6315862e"
+    },
+    "78-determinism-timeout.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "5f0530ebb8129bbd9e8b25954e43b3d40d93f15280c2003d5a4d8dda7e523357"
+    },
+    "79-taxonomy-policies.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "9db91e5aa1483074a8971c11d7467109c5feb719d24dadcf1453ee19348feb15"
+    },
+    "80-floor-of-the-field.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "ab1cbebe075e4a17a425aabb907f4bf2146b4bf16f4d08458b1aaf6c957f497e"
+    },
+    "80-trajectories.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "1bb70f32f5abd4525e9fe32e94a6dc718cbabc09817cb469f12cb2152f3f5b9b"
+    },
+    "81-stale-sweep.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "da2fd854760eeb72cd28cdbadf1d69dcf746c1b7ceb84311dbe9bfe63a41db45"
+    },
+    "82-coverage.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "b00d40bdabcf0bf981a61521ded1c2413c91b4ba27c09d469a0d3942da4d6728"
+    },
+    "83-triage-personality.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "86f7a747a6e447f50f0bafd5df72b9e9fa83092f2411ac2396bbd9c95d420f17"
+    },
+    "84-agentic-remeasured.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "3d9cb173e50273d6b4bc39293ecd9bcc977acf9a15902df4adc523368a8a523e"
+    },
+    "85-reproduction.md": {
+      "date": "2026-08-29",
+      "provenance_sha256": "ccccf290f2f1e5522e6c65b0c3574c0621a04d0db8cf0233194d75a1c65ccd8d"
+    },
+    "85-teardown.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "667ef91777df7228ef53dd159a3f98b4fe88b092479e23021aff762a1ae2fa4a"
+    },
+    "86-exhaustion.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "c44dd9eb3da6a67579cb88d382553292784767f33b703b0f40b9b1d43b66548d"
+    },
+    "87-space.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "b6361408f62be23189bac93a57ba6209e0b714ff6f2a07fc6cb20609c667bab4"
+    },
+    "88-passes.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "b1684649ae05b181943025937d06e9495ac919262c49d2924facefbb18baa8f6"
+    },
+    "89-docs.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "100f2c12a43cb644111f9ffc44040318874746f4950a75e947e8bc459470b259"
+    },
+    "90-passes-cli.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "934f801cb869305f2c8aa250459dd432484087164f97df04d9abd586231a13bb"
+    },
+    "91-llm-arms.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "e08282dcf097cb648c3afce8e80a050e71339a08a4a1f712ccdeff35738c7e31"
+    },
+    "92-published.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "36f51b63801602a07940b8d550c0e4b01d6bc5829ed6e26657319f2bf54ebb4a"
+    },
+    "93-hf-publish.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "17fe7aae24675f4342fd6c9c48888bb386c2f612f5de5c0ac563dd9cf4eea468"
+    },
+    "94-space-decision.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "d7cc7adf9dc4b9b49a561e8b460cef22be536912afbb3e425f4716235e5df454"
+    },
+    "95-collection.md": {
+      "date": "2026-08-30",
+      "provenance_sha256": "4a87d6cc45ea7028e9c22c9ade55e83e507e22d18468ee39ffb89a47a5ecea14"
+    },
+    "96-reviewer-docs.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "919f2c95edcc2ecd79e880bb1ee02d72c17c81df7cc85a4e2bffe53ce5d6a93b"
+    },
+    "97-dead-zone-probes.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "756549b91d1945f13c8dfac3486cf24015dfdbfa05a75aff5cb8d35ff258c715"
+    },
+    "98-approval-gate.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "5bde5ad45c80e598732101a9dfde00475f1640032de89fd2a84a206b5560c56f"
+    },
+    "99-semantic-gate.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "5065f3cdc4afccad9fc2b25f4a23444e96a0bb1787ef1f921428322c0b26da94"
+    },
+    "100-policy-synthesis.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "6e89435bef7fcdf716163d1afa67485c332d58ba3e40d77d51845a8098fa3076"
+    },
+    "102-na-resolution.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "f1e50f436c619632e6ba716afddb7d881f57475f242658bd344d98400410f7fb"
+    },
+    "103-auditor-memory.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "ba1c1322d3845088b4e33be59516f3a4e82601d7fd251edaf3f0b0f8bcf44b93"
+    },
+    "104-escalation-policy.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "65bff93f9948400f936047b574f08626e553ae7760a9d3f744dbe918d7bf6388"
+    },
+    "105-static-space.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "fd83c64c059cc04c00905b43b1430671898b21202b4cda63b96e924bcdb026e5"
+    },
+    "106-disclosures-filed.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "5e5249201f9ed02b84a70b6bebfca762c99d8fe17ec5a6814880a4826178f4a8"
+    },
+    "107-semantic-gate-remeasured.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "3d59e94688c5c865d836e2ba16486a7455a4cba0e4e60dea3f78f073826f7130"
+    },
+    "108-scripted-floor-timed.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "fd67bbc2a892b38f1e1f7e56f161e349d64e9beba4e6bca5f370cb5593506b07"
+    },
+    "109-gate-was-reading-the-verifier.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "0e82d848cf57b2ee8e49558788c34ff95535560abc9410c42b8203290dee9026"
+    },
+    "110-demo-redeployed.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "d2a58a8d3122f0f2dfc280804971538e067b5de4cb91835418ad4a199a2b1b81"
+    },
+    "111-reproducing-destroyed-evidence.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "e8b130793bf1856df6539dbd5e28dc7dd1d749ebcc790c6e0b316cfc86ef3a5a"
+    },
+    "112-the-documented-command-did-not-work.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "d73d9ba5e9d5a6c39988168563df4346c279bd62831613fda42497b02483e347"
+    },
+    "113-the-crossover-was-a-ratio-not-a-solve.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "3a87bb5984d1216686c0c1f92bf2ad2e9a93e98e6f97541d43a4a789bd9e90f3"
+    },
+    "114-the-tool-could-not-audit-your-environment.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "4b5ad350f10a2d7b241da6bef42276eff94b1c12318a8b58cc4fdef9cad81034"
+    },
+    "115-the-negative-result-was-framed-as-an-apology.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "17298551c11b90d8123b57288eff6ec0eb46e058215383c45d0bbd470f14b714"
+    },
+    "116-advisory-findings-looked-executed.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "4ccd54e00bf9f2438323c1ffc672a8a25900bdb19824cd76d606f6270f7550a3"
+    },
+    "120-challenger-arm.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "2dffdd3c05d1eb620dfdd640a92cd2634ae2938f17fd4bc76359aec1e54f507c"
+    },
+    "121-check-env-is-the-flaky-one.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "6e8ea2033a2357cd63e93a9926734d13d81b1ba1f9a05ec7bef80107a2ebfc4e"
+    },
+    "122-the-gate-asks-the-wrong-question.md": {
+      "date": "2026-08-31",
+      "provenance_sha256": "af08f64bd65c240c65db9655260dd275d52f17c40cc2492c7173d07f61fbd505"
+    },
+    "123-one-call-decided-five-environments.md": {
+      "date": "2026-09-01",
+      "provenance_sha256": "572ad7f17c771bd9ec86b723dc814b25813b5a984967579f6d044e8611533a54"
+    },
+    "124-ask-again-before-deleting.md": {
+      "date": "2026-09-01",
+      "provenance_sha256": "b5e29607e2fe6496a22ce381fcf3bdd8248d4bbb0a4d4e340a4d9ae891882afa"
+    },
+    "125-what-consensus-cost-and-did-not-prove.md": {
+      "date": "2026-09-01",
+      "provenance_sha256": "967e4eeabeee0dcba9742754d09416fefc9a6c8561efa2880e9d96ab13c56d21"
+    },
+    "126-bounding-what-could-not-be-explained.md": {
+      "date": "2026-09-01",
+      "provenance_sha256": "26fbe4f1aba55ae321034038313c178554af227e1aec7fceae7036545c72957e"
+    },
+    "127-the-paper-and-the-red-ci.md": {
+      "date": "2026-11-23",
+      "provenance_sha256": "e918cf3c18e2f78f2eba7632ff2d178c942dfc62724619a8513e6c5315b6cbe5"
+    },
+    "128-the-paper-is-deposited.md": {
+      "date": "2026-11-23",
+      "provenance_sha256": "2d445ad07761ce11161ea9f8e583c1bfd537e6ee8036cbcdc9625ff56bfb0495"
+    },
+    "129-paper-v2-preanalysis-plan.md": {
+      "date": "2026-11-23",
+      "provenance_sha256": "34b6080421483c35557bd9315f09afe1f3a938c16474512a806c2875240f9c84"
+    },
+    "130-reconciliation-prevalence-floor-and-paper-v2.md": {
+      "date": "2026-11-23",
+      "provenance_sha256": "2e109e1fdfcc9c5be85cd4977cbee038aa43ff18e123777a766b6c0814d8e711"
+    },
+    "131-paper-v2-is-deposited.md": {
+      "date": "2026-11-23",
+      "provenance_sha256": "262be381ec096a7e6c7dbee92c0823fa9bf53a05df76ebc880835d29491a8bc9"
+    },
+    "132-post-hoc-robustness.md": {
+      "date": "2026-12-01",
+      "provenance_sha256": "fb0ee7fd2752714dd890898fd882b284a4cbd3ffab77143ca3d45e27a2e98ad1"
+    },
+    "133-shingle-size-set-back.md": {
+      "date": "2026-12-01",
+      "provenance_sha256": "ccafe7fe117c02876d996565b38e79ff016fc46e5d22f3aee7beb75dfd49c3ab"
+    },
+    "134-natural-template-pilot.md": {
+      "date": "2026-12-02",
+      "provenance_sha256": "7f89d31c6ec19a1e29e5c953b4a08deb218449024f5fd6bde414a638a5bc963c"
+    },
+    "135-natural-template-corrections-and-question-overlap.md": {
+      "date": "2026-12-02",
+      "provenance_sha256": "eb9993c87d9fbd3ca615648d170970f2fe2e39c4266a8df2a24419013b16e1ce"
+    },
+    "136-the-exit-code-gets-a-policy-and-a-measurement.md": {
+      "date": "2026-12-02",
+      "provenance_sha256": "67d8cfc45e9301ee720a43fd914ec28ec40cdca1c904d2d4936c76d40b8f147b"
+    },
+    "137-a-held-out-run-registered-first.md": {
+      "date": "2026-12-03",
+      "provenance_sha256": "63a9b8bcbd39709037d7682fb3f0d873e0e8b4f51587de4e7fe04a244ba7e746"
+    },
+    "138-a-held-out-run-silence-cannot-pass.md": {
+      "date": "2026-12-04",
+      "provenance_sha256": "77b3860e7e811701a64f507e78e8bd0cdfbf017b22eb9e237f2224c03a22a1dd"
+    },
+    "139-gate-restamp-and-claim-repairs.md": {
+      "date": "2026-12-05",
+      "provenance_sha256": "cfed392012d74507573f5cd593e6e4f7a9753a2b5d4ef4b1c70d476680282591"
+    },
+    "140-rebuild-positive-control-register.md": {
+      "date": "2026-12-07",
+      "provenance_sha256": "d76e451f085a38d995cb52995e77bae3b7c708629b108aa3ae8c9661f87f4c96"
+    },
+    "141-r9-evidence-corrections.md": {
+      "date": "2026-12-07",
+      "provenance_sha256": "5ba71e6507677f8aa3210206439f0360bfb34b6298eeb93562335562ac51dbd3"
+    },
+    "142-swebench-reset-integration.md": {
+      "date": "2026-12-08",
+      "provenance_sha256": "3d83039eede40ea90175ae959b0965f989b004097a9fabb9d6be1158259bd56d"
+    },
+    "143-cost-derivation.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "d70887d83760c9063a2218a4c71ef9a6422587b5f22f1355f5efcc32016aca2d"
+    },
+    "143-infra-reproduction-and-hygiene-correction.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "a54942ca1ecfa2b2edc5ac0e88638f218eb914e69c99434b5bceb8ed2faa769a"
+    },
+    "144-doc-evidence-hygiene.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "839ca3375bdbd0f80334dc7d0a14445cc433a1eaf13b03af680ac4fb60f0684a"
+    },
+    "144-infra-provenance-and-reproduction-correction.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "392553c4083be39d5ea603f45121349068be38579034784191b294e958ae7ceb"
+    },
+    "146-v2-preoutcome-harness.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "06d9d82e15947549b8719e0ac39f2ae570c9521cd7175d6dd63c12a2266ae076"
+    }
+  }
+}

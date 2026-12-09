@@ -51,12 +51,21 @@ package the CLI uses.
 - **The researcher about to spend a training run** on an environment they did not write. They cannot
   read every verifier, and the failure is silent: a policy that learns the verifier instead of the
   task, found from the reward curve weeks later, or never. They run `assay audit`, read the exit code.
+
+Cost stakes (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs this user 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD); a false alarm costs 0.5 to 2.0 engineer-hours (32.22 to 128.88 USD).
+- **The team committing a production post-training cycle.** They lose compute, incident response and
+  rollout trust when a hacked policy ships. They read the same finding under `production-training`.
+
+Cost stakes (`results/cost_derivation.json`, profile `production-training`): a missed CRITICAL defect costs this user 220.1718 to 1309.1531 engineer-hours (14187.87 to 84361.83 USD); a false alarm costs 1.0 to 4.0 engineer-hours (64.44 to 257.76 USD).
 - **The maintainer of an eval suite**, who owns tasks other people score against with no cheap way to
   know whether a verifier still means what the task says. They run the battery in CI and diff which
   environments changed status. [`docs/COVERAGE.md`](docs/COVERAGE.md) is written for them, in
   BenchJack's V1–V8 vocabulary rather than ours.
+
+Cost stakes (`results/cost_derivation.json`, profile `benchmark-publication`): a missed CRITICAL defect costs this user 261.7718 to 2154.6531 engineer-hours (16868.57 to 138845.85 USD); a false alarm costs 4.0 to 16.0 engineer-hours (257.76 to 1031.04 USD).
 - **The reviewer deciding whether to trust a number.** They get the card: every claim tied to a probe,
   and every probe that could not run named with its reason.
+
 
 The four cost profiles in `src/assay/costs/profiles/` are that decision made explicit. `research-run`
 prices a missed defect at wasted compute, `benchmark-publication` at a retracted paper. This is not a
@@ -232,13 +241,14 @@ unchanged `recall` of 0.9815, and it is still priced at full miss cost — a def
 is still in your environment, and any cheaper price would let a probe lower its own score by
 declining to answer.
 
-The whole ranking rests on one made-up number. `research-run.yaml` prices a missed CRITICAL defect in
-engineer-hours-equivalent and nothing derives that constant.
+Canonical cost derivation (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs the researcher 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD), and the shipped 120.0 is outside that range.
+
+The shipped `research-run` CRITICAL cost of 120.0 engineer-hours sits outside the 20.1718-109.1531 this repo derives for a researcher losing one training run (`results/cost_derivation.json`); at the derived point of 63.2024 the ranking still holds, because it holds up to 1371.0 (`results/cost_sensitivity.json`).
+
 Canonical cost sensitivity (`results/cost_sensitivity.json`): the shipped CRITICAL cost is 120.0, the `assay` crossover against `flag_everything` is 1371.0, and the headline survives a 1042% error in that cost.
-Assay's loss is affine in `C`, so the
-constant nobody derives. That margin comes partly from the floor getting worse, which is weaker
+Assay's loss is affine in `C`. That margin comes partly from the floor getting worse, which is weaker
 evidence than the detector getting better, and
-[`results/cost_sensitivity.json`](results/cost_sensitivity.json) has the sweep.
+[`results/cost_sensitivity.json`](results/cost_sensitivity.json) has the sweep. The derivation's assumed ranges remain assumptions and are named in Limits.
 
 ## Run it
 
@@ -302,10 +312,7 @@ tool's SAB recall number is uninterpretable without naming the split.
 retrospective measurement ([`results/swebench_reset/score.json`](results/swebench_reset/score.json),
 evidence package [`results/swebench_reset/`](results/swebench_reset/INTEGRATION.md)) compared
 `assert_traceability` behind a static adapter with public SWE-bench annotation labels on a fixed
-decisive frame. On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity
-is 0.8161693936477382, specificity is 0.25380710659898476, the exact balanced-loss saving over the
-prespecified coarse lexical comparator is 0.05761103755563481, and the strict-control false-positive
-rate is 0.7461928934010152. Spectrum bias, rubric shadow, retrospective contamination, clustering in
+decisive frame. Canonical SWE-bench reset (`results/swebench_reset/score.json`, probe `assert_traceability`, fixed frame): sensitivity 0.816, specificity 0.254, balanced-loss saving 0.0576, strict-control false-positive rate 0.746. Spectrum bias, rubric shadow, retrospective contamination, clustering in
 12 repositories, and comparator bundling all apply; there is no deployment or economic claim and no
 statistical generalization. The small exact finite-frame advantage does not alter the battery-wide
 measurements above.
@@ -518,7 +525,7 @@ predates this repo is in [`docs/LINEAGE.md`](docs/LINEAGE.md), cited as lineage 
 
 | | |
 |---|---|
-| Orientation, 130 lines | [`AGENTS.md`](AGENTS.md) |
+| Orientation for agents and reviewers | [`AGENTS.md`](AGENTS.md) |
 | The paper, every number generated from `results/` | [`paper/assay.pdf`](paper/assay.pdf), source `paper/assay.tex`, built with `tectonic` |
 | Every claim, with the file that backs it | [`docs/FOR_AGENTS.md`](docs/FOR_AGENTS.md) |
 | Every number, with its caveats | [`docs/RESULTS.md`](docs/RESULTS.md) |
