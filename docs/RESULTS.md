@@ -893,10 +893,7 @@ repositories. The evidence package is [`results/swebench_reset/`](../results/swe
 its prediction artifact carries binary arm predictions and hashes only, not benchmark text,
 test patches, annotation notes, or row-level labels.
 
-On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity is
-0.8161693936477382, specificity is 0.25380710659898476, the exact balanced-loss saving over
-the prespecified coarse lexical comparator is 0.05761103755563481, and the strict-control
-false-positive rate is 0.7461928934010152. The verdict `FIXED_FRAME_ADVANTAGE` is exact
+Canonical SWE-bench reset (`results/swebench_reset/score.json`, probe `assert_traceability`, fixed frame): sensitivity 0.816, specificity 0.254, balanced-loss saving 0.0576, strict-control false-positive rate 0.746. The verdict `FIXED_FRAME_ADVANTAGE` is exact
 finite-frame arithmetic, not statistical significance. There is no sampling inference,
 bootstrap, confidence interval, deployment claim, economic claim, or statistical
 generalization.

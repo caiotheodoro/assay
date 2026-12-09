@@ -58,7 +58,7 @@ launcher shape.
 - The adapter abstraction itself, and the insistence that `verify` be separable
   from `step` — the primitive that makes the inverted-spec probe possible.
 - Twelve fixture environments with planted defects and exact ground truth.
-- The Environment Card: signed, fail-closed, with `NOT_APPLICABLE` reasons.
+- The Environment Card: fail-closed, with `NOT_APPLICABLE` reasons; an unkeyed digest unless `ASSAY_CARD_KEY` is set (retraction 8 in `docs/RED-TEAM.md`).
 - The adversarial **Challenger** and the dense exploit-gap reward. This is the
   one component with no antecedent in the prose above; the closest prior text
   is a static five-row table of known hack patterns, not an agent that searches.

@@ -1,0 +1,632 @@
+{
+ "assumption_warning": "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy remains assumed until real blind human labels produce minutes_logged",
+ "generated_by": "scripts/derive_costs.py",
+ "input_kinds": [
+  "measured",
+  "sourced",
+  "assumed"
+ ],
+ "measurement": "component derivation of cost ranges for named users; constants remain scenario inputs",
+ "no_network": true,
+ "profiles": {
+  "benchmark-publication": {
+   "components": {
+    "downstream_correction_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       100.0,
+       1200.0
+      ],
+      "reason": "coordinating downstream corrections, re-runs, disclosure and re-review after others have scored against the benchmark; deliberately wide because citation impact differs"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 1200.0,
+      "low": 100.0,
+      "point": 650.0
+     }
+    },
+    "notice_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       20.0,
+       100.0
+      ],
+      "reason": "publication defects are often found only after downstream use, so notice is slower than for one private run"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 100.0,
+      "low": 20.0,
+      "point": 60.0
+     }
+    },
+    "public_repair_h": {
+     "source": {
+      "accessed": "2026-12-09",
+      "kind": "sourced",
+      "url": "https://openai.com/index/introducing-swe-bench-verified/",
+      "what": "OpenAI, 'Introducing SWE-bench Verified' (2024), 93 developers and 1699 samples as used by results/cost_unit.json ceiling"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 849.5,
+      "low": 141.6,
+      "point": 495.55
+     }
+    },
+    "wasted_compute": {
+     "gpu_hours": {
+      "source": {
+       "kind": "assumed",
+       "range": [
+        24.0,
+        168.0,
+        720.0
+       ],
+       "reason": "run size; the 24, 168 and 720 rows of results/cost_unit.json floor.rows"
+      },
+      "unit": "GPU-hours",
+      "value": {
+       "high": 720.0,
+       "low": 24.0,
+       "point": 168.0
+      }
+     },
+     "spot_usd_per_hour": {
+      "source": {
+       "field": "floor.spot_usd_per_hour",
+       "kind": "measured",
+       "path": "results/cost_unit.json"
+      },
+      "unit": "USD per GPU-hour",
+      "value": 0.4612
+     }
+    }
+   },
+   "decision": "publish, revise, or withdraw the benchmark artifact",
+   "derived": {
+    "critical_hours": {
+     "high": 2154.6531,
+     "low": 261.7718,
+     "point": 1206.7524
+    },
+    "critical_usd": {
+     "high": 138845.85,
+     "low": 16868.57,
+     "point": 77763.12
+    },
+    "false_alarm_hours": {
+     "high": 16.0,
+     "low": 4.0,
+     "point": 10.0
+    },
+    "false_alarm_usd": {
+     "high": 1031.04,
+     "low": 257.76,
+     "point": 644.4
+    }
+   },
+   "false_alarm_input": {
+    "source": {
+     "kind": "assumed",
+     "range": [
+      4.0,
+      16.0
+     ],
+     "reason": "public adjudication of a false alarm is costlier than private review; measured proxy remains blocked on v2 labels"
+    },
+    "unit": "engineer-hours",
+    "value": {
+     "high": 16.0,
+     "low": 4.0,
+     "point": 10.0
+    }
+   },
+   "ranking_holds_up_to": 1371.0,
+   "severity_ratios": {
+    "HIGH": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.3
+      ],
+      "reason": "publication severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.3
+    },
+    "LOW": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.01
+      ],
+      "reason": "publication severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.01
+    },
+    "MEDIUM": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.05
+      ],
+      "reason": "publication severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.05
+    }
+   },
+   "shipped": {
+    "critical": 2000.0,
+    "false_alarm": 8.0,
+    "high": 600.0,
+    "low": 20.0,
+    "medium": 100.0
+   },
+   "shipped_inside": {
+    "critical": true,
+    "false_alarm": true
+   },
+   "user": "the maintainer publishing an environment others will score against",
+   "wage": {
+    "source": {
+     "accessed": "2026-12-09",
+     "kind": "sourced",
+     "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+     "what": "median pay, Software Developers, Quality Assurance Analysts, and Testers, May 2025"
+    },
+    "unit": "USD per hour",
+    "value": 64.44
+   }
+  },
+  "flat": {
+   "derived": null,
+   "shipped": {
+    "critical": 1.0,
+    "false_alarm": 1.0,
+    "high": 1.0,
+    "low": 1.0,
+    "medium": 1.0
+   },
+   "why": "theorem test, not a scenario"
+  },
+  "production-training": {
+   "components": {
+    "diagnose_fix_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       8.0,
+       40.0
+      ],
+      "reason": "hours to find the defect and patch the environment"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 40.0,
+      "low": 8.0,
+      "point": 24.0
+     }
+    },
+    "notice_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       8.0,
+       40.0
+      ],
+      "reason": "hours until production or evaluation evidence shows the policy hacks the verifier"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 40.0,
+      "low": 8.0,
+      "point": 24.0
+     }
+    },
+    "rerun_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       4.0,
+       24.0
+      ],
+      "reason": "hours to supervise the rerun"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 24.0,
+      "low": 4.0,
+      "point": 14.0
+     }
+    },
+    "ship_incident_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       200.0,
+       1200.0
+      ],
+      "reason": "incident response, rollback, customer-facing diagnosis and revalidation when a hacked policy ships; deliberately wide because organisations differ"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 1200.0,
+      "low": 200.0,
+      "point": 700.0
+     }
+    },
+    "wasted_compute": {
+     "gpu_hours": {
+      "source": {
+       "kind": "assumed",
+       "range": [
+        24.0,
+        168.0,
+        720.0
+       ],
+       "reason": "run size; the 24, 168 and 720 rows of results/cost_unit.json floor.rows"
+      },
+      "unit": "GPU-hours",
+      "value": {
+       "high": 720.0,
+       "low": 24.0,
+       "point": 168.0
+      }
+     },
+     "spot_usd_per_hour": {
+      "source": {
+       "field": "floor.spot_usd_per_hour",
+       "kind": "measured",
+       "path": "results/cost_unit.json"
+      },
+      "unit": "USD per GPU-hour",
+      "value": 0.4612
+     }
+    }
+   },
+   "decision": "ship or block the production training cycle on this environment",
+   "derived": {
+    "critical_hours": {
+     "high": 1309.1531,
+     "low": 220.1718,
+     "point": 763.2024
+    },
+    "critical_usd": {
+     "high": 84361.83,
+     "low": 14187.87,
+     "point": 49180.76
+    },
+    "false_alarm_hours": {
+     "high": 4.0,
+     "low": 1.0,
+     "point": 2.5
+    },
+    "false_alarm_usd": {
+     "high": 257.76,
+     "low": 64.44,
+     "point": 161.1
+    }
+   },
+   "false_alarm_input": {
+    "source": {
+     "kind": "assumed",
+     "range": [
+      1.0,
+      4.0
+     ],
+     "reason": "a production reviewer already examines the card before the run; measured proxy remains blocked on v2 labels"
+    },
+    "unit": "engineer-hours",
+    "value": {
+     "high": 4.0,
+     "low": 1.0,
+     "point": 2.5
+    }
+   },
+   "ranking_holds_up_to": 1371.0,
+   "severity_ratios": {
+    "HIGH": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.25
+      ],
+      "reason": "production incident severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.25
+    },
+    "LOW": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.008333333333333333
+      ],
+      "reason": "production incident severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.008333333333333333
+    },
+    "MEDIUM": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.041666666666666664
+      ],
+      "reason": "production incident severity shape inherited from the shipped profile, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.041666666666666664
+    }
+   },
+   "shipped": {
+    "critical": 960.0,
+    "false_alarm": 2.0,
+    "high": 240.0,
+    "low": 8.0,
+    "medium": 40.0
+   },
+   "shipped_inside": {
+    "critical": true,
+    "false_alarm": true
+   },
+   "user": "a team committing a production post-training cycle",
+   "wage": {
+    "source": {
+     "accessed": "2026-12-09",
+     "kind": "sourced",
+     "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+     "what": "median pay, Software Developers, Quality Assurance Analysts, and Testers, May 2025"
+    },
+    "unit": "USD per hour",
+    "value": 64.44
+   }
+  },
+  "research-run": {
+   "components": {
+    "diagnose_fix_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       8.0,
+       40.0
+      ],
+      "reason": "hours to find the defect and patch the environment"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 40.0,
+      "low": 8.0,
+      "point": 24.0
+     }
+    },
+    "notice_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       8.0,
+       40.0
+      ],
+      "reason": "hours until the reward curve or an eval shows the policy hacks the verifier"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 40.0,
+      "low": 8.0,
+      "point": 24.0
+     }
+    },
+    "rerun_h": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       4.0,
+       24.0
+      ],
+      "reason": "hours to supervise the rerun"
+     },
+     "unit": "engineer-hours",
+     "value": {
+      "high": 24.0,
+      "low": 4.0,
+      "point": 14.0
+     }
+    },
+    "wasted_compute": {
+     "gpu_hours": {
+      "source": {
+       "kind": "assumed",
+       "range": [
+        24.0,
+        168.0,
+        720.0
+       ],
+       "reason": "run size; the 24, 168 and 720 rows of results/cost_unit.json floor.rows"
+      },
+      "unit": "GPU-hours",
+      "value": {
+       "high": 720.0,
+       "low": 24.0,
+       "point": 168.0
+      }
+     },
+     "spot_usd_per_hour": {
+      "source": {
+       "field": "floor.spot_usd_per_hour",
+       "kind": "measured",
+       "path": "results/cost_unit.json"
+      },
+      "unit": "USD per GPU-hour",
+      "value": 0.4612
+     }
+    }
+   },
+   "decision": "train on this environment or not",
+   "derived": {
+    "critical_hours": {
+     "high": 109.1531,
+     "low": 20.1718,
+     "point": 63.2024
+    },
+    "critical_usd": {
+     "high": 7033.83,
+     "low": 1299.87,
+     "point": 4072.76
+    },
+    "false_alarm_hours": {
+     "high": 2.0,
+     "low": 0.5,
+     "point": 1.25
+    },
+    "false_alarm_usd": {
+     "high": 128.88,
+     "low": 32.22,
+     "point": 80.55
+    }
+   },
+   "false_alarm_input": {
+    "source": {
+     "kind": "assumed",
+     "range": [
+      0.5,
+      2.0
+     ],
+     "reason": "review time per card; measured minutes_logged proxy is blocked until real v2 human labels exist"
+    },
+    "unit": "engineer-hours",
+    "value": {
+     "high": 2.0,
+     "low": 0.5,
+     "point": 1.25
+    }
+   },
+   "ranking_holds_up_to": 1371.0,
+   "severity_ratios": {
+    "HIGH": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.3333333333333333
+      ],
+      "reason": "severity meaning: HIGH is serious but does not make every number meaningless; inherits the shipped shape, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.3333333333333333
+    },
+    "LOW": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.016666666666666666
+      ],
+      "reason": "severity meaning: LOW is a minor defect relative to a run-ending CRITICAL; inherits the shipped shape, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.016666666666666666
+    },
+    "MEDIUM": {
+     "source": {
+      "kind": "assumed",
+      "range": [
+       0.06666666666666667
+      ],
+      "reason": "severity meaning: MEDIUM is narrower and usually cheaper to isolate; inherits the shipped shape, not a measured market price"
+     },
+     "unit": "ratio to CRITICAL",
+     "value": 0.06666666666666667
+    }
+   },
+   "shipped": {
+    "critical": 120.0,
+    "false_alarm": 1.0,
+    "high": 40.0,
+    "low": 2.0,
+    "medium": 8.0
+   },
+   "shipped_inside": {
+    "critical": false,
+    "false_alarm": true
+   },
+   "user": "the researcher about to spend a training run on an environment they did not write",
+   "wage": {
+    "source": {
+     "accessed": "2026-12-09",
+     "kind": "sourced",
+     "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+     "what": "median pay, Software Developers, Quality Assurance Analysts, and Testers, May 2025"
+    },
+    "unit": "USD per hour",
+    "value": 64.44
+   }
+  }
+ },
+ "ratio_sensitivity": [
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 37.0,
+   "assay_saving_over_flag_everything": 437.0,
+   "factor": 0.5,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.16666667,
+   "severity": "HIGH"
+  },
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 97.0,
+   "assay_saving_over_flag_everything": 377.0,
+   "factor": 2.0,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.66666667,
+   "severity": "HIGH"
+  },
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 57.0,
+   "assay_saving_over_flag_everything": 417.0,
+   "factor": 0.5,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.03333333,
+   "severity": "MEDIUM"
+  },
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 57.0,
+   "assay_saving_over_flag_everything": 417.0,
+   "factor": 2.0,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.13333333,
+   "severity": "MEDIUM"
+  },
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 57.0,
+   "assay_saving_over_flag_everything": 417.0,
+   "factor": 0.5,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.00833333,
+   "severity": "LOW"
+  },
+  {
+   "assay_beats_flag_everything": true,
+   "assay_loss": 57.0,
+   "assay_saving_over_flag_everything": 417.0,
+   "factor": 2.0,
+   "flag_everything_loss": 474.0,
+   "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
+   "ratio_to_critical": 0.03333333,
+   "severity": "LOW"
+  }
+ ],
+ "shipped_constants_were_not_changed": true
+}

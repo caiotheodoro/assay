@@ -320,10 +320,11 @@ def _swebench_passages(text: str) -> list[str]:
 
 
 def test_public_prose_cannot_inflate_the_swebench_result():
-    saving = "0.05761103755563481"
-    sensitivity = "0.8161693936477382"
-    specificity = "0.25380710659898476"
-    fpr = "0.7461928934010152"
+    exact_literals = ("0.05761103755563481", "0.8161693936477382", "0.25380710659898476", "0.7461928934010152")
+    saving = "0.0576"
+    sensitivity = "0.816"
+    specificity = "0.254"
+    fpr = "0.746"
     docs = [
         ROOT / "README.md",
         ROOT / "docs" / "RESULTS.md",
@@ -333,7 +334,7 @@ def test_public_prose_cannot_inflate_the_swebench_result():
     ]
     for path in docs:
         text = path.read_text(encoding="utf-8")
-        for literal in (saving, sensitivity, specificity, fpr):
+        for literal in exact_literals:
             for match in re.finditer(re.escape(literal), text):
                 start = max(0, text.rfind("\n\n", 0, match.start()))
                 end = text.find("\n\n", match.end())
@@ -361,6 +362,8 @@ def test_public_prose_cannot_inflate_the_swebench_result():
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert saving in readme and sensitivity in readme and specificity in readme and fpr in readme
+    for literal in exact_literals:
+        assert literal not in readme
     assert "spectrum bias" in readme.lower()
     assert "rubric shadow" in readme.lower()
     assert "contamination" in readme.lower()

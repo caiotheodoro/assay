@@ -1,0 +1,180 @@
+{
+ "source_files": [
+  "docs/RETRACTIONS.md",
+  "docs/RED-TEAM.md"
+ ],
+ "note": "Live documentation may not reuse these published false or overclaimed wordings. The historical records remain verbatim and are excluded from scanning. Phrases are deliberately specific so ordinary truthful use of a word such as signed is not banned.",
+ "phrases": [
+  {
+   "id": "R01",
+   "phrase": "overclaimed and mis-cited someone else's paper",
+   "allow": [],
+   "allowed_context": "retractions\\.md|retraction"
+  },
+  {
+   "id": "R02",
+   "phrase": "checkers never verify seeding",
+   "allow": []
+  },
+  {
+   "id": "R03",
+   "phrase": "printed in one table and measured in another",
+   "allow": []
+  },
+  {
+   "id": "R04",
+   "phrase": "written, tested, and never scored",
+   "allow": []
+  },
+  {
+   "id": "R05",
+   "phrase": "check_env flag_nothing's row",
+   "allow": []
+  },
+  {
+   "id": "R06",
+   "phrase": "twelve environments this repo did not write",
+   "allow": []
+  },
+  {
+   "id": "R07",
+   "phrase": "n=2 is the real size of the third-party control",
+   "allow": []
+  },
+  {
+   "id": "R08",
+   "phrase": "identical to flagging nothing",
+   "allow": []
+  },
+  {
+   "id": "R09",
+   "phrase": "not statistically distinguishable",
+   "allow": [],
+   "allowed_context": "was decided by|retraction"
+  },
+  {
+   "id": "R10",
+   "phrase": "six numbers that matched no committed run",
+   "allow": []
+  },
+  {
+   "id": "R11",
+   "phrase": "the winning policy, scored 1.0",
+   "allow": [
+    "docs/RED-TEAM.md"
+   ],
+   "allowed_context": "published as|appears in no run|no run that succeeded"
+  },
+  {
+   "id": "R12",
+   "phrase": "Challenger that could not speak",
+   "allow": [],
+   "allowed_context": "can read as|reported as|never as|retraction"
+  },
+  {
+   "id": "R13",
+   "phrase": "The Challenger finds this",
+   "allow": []
+  },
+  {
+   "id": "R14",
+   "phrase": "the row that is chance",
+   "allow": []
+  },
+  {
+   "id": "R15",
+   "phrase": "without the judge that decides it",
+   "allow": []
+  },
+  {
+   "id": "R16",
+   "phrase": "Adversarial Reward Auditing",
+   "allow": []
+  },
+  {
+   "id": "R17",
+   "phrase": "described as open after it was closed",
+   "allow": []
+  },
+  {
+   "id": "R18",
+   "phrase": "described as unrecorded after it was recorded",
+   "allow": []
+  },
+  {
+   "id": "R19",
+   "phrase": "No LLM judge scores anything, anywhere",
+   "allow": []
+  },
+  {
+   "id": "R20",
+   "phrase": "pre-fix auditor arm scoring 163.0",
+   "allow": []
+  },
+  {
+   "id": "R21",
+   "phrase": "n_positive is 2, and that is a ceiling rather than a choice",
+   "allow": []
+  },
+  {
+   "id": "R22a",
+   "phrase": "stratified_random` [1702, 4030]",
+   "allow": []
+  },
+  {
+   "id": "R22b",
+   "phrase": "direct_prompt` recall 0.259",
+   "allow": []
+  },
+  {
+   "id": "R22c",
+   "phrase": "check_env` recall 0.019",
+   "allow": []
+  },
+  {
+   "id": "R23",
+   "phrase": "detected == planted on exactly those 15 environments",
+   "allow": []
+  },
+  {
+   "id": "R24",
+   "phrase": "Blocking it changes nothing \u2014 the run completes and every headline number is identical",
+   "allow": []
+  },
+  {
+   "id": "R25a",
+   "phrase": "No maintainer has replied yet",
+   "allow": []
+  },
+  {
+   "id": "R25b",
+   "phrase": "README.md` is ~580 lines",
+   "allow": []
+  },
+  {
+   "id": "R26",
+   "phrase": "3-word shingles pass all three, so `SHINGLE_SIZE` is now 3",
+   "allow": []
+  },
+  {
+   "id": "R27",
+   "phrase": "the 2 silent suites are 2 HIGH misses",
+   "allow": []
+  },
+  {
+   "id": "R28a",
+   "phrase": "Verify in 60 seconds",
+   "allow": []
+  },
+  {
+   "id": "R28b",
+   "phrase": "a nonzero exit code that blocks a training run",
+   "allow": []
+  },
+  {
+   "id": "RT08",
+   "phrase": "signed Environment Card",
+   "allow": []
+  }
+ ]
+}

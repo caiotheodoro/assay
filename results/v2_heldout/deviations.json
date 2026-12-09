@@ -59,6 +59,27 @@
    "path": "src/assay/sandbox.py",
    "what": "wall-clock timeouts now terminate the workload instead of only returning a timeout-shaped result: a one-shot run names its container and issues a synchronous best-effort `docker rm -f` before returning, and a session exec issues a synchronous best-effort in-container SIGKILL sweep before returning; cleanup failure is reported in the result's stderr",
    "why": "the timeout path previously killed only the docker client on the host while the daemon kept the untrusted workload running -- exit code 124 and timed_out=True were returned while the work continued, which is false in a safety-relevant API"
+  },
+  {
+   "path": "src/assay/costs/profiles/research-run.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+  },
+  {
+   "path": "src/assay/costs/profiles/production-training.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+  },
+  {
+   "path": "src/assay/costs/profiles/benchmark-publication.yaml",
+   "date": "2026-12-09",
+   "what": "comment line naming the derivation; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
