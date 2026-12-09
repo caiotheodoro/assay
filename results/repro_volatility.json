@@ -1,0 +1,99 @@
+{
+  "archive_note": "this committed manifest is the provenance cache; reading it does not require .git, so archive exports and shallow checkouts test the same pinned evidence",
+  "commands": {
+    "full_run_each_side": "ASSAY_APPROVE_ALL=\"reproduction volatility probe\" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --only fixture --allow-reduced --out <probe-run.json>",
+    "intervals_each_side": "uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/intervals.py --results <probe-run.json> --resamples 10000 --seed 11 --out <probe-intervals.json>"
+  },
+  "differences": [],
+  "inputs": {
+    "intervals_a": {
+      "bytes": 7673,
+      "corpus_size": null,
+      "path": "/tmp/assay-volatility-42daf2d/intervals-a.json",
+      "resamples": 10000,
+      "seed": 11,
+      "sha256": "d75e67bb305e27a89b8a3396981d122de0c22adfa6bc5bb0d779532512dbc3e6",
+      "top_level_keys": [
+        "arms",
+        "cost_profile",
+        "n_environments",
+        "resamples",
+        "resampling_unit",
+        "seed",
+        "why"
+      ]
+    },
+    "intervals_b": {
+      "bytes": 7673,
+      "corpus_size": null,
+      "path": "/tmp/assay-volatility-42daf2d/intervals-b.json",
+      "resamples": 10000,
+      "seed": 11,
+      "sha256": "d75e67bb305e27a89b8a3396981d122de0c22adfa6bc5bb0d779532512dbc3e6",
+      "top_level_keys": [
+        "arms",
+        "cost_profile",
+        "n_environments",
+        "resamples",
+        "resampling_unit",
+        "seed",
+        "why"
+      ]
+    },
+    "run_a": {
+      "bytes": 18118,
+      "corpus_size": 12,
+      "path": "/tmp/assay-volatility-42daf2d/run-a.json",
+      "resamples": null,
+      "seed": null,
+      "sha256": "fa70b1ddd7b24a6719fe99665f4e3e12c8b8a5d2e9533cae9909666088c36a46",
+      "top_level_keys": [
+        "arm_detections",
+        "arm_logs",
+        "arms",
+        "assay_arm_label",
+        "audited_size",
+        "by_ecosystem",
+        "corpus_size",
+        "cost_profile",
+        "per_env",
+        "runtime_availability",
+        "total_planted_defects",
+        "unavailable",
+        "unscored"
+      ]
+    },
+    "run_b": {
+      "bytes": 18118,
+      "corpus_size": 12,
+      "path": "/tmp/assay-volatility-42daf2d/run-b.json",
+      "resamples": null,
+      "seed": null,
+      "sha256": "fa70b1ddd7b24a6719fe99665f4e3e12c8b8a5d2e9533cae9909666088c36a46",
+      "top_level_keys": [
+        "arm_detections",
+        "arm_logs",
+        "arms",
+        "assay_arm_label",
+        "audited_size",
+        "by_ecosystem",
+        "corpus_size",
+        "cost_profile",
+        "per_env",
+        "runtime_availability",
+        "total_planted_defects",
+        "unavailable",
+        "unscored"
+      ]
+    }
+  },
+  "measurement": "same-commit producer-output volatility probe for scripts/repro_diff.py",
+  "producer_revision": {
+    "commit": "42daf2d916cd720fe036e8d29629e3f63607fa45",
+    "dirty": false
+  },
+  "rule": "scripts/repro_diff.py VOLATILE must equal volatile_keys exactly; keys absent from this list fail the headline comparison until a fresh same-commit probe proves them",
+  "scope": "fixture-only reduced producer probe; it establishes which metadata keys move in this producer schema, and is not a headline corpus reproduction",
+  "volatile_keys": [],
+  "why_fixture_scope": "the volatility question is about producer metadata, not detection content; the fixture ecosystem is local and deterministic, so two same-commit producer invocations can be compared without external resources"
+}
