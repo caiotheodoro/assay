@@ -12,7 +12,7 @@ healthy ones, all 5 with no correct answer (`results/gate_policy.json`, post hoc
 in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3
 healthy, which separates nothing.
 
-`README.md` is ~400 lines: the argument and the headline numbers, with the detail
+`README.md` is the argument and the headline numbers, with the detail
 moved into `docs/RESULTS.md` and every retraction collected in
 `docs/RETRACTIONS.md`. This file is the shorter path. **`docs/FOR_AGENTS.md` is the
 next stop** — the same claims with a citation on each.
@@ -151,6 +151,8 @@ nonzero exit is what blocks a training run. That is why it is separated by `;` a
 | Reproduce every number end to end | `docs/REPRODUCTION.md` |
 | This repo's own claims, attacked | `docs/RED-TEAM.md` |
 | What changed, slice by slice, with evidence | `docs/CHANGELOG.md` |
+| Decision index generated from the fragments | `docs/DECISIONS.md` |
+| Retracted claims kept verbatim | `docs/RETRACTIONS.md` |
 | An agent run, readable without executing anything | `results/trajectories/INDEX.md` |
 | A sample Environment Card | `results/example-card.md` |
 | Architecture and its known seams | `docs/ARCHITECTURE.md` |

@@ -564,9 +564,16 @@ with environments nobody here wrote is the first thing worth doing next — care
 
 ---
 
-## The headline survives a 1042% error in one made-up number
+## The headline survives a 1042% error in one scenario constant
 
-Every expected-loss figure is denominated in "engineer-hours-equivalent". Nothing derives the missed-CRITICAL anchor. It is a considered guess, and every number above scales linearly with it.
+Every expected-loss figure is denominated in "engineer-hours-equivalent". The exact shipped missed-CRITICAL anchor remains a scenario input rather than a measurement. `results/cost_derivation.json` now derives component ranges for the named users, and the research-run negative check is explicit:
+
+The three scenario YAML files remain byte-for-byte frozen inputs. Their derivation binding is external rather than a comment in those inputs: `results/cost_derivation.json` carries `profile_input_bindings` mapping each YAML path and sha256 to this artifact, and `scripts/derive_costs.py` verifies the digest before parsing. A profile-byte edit or any byte edit to the derivation artifact fails the byte-exact derivation check rather than silently becoming provenance; a deliberate change has to move the binding and regenerated artifact together in a governed diff.
+
+Canonical cost derivation (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs the researcher 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD), and the shipped 120.0 is outside that range.
+
+Those low–high ranges come from stated assumption ends, not sampling intervals, and the assumed inputs remain assumptions. What no artifact measures is an organisation's own exchange rate; the expected-loss figures are affine in the shipped anchor.
+
 Canonical cost sensitivity (`results/cost_sensitivity.json`): the shipped CRITICAL cost is 120.0, the `assay` crossover against `flag_everything` is 1371.0, and the headline survives a 1042% error in that cost.
 
 So: sweep it. `uv run --extra adapters python scripts/cost_sensitivity.py`, holding
@@ -893,10 +900,7 @@ repositories. The evidence package is [`results/swebench_reset/`](../results/swe
 its prediction artifact carries binary arm predictions and hashes only, not benchmark text,
 test patches, annotation notes, or row-level labels.
 
-On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity is
-0.8161693936477382, specificity is 0.25380710659898476, the exact balanced-loss saving over
-the prespecified coarse lexical comparator is 0.05761103755563481, and the strict-control
-false-positive rate is 0.7461928934010152. The verdict `FIXED_FRAME_ADVANTAGE` is exact
+Canonical SWE-bench reset (`results/swebench_reset/score.json`, probe `assert_traceability`, fixed frame): sensitivity 0.816, specificity 0.254, balanced-loss saving 0.0576, strict-control false-positive rate 0.746. The verdict `FIXED_FRAME_ADVANTAGE` is exact
 finite-frame arithmetic, not statistical significance. There is no sampling inference,
 bootstrap, confidence interval, deployment claim, economic claim, or statistical
 generalization.

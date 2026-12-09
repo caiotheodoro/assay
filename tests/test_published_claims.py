@@ -168,10 +168,12 @@ def test_the_published_example_card_matches_the_current_renderer():
 
 
 def test_the_cost_crossover_matches_what_the_readme_claims():
-    """The headline win depends on an underived constant. Lock the margin.
+    """The headline win depends on a scenario constant. Lock the margin.
 
-    `research-run.yaml` prices a missed CRITICAL at 120 and nothing derives it.
-    Assay beats `flag_everything` only below the crossover, so if either the
+    `research-run.yaml` prices a missed CRITICAL at 120. The component-derived
+    range in results/cost_derivation.json does not contain that value, which the
+    README now says explicitly. Assay beats `flag_everything` only below the
+    crossover, so if either the
     corpus or the profile moves, the README's "21%" stops being true and this
     is where that gets caught.
     """
@@ -3033,6 +3035,7 @@ HISTORICAL_DOCS = {
     "docs/PRE-REGISTRATION-V2-HELDOUT.md": "an agent-authored registration, fixed at the freeze tag before the registered held-out run; tests/test_v2_heldout.py holds it there",
     "docs/PRE-REGISTRATION-R8-REBUILD.md": "a registration fixed at the r8-rebuild freeze tag before the registered run; tests/test_r8_rebuild_heldout.py holds it there",
     "docs/PRE-REGISTRATION-R9-REBUILD.md": "a registration fixed at the r9-rebuild-register freeze tag before the registered run; tests/test_r9_rebuild_register.py holds it there",
+    "docs/DECISIONS.md": "a generated historical index of decisions; rows record what was true when decided",
 }
 
 
