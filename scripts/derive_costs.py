@@ -321,9 +321,13 @@ def build() -> dict[str, Any]:
     }
 
 
+def canonical_json_bytes(obj: Any) -> bytes:
+    return (json.dumps(obj, indent=1, sort_keys=True) + "\n").encode("utf-8")
+
+
 def write_json(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_bytes(canonical_json_bytes(obj))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -338,10 +342,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     out = Path(args.out)
     if args.check:
-        if not out.exists() or read(out) != data:
+        if not out.exists() or out.read_bytes() != canonical_json_bytes(data):
             print(f"cost derivation differs from {out}", file=sys.stderr)
             return 1
-        print("cost derivation reproduces")
+        print("cost derivation reproduces byte-for-byte")
         return 0
     write_json(out, data)
     print(out)

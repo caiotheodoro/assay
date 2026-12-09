@@ -568,7 +568,7 @@ with environments nobody here wrote is the first thing worth doing next — care
 
 Every expected-loss figure is denominated in "engineer-hours-equivalent". The exact shipped missed-CRITICAL anchor remains a scenario input rather than a measurement. `results/cost_derivation.json` now derives component ranges for the named users, and the research-run negative check is explicit:
 
-The three scenario YAML files remain byte-for-byte frozen inputs. Their derivation binding is external rather than a comment in those inputs: `results/cost_derivation.json` carries `profile_input_bindings` mapping each YAML path and sha256 to this artifact, and `scripts/derive_costs.py` verifies the digest before parsing. A profile-byte edit or a direct artifact edit fails the derivation check rather than silently becoming provenance; a deliberate change has to move the binding and regenerated artifact together in a governed diff.
+The three scenario YAML files remain byte-for-byte frozen inputs. Their derivation binding is external rather than a comment in those inputs: `results/cost_derivation.json` carries `profile_input_bindings` mapping each YAML path and sha256 to this artifact, and `scripts/derive_costs.py` verifies the digest before parsing. A profile-byte edit or any byte edit to the derivation artifact fails the byte-exact derivation check rather than silently becoming provenance; a deliberate change has to move the binding and regenerated artifact together in a governed diff.
 
 Canonical cost derivation (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs the researcher 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD), and the shipped 120.0 is outside that range.
 

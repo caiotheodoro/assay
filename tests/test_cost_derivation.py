@@ -196,3 +196,18 @@ def test_derivation_artifact_tamper_fails_check(tmp_path):
     )
     assert proc.returncode == 1
     assert "cost derivation differs" in proc.stderr
+
+
+def test_derivation_check_requires_canonical_bytes(tmp_path):
+    out = tmp_path / "cost_derivation.json"
+    canonical = ARTIFACT.read_bytes()
+    for mutated in (canonical + b"\n", canonical.replace(b"32.22", b"32.220", 1)):
+        out.write_bytes(mutated)
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/derive_costs.py"), "--out", str(out), "--check"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+        )
+        assert proc.returncode == 1
+        assert "cost derivation differs" in proc.stderr
