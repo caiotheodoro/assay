@@ -19,7 +19,7 @@ surface: the held-out verification scripts are documented with their protocols i
 |---|---|---|---|
 | 1 | `full_run.py` | `results/full_run.json` | Every arm over the audited corpus. Minutes, not seconds; no GPU and no API key. Missing runtimes are recorded explicitly rather than silently shrinking the corpus. |
 | 2 | `intervals.py` | `results/intervals*.json` | Bootstrap CIs and paired differences — the "what holds, and what does not" table. |
-| 3 | `baselines.py` | `results/baselines.json` | The trivial-policy comparison. The committed artifact is an older-corpus measurement and says so in `docs/RESULTS.md`; do not read it as the current corpus table. |
+| 3 | `baselines.py` | `results/baselines.json` | The trivial-policy comparison. The committed artifact carries its own corpus counts and provenance; read those rather than inferring currency from this map. |
 | 4 | `real_check_env.py` | `results/real_check_env.json` | Runs the *actual* gymnasium and stable-baselines3 checkers. The incumbent number rests on this, not on a reimplementation of them. |
 | 5 | `export_trajectories.py` | `results/trajectories/` | One readable run per agent, misses included. |
 

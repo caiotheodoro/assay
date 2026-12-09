@@ -159,6 +159,29 @@ def test_scripts_readme_is_a_scoped_map_and_every_named_script_exists():
     assert not missing
 
 
+def test_baseline_inventory_and_results_do_not_misdate_the_artifact():
+    baselines = json.loads((ROOT / "results/baselines.json").read_text(encoding="utf-8"))
+    full_run = json.loads((ROOT / "results/full_run.json").read_text(encoding="utf-8"))
+    assert baselines["n_environments"] == full_run["corpus_size"]
+    assert baselines["n_planted_defects"] == full_run["total_planted_defects"]
+
+    scripts_readme = _text("scripts/README.md")
+    assert "older-corpus measurement" not in scripts_readme
+    assert "do not read it as the current corpus table" not in scripts_readme
+
+    results = _text("docs/RESULTS.md")
+    assert "n_environments: 24" not in results
+    assert "Regenerating it is outstanding work" not in results
+    assert "match the committed full run" in results
+
+
+def test_rubric_does_not_misdate_the_940_collection_count():
+    rubric = " ".join(_text("docs/RUBRIC.md").split())
+    assert "At the scoring date the suite collected **940 tests**" not in rubric
+    assert "At the original scoring the completed measured run was **493 passed / 18 skipped**" in rubric
+    assert "later round-21 collection count was **940 tests**" in rubric
+
+
 def test_external_environment_counts_match_the_committed_split():
     splits = json.loads((ROOT / "results/corpus_splits.json").read_text(encoding="utf-8"))
     n_external = splits["splits"]["external-envs"]["n_environments"]
