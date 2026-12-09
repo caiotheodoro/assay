@@ -163,6 +163,13 @@ def test_a_score_with_override_also_runs_outside_the_parent():
     """WildInspectAdapter's historical override must not bypass containment."""
 
     class OverrideAdapter(InspectAdapter):
+        def verify(self, transcript: Transcript, spec=None) -> AssayScore:
+            # Mirrors WildInspectAdapter: a custom verify that reaches scoring
+            # through self._score_with rather than through the base verify.
+            sample = self._sample(transcript.task_id)
+            target_text = str(spec) if spec is not None else self._target_text(sample)
+            return self._score_with(sample, self._answer(transcript), target_text)
+
         def _score_with(self, sample, answer: str, target_text: str) -> AssayScore:
             return AssayScore(
                 passed=True,

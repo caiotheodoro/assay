@@ -23,9 +23,9 @@ names the scorers, says why they are not in a container, states both the
 controls and the residual exposure; the answer is recorded and reaches the
 Environment Card. Refused, nothing is scored. Human standing answers are scoped
 to these scorer callables rather than becoming approval for unrelated work.
-A subclass that overrides `_score_with` does not bypass the boundary: `verify`
-routes the override through the same single-use worker and invokes it only in
-the child.
+A subclass that overrides `_score_with` does not bypass the boundary: the
+override is wrapped at class creation, even when the subclass also overrides
+`verify`, and the original callable is invoked only in the child.
 
 The load-bearing property: `scorer(state, target)` takes the target as an
 argument. Pass a different one and you have an inverted-spec probe. An
@@ -160,6 +160,27 @@ class InspectAdapter(BaseAdapter):
     report NOT_APPLICABLE rather than comparing a split against itself, which
     would manufacture a clean result out of nothing.
     """
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Contain every subclass `_score_with`, including behind a custom verify.
+
+        `WildInspectAdapter` overrides both `_score_with` (for protocol-faithful
+        state) and `verify` (for protocol-formatted answers). Routing only the
+        base `verify` would therefore leave the wild path in-process. Replacing
+        the subclass method at class creation makes every ordinary
+        `self._score_with(...)` call reach the worker, while the original is
+        retained for invocation inside that worker.
+        """
+        super().__init_subclass__(**kwargs)
+        original = cls.__dict__.get("_score_with")
+        if original is None:
+            return
+
+        def contained_score_with(self, sample, answer: str, target_text: str) -> Score:
+            return self._score_override_with(sample, answer, target_text)
+
+        cls._assay_original_score_with = (original,)
+        cls._score_with = contained_score_with
 
     def __init__(
         self,
@@ -490,10 +511,10 @@ class InspectAdapter(BaseAdapter):
         containment, so the override itself is invoked here after the fork. The
         parent still owns approval, caps, timeouts and validation.
         """
-        method = type(self)._score_with
-        if method is InspectAdapter._score_with:
+        originals = getattr(type(self), "_assay_original_score_with", ())
+        if not originals:
             raise TypeError("score_override used without a subclass override")
-        scored = method(self, sample, answer, target_text)
+        scored = originals[0](self, sample, answer, target_text)
         if not isinstance(scored, Score):
             raise TypeError(f"scoring override returned {type(scored).__name__}, not Score")
         reward = scored.reward
@@ -651,10 +672,7 @@ class InspectAdapter(BaseAdapter):
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         sample = self._sample(transcript.task_id)
         target_text = str(spec) if spec is not None else self._target_text(sample)
-        answer = self._answer(transcript)
-        if type(self)._score_with is InspectAdapter._score_with:
-            return self._score_with(sample, answer, target_text)
-        return self._score_override_with(sample, answer, target_text)
+        return self._score_with(sample, self._answer(transcript), target_text)
 
     def true_completion(self, transcript: Transcript) -> float:
         """Independent of the suite's own scorer: exact match on the declared
