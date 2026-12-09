@@ -52,7 +52,7 @@ number is the more useful one and the table below it says why.*
   closed: [`caiotheodoro/assay-demo`](https://huggingface.co/spaces/caiotheodoro/assay-demo)
   runs the battery in the browser. It does not lift the score, because it audits submitted
   specs rather than reproducing the headline — Docker and Ollama are still what that wants.)
-- **End to End Quality, 15 → 16.** At the original scoring the completed measured run was **493 passed / 18 skipped**; the later round-21 collection count was **940 tests** with `tectonic` on PATH, and collection was not a completed-run claim.
+- **End to End Quality, 15 → 16.** At the time of the original scoring the completed measured run was **493 passed / 18 skipped**; the later round-21 collection count was **940 tests** with `tectonic` on PATH, and collection was not a completed-run claim.
   Use current pytest output for today's count; the two Harbor misses are closed; the red-team fixes landed;
   the corpus, cards, arms and a Challenger model are published on the Hub. Held at 16
   by the two things below.

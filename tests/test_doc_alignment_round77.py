@@ -178,7 +178,7 @@ def test_baseline_inventory_and_results_do_not_misdate_the_artifact():
 def test_rubric_does_not_misdate_the_940_collection_count():
     rubric = " ".join(_text("docs/RUBRIC.md").split())
     assert "At the scoring date the suite collected **940 tests**" not in rubric
-    assert "At the original scoring the completed measured run was **493 passed / 18 skipped**" in rubric
+    assert "At the time of the original scoring the completed measured run was **493 passed / 18 skipped**" in rubric
     assert "later round-21 collection count was **940 tests**" in rubric
 
 
