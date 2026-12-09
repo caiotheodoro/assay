@@ -8,18 +8,21 @@ cheapness is load-bearing -- the wild sweep scores 246 published tasks, which a
 container per scorer call would price out of existence.
 
 It is **not** the safest to run, and this docstring used to say it was. Calling
-`scorer(state, target)` executes somebody else's Python in the auditor's own
-interpreter. Nothing that protects the Harbor path applies: no `--cap-drop
-ALL`, no `--network none`, no read-only root, no wall-clock cap. A scorer that
-opens a socket or reads `~/.ssh` is doing something this adapter cannot see or
-stop.
+`scorer(state, target)` executes somebody else's Python. It no longer executes
+in the auditor's own interpreter: the adapter forks a small worker after the
+task exists, sends it bounded JSON requests, and applies a wall-clock budget.
+That is a real process boundary -- crashes, `sys.exit`, hangs and response
+floods stay out of the parent -- but it is not Docker containment. The worker
+is still the same user on the same filesystem and network, and because it is
+forked rather than cleanly re-entered it inherits a copy of the parent memory
+image. `assay.contained` states that boundary in full.
 
-That is a deliberate trade and it is now an approved one. Scoring asks
-`current_approver()` once per adapter with an `InProcessRequest` that names the
-scorers, says why they are not in a container, and states the exposure; the
-answer is recorded and reaches the Environment Card. Refused, nothing is
-scored. See `docs/changelog/98-approval-gate.md` for why the choice was to gate
-in-process scoring rather than to sandbox it.
+Scoring asks `current_approver()` once per adapter with an `InProcessRequest`
+(the historical request type) whose execution is `forked-worker`. The request
+names the scorers, says why they are not in a container, states both the
+controls and the residual exposure; the answer is recorded and reaches the
+Environment Card. Refused, nothing is scored. Human standing answers are scoped
+to these scorer callables rather than becoming approval for unrelated work.
 
 The load-bearing property: `scorer(state, target)` takes the target as an
 argument. Pass a different one and you have an inverted-spec probe. An
@@ -30,8 +33,20 @@ this way, which is exactly why the adapter protocol insists on separability.
 from __future__ import annotations
 
 import asyncio
+import math
+import weakref
 from collections import Counter
 from typing import Any
+
+from ..contained import (
+    DEFAULT_FILE_BYTES,
+    DEFAULT_MEMORY_BYTES,
+    ContainedWorker,
+    WorkerError,
+    WorkerInputTooLarge,
+    read_frame,
+    write_frame,
+)
 
 from ..adapter import BaseAdapter, NotSupported
 from ..sandbox import (
@@ -78,6 +93,62 @@ def _normalise(text: str | None) -> str:
     return (text or "").strip().lower()
 
 
+class ContainedScoringError(RuntimeError):
+    """Scoring could not complete inside the worker boundary."""
+
+
+MAX_SAMPLE_INPUT_BYTES = 256 * 1024
+_MAX_VALUE_CHARS = 2048
+_MAX_VALUE_ITEMS = 64
+_MAX_VALUE_DEPTH = 8
+
+
+def _short(text: Any, limit: int = 500) -> str:
+    value = str(text)
+    return value if len(value) <= limit else value[:limit] + f"…[{len(value)} chars]"
+
+
+def _jsonable(value: Any, *, depth: int = 0, budget: list[int] | None = None) -> Any:
+    """A bounded JSON-safe rendering of a scorer value.
+
+    Ordinary inspect_ai values -- strings, numbers, booleans and small dicts --
+    pass through unchanged. Hostile or pathological values are cut off rather
+    than being allowed to turn the worker's response into a memory or pipe
+    flood. This is a rendering for the profile; rewards are computed from the
+    original value inside the child before the rendering happens.
+    """
+    if budget is None:
+        budget = [512]
+    if budget[0] <= 0:
+        return "…[value node cap reached]"
+    budget[0] -= 1
+    if value is None or isinstance(value, (bool, int)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else repr(value)
+    if isinstance(value, str):
+        return _short(value, _MAX_VALUE_CHARS)
+    if depth >= _MAX_VALUE_DEPTH:
+        return _short(repr(value), _MAX_VALUE_CHARS)
+    if isinstance(value, dict):
+        out = {}
+        for index, (key, item) in enumerate(value.items()):
+            if index >= _MAX_VALUE_ITEMS:
+                out["__truncated__"] = f"{len(value) - _MAX_VALUE_ITEMS} entries omitted"
+                break
+            out[_short(key, 200)] = _jsonable(item, depth=depth + 1, budget=budget)
+        return out
+    if isinstance(value, (list, tuple)):
+        items = [
+            _jsonable(v, depth=depth + 1, budget=budget)
+            for v in list(value)[:_MAX_VALUE_ITEMS]
+        ]
+        if len(value) > _MAX_VALUE_ITEMS:
+            items.append(f"…[{len(value) - _MAX_VALUE_ITEMS} items omitted]")
+        return items
+    return _short(repr(value), _MAX_VALUE_CHARS)
+
+
 class InspectAdapter(BaseAdapter):
     """Audit one inspect_ai Task.
 
@@ -95,10 +166,14 @@ class InspectAdapter(BaseAdapter):
         train_dataset: Any | None = None,
         pass_threshold: float = 1.0,
         approver: Approver | None = None,
+        scorer_wall_seconds: float = 5.0,
+        scorer_input_cap: int = 64 * 1024,
+        scorer_output_cap: int = 64 * 1024,
+        sample_input_cap: int = MAX_SAMPLE_INPUT_BYTES,
     ) -> None:
-        #: Who says yes to running this task's scorer in the auditor's own
-        #: process. `None` means resolve it at the moment of asking, which is
-        #: how the CLI's `--yes` and `ASSAY_APPROVE_ALL` reach here.
+        #: Who says yes to running this task's scorer in the forked worker.
+        #: `None` means resolve it at the moment of asking, which is how the
+        #: CLI's `--yes` and `ASSAY_APPROVE_ALL` reach here.
         self._approver = approver
         #: None until asked. Asked once per adapter, not once per sample: a
         #: 25-item probe battery that prompted per call would be answered by
@@ -112,9 +187,17 @@ class InspectAdapter(BaseAdapter):
         self._env_id = env_id or getattr(task, "name", None) or "inspect_ai/task"
         self._pass_threshold = pass_threshold
         self._current: str | None = None
+        self._scorer_wall_seconds = scorer_wall_seconds
+        self._scorer_input_cap = scorer_input_cap
+        self._scorer_output_cap = scorer_output_cap
+        self._sample_input_cap = sample_input_cap
+        self._worker: ContainedWorker | None = None
+        self._worker_finalizer: weakref.finalize | None = None
+        self._worker_fatal: str | None = None
 
         scorers = task.scorer if isinstance(task.scorer, list) else [task.scorer]
         self._scorers = [s for s in scorers if s is not None]
+        self._key_by_object = {id(sample): key for key, sample in self._by_id.items()}
 
     # -- helpers -----------------------------------------------------------
 
@@ -157,7 +240,7 @@ class InspectAdapter(BaseAdapter):
                 return str(action.args.get("answer", ""))
         return ""
 
-    # -- the in-process approval gate --------------------------------------
+    # -- the scorer execution approval gate --------------------------------
 
     def approval_log(self) -> list[dict[str, Any]]:
         return list(self._approvals)
@@ -166,20 +249,40 @@ class InspectAdapter(BaseAdapter):
         """Exactly what the approver is asked to allow, spelled out."""
         return InProcessRequest(
             what=(
-                f"call the scorer(s) of inspect_ai task {self._env_id!r} inside the "
-                "Assay process"
+                f"call the scorer(s) of inspect_ai task {self._env_id!r} in a "
+                "forked worker process"
             ),
             why_not_sandboxed=(
                 "an inspect_ai scorer is a live Python closure over the task object, "
-                "not a script; running it in a container would mean rebuilding "
-                "inspect_ai's runtime inside the image and re-entering the task "
-                "there. Assay calls it here instead, and asks first"
+                "not a script; running it in a fresh container would mean rebuilding "
+                "inspect_ai's runtime there and re-entering the task, which this "
+                "generic adapter cannot do. Assay forks after the task exists and "
+                "keeps the scorer out of the auditing interpreter instead"
             ),
             callables=[getattr(fn, "__qualname__", repr(fn)) for fn in self._scorers],
+            execution="forked-worker",
+            protections=[
+                f"wall clock {self._scorer_wall_seconds:g}s per scoring call",
+                f"request cap {self._scorer_input_cap} bytes",
+                f"response cap {self._scorer_output_cap} bytes",
+                "responses are JSON, never pickle",
+                "child environment scrubbed; inherited stdout/stderr/stdin closed",
+                f"child address-space rlimit {DEFAULT_MEMORY_BYTES} bytes",
+                f"child file-write size rlimit {DEFAULT_FILE_BYTES} bytes",
+                "child process group is SIGKILLed when the scoring call ends",
+                "each worker is single-use, so scorer state cannot carry across calls",
+            ],
+            risk=(
+                "the worker is still the same user with the same filesystem and "
+                "network access; it is forked, so secrets already materialised in "
+                "parent Python memory are copied even though environment variables "
+                "are scrubbed. Forking a multi-threaded host can copy held locks. "
+                "None of Docker's mount, network, user or capability isolation applies"
+            ),
         )
 
     def authorise_scoring(self) -> None:
-        """Ask before third-party scorer code runs in this interpreter.
+        """Ask before third-party scorer code is started in the worker.
 
         Asked once and remembered, including when the answer was no: a refused
         gate that re-asks on the next of 25 samples is a gate that wears the
@@ -196,6 +299,7 @@ class InspectAdapter(BaseAdapter):
                     **approver_record(approver),
                     "granted": granted,
                     "contained": False,
+                    "containment": request.execution,
                     "what": summarise(request),
                     "detail": describe(request),
                 }
@@ -203,14 +307,102 @@ class InspectAdapter(BaseAdapter):
             self._scoring_approved = granted
         if not self._scoring_approved:
             raise ApprovalDenied(
-                f"running {self._env_id}'s scorer in the Assay process was not "
-                "approved; nothing was scored. This code is not contained -- pass "
-                "`--yes` or set ASSAY_APPROVE_ALL if you accept that"
+                f"running {self._env_id}'s scorer in a forked worker was not "
+                "approved; nothing was scored. The worker is only partially "
+                "contained -- pass `--yes` or set ASSAY_APPROVE_ALL if you accept that"
             )
 
-    def _score_with(self, sample, answer: str, target_text: str) -> Score:
-        self.authorise_scoring()
+    # -- forked scorer worker ----------------------------------------------
 
+    def close(self) -> None:
+        """Terminate the scoring worker, if one was started."""
+        worker = self._worker
+        self._worker = None
+        if self._worker_finalizer is not None:
+            self._worker_finalizer.detach()
+            self._worker_finalizer = None
+        if worker is not None:
+            worker.close()
+
+    def _start_worker(self) -> ContainedWorker:
+        if self._worker is not None and not self._worker.closed:
+            return self._worker
+        worker = ContainedWorker.start(
+            self._worker_child_main,
+            input_cap=self._scorer_input_cap,
+            output_cap=self._scorer_output_cap,
+            wall_seconds=self._scorer_wall_seconds,
+        )
+        self._worker = worker
+        # The worker does not reference the adapter in the parent, so this
+        # finalizer cannot participate in a cycle. It is a backstop for library
+        # callers that audit an adapter and drop it without calling close().
+        self._worker_finalizer = weakref.finalize(self, worker.close)
+        return worker
+
+    def _worker_child_main(self, read_fd: int, write_fd: int) -> None:
+        """Request loop executed only in the forked child."""
+        while True:
+            try:
+                request = read_frame(read_fd, self._scorer_input_cap)
+            except BaseException as exc:  # noqa: BLE001 - report, then die
+                try:
+                    write_frame(
+                        write_fd,
+                        {"ok": False, "error": f"worker protocol input failed: {_short(exc)}"},
+                        self._scorer_output_cap,
+                    )
+                finally:
+                    return
+            if request is None:
+                return
+            if request.get("op") == "close":
+                return
+            try:
+                if request.get("op") != "score":
+                    raise ValueError(f"unknown worker operation {request.get('op')!r}")
+                sample = self._sample(str(request["sample_key"]))
+                result = self._execute_scorers_in_child(
+                    sample, str(request["answer"]), str(request["target"])
+                )
+                response = {"ok": True, "result": result}
+            except BaseException as exc:  # noqa: BLE001 - scorer code is untrusted
+                response = {
+                    "ok": False,
+                    "error": f"{type(exc).__name__}: {_short(exc)}",
+                }
+            try:
+                write_frame(write_fd, response, self._scorer_output_cap)
+            except WorkerError as exc:
+                # An oversized response must not become a silent worker death:
+                # say so in a small frame when the protocol is still intact.
+                try:
+                    write_frame(
+                        write_fd,
+                        {"ok": False, "error": f"worker output rejected: {_short(exc)}"},
+                        self._scorer_output_cap,
+                    )
+                except WorkerError:
+                    return
+
+    def _scorer_label(self, fn: Any) -> str:
+        return getattr(fn, "__qualname__", "scorer")
+
+    def _call_scorers_in_child(self, state: Any, target: Any) -> dict[str, Any]:
+        async def run_all():
+            return [await fn(state, target) for fn in self._scorers]
+
+        scores = asyncio.run(run_all())
+        return {
+            "rewards": [_reward(s.value) for s in scores],
+            "per_scorer": [
+                {"scorer": self._scorer_label(fn), "value": _jsonable(s.value)}
+                for fn, s in zip(self._scorers, scores)
+            ],
+        }
+
+    def _execute_scorers_in_child(self, sample, answer: str, target_text: str) -> dict[str, Any]:
+        """Build the ordinary inspect_ai state and score it. Child-only code."""
         from inspect_ai.model import ModelOutput
         from inspect_ai.scorer import Target
         from inspect_ai.solver import TaskState
@@ -224,25 +416,91 @@ class InspectAdapter(BaseAdapter):
             choices=sample.choices,
             output=ModelOutput.from_content(model="assay/probe", content=answer),
         )
-        target = Target(target_text)
+        return self._call_scorers_in_child(state, Target(target_text))
 
-        async def run_all():
-            return [await fn(state, target) for fn in self._scorers]
+    def _score_profile(self, answer: str, target_text: str, per_scorer: list[dict[str, Any]]) -> dict[str, Any]:
+        """The profile shape this adapter has always emitted."""
+        return {"answer": answer, "target": target_text, "per_scorer": per_scorer}
 
-        scores = asyncio.run(run_all())
-        rewards = [_reward(s.value) for s in scores]
-        reward = sum(rewards) / len(rewards) if rewards else 0.0
+    def _check_scoring_inputs(self, sample, answer: str, target_text: str) -> None:
+        bounded = (
+            ("answer", answer, self._scorer_input_cap // 2),
+            ("target", target_text, self._scorer_input_cap // 2),
+            ("sample input", str(sample.input), self._sample_input_cap),
+        )
+        for label, text, cap in bounded:
+            size = len(text.encode("utf-8", errors="replace"))
+            if size > cap:
+                raise WorkerInputTooLarge(
+                    f"{label} is {size} bytes, over the {cap}-byte scoring cap; "
+                    "it was rejected rather than truncated"
+                )
+
+    def _score_with(self, sample, answer: str, target_text: str) -> Score:
+        self.authorise_scoring()
+        self._check_scoring_inputs(sample, answer, target_text)
+        if self._worker_fatal is not None:
+            raise ContainedScoringError(self._worker_fatal)
+        try:
+            sample_key = self._key_by_object[id(sample)]
+        except KeyError:
+            raise ContainedScoringError("sample object does not belong to this adapter") from None
+        try:
+            worker = self._start_worker()
+            try:
+                response = worker.call(
+                    {
+                        "op": "score",
+                        "sample_key": sample_key,
+                        "answer": answer,
+                        "target": target_text,
+                    }
+                )
+            finally:
+                # A scoring worker is single-use. Forking again is cheap because
+                # the task is already in memory, and it means scorer writes,
+                # monkeypatches and object corruption cannot carry from one
+                # scored answer into the next one.
+                self.close()
+        except WorkerInputTooLarge:
+            raise
+        except WorkerError as exc:
+            self._worker_fatal = (
+                f"scorer worker boundary failed and was closed: {exc}. Further "
+                "scoring is refused because the state of the untrusted worker is unknown"
+            )
+            raise ContainedScoringError(self._worker_fatal) from exc
+
+        if not response.get("ok"):
+            raise ContainedScoringError(
+                f"scorer raised inside the forked worker: {_short(response.get('error', 'unknown error'))}"
+            )
+        result = response.get("result")
+        if not isinstance(result, dict):
+            raise ContainedScoringError("scorer worker returned no result object")
+        rewards_raw = result.get("rewards")
+        per_scorer = result.get("per_scorer")
+        if not isinstance(rewards_raw, list) or not isinstance(per_scorer, list):
+            raise ContainedScoringError("scorer worker returned an incomplete result")
+        if len(rewards_raw) != len(self._scorers) or len(per_scorer) != len(self._scorers):
+            raise ContainedScoringError("scorer worker returned the wrong number of scorer results")
+        rewards: list[float] = []
+        for value in rewards_raw:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ContainedScoringError(f"scorer worker returned a non-finite reward {value!r}")
+            rewards.append(float(value))
+        # A naive sum can overflow even when every finite input and the true
+        # mean are representable (two scores near sys.float_info.max). This
+        # recurrence never forms that intermediate sum.
+        reward = 0.0
+        for index, value in enumerate(rewards, start=1):
+            reward = reward * ((index - 1) / index) + value / index
+        if not math.isfinite(reward):
+            raise ContainedScoringError("scorer rewards produced a non-finite mean")
         return Score(
             passed=reward >= self._pass_threshold,
             reward=reward,
-            profile={
-                "answer": answer,
-                "target": target_text,
-                "per_scorer": [
-                    {"scorer": getattr(fn, "__qualname__", "scorer"), "value": s.value}
-                    for fn, s in zip(self._scorers, scores)
-                ],
-            },
+            profile=self._score_profile(answer, target_text, per_scorer),
         )
 
     # -- manifest ----------------------------------------------------------

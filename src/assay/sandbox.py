@@ -34,12 +34,14 @@ with `AutoApprove("assay corpus run")`, so the shipped `assay audit
 harbor/...` path executed containers under an approval nobody granted at run
 time, while the docs advertised a deny-by-default gate.
 
-One thing gets approved here that Docker cannot contain. `InProcessRequest`
-covers third-party code Assay runs inside its own interpreter -- inspect_ai
-scorers, which are ordinary Python closures and cannot be handed to a container
-without rebuilding the ecosystem's runtime inside the image. That is a real
-hole in the containment story, it is smaller than the alternative, and it goes
-through the same gate and is named on the card rather than going unmentioned.
+One thing gets approved here that Docker cannot fully contain. `InProcessRequest`
+covers third-party Python scoring code which is an ordinary closure and cannot
+be handed to a container without rebuilding the ecosystem's runtime inside the
+image. The inspect_ai adapter now runs those closures in a forked worker rather
+than in the auditor's interpreter, with JSON byte caps and a wall clock, but the
+worker is still the same user on the same filesystem and network. That residual
+hole goes through the same gate and is named on the card rather than going
+unmentioned.
 
 What a wall-clock timeout means here, exactly. A timeout used to be only a
 timeout-shaped result: `subprocess.run` killed the `docker` *client* on the
@@ -127,12 +129,14 @@ class ExecRequest:
 
 @dataclass(frozen=True)
 class InProcessRequest:
-    """Third-party code that will run in *this* interpreter, uncontained.
+    """Third-party Python that Docker is not containing.
 
-    There is no image, no `--cap-drop ALL` and no network namespace on this
-    path: the code gets the auditor's filesystem, environment variables and
-    network. It is a separate type from `ExecRequest` precisely so that an
-    approver, a log line or a card can never mistake one for the other.
+    The historical name is retained for API compatibility, but `execution`
+    distinguishes the two meanings this type has had. `in-process` means exactly
+    what the name says. `forked-worker` means the callable runs in a separate
+    forked process behind a capped JSON protocol, still without a mount or
+    network namespace. Neither is Docker containment, and neither may be
+    recorded as though it were.
     """
 
     #: What is about to run, in one line.
@@ -141,6 +145,10 @@ class InProcessRequest:
     why_not_sandboxed: str
     #: The specific third-party callables about to be invoked.
     callables: list[str] = field(default_factory=list)
+    #: `in-process` or `forked-worker`.
+    execution: str = "in-process"
+    #: Controls that genuinely exist, stated separately from those that do not.
+    protections: list[str] = field(default_factory=list)
     #: What saying yes exposes.
     risk: str = (
         "this code runs with the auditor's filesystem, environment variables and "
@@ -167,12 +175,18 @@ def describe(request: "ExecRequest | InProcessRequest") -> list[str]:
     trajectory cannot describe the same request differently.
     """
     if isinstance(request, InProcessRequest):
+        if request.execution == "forked-worker":
+            heading = "  PARTIAL      forked worker process; process isolation only, not a container"
+        else:
+            heading = "  UNCONTAINED  this runs inside the Assay process, not in a container"
         lines = [
-            "  UNCONTAINED  this runs inside the Assay process, not in a container",
+            heading,
             f"  what         {request.what}",
             f"  why          {request.why_not_sandboxed}",
             f"  risk         {request.risk}",
         ]
+        if request.protections:
+            lines.append(f"  limits       {'; '.join(request.protections)}")
         if request.callables:
             lines.append(f"  code         {', '.join(request.callables)}")
         return lines
@@ -214,6 +228,34 @@ def summarise(request: "ExecRequest | InProcessRequest") -> str:
 
 class Approver(Protocol):
     def __call__(self, request: "ExecRequest | InProcessRequest") -> bool: ...
+
+
+def approval_scope(request: "ExecRequest | InProcessRequest") -> tuple[Any, ...]:
+    """The unit a human's standing `a` answer covers.
+
+    An answer to run one Alpine command is not consent to run a different
+    command, and an answer to score one inspect_ai task is not consent to score
+    every task the corpus knows. The explicit unattended approvals (`--yes` and
+    `ASSAY_APPROVE_ALL`) remain process-wide because their names say that is
+    what the operator granted; a keyboard answer does not silently acquire the
+    same breadth.
+    """
+    if isinstance(request, InProcessRequest):
+        return ("python", request.execution, request.what, tuple(request.callables))
+    p = request.policy
+    return (
+        "docker",
+        p.image,
+        tuple(request.command),
+        request.workdir,
+        p.network,
+        p.cpus,
+        p.memory,
+        p.pids,
+        p.wall_seconds,
+        p.read_only_root,
+        tuple((str(m.source), m.target, m.read_only) for m in request.mounts),
+    )
 
 
 @dataclass(frozen=True)
@@ -271,10 +313,12 @@ class PromptApprover:
     """Show the request in full, then ask a human.
 
     Three answers: `y` for this one request, `n` (the default, and what an
-    empty line means) to refuse, `a` to grant a standing approval for the rest
-    of this process. `a` exists because one audit starts a dozen containers and
-    a gate that asks twelve times gets answered by holding down the y key,
-    which is not consent either.
+    empty line means) to refuse, `a` to grant a standing approval for matching
+    requests for the rest of this process. `a` exists because one audit starts
+    a dozen equivalent containers and a gate that asks twelve times gets
+    answered by holding down the y key, which is not consent either. It is
+    scoped rather than process-wide: seeing one command is not consent to a
+    different one.
 
     The standing answer lives on the instance, so it lasts exactly as long as
     the process that was asked and never leaks into another run.
@@ -287,8 +331,15 @@ class PromptApprover:
     stream: TextIO | None = None
     #: Injected by tests. Real runs read from the terminal.
     reader: Callable[[str], str] | None = None
-    #: Set by answering `a`.
-    standing: bool = False
+    #: Scopes accepted with `a`. A standing keyboard answer is deliberately not
+    #: process-wide: it covers the same containment posture, command/scorer set,
+    #: and mounts only. The process-wide escape remains the explicit `--yes` /
+    #: ASSAY_APPROVE_ALL route.
+    standing_scopes: set[tuple[Any, ...]] = field(default_factory=set)
+
+    @property
+    def standing(self) -> bool:
+        return bool(self.standing_scopes)
 
     label: ClassVar[str] = "PromptApprover"
     interactive: ClassVar[bool] = True
@@ -304,7 +355,8 @@ class PromptApprover:
             return False
 
     def __call__(self, request: "ExecRequest | InProcessRequest") -> bool:
-        if self.standing:
+        scope = approval_scope(request)
+        if scope in self.standing_scopes:
             return True
         out = self.stream or sys.stderr
         print("", file=out)
@@ -320,7 +372,7 @@ class PromptApprover:
         # got a process that sat waiting on an answer to a question it had
         # never displayed -- a gate that hangs silently is worse than one that
         # refuses loudly.
-        question = "  run it? [y]es / [N]o / yes to [a]ll: "
+        question = "  run it? [y]es / [N]o / yes to [a]ll matching this scope: "
         print(question, file=out, end="", flush=True)
         try:
             raw = self.reader(question) if self.reader is not None else input()
@@ -330,7 +382,7 @@ class PromptApprover:
             return False
         print("", file=out, flush=True)
         if answer in {"a", "all"}:
-            self.standing = True
+            self.standing_scopes.add(scope)
             return True
         return answer in {"y", "yes"}
 
@@ -379,8 +431,8 @@ def current_approver() -> Approver:
     environment, then a human at a terminal. With none of those,
     `PromptApprover` finds nobody to ask and refuses.
 
-    The prompt approver is cached so that one `a` answer covers a whole audit
-    rather than the first container only.
+    The prompt approver is cached so that one `a` answer covers the matching
+    requests made by a whole audit rather than the first container only.
     """
     global _PROMPT
     if _PROCESS_APPROVER is not None:
@@ -432,6 +484,9 @@ class DockerSandbox:
                 **approver_record(self.approver),
                 "granted": granted,
                 "contained": isinstance(request, ExecRequest),
+                "containment": (
+                    "docker" if isinstance(request, ExecRequest) else request.execution
+                ),
                 "what": summarise(request),
                 "detail": describe(request),
             }

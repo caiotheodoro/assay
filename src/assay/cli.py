@@ -66,7 +66,12 @@ def _approval_summary(report) -> list[str]:
         ]
     unattended = " — ran UNATTENDED" if report.ran_unattended else ""
     outside = sum(1 for a in granted if not a.get("contained"))
-    note = f", {outside} of them outside the sandbox" if outside else ""
+    forked = sum(1 for a in granted if a.get("containment") == "forked-worker")
+    note = ""
+    if outside:
+        note = f", {outside} of them outside Docker"
+        if forked:
+            note += f" ({forked} in forked workers, still same-user/fs/network)"
     return [
         f"approval: {len(granted)} granted, {refused} refused by {who}{note}{unattended}"
     ]

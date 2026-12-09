@@ -55,6 +55,26 @@ def test_the_content_digest_in_the_card_matches_the_report():
     assert content_digest in to_markdown(report)
 
 
+def test_a_forked_worker_is_not_rendered_as_docker_or_in_process():
+    report = audit(build("healthy"))
+    report.approvals.append(
+        {
+            "approver": "AutoApprove('test')",
+            "interactive": False,
+            "reason": "test",
+            "granted": True,
+            "contained": False,
+            "containment": "forked-worker",
+            "what": "score a task in a forked worker",
+            "detail": ["partial boundary"],
+        }
+    )
+    card = to_markdown(report)
+    assert "outside Docker but not in the auditor's process" in card
+    assert "**forked-worker**" in card
+    assert "**in-process**" not in card
+
+
 def test_html_is_self_contained_and_theme_aware():
     html = to_html(audit(build("weak_oracle")))
     assert "prefers-color-scheme" in html

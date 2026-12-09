@@ -406,6 +406,7 @@ DOCS_THAT_CITE_PATHS = (
     "README.md",
     "AGENTS.md",
     "SUBMISSION.md",
+    "SECURITY.md",
     "docs/FOR_AGENTS.md",
     "docs/RUBRIC.md",
 )
@@ -706,6 +707,7 @@ LIVE_DOCS = (
     "AGENTS.md",
     "SUBMISSION.md",
     "llms.txt",
+    "SECURITY.md",
     "docs/FOR_AGENTS.md",
     "docs/RESULTS.md",
     "docs/METHOD.md",

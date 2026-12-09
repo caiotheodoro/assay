@@ -111,14 +111,20 @@ def _assert_the_inspect_scorer_needs_approval() -> None:
         adapter.verify(transcript)
     assert [d["granted"] for d in adapter.approval_log()] == [False]
     assert adapter.approval_log()[0]["contained"] is False, (
-        "an in-process scorer call must never be recorded as contained"
+        "a forked scorer worker is not Docker containment and must never be "
+        "recorded as though it were"
     )
+    assert adapter.approval_log()[0]["containment"] == "forked-worker"
 
     # And the request the approver was handed has to say what it is asking for.
     request = adapter.scoring_request()
     assert isinstance(request, InProcessRequest)
+    assert request.execution == "forked-worker"
     assert request.callables, "the approver was not told which scorers would run"
     assert "network" in request.risk
+    assert "same filesystem" in request.risk
+    assert any("wall clock" in p for p in request.protections)
+    assert any("never pickle" in p for p in request.protections)
 
 
 def test_the_inspect_scorer_gate_holds_without_docker():
@@ -146,7 +152,7 @@ def test_the_default_approver_asks_a_human_and_refuses_when_there_is_none(monkey
     assert PromptApprover(reader=lambda prompt: "n")(_req(["echo", "hi"])) is False
     assert PromptApprover(reader=lambda prompt: "y")(_req(["echo", "hi"])) is True
 
-    # `a` is a standing yes for the rest of this process and nothing wider.
+    # `a` is a scoped standing yes for the rest of this process and nothing wider.
     once = PromptApprover(reader=lambda prompt: "a")
     assert once(_req(["echo", "hi"])) is True
     assert once.standing is True
@@ -166,6 +172,40 @@ def test_the_default_approver_asks_a_human_and_refuses_when_there_is_none(monkey
         assert blind(_req(["echo", "hi"])) is False
     finally:
         _sys.stdin = real
+
+
+def test_a_keyboard_standing_yes_is_scoped_not_process_wide():
+    """`a` means this request's scope, not every subsequent execution.
+
+    The process-wide escape already exists and is explicit (`--yes` /
+    `ASSAY_APPROVE_ALL`). A keyboard answer must not silently acquire that
+    breadth after the human has seen only one request.
+    """
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    first = _req(["echo", "one"])
+
+    assert approver(first) is True
+    assert approver(first) is True, "the same scope should not be asked again"
+    assert len(asked) == 1
+    assert approver(_req(["echo", "two"])) is False
+    assert len(asked) == 2, "a different command was covered by the first standing yes"
+
+
+def test_scoped_scorer_approval_does_not_transfer_to_another_task():
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    common = dict(why_not_sandboxed="closure", callables=["match"], execution="forked-worker")
+    first = InProcessRequest(what="score task one", **common)
+    second = InProcessRequest(what="score task two", **common)
+
+    assert approver(first) is True
+    assert approver(first) is True
+    assert len(asked) == 1
+    assert approver(second) is False
+    assert len(asked) == 2, "same scorer name on another task inherited the first yes"
 
 
 def test_an_environment_standing_approval_is_explicit_and_carries_its_reason(monkeypatch):

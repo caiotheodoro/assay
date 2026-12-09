@@ -72,7 +72,9 @@ def _approval_section(report: AuditReport) -> list[str]:
     refused = [a for a in approvals if not a.get("granted")]
     unattended = [a for a in granted if not a.get("interactive")]
     standing = sorted({a["approver"] for a in unattended})
-    uncontained = [a for a in granted if not a.get("contained")]
+    outside_docker = [a for a in granted if not a.get("contained")]
+    in_process = [a for a in outside_docker if (a.get("containment") or "in-process") == "in-process"]
+    forked = [a for a in outside_docker if a.get("containment") == "forked-worker"]
 
     if standing:
         lines += [
@@ -96,12 +98,19 @@ def _approval_section(report: AuditReport) -> list[str]:
             "result.",
             "",
         ]
-    if uncontained:
+    if in_process:
         lines += [
-            f"**{len(uncontained)} of these ran outside the sandbox.** An "
-            "`inspect_ai` scorer is a Python closure and is called in the auditor's "
-            "own process: no capability drop, no network namespace, no wall-clock "
-            "cap. The rows marked `in-process` below are that code.",
+            f"**{len(in_process)} of these ran inside the auditor's own process.** "
+            "No capability drop, no network namespace, no wall-clock cap applies. "
+            "The rows marked `in-process` below are that code.",
+            "",
+        ]
+    if forked:
+        lines += [
+            f"**{len(forked)} of these ran outside Docker but not in the auditor's "
+            "process.** The forked-worker rows below have process isolation, bounded "
+            "JSON I/O and a wall clock, but the worker is still the same user on the "
+            "same filesystem and network; it is not sandboxed.",
             "",
         ]
 
@@ -109,7 +118,11 @@ def _approval_section(report: AuditReport) -> list[str]:
     for i, a in enumerate(approvals, start=1):
         answer = "granted" if a.get("granted") else "**refused**"
         how = "at the keyboard" if a.get("interactive") else "standing"
-        containment = "docker" if a.get("contained") else "**in-process**"
+        if a.get("contained"):
+            containment = "docker"
+        else:
+            label = a.get("containment") or "in-process"
+            containment = f"**{label}**"
         lines.append(
             f"| {i} | `{a['approver']}` ({how}) | {answer} | {containment} | {a['what']} |"
         )
