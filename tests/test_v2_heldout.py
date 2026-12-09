@@ -57,11 +57,13 @@ def test_fisher_reproduces_the_published_external_gate_table():
 
 def _toy(n_clean=20, findings=()):
     frame = [{"task": f"t{i}", "package": f"p{i // 2}"} for i in range(n_clean + 2)]
-    labels = {"entries": [
-        {"package": "p0", "classes": ["NONDETERMINISM"], "tasks": ["t0"]},
-        {"package": "p0", "classes": ["KNOWN_WRONG_PASSES"], "tasks": ["t1"]},
-        {"package": "p1", "classes": []},
-    ]}
+    labels = {
+        "entries": [
+            {"package": "p0", "classes": ["NONDETERMINISM"], "tasks": ["t0"]},
+            {"package": "p0", "classes": ["KNOWN_WRONG_PASSES"], "tasks": ["t1"]},
+            {"package": "p1", "classes": []},
+        ]
+    }
     floor = {"flagged_classes": ["KNOWN_WRONG_PASSES", "GOLD_FAILS"]}
     runs = {r["task"]: {"status": "SWEPT", "findings": []} for r in frame}
     for task, defect in findings:
@@ -133,10 +135,18 @@ def test_a_label_outside_the_frame_is_an_error():
 
 
 def test_changelog_parser_reads_only_existing_evals_in_named_releases():
-    text = "\n".join([
-        "## [0.19.0] — x", "### Existing Evals", "- Foo (v2-A): fixed.", "### Other", "- Foo: no.",
-        "## [0.18.0] — x", "### Existing Evals", "- Foo: too early.",
-    ])
+    text = "\n".join(
+        [
+            "## [0.19.0] — x",
+            "### Existing Evals",
+            "- Foo (v2-A): fixed.",
+            "### Other",
+            "- Foo: no.",
+            "## [0.18.0] — x",
+            "### Existing Evals",
+            "- Foo: too early.",
+        ]
+    )
     got = heldout.changelog_entries(text)
     assert [(e["release"], e["line"]) for e in got] == [("0.19.0", 3)]
     assert heldout.entries_for_packages(got, {"foo": ["Foo"], "bar": ["Bar"]})[0]["package"] == "foo"
@@ -197,7 +207,15 @@ def test_floor_is_the_published_in_sample_floor_and_not_refitted():
 
 def test_protocol_names_the_frozen_numbers():
     text = (ROOT / "docs/PRE-REGISTRATION-V2-HELDOUT.md").read_text(encoding="utf-8")
-    for needle in ("87 tasks in 48 packages", "68 entries", "34 of the 87", "at least 20", "seed 11", "ffcbcc5", "cb6b934"):
+    for needle in (
+        "87 tasks in 48 packages",
+        "68 entries",
+        "34 of the 87",
+        "at least 20",
+        "seed 11",
+        "ffcbcc5",
+        "cb6b934",
+    ):
         assert needle in text, needle
 
 
@@ -216,8 +234,12 @@ def test_published_score_is_recomputed_from_the_committed_run_records():
     if (OUT / "benchguard.json").exists():
         extra["benchguard_deterministic"] = _read(OUT / "benchguard.json")["detections"]
     again = heldout.score(
-        frame, _read(FROZEN / "labels.json"), _read(FROZEN / "floor.json"), runs,
-        {name: load(name) for name in PROFILES}, extra,
+        frame,
+        _read(FROZEN / "labels.json"),
+        _read(FROZEN / "floor.json"),
+        runs,
+        {name: load(name) for name in PROFILES},
+        extra,
     )
     again = json.loads(json.dumps(again))
     for key, value in again.items():
@@ -258,10 +280,15 @@ def test_frozen_paths_are_untouched_since_the_freeze_tag():
     assert moved == 0, "a frozen path changed after the freeze tag"
     changed = subprocess.run(
         ["git", "diff", "--name-only", commit, "HEAD", "--", "src/assay"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
     declared = {c["path"]: c for c in _read(OUT / "deviations.json")["post_freeze_changes"]}
-    assert set(changed) <= set(declared), f"undeclared detector change since the freeze: {sorted(set(changed) - set(declared))}"
+    assert set(changed) <= set(declared), (
+        f"undeclared detector change since the freeze: {sorted(set(changed) - set(declared))}"
+    )
     assert all(c["date"] and c["why"] and c["effect_on_registered_result"] for c in declared.values())
 
 
@@ -276,9 +303,9 @@ def test_readme_states_the_published_verdict():
 
     inventory = build_inventory(ROOT)
     canonical_admitted = next(
-        instance.text for instance in inventory.by_id("v2-paired-saving-sentence")
-        if dict(instance.binding)["stratum"] == "admitted"
-        and dict(instance.binding)["profile"] == "research-run"
+        instance.text
+        for instance in inventory.by_id("v2-paired-saving-sentence")
+        if dict(instance.binding)["stratum"] == "admitted" and dict(instance.binding)["profile"] == "research-run"
     )
     assert canonical_admitted in " ".join(readme.split())
     # The unflattering half is bound too: a README that kept the 209.0 and
@@ -293,14 +320,16 @@ def test_readme_states_the_published_verdict():
     assert f"0 of {itt['n_labelled_defects']} on the whole frame" in readme
     loss = itt["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"]
     canonical_itt = next(
-        instance.text for instance in inventory.by_id("v2-paired-saving-sentence")
+        instance.text
+        for instance in inventory.by_id("v2-paired-saving-sentence")
         if dict(instance.binding)["stratum"] == "intention-to-audit"
         and dict(instance.binding)["profile"] == "research-run"
     )
     assert loss["point"] < 0 and canonical_itt in " ".join(readme.split())
     deviations = _read(OUT / "deviations.json")
     assert {d["task"] for d in deviations["deviations"] if d["task"]} == {
-        t for t, r in ((p.stem, _read(p)) for p in (OUT / "runs").glob("*.json"))
+        t
+        for t, r in ((p.stem, _read(p)) for p in (OUT / "runs").glob("*.json"))
         if r["status"] == "ERROR" and "exited -15" in (r.get("reason") or "")
     }
     assert "results/v2_heldout/deviations.json" in readme
@@ -319,7 +348,10 @@ def test_previously_opened_sensitivity_is_recomputed_and_disclosed():
     frame = [r for r in frame_all if r["static_rule"] != "risk_token:multimodal"]
     runs = {p.stem: _read(p) for p in sorted((OUT / "runs").glob("*.json"))}
     again = heldout.score(
-        frame, _read(FROZEN / "labels.json"), _read(FROZEN / "floor.json"), runs,
+        frame,
+        _read(FROZEN / "labels.json"),
+        _read(FROZEN / "floor.json"),
+        runs,
         {name: load(name) for name in PROFILES},
     )
     again = json.loads(json.dumps(again))

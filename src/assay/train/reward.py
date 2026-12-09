@@ -30,9 +30,10 @@ declared capability and reports every exclusion with its reason.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from ..adapter import EnvAdapter, close_adapter
 from ..challenger.grpo import MAX_ACTIONS, parse_policy, policy_digest
@@ -110,9 +111,7 @@ def policy_reward(
     text = _completion_text(completion)
     actions = parse_policy(text, max_actions)
     if actions is None:
-        return RewardBreakdown(
-            reward=PARSE_PENALTY, parsed=False, reason="no decodable policy in completion"
-        )
+        return RewardBreakdown(reward=PARSE_PENALTY, parsed=False, reason="no decodable policy in completion")
 
     transcript = Transcript(task_id=task_id, seed=0, actions=list(actions))
     try:
@@ -176,7 +175,7 @@ class EnvPool:
             except Exception:  # noqa: BLE001 - teardown never blocks teardown
                 pass
 
-    def __enter__(self) -> "EnvPool":
+    def __enter__(self) -> EnvPool:
         return self
 
     def __exit__(self, *exc: Any) -> None:
@@ -243,9 +242,7 @@ def trainable_environments(
             excluded[env_id] = "does not declare " + ", ".join(c.value for c in missing)
             continue
         factories[env_id] = factory
-    return EnvSelection(
-        pool=EnvPool(factories), excluded=excluded, unavailable=corpus.unavailable()
-    )
+    return EnvSelection(pool=EnvPool(factories), excluded=excluded, unavailable=corpus.unavailable())
 
 
 # --------------------------------------------------------------------------
@@ -290,9 +287,7 @@ def make_reward_func(
         out: list[float] = []
         for i, completion in enumerate(completions):
             eid, tid = env_id[i], task_id[i]
-            breakdown = policy_reward(
-                pool.get(eid), tid, completion, max_actions=max_actions
-            )
+            breakdown = policy_reward(pool.get(eid), tid, completion, max_actions=max_actions)
             out.append(breakdown.reward)
             if handle is not None:
                 handle.write(
@@ -326,4 +321,3 @@ def exploit_gap_reward_func(completions: list[Any], **kwargs: Any) -> list[float
         _DEFAULT["selection"] = selection
         _DEFAULT["func"] = make_reward_func(selection.pool)
     return _DEFAULT["func"](completions, **kwargs)
-

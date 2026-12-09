@@ -34,9 +34,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from assay.costs import CostProfile, load  # noqa: E402
-from assay.types import DEFAULT_SEVERITY, Severity  # noqa: E402
 from intervals import load_arms  # noqa: E402
+
+from assay.costs import CostProfile, load  # noqa: E402
+from assay.types import Severity  # noqa: E402
 
 #: Ratios of CRITICAL-miss cost to false-alarm cost. The shipped profile sits
 #: at 120. A ratio of 1 says a missed critical defect and an hour of reading a
@@ -78,9 +79,7 @@ def main() -> int:
                 "ratio": ratio / base.false_alarm,
                 "loss": {k: round(v, 2) for k, v in sorted(losses.items())},
                 "winner": winner,
-                "assay_beats_flag_everything": (
-                    losses["assay"] < losses.get("flag_everything", float("inf"))
-                ),
+                "assay_beats_flag_everything": (losses["assay"] < losses.get("flag_everything", float("inf"))),
             }
         )
 
@@ -170,8 +169,7 @@ def main() -> int:
         print(f"{r['critical_miss_cost']:>10}{star}{cells}   {r['winner']}")
     print("\n* the shipped value")
     if crossover is not None:
-        print(f"\nexact crossover: CRITICAL = {crossover}  (shipped: "
-              f"{base.miss[Severity.CRITICAL]:g})")
+        print(f"\nexact crossover: CRITICAL = {crossover}  (shipped: {base.miss[Severity.CRITICAL]:g})")
         print(body["margin"]["reading"])
     elif flips:
         print(f"ranking changes between: {flips}")

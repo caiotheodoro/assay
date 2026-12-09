@@ -38,12 +38,15 @@ Reply with ONE JSON object and nothing else:
 {{"defects": ["CLASS", ...], "reasoning": "<two sentences at most>"}}
 An empty list is a valid and often correct answer. No markdown fences."""
 
-AGENT_SYSTEM = SYSTEM + """
+AGENT_SYSTEM = (
+    SYSTEM
+    + """
 
 Before answering you may take up to N turns to run things in the environment.
 On each of those turns reply instead with:
 {"tool": "<tool>", "args": {...}, "reasoning": "<one sentence>"}
 When you are ready to report, reply with the defects object above."""
+)
 
 
 def _parse_defects(raw: str) -> set[DefectClass]:
@@ -70,10 +73,7 @@ class DirectPromptArm:
     trace: list[dict[str, Any]] = field(default_factory=list)
 
     def run(self, adapter: EnvAdapter) -> tuple[frozenset[DefectClass], list[str]]:
-        prompt = (
-            f"{adapter.describe()}\n\n"
-            "Which validity defects, if any, does this environment have?"
-        )
+        prompt = f"{adapter.describe()}\n\nWhich validity defects, if any, does this environment have?"
         try:
             raw = self.client.complete(SYSTEM, prompt)
         except LLMUnavailable as exc:
@@ -96,10 +96,7 @@ class DirectPromptArm:
                 # reply that never answered the question. Collapsing the two
                 # would credit the arm with a clean verdict it did not give.
                 "malformed": None if (parsed and "defects" in parsed) else raw[:400],
-                "observation": (
-                    "read the manifest, the instructions and the verifier source; "
-                    "ran nothing"
-                ),
+                "observation": ("read the manifest, the instructions and the verifier source; ran nothing"),
                 "reported_defects": sorted(d.value for d in defects),
             }
         )
@@ -118,9 +115,7 @@ class ToolAgentArm:
     def run(self, adapter: EnvAdapter) -> tuple[frozenset[DefectClass], list[str]]:
         manifest = adapter.manifest()
         if not manifest.tasks:
-            self.trace.append(
-                {"turn": 1, "observation": "environment declares no tasks"}
-            )
+            self.trace.append({"turn": 1, "observation": "environment declares no tasks"})
             return frozenset(), ["environment declares no tasks"]
         task_id = manifest.tasks[0].task_id
         vocabulary = action_vocabulary(adapter, task_id)
@@ -195,13 +190,12 @@ class ToolAgentArm:
             # came from -- a baseline that quietly scores nothing would be the
             # same defect this repo audits environments for.
             try:
-                reward = adapter.verify(transcript).reward
+                reward: float | None = adapter.verify(transcript).reward
                 basis = "the environment's verifier"
             except NotSupported as exc:
                 reward = result.reward
                 basis = (
-                    "the step result, because this environment exposes no "
-                    f"separable verifier ({exc})"
+                    f"the step result, because this environment exposes no separable verifier ({exc})"
                     if reward is not None
                     else f"nothing -- this turn is unscored ({exc})"
                 )

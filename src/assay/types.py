@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-
 # --------------------------------------------------------------------------
 # Severity and defects
 # --------------------------------------------------------------------------
@@ -233,12 +232,7 @@ class SandboxPosture:
 
     def is_empty(self) -> bool:
         """Nothing was actually declared, so there is nothing to judge."""
-        return (
-            self.network_enabled is None
-            and self.read_only_root is None
-            and self.user is None
-            and not self.mounts
-        )
+        return self.network_enabled is None and self.read_only_root is None and self.user is None and not self.mounts
 
 
 # --------------------------------------------------------------------------

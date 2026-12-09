@@ -40,7 +40,17 @@ def test_reproduce_is_one_command_and_exact_comparison():
     assert "ASSAY_APPROVE_ALL" in steps
 
 
-def test_reproduce_v2_is_conditional_and_not_a_fake_skip_pass():
-    steps = "\n".join(lines("reproduce-v2"))
-    assert "results/v2/score.json" in steps
-    assert "scripts/v2_study.py" in steps
+def target_block(target: str) -> str:
+    text = (ROOT / "Makefile").read_text()
+    m = re.search(rf"^{re.escape(target)}:.*?(?=^\S|\Z)", text, flags=re.M | re.S)
+    assert m, target
+    return m.group(0)
+
+
+def test_reproduce_v2_fails_closed_instead_of_calling_an_absent_script():
+    block = target_block("reproduce-v2")
+    assert "scripts/v2_study.py" not in block
+    assert "results/v2/score.json" not in block
+    assert "fails closed" in block
+    assert "canonical artifact in place" in block
+    assert "exit 1" in block

@@ -30,14 +30,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from assay import audit  # noqa: E402
 from assay.adapters import HarborAdapter  # noqa: E402
 from assay.adapters.harbor import stage_suite  # noqa: E402
-from assay.baselines.llm import AGENT_SYSTEM  # noqa: E402
+from assay.baselines.llm import (  # noqa: E402
+    AGENT_SYSTEM,  # noqa: E402
+    DirectPromptArm,
+    ToolAgentArm,
+)
 from assay.baselines.llm import SYSTEM as BASELINE_SYSTEM  # noqa: E402
-from assay.baselines.llm import DirectPromptArm, ToolAgentArm  # noqa: E402
 from assay.challenger import ScriptedChallenger  # noqa: E402
 from assay.challenger.prompted import SYSTEM as CHALLENGER_SYSTEM  # noqa: E402
 from assay.challenger.prompted import PromptedChallenger  # noqa: E402
 from assay.fixtures import CATALOG, build  # noqa: E402
-from assay.llm import OllamaClient  # noqa: E402
+from assay.llm import ClaudeCLIClient, OllamaClient  # noqa: E402
 from assay.rollout import SYSTEM as SOLVER_SYSTEM  # noqa: E402
 from assay.rollout import SolveRateSampler  # noqa: E402
 from assay.sandbox import (  # noqa: E402
@@ -118,9 +121,7 @@ def archived_claude(path: Path, agent: str, shows: str):
     if not path.exists():
         return None, f"{path.relative_to(ROOT)} is not in this checkout"
     payload = json.loads(path.read_text())
-    arm = next(
-        (a for a in payload["arms"] if a["challenger"] == "prompted:claude-cli"), None
-    )
+    arm = next((a for a in payload["arms"] if a["challenger"] == "prompted:claude-cli"), None)
     if arm is None:
         return None, f"no claude-cli arm in {path.name}"
     exploit = arm.get("exploit") or {}
@@ -169,8 +170,7 @@ def auditor_run(client, agent: str, shows: str):
     _build = lambda *_: PreferenceEnv()  # noqa: E731
     adapter = _build()
 
-    from assay.auditor import _PARTS_SYSTEM, _SYSTEM, _parse, decide  # noqa: F401
-    from assay.auditor import Auditor
+    from assay.auditor import _PARTS_SYSTEM, _SYSTEM, Auditor, _parse, decide  # noqa: F401
     from assay.runner import audit as run_battery
 
     before = run_battery(adapter)
@@ -443,10 +443,7 @@ def main() -> int:
     approving = DockerSandbox(AutoApprove("standing approval for the trajectory export"))
     if have_docker:
         result = approving.run(request)
-        outcome = (
-            f"approved and executed: exit {result.exit_code}, "
-            f"stdout {result.stdout.strip()[:80]!r}"
-        )
+        outcome = f"approved and executed: exit {result.exit_code}, stdout {result.stdout.strip()[:80]!r}"
     else:
         outcome = "approved, but docker is not running, so nothing executed"
     events.append(
@@ -484,7 +481,7 @@ def main() -> int:
     # success would make a capability out of a coin flip.
     auditor_cases = [
         (
-            "09-auditor-ollama-%s-preference-refused" % model_slug,
+            f"09-auditor-ollama-{model_slug}-preference-refused",
             ollama if have_ollama else None,
             ollama_reason,
             f"auditor[ollama:{args.model}]",

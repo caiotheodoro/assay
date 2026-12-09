@@ -42,6 +42,7 @@ from assay.corpus import scored_entries  # noqa: E402
 def _revision() -> dict:
     def git(*a: str) -> str:
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
 
@@ -52,8 +53,7 @@ def _upper_bound(failures: int, trials: int) -> float:
     from math import comb
 
     def tail(p: float) -> float:
-        return sum(comb(trials, i) * p**i * (1 - p) ** (trials - i)
-                   for i in range(failures + 1))
+        return sum(comb(trials, i) * p**i * (1 - p) ** (trials - i) for i in range(failures + 1))
 
     lo, hi = 0.0, 1.0
     for _ in range(80):
@@ -95,10 +95,16 @@ def main() -> int:
             continue
         verdict = (answer or {}).get("verdict")
         counts[str(verdict)] += 1
-        rows.append({"trial": i, "verdict": verdict, "calls": auditor.calls,
-                     "model_said": (answer or {}).get("model_said"),
-                     "compared_against": (answer or {}).get("compared_against"),
-                     "abstained": (answer or {}).get("abstained")})
+        rows.append(
+            {
+                "trial": i,
+                "verdict": verdict,
+                "calls": auditor.calls,
+                "model_said": (answer or {}).get("model_said"),
+                "compared_against": (answer or {}).get("compared_against"),
+                "abstained": (answer or {}).get("abstained"),
+            }
+        )
         print(f"  {i + 1}/{args.k}: {verdict} (calls {auditor.calls})", flush=True)
 
     withheld = counts.get("no_correct_answer", 0)
@@ -106,12 +112,11 @@ def main() -> int:
     bound = _upper_bound(withheld, scored)
     payload = {
         "what": f"How often the shipped semantic gate calls {args.env} an environment "
-                "with no correct answer. It has one.",
+        "with no correct answer. It has one.",
         "why": "gate_reliability.json measures this per run and found 1 in 7, which no "
-               "affordable number of corpus runs can bound. Per environment the same "
-               "decision costs seconds, so it can be bounded rather than observed.",
-        "harness": f"uv run ... python scripts/false_override_rate.py --k {args.k} "
-                   f"--env {args.env}",
+        "affordable number of corpus runs can bound. Per environment the same "
+        "decision costs seconds, so it can be bounded rather than observed.",
+        "harness": f"uv run ... python scripts/false_override_rate.py --k {args.k} --env {args.env}",
         "assay_revision": _revision(),
         "environment": args.env,
         "backend": client.name,

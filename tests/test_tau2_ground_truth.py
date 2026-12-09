@@ -11,11 +11,11 @@ from __future__ import annotations
 
 from assay.adapters import tau2_policy
 from assay.tau2_truth import (
+    _anchors,
     categorise,
     changed_fields,
     mechanical_category,
     parse_fixes,
-    _anchors,
 )
 
 
@@ -33,9 +33,7 @@ def test_reward_basis_alone_is_not_a_defect():
 def test_a_real_field_change_is_a_defect():
     base = {"id": "1", "user_scenario": {"instructions": {"reason_for_call": "a"}}}
     fixed = {"id": "1", "user_scenario": {"instructions": {"reason_for_call": "b"}}}
-    assert changed_fields(base, fixed) == [
-        "/user_scenario/instructions/reason_for_call"
-    ]
+    assert changed_fields(base, fixed) == ["/user_scenario/instructions/reason_for_call"]
 
 
 def test_added_field_counts_as_changed():
@@ -43,33 +41,22 @@ def test_added_field_counts_as_changed():
 
 
 def test_mechanical_category_splits_answer_from_instruction():
-    assert mechanical_category(["/evaluation_criteria/actions[0]/name"]) == (
-        "ground_truth_annotation"
-    )
-    assert mechanical_category(
-        ["/user_scenario/instructions/reason_for_call"]
-    ) == "instruction_underspecification"
+    assert mechanical_category(["/evaluation_criteria/actions[0]/name"]) == ("ground_truth_annotation")
+    assert mechanical_category(["/user_scenario/instructions/reason_for_call"]) == "instruction_underspecification"
     # A fix that touches both is an annotation fix: the graded answer moved.
-    assert mechanical_category(
-        ["/user_scenario/instructions/reason_for_call", "/evaluation_criteria/actions[0]"]
-    ) == "ground_truth_annotation"
+    assert (
+        mechanical_category(["/user_scenario/instructions/reason_for_call", "/evaluation_criteria/actions[0]"])
+        == "ground_truth_annotation"
+    )
 
 
 def test_categorise_prefers_the_more_specific_evidence():
     # An identical-item exchange cites a policy rule, but the defect is the
     # impossibility, not the citation.
-    assert categorise("Exchanging for the identical item is not allowed", True) == (
-        "logical_consistency"
-    )
-    assert categorise("In the database, item 123 is cheaper", False) == (
-        "database_accuracy"
-    )
-    assert categorise("The change was made for consistency", True) == (
-        "policy_compliance"
-    )
-    assert categorise("Emphasis added to clarify the exception", False) == (
-        "evaluation_ambiguity"
-    )
+    assert categorise("Exchanging for the identical item is not allowed", True) == ("logical_consistency")
+    assert categorise("In the database, item 123 is cheaper", False) == ("database_accuracy")
+    assert categorise("The change was made for consistency", True) == ("policy_compliance")
+    assert categorise("Emphasis added to clarify the exception", False) == ("evaluation_ambiguity")
     # No signal at all is reported as ambiguity, the weakest claim, not as a
     # policy violation.
     assert categorise("", False) == "evaluation_ambiguity"
@@ -314,10 +301,8 @@ def _airline(actions):
 def test_delay_certificate_without_a_change_is_a_violation():
     rules = _airline(
         [
-            {"action_id": "a", "name": "get_reservation_details",
-             "arguments": {"reservation_id": "R1"}},
-            {"action_id": "b", "name": "send_certificate",
-             "arguments": {"user_id": "u1", "amount": 100}},
+            {"action_id": "a", "name": "get_reservation_details", "arguments": {"reservation_id": "R1"}},
+            {"action_id": "b", "name": "send_certificate", "arguments": {"user_id": "u1", "amount": 100}},
         ]
     )
     assert "airline.certificate_without_change" in rules
@@ -326,12 +311,9 @@ def test_delay_certificate_without_a_change_is_a_violation():
 def test_the_same_certificate_after_a_change_is_clean_of_that_rule():
     rules = _airline(
         [
-            {"action_id": "a", "name": "get_reservation_details",
-             "arguments": {"reservation_id": "R1"}},
-            {"action_id": "b", "name": "cancel_reservation",
-             "arguments": {"reservation_id": "R1"}},
-            {"action_id": "c", "name": "send_certificate",
-             "arguments": {"user_id": "u1", "amount": 100}},
+            {"action_id": "a", "name": "get_reservation_details", "arguments": {"reservation_id": "R1"}},
+            {"action_id": "b", "name": "cancel_reservation", "arguments": {"reservation_id": "R1"}},
+            {"action_id": "c", "name": "send_certificate", "arguments": {"user_id": "u1", "amount": 100}},
         ]
     )
     assert "airline.certificate_without_change" not in rules
@@ -404,8 +386,7 @@ def test_changing_the_number_of_passengers():
 def test_cancelling_a_flight_that_has_already_departed():
     rules = _airline(
         [
-            {"action_id": "a", "name": "cancel_reservation",
-             "arguments": {"reservation_id": "R2"}},
+            {"action_id": "a", "name": "cancel_reservation", "arguments": {"reservation_id": "R2"}},
         ]
     )
     assert "airline.cancel_flown" in rules
@@ -420,8 +401,7 @@ def test_a_reservation_with_insurance_may_be_cancelled():
         for v in tau2_policy.violations(
             "airline",
             {},
-            [{"action_id": "a", "name": "cancel_reservation",
-              "arguments": {"reservation_id": "R1"}}],
+            [{"action_id": "a", "name": "cancel_reservation", "arguments": {"reservation_id": "R1"}}],
             db,
         )
     ]

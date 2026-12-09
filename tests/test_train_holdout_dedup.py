@@ -20,9 +20,7 @@ from assay.minhash import estimated_jaccard, exact_signature, signature
 from assay.sandbox import docker_available
 from assay.train.reward import trainable_environments
 
-pytestmark = pytest.mark.skipif(
-    not docker_available(), reason="docker daemon not available"
-)
+pytestmark = pytest.mark.skipif(not docker_available(), reason="docker daemon not available")
 
 #: As trained, per results/assay-challenger-r{1,2}/run.json. `harbor/shared-tests`
 #: did not exist yet and is deliberately not in this list.
@@ -50,18 +48,13 @@ def test_the_holdout_prompt_is_byte_identical_to_trained_prompts(harbor_prompts)
     it -- which is the sharper half of the finding: the check had never been
     run, so a collision plain hashing would have caught went unnoticed."""
     held = harbor_prompts[HOLDOUT]
-    colliding = [
-        env for env in TRAINED_HARBOR if harbor_prompts[env] == held
-    ]
+    colliding = [env for env in TRAINED_HARBOR if harbor_prompts[env] == held]
     assert colliding == TRAINED_HARBOR, (
         "the holdout prompt no longer collides with every trained Harbor prompt; "
         "if the instructions were deliberately differentiated, update "
         "results/train_holdout_dedup.json and docs/changelog/62-rigour.md"
     )
-    assert all(
-        exact_signature(harbor_prompts[env]) == exact_signature(held)
-        for env in colliding
-    )
+    assert all(exact_signature(harbor_prompts[env]) == exact_signature(held) for env in colliding)
 
 
 def test_minhash_agrees_with_exact_hashing_on_the_collision(harbor_prompts):

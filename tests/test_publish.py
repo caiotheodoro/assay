@@ -115,7 +115,7 @@ def _probe_body(env_id, ecosystem, **over):
 
 
 def test_a_third_party_probe_body_may_ship_when_it_carries_no_findings():
-    """"This probe could not run, because the environment exposes no train
+    """ "This probe could not run, because the environment exposes no train
     split" is a fact ABOUT the environment, not a copy of it."""
     payload = Payload(
         rows=[_row("inspect_ai/paws", "inspect_ai", False)],

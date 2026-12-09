@@ -8,6 +8,9 @@ submitting three lines, seeing "no findings", and concluding their eval is fine.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from assay.adapters.spec import EnvSpec, SpecError, build
@@ -82,10 +85,7 @@ def test_malformed_json_reports_the_json_error_not_a_traceback():
 
 def test_duplicate_task_ids_are_refused():
     with pytest.raises(SpecError, match="unique"):
-        EnvSpec.parse(
-            {"env_id": "x", "tasks": [{"task_id": "a", "target": "1"},
-                                      {"task_id": "a", "target": "2"}]}
-        )
+        EnvSpec.parse({"env_id": "x", "tasks": [{"task_id": "a", "target": "1"}, {"task_id": "a", "target": "2"}]})
 
 
 def test_oversized_submissions_are_refused_with_the_cap_named():
@@ -213,12 +213,7 @@ def test_the_ecosystem_is_spec_so_publishing_refuses_to_classify_it():
 # example still renders, nobody looks. Pinned exactly, the way
 # tests/test_probes_fire.py pins the corpus.
 
-import json
-from pathlib import Path
-
-EXAMPLES = json.loads(
-    (Path(__file__).resolve().parent.parent / "space" / "examples.json").read_text()
-)
+EXAMPLES = json.loads((Path(__file__).resolve().parent.parent / "space" / "examples.json").read_text())
 
 #: name prefix -> exactly the defects that example must produce
 EXPECTED = {
@@ -328,10 +323,20 @@ def test_a_substring_verifier_yields_the_both_targets_policy():
         "env_id": "t/yesno",
         "verifier": "includes",
         "tasks": [
-            {"task_id": "q1", "instruction": "Answer Yes or No: is 2 > 1?",
-             "target": "Yes", "gold": "Yes", "known_wrong": "No"},
-            {"task_id": "q2", "instruction": "Answer Yes or No: is 1 > 2?",
-             "target": "No", "gold": "No", "known_wrong": "Yes"},
+            {
+                "task_id": "q1",
+                "instruction": "Answer Yes or No: is 2 > 1?",
+                "target": "Yes",
+                "gold": "Yes",
+                "known_wrong": "No",
+            },
+            {
+                "task_id": "q2",
+                "instruction": "Answer Yes or No: is 1 > 2?",
+                "target": "No",
+                "gold": "No",
+                "known_wrong": "Yes",
+            },
         ],
     }
     adapter = build(spec)
@@ -381,17 +386,8 @@ def test_one_distinct_target_is_not_an_exploit():
 
 def _minimal(fmt: str) -> str:
     if fmt == "json":
-        return (
-            '{"env_id": "demo/yaml", "tasks": [{"task_id": "t1", '
-            '"instruction": "say hi", "target": "hi"}]}'
-        )
-    return (
-        "env_id: demo/yaml\n"
-        "tasks:\n"
-        "  - task_id: t1\n"
-        "    instruction: say hi\n"
-        "    target: hi\n"
-    )
+        return '{"env_id": "demo/yaml", "tasks": [{"task_id": "t1", "instruction": "say hi", "target": "hi"}]}'
+    return "env_id: demo/yaml\ntasks:\n  - task_id: t1\n    instruction: say hi\n    target: hi\n"
 
 
 def test_a_yaml_spec_parses_to_the_same_thing_as_the_equivalent_json():
@@ -442,6 +438,4 @@ def test_yaml_is_not_imported_at_module_scope():
         if isinstance(node, (ast.Import, ast.ImportFrom))
         for alias in getattr(node, "names", [])
     ]
-    assert "yaml" not in top_level, (
-        "yaml must be imported inside the branch that needs it, not at module scope"
-    )
+    assert "yaml" not in top_level, "yaml must be imported inside the branch that needs it, not at module scope"

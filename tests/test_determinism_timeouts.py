@@ -25,10 +25,8 @@ from assay.types import (
     Manifest,
     Observation,
     ProbeStatus,
-    Score,
     StepResult,
     Task,
-    Transcript,
 )
 
 

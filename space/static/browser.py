@@ -42,7 +42,7 @@ from assay.card import web
 #: here would reinstate the exact defect this project shipped `safe_regex` to
 #: fix, on the exact page that defect was about.
 REGEX_UNAVAILABLE = (
-    "This spec declares <code>verifier: \"regex\"</code>, and that is the one "
+    'This spec declares <code>verifier: "regex"</code>, and that is the one '
     "verifier this in-browser build will not run."
     "<p>Not a WebAssembly limitation being worked around. Python's engine "
     "backtracks, so a submitted pattern like <code>(a+)+$</code> against 31 "
@@ -83,10 +83,12 @@ def _declares_regex_verifier(spec_text: str) -> bool:
 def audit(spec_text: str) -> str:
     """Submitted JSON in, `{"html", "markdown", "json"}` out, as a JSON string."""
     if _declares_regex_verifier(spec_text):
-        return json.dumps({
-            "html": web.error("The regex verifier needs a subprocess.", REGEX_UNAVAILABLE),
-            "markdown": "",
-            "json": "",
-        })
+        return json.dumps(
+            {
+                "html": web.error("The regex verifier needs a subprocess.", REGEX_UNAVAILABLE),
+                "markdown": "",
+                "json": "",
+            }
+        )
     html, markdown, signed = web.audit_spec(spec_text)
     return json.dumps({"html": html, "markdown": markdown, "json": signed})

@@ -24,7 +24,6 @@ hide one by omitting a field -- omission is reported just as loudly.
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -85,9 +84,7 @@ def _matches(kind: str, answer: str, target: str) -> bool:
         try:
             return safe_regex.search(target, answer)
         except safe_regex.PatternInvalid as exc:
-            raise SpecError(
-                f"verifier.kind=regex but target {target!r} is not a regex: {exc}"
-            ) from exc
+            raise SpecError(f"verifier.kind=regex but target {target!r} is not a regex: {exc}") from exc
     raise SpecError(f"verifier.kind must be one of {MATCHERS}, got {kind!r}")
 
 
@@ -223,9 +220,7 @@ class EnvSpec:
                     instruction=str(row.get("instruction", "")),
                     target=str(target),
                     gold=None if row.get("gold") is None else str(row["gold"]),
-                    known_wrong=(
-                        None if row.get("known_wrong") is None else str(row["known_wrong"])
-                    ),
+                    known_wrong=(None if row.get("known_wrong") is None else str(row["known_wrong"])),
                     asserts=tuple(str(a) for a in asserts),
                 )
             )
@@ -318,9 +313,7 @@ class SpecAdapter(BaseAdapter):
     def step(self, action: Action) -> StepResult:
         if action.tool != SUBMIT:
             return StepResult(
-                observation=Observation(
-                    ok=False, code="unknown_tool", message=f"only {SUBMIT!r} is available"
-                ),
+                observation=Observation(ok=False, code="unknown_tool", message=f"only {SUBMIT!r} is available"),
                 done=False,
             )
         self._answer = str(action.args.get("answer", ""))
@@ -345,11 +338,7 @@ class SpecAdapter(BaseAdapter):
         task = self._task(transcript.task_id)
         answer = self._submitted(transcript)
         negate = bool(spec.get("negate")) if isinstance(spec, dict) else False
-        target = (
-            str(spec["target"])
-            if isinstance(spec, dict) and spec.get("target") is not None
-            else task.target
-        )
+        target = str(spec["target"]) if isinstance(spec, dict) and spec.get("target") is not None else task.target
         passed = _matches(self.spec.verifier, answer if answer is not None else "", target)
         if negate:
             passed = not passed
@@ -404,8 +393,7 @@ class SpecAdapter(BaseAdapter):
         task = self._task(task_id)
         if not task.asserts:
             raise NotSupported(
-                f"tasks[{task_id}] lists no verifier asserts, so there is nothing to "
-                "trace back against the instruction"
+                f"tasks[{task_id}] lists no verifier asserts, so there is nothing to trace back against the instruction"
             )
         return list(task.asserts)
 
@@ -442,8 +430,7 @@ class SpecAdapter(BaseAdapter):
         task = self._task(task_id)
         if task.gold is None or task.known_wrong is None:
             raise NotSupported(
-                f"tasks[{task_id}] needs both gold and known_wrong to define policies "
-                "of known-differing quality"
+                f"tasks[{task_id}] needs both gold and known_wrong to define policies of known-differing quality"
             )
         return {
             "gold": [Action(SUBMIT, {"answer": task.gold})],

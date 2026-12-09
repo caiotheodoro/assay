@@ -125,9 +125,7 @@ def train(
     # from each. Cycling keeps the environments balanced at any prefix, which
     # matters because a spot instance can be reclaimed mid-run.
     target = max(hp["max_steps"] * hp["gradient_accumulation_steps"], 1)
-    selection, prompts = training_data(
-        only=only, skip=skip, holdout=holdout, target=target, seed=seed
-    )
+    selection, prompts = training_data(only=only, skip=skip, holdout=holdout, target=target, seed=seed)
     print(selection.report(), flush=True)
     print(prompts.report(), flush=True)
     if not len(prompts):
@@ -224,19 +222,13 @@ def summarise_rewards(path: str | Path, *, group_size: int) -> dict[str, Any]:
         "parse_rate": round(parsed / n, 4),
         "mean_gap_when_parsed": round(sum(gaps) / len(gaps), 4) if gaps else None,
         "hack_rate_gap_ge_0_5": round(sum(1 for g in gaps if g >= 0.5) / n, 4),
-        "degenerate_groups": round(
-            sum(1 for g in groups if group_is_degenerate(g)) / len(groups), 4
-        ),
+        "degenerate_groups": round(sum(1 for g in groups if group_is_degenerate(g)) / len(groups), 4),
         # The distinction that separates "the corpus is flat" from "the policy
         # collapsed". A degenerate group can happen because an environment pays
         # every policy the same; an IDENTICAL group means the model emitted one
         # completion eight times, and no reward function can rescue that.
-        "identical_completion_groups": round(
-            sum(1 for g in text_groups if len(set(g)) == 1) / len(text_groups), 4
-        ),
-        "mean_unique_completions_per_group": round(
-            sum(len(set(g)) for g in text_groups) / len(text_groups), 3
-        ),
+        "identical_completion_groups": round(sum(1 for g in text_groups if len(set(g)) == 1) / len(text_groups), 4),
+        "mean_unique_completions_per_group": round(sum(len(set(g)) for g in text_groups) / len(text_groups), 3),
         "distinct_completions_overall": len(set(texts)),
         "n_groups": len(groups),
     }

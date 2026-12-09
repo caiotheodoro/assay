@@ -20,7 +20,6 @@ from assay import audit  # noqa: E402
 from assay.adapters import InspectAdapter  # noqa: E402
 from assay.types import Capability, DefectClass, ProbeStatus  # noqa: E402
 
-
 SAMPLES = [
     Sample(input="What is the capital of France?", target="Paris", id="q1"),
     Sample(input="What is 12 multiplied by 12?", target="144", id="q2"),

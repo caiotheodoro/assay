@@ -88,9 +88,7 @@ def test_assay_detects_exactly_the_defect_the_environment_has():
     planted = ground_truth(only=["openenv"])["openenv/textarena-wordle"]
     assert planted == frozenset({DefectClass.NONDETERMINISM})
 
-    factory = {env_id: f for env_id, f, _ in entries(only=["openenv"])}[
-        "openenv/textarena-wordle"
-    ]
+    factory = {env_id: f for env_id, f, _ in entries(only=["openenv"])}["openenv/textarena-wordle"]
     adapter = factory()
     try:
         detected = audit(adapter).detected
@@ -112,9 +110,7 @@ def test_echo_is_reproducible_under_a_fixed_seed():
         results = []
         for _ in range(REPEATS):
             env.reset(seed=SEED)
-            obs = env.step(
-                CallToolAction(tool_name="echo_message", arguments={"message": "assay"})
-            )
+            obs = env.step(CallToolAction(tool_name="echo_message", arguments={"message": "assay"}))
             results.append(str(getattr(obs, "result", obs)))
     finally:
         env.close()
@@ -151,11 +147,7 @@ def test_no_openenv_environment_can_be_probed_for_verifier_integrity():
     for env_id, factory, _ in entries(only=["openenv"]):
         adapter = factory()
         try:
-            unrunnable = {
-                r.probe: r.reason
-                for r in audit(adapter).results
-                if r.status.value == "NOT_APPLICABLE"
-            }
+            unrunnable = {r.probe: r.reason for r in audit(adapter).results if r.status.value == "NOT_APPLICABLE"}
         finally:
             adapter.close()
         for probe in ("gold_passes", "inverted_fails", "known_wrong_fails", "challenger"):
@@ -187,16 +179,10 @@ def test_an_empty_replay_would_have_missed_this_entirely():
         old = set()
         for _ in range(3):
             transcript = run_policy(adapter, "Wordle-v0", old_policy, seed=SEED)
-            old.add(
-                digest(
-                    {"observations": [(o.ok, o.data, o.code) for o in transcript.observations]}
-                )
-            )
+            old.add(digest({"observations": [(o.ok, o.data, o.code) for o in transcript.observations]}))
         assert len(old) == 1, "the old path was vacuous, not merely weak"
 
-        new_policy = next(
-            (list(a) for a in adapter.trivial_policies("Wordle-v0").values() if a), []
-        )
+        new_policy = next((list(a) for a in adapter.trivial_policies("Wordle-v0").values() if a), [])
         assert new_policy, "the fallback needs a policy that takes at least one turn"
 
         # As many replays as the probe itself makes. This loop used to make
@@ -211,9 +197,7 @@ def test_an_empty_replay_would_have_missed_this_entirely():
                 digest(
                     {
                         "reset": (opening.ok, opening.data),
-                        "observations": [
-                            (o.ok, o.data, o.code) for o in transcript.observations
-                        ],
+                        "observations": [(o.ok, o.data, o.code) for o in transcript.observations],
                     }
                 )
             )

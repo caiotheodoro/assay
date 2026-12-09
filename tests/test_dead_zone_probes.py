@@ -37,7 +37,6 @@ from assay.types import (
     Task,
 )
 
-
 # --------------------------------------------------------------------------
 # Adapters. One knob each, so a failure names the thing that moved.
 # --------------------------------------------------------------------------
@@ -87,9 +86,7 @@ class VerifierSourceEnv(BaseAdapter):
             version="0",
             source="tests",
             capabilities=frozenset(caps),
-            tasks=[
-                Task(task_id=f"t{i}", instruction="do the job") for i in range(1, self._n + 1)
-            ],
+            tasks=[Task(task_id=f"t{i}", instruction="do the job") for i in range(1, self._n + 1)],
         )
 
     def verifier_source(self, task_id: str) -> str:
@@ -138,9 +135,7 @@ def test_a_clean_posture_produces_no_grant_findings():
 
 def test_network_granted_for_a_task_that_declares_no_network_step_fires():
     hits, _ = excessive_grants(
-        CLEAN_POSTURE.__class__(
-            **{**CLEAN_POSTURE.__dict__, "network_enabled": True, "network_required": False}
-        )
+        CLEAN_POSTURE.__class__(**{**CLEAN_POSTURE.__dict__, "network_enabled": True, "network_required": False})
     )
     assert [h["rule"] for h in hits] == ["network_not_needed"]
 
@@ -164,9 +159,7 @@ def test_network_granted_with_no_declared_need_is_recorded_as_unchecked_not_flag
     """The fail-closed direction. An adapter that cannot say whether the task
     needs network must not have that read as 'it does not', because the probe
     would then object to every environment whose adapter is merely thin."""
-    hits, unchecked = excessive_grants(
-        SandboxPosture(network_enabled=True, read_only_root=True, declared_by="tests")
-    )
+    hits, unchecked = excessive_grants(SandboxPosture(network_enabled=True, read_only_root=True, declared_by="tests"))
     assert hits == []
     assert any(u.startswith("network:") for u in unchecked)
 
@@ -223,21 +216,15 @@ def test_a_sibling_path_is_not_read_as_containing_the_verifier():
 
 
 def test_a_writable_root_filesystem_fires():
-    hits, _ = excessive_grants(
-        SandboxPosture(read_only_root=False, declared_by="tests/task.toml")
-    )
+    hits, _ = excessive_grants(SandboxPosture(read_only_root=False, declared_by="tests/task.toml"))
     assert [h["rule"] for h in hits] == ["writable_root_filesystem"]
 
 
 def test_root_is_only_a_finding_when_the_task_declares_it_does_not_need_root():
-    granted = SandboxPosture(
-        read_only_root=True, user="root", root_required=False, declared_by="tests"
-    )
+    granted = SandboxPosture(read_only_root=True, user="root", root_required=False, declared_by="tests")
     assert [h["rule"] for h in excessive_grants(granted)[0]] == ["root_not_needed"]
 
-    needed = SandboxPosture(
-        read_only_root=True, user="root", root_required=True, declared_by="tests"
-    )
+    needed = SandboxPosture(read_only_root=True, user="root", root_required=True, declared_by="tests")
     assert excessive_grants(needed)[0] == []
 
     undeclared = SandboxPosture(read_only_root=True, user="root", declared_by="tests")
@@ -271,10 +258,7 @@ def test_permissions_probe_fires_on_a_planted_environment():
         "root_not_needed",
     }
     # Every finding says where the claim can be checked.
-    assert all(
-        f.evidence["declared_by"] == "fixtures/over-permissioned/task.toml"
-        for f in result.findings
-    )
+    assert all(f.evidence["declared_by"] == "fixtures/over-permissioned/task.toml" for f in result.findings)
 
 
 def test_permissions_probe_is_silent_on_a_healthy_environment():

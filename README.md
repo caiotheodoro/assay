@@ -246,8 +246,7 @@ evidence than the detector getting better, and
 uv sync --extra dev && uv run pytest -q                          # every planted defect, caught
 uv run --extra tau2 python scripts/tau2_fetch.py                 # the two pinned tau2 snapshots, ~1 min
 uv run --extra openenv python -c "import nltk; nltk.download('words')"   # 3.1 MB, once; the Wordle environment draws from it
-ASSAY_APPROVE_ALL="reproduction" uv run --extra adapters --extra openenv \
-  --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
+make reproduce                                                  # full corpus, intervals, exact comparison; no reduced headline
 ```
 
 Skip the fetch and you get 31 environments, not 33. Neither τ² snapshot is redistributed here, so

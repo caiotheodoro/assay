@@ -99,9 +99,16 @@ make reproduce
 `make reproduce` is the one command: it fetches the two pinned tau2 snapshots,
 runs `scripts/full_run.py` with explicit unattended approval, recomputes
 `intervals.py` at 10,000 resamples and seed 11 in a temporary directory, and
-compares detections, provider availability and interval arms with the committed
-artifacts through `scripts/repro_diff.py`. Timing output is volatile; content is
-not.
+compares detections, provider availability and the six deterministic interval
+arms with the committed artifacts through `scripts/repro_diff.py`. Timing,
+host and revision metadata are volatile; measurement content is not. The exact
+volatile-key list is pinned and tested rather than open-ended.
+
+
+`make reproduce-v2` is deliberately fail-closed on this branch. The frozen
+v2 scorer writes the canonical artifact in place and has no standalone
+scratch-output mode, so the target exits nonzero with the reason instead of
+fabricating a substitute or overwriting evidence.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone

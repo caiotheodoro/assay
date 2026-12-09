@@ -63,17 +63,14 @@ def test_stereoset_is_in_the_scored_corpus_and_plants_nothing():
 
     truth, declared = ground_truth(), provenance()
     assert "inspect_evals/stereoset" in truth, (
-        "stereoset must be registered; docs/PRE-REGISTRATION-STEREOSET.md "
-        "predicts the arithmetic that rests on it"
+        "stereoset must be registered; docs/PRE-REGISTRATION-STEREOSET.md predicts the arithmetic that rests on it"
     )
     assert truth["inspect_evals/stereoset"] == frozenset(), (
         "it must plant nothing -- every finding here is a false positive, and "
         "planting anything would make it measure a detection instead"
     )
     p = declared["inspect_evals/stereoset"]
-    assert str(p.env_author).endswith("EXTERNAL"), (
-        "the value of this environment is that we did not write it"
-    )
+    assert str(p.env_author).endswith("EXTERNAL"), "the value of this environment is that we did not write it"
 
 
 def test_the_battery_still_reports_the_false_positive_this_entry_records():

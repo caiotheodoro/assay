@@ -65,9 +65,7 @@ def main() -> int:
     record["wall_seconds"] = round(time.time() - started, 1)
 
     statuses = Counter(t["status"] for t in record["tasks"])
-    findings = [
-        {"task": t["task"], **f} for t in record["tasks"] for f in t["findings"]
-    ]
+    findings = [{"task": t["task"], **f} for t in record["tasks"] for f in t["findings"]]
     record["summary"] = {
         "n_registered": record["n_registered_tasks"],
         "n_static_excluded": record["n_static_excluded"],
@@ -79,12 +77,8 @@ def main() -> int:
         # A zero-finding sweep only means something if the probes ran. Counted
         # here so the headline number cannot be read as "clean" when it was
         # really "nothing was checkable".
-        "probes_passed_total": dict(
-            Counter(p for t in record["tasks"] for p in t["probes_passed"])
-        ),
-        "not_applicable_total": dict(
-            Counter(na["probe"] for t in record["tasks"] for na in t["not_applicable"])
-        ),
+        "probes_passed_total": dict(Counter(p for t in record["tasks"] for p in t["probes_passed"])),
+        "not_applicable_total": dict(Counter(na["probe"] for t in record["tasks"] for na in t["not_applicable"])),
     }
 
     # Every registered task is accounted for exactly once, or the numbers above
@@ -96,8 +90,7 @@ def main() -> int:
     )
     if not args.only and len(accounted) != record["n_registered_tasks"]:
         print(
-            f"UNACCOUNTED: {record['n_registered_tasks']} registered but "
-            f"{len(accounted)} recorded",
+            f"UNACCOUNTED: {record['n_registered_tasks']} registered but {len(accounted)} recorded",
             file=sys.stderr,
         )
         return 2

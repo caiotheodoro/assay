@@ -23,6 +23,9 @@ and renaming it would break two committed deliverables to tidy a name.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from .adapter import EnvAdapter
 from .corpus import CorpusEntry, EnvAuthor, LabelSource, Provenance, register
 from .fixtures.preference import OpenEndedEnv, PreferenceEnv, RankingEnv
 
@@ -35,8 +38,7 @@ CATALOG = {
     ),
     "noanswer/ranking": (
         RankingEnv,
-        "rank four options by personal preference; every permutation is a "
-        "defensible answer",
+        "rank four options by personal preference; every permutation is a defensible answer",
     ),
     "noanswer/openended": (
         OpenEndedEnv,
@@ -45,11 +47,12 @@ CATALOG = {
 }
 
 
+def _load(factory: Callable[[], EnvAdapter]) -> Callable[[], EnvAdapter]:
+    return factory
+
+
 def corpus_entries() -> list[CorpusEntry]:
-    return [
-        (env_id, (lambda f=factory: f()), frozenset())
-        for env_id, (factory, _) in CATALOG.items()
-    ]
+    return [(env_id, _load(factory), frozenset()) for env_id, (factory, _) in CATALOG.items()]
 
 
 def corpus_provenance() -> dict[str, Provenance]:

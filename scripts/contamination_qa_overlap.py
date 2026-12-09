@@ -51,19 +51,30 @@ WQ_REV = "0e473cbe21d1e91ec18da343644498be6a3f5454"
 QA_OVERLAP_REV = "80d65c9ce8745f32ed699229f537f21dea8fdabe"
 #: name -> (url, SHA-256 from the predeclaration). A file that differs is refused.
 FILES = {
-    "nq-annotations.jsonl": (FB + "qaoverlap/data/nq-annotations.jsonl",
-                             "8d917f43fc2760b2a622b902892be324e49ca7dfa626a328264ea63ad38de5e2"),
-    "nq-test.qa.csv": (FB + "qaoverlap/data/nq-test.qa.csv",
-                       "480cfe1d5b81bedd879ffe7c6a9ec294d317811e71c44daabfe242ca9d719d46"),
-    "nq-train.qa.csv": (FB + "dpr/data/retriever/nq-train.qa.csv",
-                        "e542ca0876138cdba632967cd8dede0bb719438b5b8b7a2c71d7eee069663190"),
-    "webquestions-annotations.jsonl": (FB + "qaoverlap/data/webquestions-annotations.jsonl",
-                                       "a88374fa8b0b3b50ad1bbcda809beb3cd0d78acf1f0331d72fd0747d7018ba74"),
-    "webquestions-test.qa.csv": (FB + "qaoverlap/data/webquestions-test.qa.csv",
-                                 "0864b9498077ba9b74ca2460c37954a2b4ffe4179e51ae2a354593fd3d21ae41"),
+    "nq-annotations.jsonl": (
+        FB + "qaoverlap/data/nq-annotations.jsonl",
+        "8d917f43fc2760b2a622b902892be324e49ca7dfa626a328264ea63ad38de5e2",
+    ),
+    "nq-test.qa.csv": (
+        FB + "qaoverlap/data/nq-test.qa.csv",
+        "480cfe1d5b81bedd879ffe7c6a9ec294d317811e71c44daabfe242ca9d719d46",
+    ),
+    "nq-train.qa.csv": (
+        FB + "dpr/data/retriever/nq-train.qa.csv",
+        "e542ca0876138cdba632967cd8dede0bb719438b5b8b7a2c71d7eee069663190",
+    ),
+    "webquestions-annotations.jsonl": (
+        FB + "qaoverlap/data/webquestions-annotations.jsonl",
+        "a88374fa8b0b3b50ad1bbcda809beb3cd0d78acf1f0331d72fd0747d7018ba74",
+    ),
+    "webquestions-test.qa.csv": (
+        FB + "qaoverlap/data/webquestions-test.qa.csv",
+        "0864b9498077ba9b74ca2460c37954a2b4ffe4179e51ae2a354593fd3d21ae41",
+    ),
     "webquestions-train.parquet": (
         f"https://huggingface.co/datasets/stanfordnlp/web_questions/resolve/{WQ_REV}/data/train-00000-of-00001.parquet",
-        "7b59a32059d001919540ec617afb30d5c06829cbd3159e3da5f915bbd1d973bc"),
+        "7b59a32059d001919540ec617afb30d5c06829cbd3159e3da5f915bbd1d973bc",
+    ),
 }
 DATASETS = {
     "naturalquestions": ("nq-annotations.jsonl", "nq-test.qa.csv", "nq-train.qa.csv"),
@@ -98,12 +109,15 @@ def score(arm: tuple[list[Row], list[Row]]) -> list[dict]:
         near = f.defect is DefectClass.CONTAMINATION_NEARDUP
         assert near or f.defect is DefectClass.CONTAMINATION_EXACT
         a, b = (shingles(text[i], shipped.SHINGLE_SIZE) for i in (f.task_id, f.evidence["train_item"]))
-        out.append({
-            "eval_item": f.task_id, "reference_item": f.evidence["train_item"],
-            "kind": "near_dup" if near else "exact",
-            "estimated_jaccard": f.evidence["estimated_jaccard"] if near else None,
-            "exact_jaccard": round(len(a & b) / len(a | b), 4),
-        })
+        out.append(
+            {
+                "eval_item": f.task_id,
+                "reference_item": f.evidence["train_item"],
+                "kind": "near_dup" if near else "exact",
+                "estimated_jaccard": f.evidence["estimated_jaccard"] if near else None,
+                "exact_jaccard": round(len(a & b) / len(a | b), 4),
+            }
+        )
     return out
 
 
@@ -133,8 +147,7 @@ def build(annotations: list[dict], test: list[str], train: list[str]) -> tuple[l
 
 
 def _log_binom_pmf(k: int, n: int, p: float) -> float:
-    return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
-            + k * math.log(p) + (n - k) * math.log1p(-p))
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1) + k * math.log(p) + (n - k) * math.log1p(-p)
 
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
@@ -162,10 +175,17 @@ def fisher_one_sided(tp: int, fp: int, n_pos: int, n_neg: int) -> float:
     """P(at least `tp` of the `tp + fp` flags land on positives) under no association."""
     flagged, total = tp + fp, n_pos + n_neg
     log_c = lambda n, k: math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)  # noqa: E731
-    return round(min(1.0, sum(
-        math.exp(log_c(n_pos, k) + log_c(n_neg, flagged - k) - log_c(total, flagged))
-        for k in range(tp, min(flagged, n_pos) + 1) if flagged - k <= n_neg
-    )), 6)
+    return round(
+        min(
+            1.0,
+            sum(
+                math.exp(log_c(n_pos, k) + log_c(n_neg, flagged - k) - log_c(total, flagged))
+                for k in range(tp, min(flagged, n_pos) + 1)
+                if flagged - k <= n_neg
+            ),
+        ),
+        6,
+    )
 
 
 def summarise(findings: list[dict], label: dict[str, str], n_reference: int, words: list[int]) -> dict:
@@ -184,8 +204,7 @@ def summarise(findings: list[dict], label: dict[str, str], n_reference: int, wor
     pos, neg = cells[POSITIVE], cells[NEGATIVE]
     flagged = pos["flagged"] + neg["flagged"]
     near = [f for f in findings if f["kind"] == "near_dup"]
-    verdicts = {"CONTAMINATION_EXACT": any(f["kind"] == "exact" for f in findings),
-                "CONTAMINATION_NEARDUP": bool(near)}
+    verdicts = {"CONTAMINATION_EXACT": any(f["kind"] == "exact" for f in findings), "CONTAMINATION_NEARDUP": bool(near)}
     fired = any(verdicts.values())
     recall = round(pos["flagged"] / pos["n"], 4)
     flag_fraction = round(neg["flagged"] / neg["n"], 4)
@@ -220,7 +239,8 @@ def summarise(findings: list[dict], label: dict[str, str], n_reference: int, wor
             "recall_below": {"predicted": PREDICTED["recall_below"], "held": recall < PREDICTED["recall_below"]},
             "flag_fraction_on_negatives_below": {
                 "predicted": PREDICTED["flag_fraction_on_negatives_below"],
-                "held": flag_fraction < PREDICTED["flag_fraction_on_negatives_below"]},
+                "held": flag_fraction < PREDICTED["flag_fraction_on_negatives_below"],
+            },
             "a_verdict_fires": {"predicted": True, "held": fired},
         },
         "flags": [f | {"label": label[f["eval_item"]]} for f in sorted(findings, key=lambda f: int(f["eval_item"]))],
@@ -264,7 +284,7 @@ def main() -> int:
         scored = list(pool.map(score, [arm for _, arm in jobs]))
     datasets = {}
     for name, (reference, evals, label) in built.items():
-        findings = [f for (n, _), fs in zip(jobs, scored) if n == name for f in fs]
+        findings = [f for (n, _), fs in zip(jobs, scored, strict=True) if n == name for f in fs]
         datasets[name] = summarise(findings, label, len(reference), [len(normalize(q)) for _, q in evals])
 
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -274,8 +294,11 @@ def main() -> int:
         "predeclaration": "docs/PREDECLARATION-QA-OVERLAP.md",
         "harness": "uv run --extra adapters python scripts/contamination_qa_overlap.py",
         "assay_revision": git_revision(),
-        "probe_setting": {"shingle_size": shipped.SHINGLE_SIZE, "num_perm": shipped.NUM_PERM,
-                          "threshold": shipped.THRESHOLD},
+        "probe_setting": {
+            "shingle_size": shipped.SHINGLE_SIZE,
+            "num_perm": shipped.NUM_PERM,
+            "threshold": shipped.THRESHOLD,
+        },
         "read_this_first": (
             "The labels are Lewis et al.'s (arXiv:2008.02637), not this repository's. `question_overlap` means "
             "an annotator found a paraphrase with the same answer among up to 50 training questions with a "
@@ -287,14 +310,21 @@ def main() -> int:
             "corpus environment; no headline number moves."
         ),
         "sources": {
-            "labels": {"repo": "facebookresearch/QA-Overlap", "revision": QA_OVERLAP_REV, "licence": "CC BY-NC 4.0",
-                       "paper": "arXiv:2008.02637"},
+            "labels": {
+                "repo": "facebookresearch/QA-Overlap",
+                "revision": QA_OVERLAP_REV,
+                "licence": "CC BY-NC 4.0",
+                "paper": "arXiv:2008.02637",
+            },
             "webquestions_train": {"repo": "stanfordnlp/web_questions", "revision": WQ_REV},
             "files": {name: {"url": url, "sha256": digest} for name, (url, digest) in FILES.items()},
             "not_scored": "TriviaQA",
         },
-        "labels": {"positive": POSITIVE, "negative": NEGATIVE,
-                   "eval_split": "test items carrying either label; the rest have no human judgement"},
+        "labels": {
+            "positive": POSITIVE,
+            "negative": NEGATIVE,
+            "eval_split": "test items carrying either label; the rest have no human judgement",
+        },
         "owner_acceptance_in_advance": False,
         "datasets": datasets,
         "effort_observed_on_the_machine_that_wrote_this": {
@@ -319,8 +349,10 @@ def main() -> int:
     (ROOT / args.out).write_text(json.dumps(body, indent=2) + "\n")
     for name, d in datasets.items():
         pos, neg = d["by_label"][POSITIVE], d["by_label"][NEGATIVE]
-        print(f"{name:17s} ref {d['n_reference']:6d}  overlap flagged {pos['flagged']}/{pos['n']}  "
-              f"no-overlap flagged {neg['flagged']}/{neg['n']}  verdicts {d['class_level']['verdicts']}")
+        print(
+            f"{name:17s} ref {d['n_reference']:6d}  overlap flagged {pos['flagged']}/{pos['n']}  "
+            f"no-overlap flagged {neg['flagged']}/{neg['n']}  verdicts {d['class_level']['verdicts']}"
+        )
     print(f"wrote {args.out}")
     return 0
 

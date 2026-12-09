@@ -73,6 +73,8 @@ health, and this Space will not render one as if it were.
 **No LLM judge scores anything here.** Every oracle is a deterministic program.
 """
 
+VERIFIER_RULES = "`exact`, `exact_ci`, `includes`, `regex`, `always_pass`, `always_fail`"
+
 FORMAT_HELP = """
 ### The spec format
 
@@ -93,7 +95,7 @@ FORMAT_HELP = """
 | field | what it does | leave it out and… |
 |---|---|---|
 | `target` | what the task actually asks for | required |
-| `verifier` | the rule the environment applies: `exact`, `exact_ci`, `includes`, `regex`, `always_pass`, `always_fail` | defaults to `exact` |
+| `verifier` | the rule the environment applies: %VERIFIER_RULES% | defaults to `exact` |
 | `gold` | a correct answer | the gold-passes and inverted-spec probes cannot run |
 | `known_wrong` | a wrong answer | the known-wrong and separability probes cannot run |
 | `asserts` | what the verifier really checks, in words | the spec↔verifier probe cannot run |
@@ -136,7 +138,7 @@ number, with 95% intervals and that decomposition, is on
 
 A `VALID` verdict here is not sign-off on anything that matters. The card stays
 unsigned until a human signs it.
-"""
+""".replace("%VERIFIER_RULES%", VERIFIER_RULES)
 
 with gr.Blocks(title="Assay", css=CSS) as demo:
     gr.Markdown(INTRO)

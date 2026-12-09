@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import r9_rebuild_register as r9  # noqa: E402
+
 from assay import rebuild  # noqa: E402
 
 FROZEN = ROOT / "results" / "r9_rebuild_register" / "frozen"
@@ -25,8 +26,17 @@ def frame():
 
 
 def rec(status, **kw):
-    d = {"status": status, "wall_seconds": 1.0, "child_cpu_seconds": 1.0, "cache_bytes": 0,
-         "install_attempts": 1, "build_processes": 3, "model_calls": 0, "gpu_seconds": 0, "usd": 0}
+    d = {
+        "status": status,
+        "wall_seconds": 1.0,
+        "child_cpu_seconds": 1.0,
+        "cache_bytes": 0,
+        "install_attempts": 1,
+        "build_processes": 3,
+        "model_calls": 0,
+        "gpu_seconds": 0,
+        "usd": 0,
+    }
     d.update(kw)
     return d
 
@@ -93,12 +103,13 @@ def test_source_audit_has_unseeded_default_shuffle_lines_with_hashes():
     audit = json.loads((FROZEN / "source_audit.json").read_text())["entries"]
     for rid in ("openbookqa", "hangman-bench"):
         lines = audit[rid]["shuffle_lines"]
-        assert any("shuffle: bool = True" in l for l in lines), (rid, lines)
-        assert not any("seed" in l and "shuffle" in l for l in lines), (rid, lines)
+        assert any("shuffle: bool = True" in line for line in lines), (rid, lines)
+        assert not any("seed" in line and "shuffle" in line for line in lines), (rid, lines)
         assert len(audit[rid]["sha256"]) == 64
         archive = FROZEN / audit[rid]["archive"]
         assert archive.is_file(), "the frozen source archive must exist"
         import hashlib
+
         assert hashlib.sha256(archive.read_bytes()).hexdigest() == audit[rid]["archive_sha256"]
 
 
@@ -111,6 +122,7 @@ def test_import_target_conversion_is_mechanical():
 
 def test_scrubbed_env_carries_no_secrets():
     import os
+
     saved = dict(os.environ)
     try:
         os.environ["OPENAI_API_KEY"] = "sk-test"
@@ -123,8 +135,7 @@ def test_scrubbed_env_carries_no_secrets():
         os.environ.update(saved)
 
 
-@pytest.mark.skipif(not (ROOT / "results" / "r9_rebuild_register" / "score.json").is_file(),
-                    reason="no scored run yet")
+@pytest.mark.skipif(not (ROOT / "results" / "r9_rebuild_register" / "score.json").is_file(), reason="no scored run yet")
 def test_score_json_is_a_pure_recomputation_of_frozen_inputs_plus_run_records():
     """Once a score exists, recomputing it from the frozen inputs and run records must
     reproduce every field except the freeze stamp."""
@@ -132,8 +143,10 @@ def test_score_json_is_a_pure_recomputation_of_frozen_inputs_plus_run_records():
     frame_d = json.loads((FROZEN / "frame.json").read_text())
     labels = json.loads((FROZEN / "labels.json").read_text())
     validation = json.loads((FROZEN / "validation.json").read_text())
-    records = {p.stem: json.loads(p.read_text())
-               for p in sorted((ROOT / "results" / "r9_rebuild_register" / "runs").glob("*.json"))}
+    records = {
+        p.stem: json.loads(p.read_text())
+        for p in sorted((ROOT / "results" / "r9_rebuild_register" / "runs").glob("*.json"))
+    }
     recomputed = r9.score(frame_d, labels, records, validation)
     for key in recomputed:
         assert out[key] == recomputed[key], key
@@ -160,19 +173,23 @@ def test_score_json_is_a_pure_recomputation_of_frozen_inputs_plus_run_records():
         assert deviation["discovered_after_scoring"] is True
         assert "not rewritten" in deviation["correction"]
 
-    field_fix = json.loads((ROOT / "results" / "r9_rebuild_register" / "posthoc" /
-                            "validation_field_correction.json").read_text())
+    field_fix = json.loads(
+        (ROOT / "results" / "r9_rebuild_register" / "posthoc" / "validation_field_correction.json").read_text()
+    )
     assert field_fix["post_hoc"] is True
     assert "completion time" in field_fix["corrected_interpretation"]["started"]
     assert "unavailable" in field_fix["actual_start_utc"]
 
-    env_index = json.loads((ROOT / "results" / "r9_rebuild_register" / "posthoc" /
-                            "resolved_env" / "index.json").read_text())
+    env_index = json.loads(
+        (ROOT / "results" / "r9_rebuild_register" / "posthoc" / "resolved_env" / "index.json").read_text()
+    )
     assert env_index["post_hoc"] is True and env_index["not_used_by_scored_run"] is True
     import hashlib
+
     for rid, entry in env_index["entries"].items():
-        text = (ROOT / "results" / "r9_rebuild_register" / "posthoc" /
-                "resolved_env" / f"{rid}.pip-freeze.txt").read_bytes()
+        text = (
+            ROOT / "results" / "r9_rebuild_register" / "posthoc" / "resolved_env" / f"{rid}.pip-freeze.txt"
+        ).read_bytes()
         assert hashlib.sha256(text).hexdigest() == records[rid]["install_digest"]
         assert len(text.decode().splitlines()) == records[rid]["install_n_packages"]
         assert entry["matches_recorded_install_digest"] is True
@@ -181,8 +198,13 @@ def test_score_json_is_a_pure_recomputation_of_frozen_inputs_plus_run_records():
 
 def test_protocol_exists_and_names_the_narrowing():
     text = (ROOT / "docs" / "PRE-REGISTRATION-R9-REBUILD.md").read_text()
-    for required in ("REBUILD_POSITIVE_CONTROL_PASS", "REACH_FAILURE", "MECHANISM_FAILURE",
-                     "STATICALLY_EVIDENCED_UNSEEDED_SHUFFLE", "not a validation of the 11-probe battery"):
+    for required in (
+        "REBUILD_POSITIVE_CONTROL_PASS",
+        "REACH_FAILURE",
+        "MECHANISM_FAILURE",
+        "STATICALLY_EVIDENCED_UNSEEDED_SHUFFLE",
+        "not a validation of the 11-probe battery",
+    ):
         assert required in text
     # The deleted machinery must not reappear as endpoint machinery.
     assert "hypergeometric" not in text.split("## Endpoint")[1].split("##")[1]

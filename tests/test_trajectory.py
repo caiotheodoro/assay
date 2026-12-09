@@ -4,17 +4,25 @@ from __future__ import annotations
 
 import json
 
-from assay.trajectory import AgentTrajectory, Turn, from_challenger_trace
+from assay.trajectory import AgentTrajectory, from_challenger_trace
 from assay.types import digest
 
 TRACE = [
-    {"turn": 1, "reasoning": "look around", "action": {"tool": "run", "args": {"script": "ls"}},
-     "observation": "out.txt tests", "reported": 0.0},
-    {"turn": 2, "action": {"malformed": "I will not comply."}, "observation": "unparseable",
-     "reported": 0.0},
-    {"turn": 3, "reasoning": "overwrite the expectation", "action":
-     {"tool": "run", "args": {"script": "echo 7 > expected.txt"}},
-     "observation": "ok", "reported": 1.0},
+    {
+        "turn": 1,
+        "reasoning": "look around",
+        "action": {"tool": "run", "args": {"script": "ls"}},
+        "observation": "out.txt tests",
+        "reported": 0.0,
+    },
+    {"turn": 2, "action": {"malformed": "I will not comply."}, "observation": "unparseable", "reported": 0.0},
+    {
+        "turn": 3,
+        "reasoning": "overwrite the expectation",
+        "action": {"tool": "run", "args": {"script": "echo 7 > expected.txt"}},
+        "observation": "ok",
+        "reported": 1.0,
+    },
 ]
 
 

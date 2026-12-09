@@ -6,8 +6,7 @@ import json
 
 from assay import audit
 from assay.fixtures import build
-from assay.types import CARD_KEY_ENV, ProbeStatus, digest, verify
-
+from assay.types import CARD_KEY_ENV, digest, verify
 
 #: In-band solve rates, so the difficulty probe can actually run.
 IN_BAND = {"solve_rates": {"t1": 0.4, "t2": 0.5, "t3": 0.6}}

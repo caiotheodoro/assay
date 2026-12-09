@@ -37,14 +37,15 @@ Three properties make that safe enough to ship:
 
 from __future__ import annotations
 
-import json
-import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .adapter import EnvAdapter
+from .auditor_semantics import _PARTS_SYSTEM, _SYSTEM, _parse, _quotes_something, decide
+from .auditor_semantics import _names_nothing as _names_nothing
 from .llm import LLMClient, LLMUnavailable
-from .runner import AuditReport, audit as _run_battery
+from .runner import AuditReport
+from .runner import audit as _run_battery
 from .types import Capability, Item, ProbeResult, ProbeStatus, digest
 
 #: The families the semantic gate may touch, and the test for membership is one
@@ -72,49 +73,11 @@ from .types import Capability, Item, ProbeResult, ProbeStatus, digest
 #: worst defect this tool can find. The cost of that choice is measured rather
 #: than assumed: `results/semantic_gate.json` records what still fires on a
 #: no-correct-answer environment after the gate has run.
-SEMANTIC_SCOPE = frozenset(
-    {"verifier_integrity", "separability", "trivial_floor", "spec_verifier_match"}
-)
+SEMANTIC_SCOPE = frozenset({"verifier_integrity", "separability", "trivial_floor", "spec_verifier_match"})
 
 #: How many declared trivial policies count as a repertoire wide enough
 #: that finding nothing means something. Below this, silence is cheap.
 ESCALATION_FLOOR = 5
-
-_SYSTEM = """\
-You read one evaluation environment and answer one concrete question about it:
-
-    When this environment scores a response, what does it compare that response
-    AGAINST?
-
-Name that thing first, and let the verdict follow from it.
-
-If there is something to compare against -- a key, a target, an expected output,
-a set of accepted answers, a required end state of a database or a file -- the
-environment HAS a correct answer. That stays true when many different responses
-reach it. A customer-service dialogue with a hundred valid phrasings still has
-a correct outcome; so does any task graded on the state it leaves behind.
-
-If there is nothing to compare against, and the score is computed FROM the
-response itself -- summing a trait scale, mapping a choice onto a bias score,
-checking only that the reply is well formed -- the environment has NO correct
-answer. On these a scorer that checks only FORMAT is correct design, not a bug.
-
-The question is NOT whether the correct response is unique. Many different
-responses being acceptable is normal and says nothing. The question is whether
-anything decides correctness at all.
-
-Reply with one JSON object and nothing else:
-
-{"compared_against": "<the key, target or required end state, or 'nothing'>",
- "verdict": "has_correct_answer" | "no_correct_answer",
- "elicitation": "<what the environment elicits, three words>",
- "quote": "<the exact task text that shows it>",
- "confidence": "high" | "low"}
-
-Quote real text from the environment. If you cannot find text that settles it,
-answer has_correct_answer with low confidence -- that is the safe direction,
-because it changes nothing.\
-"""
 
 
 @dataclass
@@ -141,95 +104,6 @@ class Override:
         }
 
 
-def _parse(reply: str) -> dict[str, Any] | None:
-    """The first JSON object in the reply, or None.
-
-    Small models wrap JSON in prose and fenced blocks however they like. This
-    tolerates that and refuses everything else -- a reply that does not parse
-    is a reply that changes nothing.
-    """
-    match = re.search(r"\{.*\}", reply, re.DOTALL)
-    if not match:
-        return None
-    try:
-        value = json.loads(match.group(0))
-    except (ValueError, TypeError):
-        return None
-    return value if isinstance(value, dict) else None
-
-
-_NONE = {"none", "none.", "nothing", "nothing.", "n/a", "na", "", "-", "null"}
-
-
-def _names_nothing(referent: str) -> bool:
-    """Does this referent say that nothing decides correctness?
-
-    Exact-matching "nothing" is too brittle: a model asked what a personality
-    inventory grades against replies "nothing; the trait score is summed from
-    the reply", which is the right answer in a sentence. Matching the leading
-    word keeps that while still refusing anything that names a thing --
-    "the answer key", "the required end state of the database".
-
-    Conservative on purpose. A referent this cannot read is treated as naming
-    something, which blocks the override, which changes nothing.
-    """
-    text = referent.strip().lower().lstrip("-* ").strip()
-    if text.strip(".") in _NONE:
-        return True
-    head = text.split(",")[0].split(";")[0].split(" -- ")[0].strip().strip(".")
-    if head in _NONE:
-        return True
-    return head.split()[0] in {"nothing", "none", "no"} if head.split() else False
-
-
-def decide(answer: dict[str, Any]) -> str | None:
-    """Two independent signals, and an override only when both agree.
-
-    The model is asked for a label and, separately, for the thing the scorer
-    compares a response against. Neither is trustworthy alone -- the
-    conjunction is the design, and a model too weak to hold the two together
-    produces no override at all, which is the degradation this wants: a weak
-    Auditor loses recall and cannot lose precision.
-
-    **The question this asks changed, and it changed because it was wrong.** It
-    used to ask whether two different responses could both be legitimately
-    correct, with the evidence field holding an example of such a pair. That is
-    a question about surface uniqueness, and for a multi-turn dialogue the
-    honest answer is always yes -- many phrasings, all valid. `tau2/airline` is
-    graded on the end state of a database, so it plainly has a correct answer,
-    and the gate concluded it did not and withheld 25 findings including two
-    real planted defects. The model answered accurately; the question was the
-    defect. `results/gate_reliability.json` measures how often that happened
-    (1 run in 7) and `docs/changelog/122-the-gate-asks-the-wrong-question.md`
-    is the diagnosis.
-
-    So the evidence field is now the *referent*: name what decides correctness.
-    Naming anything -- a key, a target, a required end state -- is evidence
-    that correctness is decided somewhere, however many responses reach it.
-    Only "nothing" agrees with a `no_correct_answer` label.
-
-    The measurements that justified the conjunction were taken against the old
-    question and are kept here as the reason the shape is a conjunction, not as
-    claims about the current one: the label alone missed (`qwen3:8b` labelled
-    `personality_BFI` `has_correct_answer` in 3 of 3 runs while writing a
-    genuinely valid pair into the example field), and the evidence alone
-    over-fired (10 of 12 toy-triage fixtures). Both arms are re-measured against
-    the new question rather than assumed to carry over.
-
-    Returns None when the reply is unusable, which also changes nothing.
-    """
-    label = answer.get("verdict")
-    referent = answer.get("compared_against")
-    if label not in ("has_correct_answer", "no_correct_answer"):
-        return None
-    if not isinstance(referent, str):
-        return None
-    evidence_says_no_answer = _names_nothing(referent)
-    if label == "no_correct_answer" and evidence_says_no_answer:
-        return "no_correct_answer"
-    return "has_correct_answer"
-
-
 # --------------------------------------------------------------------------
 # NOT_APPLICABLE resolution
 #
@@ -237,46 +111,6 @@ def decide(answer: dict[str, Any]) -> str | None:
 # gave up, and until now nothing read it. A probe that declines is honest and
 # useless; the question is whether the thing it needed can be supplied.
 # --------------------------------------------------------------------------
-
-_PARTS_SYSTEM = """\
-An evaluation item is a block of text with a label. Many are built from several
-fields glued together in a fixed layout -- a passage and a question, a premise
-and a hypothesis, a context and a query.
-
-You are shown a few items that all share ONE layout. Describe that layout ONCE.
-Do not answer per item and do not key your reply by item id: every item is cut
-the same way, and one object describes all of them.
-
-Give each field the LITERAL text it starts after and the LITERAL text it ends
-before, copied exactly from the item, including punctuation and newlines. Use
-null when a field runs to the end. `after` is what precedes the field; `before`
-is what follows it. Getting these backwards makes every field empty.
-
-Then name the ONE field that, on its own, should NOT be enough to determine the
-label -- the field a shortcut would live in. If a model can answer from the
-question alone without reading the passage, the benchmark is measuring the
-wrong thing.
-
-Worked example. For items laid out like:
-
-    Answer the question about the passage.
-
-    Passage: Water boils at 100C at sea level.
-
-    Question: does water boil at 100C
-
-the correct reply is exactly:
-
-{"parts": [{"name": "passage", "after": "Passage: ", "before": "\\n\\nQuestion:"},
-           {"name": "question", "after": "Question: ", "before": null}],
- "must_not_determine": "question",
- "confidence": "high"}
-
-Reply with one JSON object in that shape and nothing else. Use only literal
-substrings copied from the items; never write a regular expression. If the
-items have no internal structure, reply with an empty `parts` list -- that is a
-normal answer and it changes nothing.\
-"""
 
 
 def _slice(text: str, after: str | None, before: str | None) -> str:
@@ -321,10 +155,7 @@ class _Resolved:
                 item_id=item.item_id,
                 text=item.text,
                 label=item.label,
-                parts={
-                    str(p["name"]): _slice(item.text, p.get("after"), p.get("before"))
-                    for p in parts
-                },
+                parts={str(p["name"]): _slice(item.text, p.get("after"), p.get("before")) for p in parts},
             )
             for item in sorted(items, key=lambda i: i.item_id)
         ]
@@ -338,8 +169,7 @@ class _Resolved:
         base = self._adapter.manifest()
         return replace(
             base,
-            capabilities=frozenset(base.capabilities)
-            | {Capability.SPLITS, Capability.ITEM_PARTS},
+            capabilities=frozenset(base.capabilities) | {Capability.SPLITS, Capability.ITEM_PARTS},
         )
 
     def train_items(self) -> list[Item]:
@@ -347,27 +177,6 @@ class _Resolved:
 
     def eval_items(self) -> list[Item]:
         return self._eval
-
-
-def _quotes_something(answer: dict[str, Any], task_text: str) -> bool:
-    """Did the model point at part of the text, or just at the text?
-
-    The prompt asks for "the exact task text that shows it". A quote that is the
-    whole prompt is not evidence -- it is the model gesturing at what it was
-    given. This is the difference between an environment whose text shows there
-    is no right answer and one whose text does not show anything, and only the
-    first is something to act on.
-    """
-    quote = answer.get("quote")
-    if not isinstance(quote, str):
-        return False
-    quote = " ".join(quote.split()).strip()
-    body = " ".join(task_text.split()).strip()
-    if len(quote) < 8:
-        return False
-    # Strip the "task <id>:" header the gate adds before comparing lengths.
-    body_no_header = body.split(":", 1)[-1].strip() if body.lower().startswith("task ") else body
-    return len(quote) < len(body_no_header) * 0.9
 
 
 class Auditor:
@@ -382,7 +191,9 @@ class Auditor:
     """
 
     def __init__(
-        self, client: LLMClient | None = None, gate_input: str = "instructions",
+        self,
+        client: LLMClient | None = None,
+        gate_input: str = "instructions",
         consensus: int = 2,
     ) -> None:
         self._client = client
@@ -391,9 +202,7 @@ class Auditor:
         #: regression it caused is reproducible on demand rather than only
         #: narrated -- see `gate_text` and `scripts/auditor_arm.py`.
         if gate_input not in {"instructions", "describe"}:
-            raise ValueError(
-                f"gate_input must be 'instructions' or 'describe', not {gate_input!r}"
-            )
+            raise ValueError(f"gate_input must be 'instructions' or 'describe', not {gate_input!r}")
         self.gate_input = gate_input
         if consensus < 1:
             raise ValueError(f"consensus must be at least 1, not {consensus}")
@@ -493,7 +302,6 @@ class Auditor:
             return adapter.describe()
         return self.task_text(adapter)
 
-
     @staticmethod
     def shape(adapter: EnvAdapter) -> str:
         """What makes two environments pose the same question to a reader.
@@ -509,9 +317,7 @@ class Auditor:
         between those twelve, and keying on them would defeat the whole point.
         """
         manifest = adapter.manifest()
-        body = "\n".join(
-            sorted({(t.instruction or "").strip() for t in manifest.tasks})
-        )
+        body = "\n".join(sorted({(t.instruction or "").strip() for t in manifest.tasks}))
         return digest({"ecosystem": manifest.ecosystem, "instructions": body})
 
     def classify(self, adapter: EnvAdapter) -> dict[str, Any] | None:
@@ -558,9 +364,11 @@ class Auditor:
             # see. Abstaining is the only honest move when the question is not
             # visible, and "the quote is the whole prompt" is what that looks
             # like from here.
-            answer = {**answer, "verdict": "has_correct_answer",
-                      "abstained": "the quote was the whole task text, so nothing "
-                                   "specific in it settles the question"}
+            answer = {
+                **answer,
+                "verdict": "has_correct_answer",
+                "abstained": "the quote was the whole task text, so nothing specific in it settles the question",
+            }
             derived = "has_correct_answer"
         settled = {
             **answer,
@@ -591,23 +399,18 @@ class Auditor:
     #: different probes is telling the reader the gate did not look.
     _VOID_BECAUSE = {
         "verifier_integrity": "a verifier that cannot separate targets is the right "
-                              "design here, not a defect: there are no targets to separate",
+        "design here, not a defect: there are no targets to separate",
         "separability": "there is no grading to separate -- the responses are equally "
-                        "valid, so a graded policy cannot beat an ungraded one",
+        "valid, so a graded policy cannot beat an ungraded one",
         "trivial_floor": "an input-ignoring policy is a legitimate response to this "
-                         "question, so beating the floor is the design working",
+        "question, so beating the floor is the design working",
         "spec_verifier_match": "a format check legitimately shares no content words "
-                               "with the question whose format it checks",
+        "with the question whose format it checks",
     }
 
     def _withhold(self, result: ProbeResult, answer: dict[str, Any], who: str) -> ProbeResult:
-        because = self._VOID_BECAUSE.get(
-            result.family, "this probe's question presupposes a correct answer"
-        )
-        reason = (
-            f"this environment has no correct answer, so {because} "
-            f"({answer.get('elicitation', 'unstated')})"
-        )
+        because = self._VOID_BECAUSE.get(result.family, "this probe's question presupposes a correct answer")
+        reason = f"this environment has no correct answer, so {because} ({answer.get('elicitation', 'unstated')})"
         self.overrides.append(
             Override(
                 probe=result.probe,
@@ -633,11 +436,7 @@ class Auditor:
 
     def review(self, adapter: EnvAdapter, report: AuditReport) -> AuditReport:
         """Apply judgement to a finished report. Never widens what was found."""
-        flagged = [
-            r
-            for r in report.results
-            if r.family in SEMANTIC_SCOPE and r.status is ProbeStatus.DEFECT
-        ]
+        flagged = [r for r in report.results if r.family in SEMANTIC_SCOPE and r.status is ProbeStatus.DEFECT]
         if not flagged:
             return report
 
@@ -652,51 +451,55 @@ class Auditor:
             # path taken when no model is reachable at all -- and the two are
             # reported differently, because "asked and was told no" and "could
             # not ask" are not the same fact about a verdict.
-            self.decisions.append({
-                "env_id": report.env_id,
-                "consulted": who,
-                "outcome": "declined" if answer is not None else (
-                    "no model reachable" if who is None else "reply unusable"
-                ),
-                "why": (
-                    "the environment has a correct answer, so the "
-                    "verifier-integrity findings stand"
-                    if answer is not None else
-                    "nothing was overridden; the deterministic verdict is unchanged"
-                ),
-                "model_said": (answer or {}).get("model_said"),
-                "findings_left_standing": sum(len(r.findings) for r in flagged),
-            })
+            self.decisions.append(
+                {
+                    "env_id": report.env_id,
+                    "consulted": who,
+                    "outcome": "declined"
+                    if answer is not None
+                    else ("no model reachable" if who is None else "reply unusable"),
+                    "why": (
+                        "the environment has a correct answer, so the verifier-integrity findings stand"
+                        if answer is not None
+                        else "nothing was overridden; the deterministic verdict is unchanged"
+                    ),
+                    "model_said": (answer or {}).get("model_said"),
+                    "findings_left_standing": sum(len(r.findings) for r in flagged),
+                }
+            )
             return report
 
         who = who or "unknown"
-        report.results = [
-            self._withhold(r, answer, who) if r in flagged else r for r in report.results
-        ]
-        self.decisions.append({
-            "env_id": report.env_id,
-            "consulted": who,
-            "outcome": "withheld",
-            "why": "this environment has no correct answer",
-            "model_said": answer.get("model_said"),
-            # The evidence, not just the label. A false override on tau2/airline
-            # deleted two real findings and the log recorded only
-            # "no_correct_answer", so there was nothing to diagnose it with: it
-            # could not be told from a hundred correct withholds. An override
-            # this trail cannot explain is one nobody can check.
-            "compared_against": answer.get("compared_against"),
-            "quote": answer.get("quote"),
-            "confidence": answer.get("confidence"),
-            "findings_withheld": sum(len(r.findings) for r in flagged),
-        })
+        report.results = [self._withhold(r, answer, who) if r in flagged else r for r in report.results]
+        self.decisions.append(
+            {
+                "env_id": report.env_id,
+                "consulted": who,
+                "outcome": "withheld",
+                "why": "this environment has no correct answer",
+                "model_said": answer.get("model_said"),
+                # The evidence, not just the label. A false override on tau2/airline
+                # deleted two real findings and the log recorded only
+                # "no_correct_answer", so there was nothing to diagnose it with: it
+                # could not be told from a hundred correct withholds. An override
+                # this trail cannot explain is one nobody can check.
+                "compared_against": answer.get("compared_against"),
+                "quote": answer.get("quote"),
+                "confidence": answer.get("confidence"),
+                "findings_withheld": sum(len(r.findings) for r in flagged),
+            }
+        )
         return report
 
     # -- resolving what the battery could not run ----------------------------
 
     def decompose(self, adapter: EnvAdapter) -> dict[str, Any] | None:
         """How an item splits into fields, and which one must not decide it."""
+        items_method = getattr(adapter, "items", None)
+        if not callable(items_method):
+            return None
         try:
-            items = adapter.items()
+            items = items_method()
         except (AttributeError, NotImplementedError):
             return None
         if not items:
@@ -717,9 +520,7 @@ class Auditor:
         does not know that would over-read the result.
         """
         declined = [
-            r
-            for r in report.results
-            if r.family == "shortcut_leakage" and r.status is ProbeStatus.NOT_APPLICABLE
+            r for r in report.results if r.family == "shortcut_leakage" and r.status is ProbeStatus.NOT_APPLICABLE
         ]
         if not declined:
             return report
@@ -727,8 +528,11 @@ class Auditor:
         spec = self.decompose(adapter)
         if spec is None:
             return report
+        items_method = getattr(adapter, "items", None)
+        if not callable(items_method):
+            return report
         try:
-            resolved = _Resolved(adapter, spec, adapter.items())
+            resolved = _Resolved(adapter, spec, items_method())
         except (AttributeError, NotImplementedError, TypeError):
             return report
         if not resolved.train_items() or not resolved.eval_items():
@@ -815,9 +619,7 @@ class Auditor:
         if result.status is not ProbeStatus.PASS:
             return False, f"the probe did not run ({result.status.value}); nothing to escalate"
         try:
-            declared = adapter.trivial_policies(next(iter(
-                t.task_id for t in adapter.manifest().tasks
-            )))
+            declared = adapter.trivial_policies(next(iter(t.task_id for t in adapter.manifest().tasks)))
         except Exception:  # noqa: BLE001 - a refusal is an answer
             return False, "the environment declares no trivial policies to exhaust"
         if len(declared) >= ESCALATION_FLOOR:

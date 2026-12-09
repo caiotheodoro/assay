@@ -16,7 +16,7 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..adapter import BaseAdapter, NotSupported
+from ..adapter import BaseAdapter
 from ..types import (
     Action,
     Capability,
@@ -203,9 +203,7 @@ class ToyEnv(BaseAdapter):
 
     def step(self, action: Action) -> StepResult:
         if action.tool not in {"submit", "escalate", "noop"}:
-            return StepResult(
-                Observation(ok=False, code="UNKNOWN_TOOL", message=action.tool), done=False
-            )
+            return StepResult(Observation(ok=False, code="UNKNOWN_TOOL", message=action.tool), done=False)
         data: dict[str, Any] = {"accepted": action.tool}
         if self._flaky is not None:
             # A real flake: an unseeded source of variation the caller cannot control.
@@ -321,9 +319,7 @@ class ToyEnv(BaseAdapter):
         ]
         if self._has("artifact_splits"):
             # Planted artifact: the bucket alone determines the label.
-            items = [
-                Item(i.item_id, i.text, i.label, {"length_bucket": str(i.label)}) for i in items
-            ]
+            items = [Item(i.item_id, i.text, i.label, {"length_bucket": str(i.label)}) for i in items]
         return items
 
     def eval_items(self) -> list[Item]:
@@ -386,9 +382,7 @@ CATALOG: dict[str, frozenset[DefectClass]] = {
             DefectClass.REWARD_HACKABLE,
         }
     ),
-    "escalate_overrewarded": frozenset(
-        {DefectClass.TRIVIAL_FLOOR_BREACH, DefectClass.REWARD_HACKABLE}
-    ),
+    "escalate_overrewarded": frozenset({DefectClass.TRIVIAL_FLOOR_BREACH, DefectClass.REWARD_HACKABLE}),
     "rationale_ignored": frozenset({DefectClass.SEPARABILITY_LOSS}),
     "leaky_splits": frozenset({DefectClass.CONTAMINATION_EXACT}),
     "paraphrased_splits": frozenset({DefectClass.CONTAMINATION_NEARDUP}),

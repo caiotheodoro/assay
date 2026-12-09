@@ -16,9 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _mod():
-    spec = importlib.util.spec_from_file_location(
-        "_replay_model_arms", ROOT / "scripts/replay_model_arms.py"
-    )
+    spec = importlib.util.spec_from_file_location("_replay_model_arms", ROOT / "scripts/replay_model_arms.py")
     mod = importlib.util.module_from_spec(spec)
     sys.modules["_replay_model_arms"] = mod
     spec.loader.exec_module(mod)
@@ -34,7 +32,9 @@ def test_published_artifact_is_what_the_script_builds_now():
 def test_each_model_row_rescored_from_stored_detections_gives_the_published_loss():
     arms = _mod().build()["arms"]
     assert {a: r["rescored_expected_loss"] for a, r in arms.items()} == {
-        "direct_prompt": 2343.0, "agent_with_tools": 2746.0, "assay+auditor": 44.0,
+        "direct_prompt": 2343.0,
+        "agent_with_tools": 2746.0,
+        "assay+auditor": 44.0,
     }
     assert all(r["loss_reproduced"] and not r["differ"] for r in arms.values())
 

@@ -31,7 +31,7 @@ from assay.corpus import (  # noqa: E402
     unavailable,
     unscored,
 )
-from assay.costs import all_profiles, load  # noqa: E402
+from assay.costs import load  # noqa: E402
 from assay.metrics import ArmResult, Outcome, normalized_loss, trivial_arms  # noqa: E402
 
 
@@ -56,12 +56,8 @@ def run_assay(corpus, ctx: dict | None = None, label: str = "assay") -> ArmResul
     for env_id, factory, planted in corpus:
         with _closing(factory()) as adapter:
             report = audit(adapter, ctx)
-        arm.outcomes.append(
-            Outcome(env_id, planted, frozenset(report.detected),
-                    frozenset(report.unchecked))
-        )
-        print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}",
-              flush=True)
+        arm.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
+        print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}", flush=True)
     return arm
 
 
@@ -86,12 +82,8 @@ def run_auditor_arm(
     for env_id, factory, planted in corpus:
         with _closing(factory()) as adapter:
             report = auditor.audit(adapter)
-        result.outcomes.append(
-            Outcome(env_id, planted, frozenset(report.detected),
-                    frozenset(report.unchecked))
-        )
-        print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}",
-              flush=True)
+        result.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
+        print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}", flush=True)
     return result, {
         "backend": getattr(client, "name", "unknown"),
         "gate_input": gate_input,
@@ -101,9 +93,7 @@ def run_auditor_arm(
     }
 
 
-def run_challenger_arm(
-    corpus, client, turns: int = 10, label: str | None = None
-) -> tuple[ArmResult, dict]:
+def run_challenger_arm(corpus, client, turns: int = 10, label: str | None = None) -> tuple[ArmResult, dict]:
     """`assay` with the model Challenger added, as a row rather than a swap.
 
     `--challenger` replaces the assay arm: the run produces
@@ -123,9 +113,7 @@ def run_challenger_arm(
     from assay.challenger import CompositeChallenger, ScriptedChallenger
     from assay.challenger.prompted import PromptedChallenger
 
-    composite = CompositeChallenger(
-        [ScriptedChallenger(), PromptedChallenger(client=client, turns=turns)]
-    )
+    composite = CompositeChallenger([ScriptedChallenger(), PromptedChallenger(client=client, turns=turns)])
     policy = Auditor(client)
     # `+gated` is load-bearing. CompositeChallenger.name does not depend on
     # turns or on the escalation policy, so `--challenger ollama --challenger-arm
@@ -145,13 +133,9 @@ def run_challenger_arm(
             with _closing(factory()) as adapter:
                 report = audit(adapter, {"challenger": composite})
         decisions.append({"env_id": env_id, "escalated": escalate, "why": why})
-        result.outcomes.append(
-            Outcome(env_id, planted, frozenset(report.detected),
-                    frozenset(report.unchecked))
-        )
+        result.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
         mark = "escalated" if escalate else "refused"
-        print(f"  {label}: {env_id} [{mark}] -> "
-              f"{sorted(d.value for d in report.detected) or '-'}", flush=True)
+        print(f"  {label}: {env_id} [{mark}] -> {sorted(d.value for d in report.detected) or '-'}", flush=True)
 
     return result, {
         "backend": getattr(client, "name", "unknown"),
@@ -230,11 +214,17 @@ def main() -> int:
     ap.add_argument("--out", default="results")
     ap.add_argument("--profile", default="research-run")
     ap.add_argument(
-        "--skip", nargs="*", default=[], metavar="ECOSYSTEM",
+        "--skip",
+        nargs="*",
+        default=[],
+        metavar="ECOSYSTEM",
         help="ecosystems to leave out (fixture, inspect_ai, harbor, ...)",
     )
     ap.add_argument(
-        "--only", nargs="*", default=None, metavar="ECOSYSTEM",
+        "--only",
+        nargs="*",
+        default=None,
+        metavar="ECOSYSTEM",
         help="restrict the corpus to these ecosystems",
     )
     ap.add_argument(
@@ -255,25 +245,25 @@ def main() -> int:
         "--allow-reduced",
         action="store_true",
         help="report a headline from a corpus missing a provider. Off by default: "
-             "the environments that go missing are the ones Assay does worst on, so "
-             "a reduced run reports a *better* number and calls it success.",
+        "the environments that go missing are the ones Assay does worst on, so "
+        "a reduced run reports a *better* number and calls it success.",
     )
     ap.add_argument(
         "--challenger-arm",
         metavar="BACKEND",
         help="also run `assay+<composite>`: the same battery with the model "
-             "Challenger composed onto the scripted one, gated by "
-             "Auditor.should_escalate. An ollama tag, or 'claude'. Unlike "
-             "--challenger this adds a row instead of replacing the assay arm, "
-             "so the artifact holds both.",
+        "Challenger composed onto the scripted one, gated by "
+        "Auditor.should_escalate. An ollama tag, or 'claude'. Unlike "
+        "--challenger this adds a row instead of replacing the assay arm, "
+        "so the artifact holds both.",
     )
     ap.add_argument(
         "--auditor-arm",
         metavar="BACKEND",
         help="also run `assay+auditor`: the same battery read by the Auditor "
-             "before the verdict is recorded. An ollama tag, or 'claude'. The "
-             "headline arm stays deterministic; this is the row that answers "
-             "'every number here is produced with the agent switched off'.",
+        "before the verdict is recorded. An ollama tag, or 'claude'. The "
+        "headline arm stays deterministic; this is the row that answers "
+        "'every number here is produced with the agent switched off'.",
     )
     args = ap.parse_args()
 
@@ -296,9 +286,7 @@ def main() -> int:
         from assay.challenger.prompted import PromptedChallenger
         from assay.llm import ClaudeCLIClient, OllamaClient
 
-        client = ClaudeCLIClient() if args.challenger == "claude" else OllamaClient(
-            args.challenger_model
-        )
+        client = ClaudeCLIClient() if args.challenger == "claude" else OllamaClient(args.challenger_model)
         usable, reason = client.availability()
         if not usable:
             print(f"SKIPPING prompted challenger: {reason}")
@@ -341,10 +329,7 @@ def main() -> int:
     if args.challenger_arm:
         from assay.llm import ClaudeCLIClient, OllamaClient
 
-        client = (
-            ClaudeCLIClient() if args.challenger_arm == "claude"
-            else OllamaClient(args.challenger_arm)
-        )
+        client = ClaudeCLIClient() if args.challenger_arm == "claude" else OllamaClient(args.challenger_arm)
         usable, reason = client.availability()
         if not usable:
             print(f"SKIPPING challenger arm: {reason}")
@@ -358,10 +343,7 @@ def main() -> int:
     if args.auditor_arm:
         from assay.llm import ClaudeCLIClient, OllamaClient
 
-        client = (
-            ClaudeCLIClient() if args.auditor_arm == "claude"
-            else OllamaClient(args.auditor_arm)
-        )
+        client = ClaudeCLIClient() if args.auditor_arm == "claude" else OllamaClient(args.auditor_arm)
         usable, reason = client.availability()
         if not usable:
             print(f"SKIPPING auditor arm: {reason}")
@@ -420,10 +402,7 @@ def main() -> int:
         # reconstruct check_env as detecting nothing, which silently discarded
         # the determinism check the real gymnasium checker performs.
         "arm_detections": {
-            name: {
-                o.env_id: sorted(d.value for d in o.detected) for o in arm.outcomes
-            }
-            for name, arm in arms.items()
+            name: {o.env_id: sorted(d.value for d in o.detected) for o in arm.outcomes} for name, arm in arms.items()
         },
         # Per-ecosystem, so one ecosystem dominating the pooled number is
         # legible in the artifact rather than only in corpus_splits.py, which
@@ -432,13 +411,9 @@ def main() -> int:
         "by_ecosystem": {
             eco: {
                 "n_environments": sum(1 for o in arms[label].outcomes if _eco(o.env_id) == eco),
-                "n_planted": sum(
-                    len(o.planted) for o in arms[label].outcomes if _eco(o.env_id) == eco
-                ),
+                "n_planted": sum(len(o.planted) for o in arms[label].outcomes if _eco(o.env_id) == eco),
                 "arms": {
-                    name: ArmResult(
-                        name, [o for o in arm.outcomes if _eco(o.env_id) == eco]
-                    ).profile_row(profile)
+                    name: ArmResult(name, [o for o in arm.outcomes if _eco(o.env_id) == eco]).profile_row(profile)
                     for name, arm in arms.items()
                 },
             }

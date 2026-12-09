@@ -8,13 +8,15 @@ template instances after ASCII whitespace normalization.  Table validation is
 structural: header, separator, row order, row text, document, and enclosing
 section are one unit.  A correct row elsewhere does not satisfy presence, a
 contradictory additional row invalidates the table, and repeating a canonical
-row is forbidden by the ordered-table rule; repeated self-describing sentences are harmless and deletion controls remove every copy.
+row is forbidden by the ordered-table rule; repeated self-describing sentences are harmless
+and deletion controls remove every copy.
 
 Protected surface, deliberately narrow: expected-loss/cost/price assignments
 for measured arms, paired expected-loss savings/margins/intervals for measured
 arm pairs, auditor reliability/paired-saving distributions, corpus floor
 decomposition, corpus split measurements, r8/v2 held-out measurements, cost
-sensitivity, and the SWE-bench reset fixed-frame concordance/confusion surface.  Numeric comparison syntax is closed even when its subject or
+sensitivity, and the SWE-bench reset fixed-frame concordance/confusion surface.  Numeric
+comparison syntax is closed even when its subject or
 comparator is generic, pronominal, or absent; detection can only force exact
 canonical equality or rejection, never validate a value.
 
@@ -35,10 +37,9 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
-
 
 CANONICAL_DOCS = ("README.md", "AGENTS.md", "docs/RESULTS.md")
 
@@ -276,8 +277,7 @@ def build_inventory(root: Path) -> RenderedInventory:
     )
     floor_detections = full_run["arm_detections"]["flag_everything"]
     never_planted_false_alarms = sum(
-        sum(1 for defect in defects if defect in never_planted_classes)
-        for defects in floor_detections.values()
+        sum(1 for defect in defects if defect in never_planted_classes) for defects in floor_detections.values()
     )
     floor_loss = float(full_run["arms"]["flag_everything"]["expected_loss"])
     never_planted_share = round(never_planted_false_alarms / floor_loss * 100, 1)
@@ -317,7 +317,9 @@ def build_inventory(root: Path) -> RenderedInventory:
             assay_loss=profile["assay"]["expected_loss"],
             comparator_loss=profile["flag_everything"]["expected_loss"],
         )
-    external = splits["splits"]["external-envs"]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"]["flag_everything"]
+    external = splits["splits"]["external-envs"]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"][
+        "flag_everything"
+    ]
     add(
         "corpus-split-paired-saving-sentence",
         "Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, "
@@ -435,7 +437,9 @@ def build_inventory(root: Path) -> RenderedInventory:
             ci="-".join(map(str, measurement["ci95"])),
         )
     auditor_loss_values = sorted(float(value) for value in gate_reliability["auditor_arm"]["expected_loss"]["values"])
-    auditor_savings = sorted(float(value) for value in gate_reliability["auditor_arm"]["saved_vs_deterministic"]["values"])
+    auditor_savings = sorted(
+        float(value) for value in gate_reliability["auditor_arm"]["saved_vs_deterministic"]["values"]
+    )
     n_gate_runs = int(gate_reliability["n_runs"])
     modal_losses = sorted({value for value in auditor_loss_values if value != max(auditor_loss_values)})
     positive_savings = sorted({value for value in auditor_savings if value >= 0})
@@ -485,7 +489,9 @@ def build_inventory(root: Path) -> RenderedInventory:
     sw_control = swebench_reset["negative_control"]
     add(
         "swebench-reset-concordance-sentence",
-        "On public SWE-bench annotations, the result for the advisory lexical screening probe `assert_traceability` is retrospective fixed-frame concordance, not assay-wide validation: sensitivity is "
+        "On public SWE-bench annotations, the result for the advisory lexical screening probe "
+        "`assert_traceability` is retrospective fixed-frame concordance, not assay-wide "
+        "validation: sensitivity is "
         f"{_number(sw_assay['sensitivity'])}, specificity is {_number(sw_assay['specificity'])}, "
         "the exact balanced-loss saving over the prespecified coarse lexical comparator is "
         f"{_number(sw_endpoint['balanced_loss_saving'])}, and the strict-control false-positive "
@@ -568,7 +574,8 @@ def build_inventory(root: Path) -> RenderedInventory:
         ],
         "results/intervals.json",
         "docs/RESULTS.md",
-        "### The two LLM arms are the brief's own simple baseline, and they are now indistinguishable from flagging at base rates",
+        "### The two LLM arms are the brief's own simple baseline, and they are now "
+        "indistinguishable from flagging at base rates",
         profile="research-run",
     )
     assay_pairs = (
@@ -609,10 +616,7 @@ def build_inventory(root: Path) -> RenderedInventory:
         [
             "| split | n | assay | flag_everything |",
             "|---|---|---|---|",
-            *[
-                "| " + " | ".join(split_cells(label, key)) + " |"
-                for label, key in CORPUS_SPLIT_ROWS
-            ],
+            *["| " + " | ".join(split_cells(label, key)) + " |" for label, key in CORPUS_SPLIT_ROWS],
         ],
         "results/corpus_splits.json",
         "README.md",
@@ -630,7 +634,9 @@ def build_inventory(root: Path) -> RenderedInventory:
     for label, key in CORPUS_SPLIT_ROWS:
         cells = split_cells(label, key)
         if key == "all":
-            point = splits["splits"][key]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"]["flag_everything"]["point"]
+            point = splits["splits"][key]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"]["flag_everything"][
+                "point"
+            ]
             winner = f"assay, by {_number(point)}"
         else:
             winner = winner_text[key]
@@ -651,7 +657,6 @@ def build_inventory(root: Path) -> RenderedInventory:
     # The auditor reliability table is a loss distribution, so it is a decision
     # measurement even though it is not one bootstrap row.  Render the frequency
     # cells from the artifact rather than treating the arm names as exempt text.
-    from collections import Counter
 
     auditor_values = [float(value) for value in gate_reliability["auditor_arm"]["expected_loss"]["values"]]
     auditor_counts = Counter(auditor_values)
@@ -690,7 +695,8 @@ def build_inventory(root: Path) -> RenderedInventory:
     r8_loss_row = next(instance.text for instance in instances if instance.template_id == "r8-loss-row")
     r8_saving_rows = [
         next(
-            instance.text for instance in instances
+            instance.text
+            for instance in instances
             if instance.template_id == "r8-paired-saving-row"
             and dict(instance.binding)["stratum"] == "primary"
             and dict(instance.binding)["profile"] == "research-run"
@@ -703,13 +709,19 @@ def build_inventory(root: Path) -> RenderedInventory:
         [
             "| r8 quantity | artifact-bound value |",
             "|---|---|",
-            f"| Frame | {itt['n_tasks']} tasks in {itt['n_packages']} packages: every registered `inspect_evals` 0.18.0 task outside the development set |",
-            f"| Labels | {itt['n_labelled_tasks']} tasks in {itt['n_labelled_packages']} packages: `inspect-evals-lint` 0.12.0 IEBP010/IEBP011 on the 0.18.0 source, plus five upstream seed-fix commits. None written by this repository |",
-            f"| Built | {itt['n_admitted']} of {itt['n_tasks']}; the other {itt['n_tasks'] - itt['n_admitted']} are priced as no finding |",
-            f"| Findings | {confusion['true_findings']} true, {confusion['spurious_findings']} spurious; {confusion['missed_admitted']} labelled tasks built and passed; {confusion['missed_not_built']} labelled tasks not built |",
+            f"| Frame | {itt['n_tasks']} tasks in {itt['n_packages']} packages: every registered "
+            f"`inspect_evals` 0.18.0 task outside the development set |",
+            f"| Labels | {itt['n_labelled_tasks']} tasks in {itt['n_labelled_packages']} packages: "
+            f"`inspect-evals-lint` 0.12.0 IEBP010/IEBP011 on the 0.18.0 source, plus five upstream "
+            f"seed-fix commits. None written by this repository |",
+            f"| Built | {itt['n_admitted']} of {itt['n_tasks']}; the other "
+            f"{itt['n_tasks'] - itt['n_admitted']} are priced as no finding |",
+            f"| Findings | {confusion['true_findings']} true, {confusion['spurious_findings']} "
+            f"spurious; {confusion['missed_admitted']} labelled tasks built and passed; "
+            f"{confusion['missed_not_built']} labelled tasks not built |",
             r8_loss_row,
             *r8_saving_rows,
-            f"| Verdict | `{primary['verdict']}` (registered as \"not support\") |",
+            f'| Verdict | `{primary["verdict"]}` (registered as "not support") |',
         ],
         "results/r8_rebuild/score.json",
         "docs/RESULTS.md",
@@ -827,7 +839,9 @@ _RETIRED = re.compile(
     re.I,
 )
 _DETECTION_QUALITY_CONTEXT = re.compile(
-    r"\b(?:recall|precision|BenchGuard|ScienceAgentBench|ABA|arXiv|true findings|spurious|false alarms?|no finding|zero findings|NOT_APPLICABLE|UNVERIFIED|gate_reliability|shingles?|contamination)\b",
+    r"\b(?:recall|precision|BenchGuard|ScienceAgentBench|ABA|arXiv|true findings|spurious|false "
+    r"alarms?|no finding|zero findings|NOT_APPLICABLE|UNVERIFIED|gate_reliability|shingles?|co"
+    r"ntamination)\b",
     re.I,
 )
 # Explicit nonmeasurement numeric forms in the protected docs.  These are not
@@ -917,7 +931,6 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
         flattened = _norm(" ".join(paragraph))
         start = paragraph_start
         paragraph = []
-        pos = 0
         sentence_start = 0
         for match in re.finditer(r"[.!?][*_`]*(?=\s|$)", flattened):
             end = match.end()
@@ -925,7 +938,6 @@ def _markdown_units(text: str) -> list[tuple[int, str, str]]:
             if piece:
                 units.append((start, "sentence", piece))
             sentence_start = end + 1
-            pos = end
         tail = flattened[sentence_start:].strip()
         if tail:
             units.append((start, "sentence", tail))
@@ -1017,9 +1029,7 @@ def validate_canonical_measurements(
     exact = inventory.exact_texts()
     failures: list[str] = []
     texts = doc_texts or {
-        doc: (root / doc).read_text(encoding="utf-8")
-        for doc in CANONICAL_DOCS
-        if (root / doc).exists()
+        doc: (root / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS if (root / doc).exists()
     }
 
     def row_has_known_arm(row: str) -> bool:
@@ -1133,9 +1143,7 @@ def required_canonical_presence_failures(
 
     inventory = build_inventory(root)
     texts = doc_texts or {
-        doc: (root / doc).read_text(encoding="utf-8")
-        for doc in CANONICAL_DOCS
-        if (root / doc).exists()
+        doc: (root / doc).read_text(encoding="utf-8") for doc in CANONICAL_DOCS if (root / doc).exists()
     }
     failures: list[str] = []
 
@@ -1146,14 +1154,8 @@ def required_canonical_presence_failures(
 
     for table in inventory.tables:
         blocks = _markdown_tables(texts.get(table.doc, ""))
-        if not any(
-            block["lines"] == list(table.lines) and block["section"] == table.section
-            for block in blocks
-        ):
-            failures.append(
-                f"{table.doc}: required canonical table missing from {table.section}: "
-                f"{table.table_id}"
-            )
+        if not any(block["lines"] == list(table.lines) and block["section"] == table.section for block in blocks):
+            failures.append(f"{table.doc}: required canonical table missing from {table.section}: {table.table_id}")
 
     def sentence_by(template_id: str, **binding: str) -> CanonicalInstance:
         for instance in inventory.by_id(template_id):

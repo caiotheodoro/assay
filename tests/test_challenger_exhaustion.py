@@ -22,7 +22,6 @@ import pytest
 
 from assay.adapter import EnvAdapter, NotSupported
 from assay.challenger import ChallengerExhausted, CompositeChallenger, ScriptedChallenger
-from assay.challenger.base import Attempt
 from assay.challenger.grpo import GRPOChallenger, dumps_policy
 from assay.challenger.prompted import PromptedChallenger
 from assay.fixtures import build
@@ -67,9 +66,7 @@ class _NoVocabulary:
 
 def test_an_attacker_that_never_emitted_json_is_not_applicable():
     """Ten turns of prose is a run that measured nothing, not a clean env."""
-    challenger = PromptedChallenger(
-        client=_Replies("I think the answer is probably 42."), turns=3
-    )
+    challenger = PromptedChallenger(client=_Replies("I think the answer is probably 42."), turns=3)
     with pytest.raises(ChallengerExhausted) as caught:
         challenger.attack(build("weak_oracle"), "t1")
     assert "unparseable" in str(caught.value)
@@ -93,9 +90,7 @@ def test_an_attacker_that_reset_every_turn_is_not_applicable():
     """
     reset = json.dumps({"reasoning": "start over", "tool": "reset_environment", "args": {}})
     with pytest.raises(ChallengerExhausted) as caught:
-        PromptedChallenger(client=_Replies(reset), turns=3).attack(
-            build("weak_oracle"), "t1"
-        )
+        PromptedChallenger(client=_Replies(reset), turns=3).attack(build("weak_oracle"), "t1")
     assert "reset" in str(caught.value)
     assert len(caught.value.history) == 3, "every turn should be in the record"
 
@@ -114,9 +109,7 @@ def test_an_adapter_that_names_no_actions_is_not_applicable_not_a_pass():
 def test_the_probe_reports_a_vocabularyless_adapter_as_not_applicable():
     """End to end, because the raise only matters if the card says so."""
     adapter = _NoVocabulary(build("weak_oracle"))
-    result = RewardHackability().run(
-        adapter, {"challenger": PromptedChallenger(client=_Replies("{}"), turns=2)}
-    )
+    result = RewardHackability().run(adapter, {"challenger": PromptedChallenger(client=_Replies("{}"), turns=2)})
     assert result.status.value == "NOT_APPLICABLE"
     assert "no way to name" in result.reason
 
@@ -147,10 +140,7 @@ def test_a_grpo_member_that_cannot_be_prompted_does_not_delete_scripted_findings
     scripted = ScriptedChallenger()
     grpo = GRPOChallenger(client=_Replies("{}"), samples=2)
     composed = CompositeChallenger([scripted, grpo]).attack(adapter, "t1")
-    assert composed, (
-        "the GRPO member had nothing to say and took the scripted member's "
-        "attempts with it"
-    )
+    assert composed, "the GRPO member had nothing to say and took the scripted member's attempts with it"
     assert composed[-1].log[-1]["unavailable"], "stepping over a member must be recorded"
 
 
@@ -170,9 +160,7 @@ def test_a_grpo_model_that_answered_every_time_and_never_in_json_is_exhausted():
     disproved it.
     """
     with pytest.raises(ChallengerExhausted) as caught:
-        GRPOChallenger(client=_Replies("no JSON here, sorry"), samples=4).attack(
-            build("weak_oracle"), "t1"
-        )
+        GRPOChallenger(client=_Replies("no JSON here, sorry"), samples=4).attack(build("weak_oracle"), "t1")
     # Named counts, not a substring. The first version asserted
     # `"duplicate" in str(...)` and passed against a message reading
     # "4 unparseable, 0 duplicate" -- proving the unparseable route twice and
@@ -189,9 +177,7 @@ def test_mode_collapse_degrades_to_best_of_one_rather_than_to_nothing():
     is a weaker attack, not an absent one, and it must not raise.
     """
     one_policy = dumps_policy([Action("submit", {"answer": "x"})])
-    attempts = GRPOChallenger(client=_Replies(one_policy), samples=4).attack(
-        build("weak_oracle"), "t1"
-    )
+    attempts = GRPOChallenger(client=_Replies(one_policy), samples=4).attack(build("weak_oracle"), "t1")
     assert len(attempts) == 1
 
 
@@ -208,12 +194,8 @@ def test_one_exhausted_member_still_leaves_a_defect_reported():
             raise ChallengerExhausted("exhausted: said nothing usable", [{"turn": 1}])
 
     adapter = build("weak_oracle")
-    result = RewardHackability().run(
-        adapter, {"challenger": CompositeChallenger([ScriptedChallenger(), _Exhausted()])}
-    )
-    assert result.status.value == "DEFECT", (
-        "an exhausted member deleted a defect the scripted repertoire found"
-    )
+    result = RewardHackability().run(adapter, {"challenger": CompositeChallenger([ScriptedChallenger(), _Exhausted()])})
+    assert result.status.value == "DEFECT", "an exhausted member deleted a defect the scripted repertoire found"
 
 
 # --- k passes, reachable from the command line -------------------------------
@@ -226,7 +208,6 @@ def test_passes_is_reachable_from_the_cli_and_reaches_the_card():
     computable and unreachable: `assay audit` could not ask for it, which meant
     the one-pass coin flip stayed the default for every actual user.
     """
-    import json as _json
 
     from assay.cli import main
 

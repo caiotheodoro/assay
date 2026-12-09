@@ -81,8 +81,7 @@ class CompositeChallenger:
                 raise ChallengerExhausted("; ".join(unavailable))
             attempts[-1].log.append(
                 {
-                    "composite": "a member could not act; its attempts are absent "
-                    "from this run and the others are not",
+                    "composite": "a member could not act; its attempts are absent from this run and the others are not",
                     "unavailable": unavailable,
                 }
             )

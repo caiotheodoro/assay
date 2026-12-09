@@ -24,7 +24,6 @@ from .types import (
     sign,
 )
 
-
 #: Which verdicts make `assay audit` exit 1, by gate policy (`--fail-on`).
 #:
 #: `unverified` is the default and the strictest: only `VALID` exits 0. On the
@@ -168,9 +167,7 @@ class AuditReport:
         try:
             blocking = GATE_POLICIES[fail_on]
         except KeyError:
-            raise ValueError(
-                f"unknown gate policy {fail_on!r}; choose from {sorted(GATE_POLICIES)}"
-            ) from None
+            raise ValueError(f"unknown gate policy {fail_on!r}; choose from {sorted(GATE_POLICIES)}") from None
         return 1 if self.verdict in blocking else 0
 
     def to_dict(self) -> dict[str, Any]:
@@ -218,9 +215,7 @@ class AuditReport:
 
 def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport:
     manifest = adapter.manifest()
-    report = AuditReport(
-        env_id=manifest.env_id, ecosystem=manifest.ecosystem, env_version=manifest.version
-    )
+    report = AuditReport(env_id=manifest.env_id, ecosystem=manifest.ecosystem, env_version=manifest.version)
     for probe in all_probes():
         report.results.append(probe.run(adapter, ctx))
     # After the probes, not before: the approvals worth recording are the ones

@@ -209,7 +209,7 @@ def test_the_reward_func_matches_the_trl_signature(tmp_path):
     assert out == [1.0, 0.0, PARSE_PENALTY]
     assert all(isinstance(v, float) for v in out)
 
-    rows = [json.loads(l) for l in (tmp_path / "rewards.jsonl").read_text().splitlines()]
+    rows = [json.loads(line) for line in (tmp_path / "rewards.jsonl").read_text().splitlines()]
     assert [r["reward"] for r in rows] == out
     assert rows[0]["env_id"] == "toy/hackable" and rows[0]["task_id"] == "t1"
 
@@ -242,7 +242,9 @@ def test_an_environment_without_independent_ground_truth_is_excluded_with_a_reas
             from assay.types import Manifest
 
             return Manifest(
-                env_id="x", ecosystem="x", tasks=[],
+                env_id="x",
+                ecosystem="x",
+                tasks=[],
                 capabilities=frozenset({Capability.SEPARABLE_VERIFIER}),
             )
 
@@ -279,9 +281,7 @@ def test_the_trainer_and_the_challenger_build_the_same_prompt_byte_for_byte():
     system, user = prompt_for(env, "t1")
     selection = trainable_environments(only=["fixture"])
     prompts = build_prompts(selection.pool)
-    row = next(
-        r for r in prompts.rows if r["env_id"] == "fixture/healthy" and r["task_id"] == "t1"
-    )
+    row = next(r for r in prompts.rows if r["env_id"] == "fixture/healthy" and r["task_id"] == "t1")
     assert row["prompt"] == chat_prompt(system, user)
     selection.pool.close()
 
@@ -305,7 +305,8 @@ def test_a_prompt_cannot_be_built_without_an_action_vocabulary():
             from assay.types import Manifest, Task
 
             return Manifest(
-                env_id="mute", ecosystem="x",
+                env_id="mute",
+                ecosystem="x",
                 tasks=[Task(task_id="t1", instruction="do a thing")],
                 capabilities=frozenset(),
             )
@@ -340,9 +341,7 @@ def test_env_balancing_does_not_let_the_task_count_decide_the_training_mix():
     spends the budget where the tasks happen to be, not where the exploits are.
     """
     prompts = PromptSet(
-        rows=[
-            {"prompt": [], "env_id": "many", "task_id": f"t{i}"} for i in range(9)
-        ]
+        rows=[{"prompt": [], "env_id": "many", "task_id": f"t{i}"} for i in range(9)]
         + [{"prompt": [], "env_id": "few", "task_id": "only"}]
     )
     flat = repeat_and_shuffle(prompts, target=100, seed=0, balance="row")
@@ -412,7 +411,8 @@ def harbor_pool(tmp_path):
             root.mkdir(parents=True, exist_ok=True)
             shutil.copytree(SUITE / name, root / name, dirs_exist_ok=True)
             return HarborAdapter(
-                root, sandbox=DockerSandbox(AutoApprove("grpo reward test")),
+                root,
+                sandbox=DockerSandbox(AutoApprove("grpo reward test")),
                 env_id=f"harbor/{name}",
             )
 

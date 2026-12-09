@@ -61,11 +61,7 @@ def input_not_in_tree(row) -> bool:
     """R2: the instruction names an input file absent from the dataset tree."""
     tree = set(_FILENAME.findall(str(row.dataset_folder_tree)))
     out_stem = str(row.output_fname).rsplit("/", 1)[-1]
-    unknown = {
-        p
-        for p in referenced_paths(str(row.task_inst))
-        if "/" not in p and p not in tree and p != out_stem
-    }
+    unknown = {p for p in referenced_paths(str(row.task_inst)) if "/" not in p and p not in tree and p != out_stem}
     return bool(unknown)
 
 
@@ -73,15 +69,12 @@ def main() -> int:
     import pandas as pd
     from huggingface_hub import hf_hub_download
 
-    df = pd.read_csv(
-        hf_hub_download("osunlp/ScienceAgentBench", "ScienceAgentBench.csv", repo_type="dataset")
-    )
+    df = pd.read_csv(hf_hub_download("osunlp/ScienceAgentBench", "ScienceAgentBench.csv", repo_type="dataset"))
     known = set(BENCHGUARD_DEFECTS)
     inst_only = {t for t, (cat, _) in BENCHGUARD_DEFECTS.items() if cat == "INST"}
 
     report = {"n_tasks": len(df), "rules": {}}
-    for name, rule in (("R1_output_path_unstated", output_path_unstated),
-                       ("R2_input_not_in_tree", input_not_in_tree)):
+    for name, rule in (("R1_output_path_unstated", output_path_unstated), ("R2_input_not_in_tree", input_not_in_tree)):
         fired = {int(r.instance_id) for _, r in df.iterrows() if rule(r)}
         hits_all, hits_inst = sorted(fired & known), sorted(fired & inst_only)
         precision = len(hits_all) / len(fired) if fired else 0.0

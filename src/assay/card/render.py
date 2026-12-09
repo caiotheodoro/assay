@@ -24,7 +24,7 @@ assume was sandboxed.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from ..runner import AuditReport
 from ..types import ProbeStatus, Severity
@@ -84,8 +84,7 @@ def _approval_section(report: AuditReport) -> list[str]:
         ]
     elif granted:
         lines += [
-            f"A human was shown each request in full and approved "
-            f"{len(granted)} of {len(approvals)}.",
+            f"A human was shown each request in full and approved {len(granted)} of {len(approvals)}.",
             "",
         ]
     if refused and not granted:
@@ -110,9 +109,7 @@ def _approval_section(report: AuditReport) -> list[str]:
         answer = "granted" if a.get("granted") else "**refused**"
         how = "at the keyboard" if a.get("interactive") else "standing"
         containment = "docker" if a.get("contained") else "**in-process**"
-        lines.append(
-            f"| {i} | `{a['approver']}` ({how}) | {answer} | {containment} | {a['what']} |"
-        )
+        lines.append(f"| {i} | `{a['approver']}` ({how}) | {answer} | {containment} | {a['what']} |")
     lines.append("")
 
     seen: list[str] = []
@@ -126,10 +123,8 @@ def _approval_section(report: AuditReport) -> list[str]:
     return lines
 
 
-def to_markdown(
-    report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified"
-) -> str:
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+def to_markdown(report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified") -> str:
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     body = report.to_dict()
     exit_code = report.exit_code_for(fail_on)
 
@@ -228,8 +223,7 @@ def to_markdown(
             "|---|---|---|---|---|",
         ]
         lines += [
-            f"| `{o['probe']}` | {o['was']} | {o['now']} | `{o['proposed_by']}` "
-            f"| {o['reason']} |"
+            f"| `{o['probe']}` | {o['was']} | {o['now']} | `{o['proposed_by']}` | {o['reason']} |"
             for o in report.auditor_overrides
         ]
         lines.append("")
@@ -268,9 +262,7 @@ def to_markdown(
     return "\n".join(lines)
 
 
-def to_html(
-    report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified"
-) -> str:
+def to_html(report: AuditReport, *, signed_by: str | None = None, fail_on: str = "unverified") -> str:
     """Self-contained HTML, no external assets, readable in both themes."""
     import html as html_mod
 

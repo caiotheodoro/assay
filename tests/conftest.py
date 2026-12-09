@@ -70,9 +70,7 @@ def _sandbox_containers_do_not_outlive_the_suite():
     leaked = [(cid, label) for cid, label in orphaned_sessions() if cid not in before]
     for cid, _ in leaked:
         try:
-            subprocess.run(
-                ["docker", "rm", "-f", "-v", cid], capture_output=True, timeout=15
-            )
+            subprocess.run(["docker", "rm", "-f", "-v", cid], capture_output=True, timeout=15)
         except (OSError, subprocess.SubprocessError):
             pass
     if leaked:

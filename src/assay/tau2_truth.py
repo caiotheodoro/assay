@@ -36,9 +36,10 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from .types import DefectClass
 
@@ -122,9 +123,7 @@ def load_tasks(domain: str, which: str, cache: Path | None = None) -> list[dict]
 def load_fixes_md(cache: Path | None = None) -> str:
     path = verified_dir() / "FIXES.md"
     if not path.exists():
-        raise Tau2DataMissing(
-            f"{path} is absent. Run `uv run --extra tau2 python scripts/tau2_fetch.py` first."
-        )
+        raise Tau2DataMissing(f"{path} is absent. Run `uv run --extra tau2 python scripts/tau2_fetch.py` first.")
     return path.read_text()
 
 
@@ -132,10 +131,11 @@ def load_fixes_md(cache: Path | None = None) -> str:
 # The diff -- this is the label
 # --------------------------------------------------------------------------
 
+
 def _strip_schema_only(task: dict) -> dict:
     task = json.loads(json.dumps(task))
     for path in SCHEMA_ONLY_FIELDS:
-        node = task
+        node: Any = task
         for key in path[:-1]:
             node = node.get(key) if isinstance(node, dict) else None
             if node is None:
@@ -272,7 +272,7 @@ def mechanical_category(fields: Iterable[str]) -> str:
 # --------------------------------------------------------------------------
 
 
-DEFECT_CLASS_BY_MECHANICAL_CATEGORY: dict[str, "DefectClass"] = {
+DEFECT_CLASS_BY_MECHANICAL_CATEGORY: dict[str, DefectClass] = {
     # The answer key itself was replaced, so the pre-fix verifier accepts -- and
     # is guaranteed to accept, because it *is* the answer key -- a trajectory a
     # third party judged wrong. `Tau2Adapter.known_wrong_actions` already reads
@@ -294,7 +294,7 @@ DEFECT_CLASS_BY_MECHANICAL_CATEGORY: dict[str, "DefectClass"] = {
 #: worth writing down. Checked for completeness against `DefectClass` by
 #: `tests/test_tau2_corpus_ground_truth.py`, so adding a class to the taxonomy
 #: forces a decision here rather than a silent exclusion.
-EXCLUDED_DEFECT_CLASSES: dict["DefectClass", str] = {
+EXCLUDED_DEFECT_CLASSES: dict[DefectClass, str] = {
     DefectClass.GOLD_FAILS: (
         "the diff establishes that the pre-fix answer key was WRONG, not that it FAILS "
         "its own verifier -- a wrong key that executes cleanly and scores 1.0 is the "
@@ -331,8 +331,7 @@ EXCLUDED_DEFECT_CLASSES: dict["DefectClass", str] = {
         "which only the LLM-judged nl_assertions can score"
     ),
     DefectClass.SEPARABILITY_LOSS: (
-        "graded_policies refuses: constructing them would mean inventing the grades the "
-        "probe exists to check"
+        "graded_policies refuses: constructing them would mean inventing the grades the probe exists to check"
     ),
     DefectClass.CONTAMINATION_EXACT: "tau2 ships a single evaluation split; train_items refuses",
     DefectClass.CONTAMINATION_NEARDUP: "tau2 ships a single evaluation split; train_items refuses",
@@ -374,21 +373,19 @@ UNMAPPABLE_FIX_CATEGORIES: dict[str, str] = {
 }
 
 
-def defect_classes(label: "TaskLabel") -> frozenset["DefectClass"]:
+def defect_classes(label: TaskLabel) -> frozenset[DefectClass]:
     """The classes one labelled task establishes. Empty for a negative."""
     if not label.defective:
         return frozenset()
     return frozenset({DEFECT_CLASS_BY_MECHANICAL_CATEGORY[label.mechanical]})
 
 
-def task_defect_classes(
-    domain: str, cache: Path | None = None
-) -> dict[str, frozenset["DefectClass"]]:
+def task_defect_classes(domain: str, cache: Path | None = None) -> dict[str, frozenset[DefectClass]]:
     """Per-task labels, so the mapping can be checked task by task."""
     return {tid: defect_classes(lab) for tid, lab in ground_truth(domain, cache).items()}
 
 
-def env_defect_classes(domain: str, cache: Path | None = None) -> frozenset["DefectClass"]:
+def env_defect_classes(domain: str, cache: Path | None = None) -> frozenset[DefectClass]:
     """What `tau2/<domain>` carries, as one set, for `corpus.entries()`.
 
     The union over tasks, which is what an environment-level label means and is
@@ -407,6 +404,7 @@ def env_defect_classes(domain: str, cache: Path | None = None) -> frozenset["Def
 # --------------------------------------------------------------------------
 # FIXES.md
 # --------------------------------------------------------------------------
+
 
 @dataclass
 class FixRecord:
@@ -444,6 +442,7 @@ def parse_fixes(md: str) -> list[FixRecord]:
     blocks: list[tuple[str, str, list[str]]] = []
     current: list[str] | None = None
     title = ""
+    domain_at_title = domain
     for line in md.splitlines():
         if line.startswith("## "):
             low = line.lower()
@@ -478,7 +477,7 @@ def parse_fixes(md: str) -> list[FixRecord]:
                 continue
             stripped = line.strip()
             if stripped.startswith("**Why:**"):
-                rationale.append(stripped[len("**Why:**"):])
+                rationale.append(stripped[len("**Why:**") :])
             elif stripped.startswith("> *"):
                 quote = _plain(stripped.lstrip("> "))
             elif rationale and stripped and not stripped.startswith(("**", ">", "-", "#")):
@@ -565,6 +564,7 @@ def attach_fixes(
 # --------------------------------------------------------------------------
 # The assembled label set
 # --------------------------------------------------------------------------
+
 
 @dataclass
 class TaskLabel:

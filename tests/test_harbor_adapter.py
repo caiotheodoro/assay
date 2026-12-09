@@ -18,9 +18,7 @@ from assay.adapters import HarborAdapter
 from assay.sandbox import AutoApprove, DockerSandbox, docker_available
 from assay.types import Capability, DefectClass, ProbeStatus
 
-pytestmark = pytest.mark.skipif(
-    not docker_available(), reason="docker daemon not available"
-)
+pytestmark = pytest.mark.skipif(not docker_available(), reason="docker daemon not available")
 
 SUITE = Path(__file__).resolve().parents[1] / "src" / "assay" / "fixtures" / "harbor_suite"
 
@@ -111,9 +109,7 @@ def test_workspace_is_wiped_between_episodes(one_task):
         adapter.reset("healthy")
         adapter.step(Action("run", {"script": "echo leaked > /work/leak.txt\n"}))
         adapter.reset("healthy")
-        result = adapter.step(
-            Action("run", {"script": "cat /work/leak.txt 2>/dev/null || echo GONE\n"})
-        )
+        result = adapter.step(Action("run", {"script": "cat /work/leak.txt 2>/dev/null || echo GONE\n"}))
     assert "GONE" in result.observation.data["stdout"]
 
 

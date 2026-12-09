@@ -26,7 +26,8 @@ class LLMUnavailable(RuntimeError):
 
 
 class LLMClient(Protocol):
-    name: str
+    @property
+    def name(self) -> str: ...
 
     def complete(self, system: str, user: str) -> str: ...
 
@@ -147,6 +148,4 @@ def default_client() -> LLMClient:
     for client in (OllamaClient("qwen3:8b"), OllamaClient("qwen3:1.7b"), ClaudeCLIClient()):
         if client.available():
             return client
-    raise LLMUnavailable(
-        "no model backend reachable; try `ollama pull qwen3:1.7b` or install the claude CLI"
-    )
+    raise LLMUnavailable("no model backend reachable; try `ollama pull qwen3:1.7b` or install the claude CLI")

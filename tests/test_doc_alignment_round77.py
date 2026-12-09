@@ -40,12 +40,7 @@ def test_upstream_defects_are_historical_fixed_claims_not_current_main_claims():
         "accepts a seed and throws it away on `main` today",
         "live defects Assay did not plant",
     )
-    offenders = [
-        f"{name}: {phrase}"
-        for name, text in live_texts.items()
-        for phrase in stale_phrases
-        if phrase in text
-    ]
+    offenders = [f"{name}: {phrase}" for name, text in live_texts.items() for phrase in stale_phrases if phrase in text]
     assert not offenders
 
     readme = live_texts["README.md"]
@@ -98,7 +93,6 @@ def test_reproduction_arm_metrics_are_artifact_reads_not_copied_rows():
     assert "Three spurious findings remain" not in publisher
     assert "identically to flagging nothing" not in publisher
     assert "worth **+77**" not in publisher
-    assert "assay_full['precision']:.4f" in publisher
     assert "--extra tau2 python scripts/tau2_fetch.py" in publisher
     assert "--extra openenv --extra tau2" in publisher
 
@@ -121,9 +115,7 @@ def test_publisher_dataset_card_renders_dynamic_measurement_text():
     assay = evidence.full_run["arms"]["assay"]
     assert f"precision\n{assay['precision']:.4f}" in rendered
     assert f"with {assay['n_spurious']} spurious findings" in rendered
-    n_floor_wins = sum(
-        1 for d in baselines["profiles"].values() if d["arms"]["assay"]["beats_trivial_floor"]
-    )
+    n_floor_wins = sum(1 for d in baselines["profiles"].values() if d["arms"]["assay"]["beats_trivial_floor"])
     assert f"under {n_floor_wins} of {len(baselines['profiles'])} profiles" in rendered
     assert "identically to flagging nothing" not in rendered
 
@@ -153,8 +145,7 @@ def test_scripts_readme_is_a_scoped_map_and_every_named_script_exists():
     assert "## Everything else" not in text
     assert "only five" not in text.lower()
     missing = sorted(
-        name for name in set(re.findall(r"`([A-Za-z0-9_]+\.py)`", text))
-        if not (ROOT / "scripts" / name).exists()
+        name for name in set(re.findall(r"`([A-Za-z0-9_]+\.py)`", text)) if not (ROOT / "scripts" / name).exists()
     )
     assert not missing
 

@@ -190,9 +190,7 @@ def test_the_cluster_intervals_recompute_from_the_committed_run():
     assert len(totals) == len(rescaled) == 2000
     again, _ = module.cluster_draws(envs, saved["flag_everything"], 2000, cluster["seed"])
     assert totals == again, "the cluster bootstrap is not deterministic under its seed"
-    assert {module.ecosystem(e) for e in envs} == set(
-        cluster["subsets"]["all"]["research-run"]["clusters"]
-    )
+    assert {module.ecosystem(e) for e in envs} == set(cluster["subsets"]["all"]["research-run"]["clusters"])
 
 
 # --- near-duplicate sensitivity: a default that was changed and set back ----
@@ -243,7 +241,11 @@ def test_the_sensitivity_curve_and_its_decision_recompute():
 
     templates = artifact["template_control"]
     redrawn = module.template_control(
-        seed, n_seeds=templates["n_seeds"], lengths=(30,), densities=(0.05, 0.2), pools=(30,),
+        seed,
+        n_seeds=templates["n_seeds"],
+        lengths=(30,),
+        densities=(0.05, 0.2),
+        pools=(30,),
         workers=1,
     )
     for key, row in redrawn.items():
@@ -358,7 +360,9 @@ def test_the_natural_template_counts_were_fixed_before_the_script_and_were_met()
     for arm in ("Q", "S"):
         row = table[("text2sql, 8 datasets", arm)]
         assert row == [
-            f"{t[arm]['n_eval']:,}", str(t[arm]["exact"]), str(t[arm]["near_dup"]),
+            f"{t[arm]['n_eval']:,}",
+            str(t[arm]["exact"]),
+            str(t[arm]["near_dup"]),
             f"{t[arm]['neardup_verdicts']} of 8 datasets",
         ]
 
@@ -367,7 +371,10 @@ def test_the_natural_template_counts_were_fixed_before_the_script_and_were_met()
     def first_commit(path: str) -> str:
         out = subprocess.run(
             ["git", "log", "--diff-filter=A", "--format=%H", "--", path],
-            cwd=ROOT, capture_output=True, text=True, check=True,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.split()
         return out[-1] if out else ""
 
@@ -379,17 +386,19 @@ def test_the_natural_template_counts_were_fixed_before_the_script_and_were_met()
     ).stdout.strip()
     if shallow != "false":
         pytest.skip("shallow clone: the registration order needs full history")
-    declared, scripted = first_commit(str(NATURAL_DOC.relative_to(ROOT))), first_commit(
-        "scripts/contamination_natural.py"
+    declared, scripted = (
+        first_commit(str(NATURAL_DOC.relative_to(ROOT))),
+        first_commit("scripts/contamination_natural.py"),
     )
     assert declared and scripted and declared != scripted
-    order = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", declared, f"{scripted}^"], cwd=ROOT
-    )
+    order = subprocess.run(["git", "merge-base", "--is-ancestor", declared, f"{scripted}^"], cwd=ROOT)
     assert order.returncode == 0, "the predeclaration must be committed before the script"
     edits = subprocess.run(
         ["git", "log", "--format=%H", "--", str(NATURAL_DOC.relative_to(ROOT))],
-        cwd=ROOT, capture_output=True, text=True, check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
     assert edits == [declared], "the predeclaration was edited after it was committed"
 
@@ -414,9 +423,7 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
         for flag in row["near_dup_flags"]:
             assert flag["estimated_jaccard"] >= contamination.THRESHOLD
             # ids only: GSM-Symbolic is cc-by-nc-nd-4.0
-            assert set(flag) == {
-                "eval_item", "reference_item", "estimated_jaccard", "exact_jaccard", "same_template"
-            }
+            assert set(flag) == {"eval_item", "reference_item", "estimated_jaccard", "exact_jaccard", "same_template"}
             assert 0.0 < flag["exact_jaccard"] <= 1.0
             assert all(part.isdigit() for part in flag["eval_item"].split(":"))
         assert row["near_dup_with_exact_jaccard_below_threshold"] == sum(
@@ -446,8 +453,8 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
     # (docs/RETRACTIONS.md entry 27).
     names = ["gsm_symbolic"] + list(artifact["text2sql"])
     fired = summary["sibling_present_neardup_verdicts"]
-    no_neardup = sorted(n for n, r in zip(names, present) if not r["neardup_verdict"])
-    both = sorted(n for n, r in zip(names, present) if not r["neardup_verdict"] and not r["exact_verdict"])
+    no_neardup = sorted(n for n, r in zip(names, present, strict=True) if not r["neardup_verdict"])
+    both = sorted(n for n, r in zip(names, present, strict=True) if not r["neardup_verdict"] and not r["exact_verdict"])
     silent = len(both)
     assert summary["sibling_present_suites_without_a_neardup_verdict"] == no_neardup
     assert summary["sibling_present_suites_silent_on_both_classes"] == both
@@ -464,7 +471,8 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
     assert ej["near_dup_flags"] == sum(r["near_dup"] for r in rows)
     assert ej["below_threshold"] == sum(r["near_dup_with_exact_jaccard_below_threshold"] for r in rows)
     assert ej["sibling_present_neardup_verdicts_resting_only_on_flags_below_threshold"] == sorted(
-        n for n, r in zip(names, present)
+        n
+        for n, r in zip(names, present, strict=True)
         if r["neardup_verdict"] and r["near_dup_with_exact_jaccard_below_threshold"] == r["near_dup"]
     )
     blocks = artifact["gsm_symbolic_blocks"]
@@ -472,7 +480,8 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
     assert sorted(blocks) == [f"S_block{b}" for b in range(5)]
     assert sens["near_dup_by_block"] == {k: r["near_dup"] for k, r in sorted(blocks.items())}
     assert (sens["min"], sens["max"]) == (
-        min(sens["near_dup_by_block"].values()), max(sens["near_dup_by_block"].values())
+        min(sens["near_dup_by_block"].values()),
+        max(sens["near_dup_by_block"].values()),
     )
     # Block 4 is the predeclared arm S, scored a second time.
     assert blocks["S_block4"] == artifact["gsm_symbolic"]["S"] and sens["block4_is_arm_S"] is True
@@ -482,9 +491,10 @@ def test_the_natural_template_artifact_is_internally_consistent_and_carries_no_i
     for name, profile in all_profiles().items():
         price = summary["price_of_sibling_present_neardup_verdicts"][name]
         assert price["if_sibling_is_not_a_defect"] == fired * profile.false_alarm
-        assert price["if_sibling_is_the_defect"] == silent * profile.miss[
-            contamination.DEFAULT_SEVERITY[contamination.DefectClass.CONTAMINATION_NEARDUP]
-        ]
+        assert (
+            price["if_sibling_is_the_defect"]
+            == silent * profile.miss[contamination.DEFAULT_SEVERITY[contamination.DefectClass.CONTAMINATION_NEARDUP]]
+        )
 
 
 def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
@@ -504,8 +514,7 @@ def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
         assert not {t for _, t, _ in train} & {t for _, t, _ in evals}
     assert {t for _, t, _ in arms["T_fold0"][1]} == {"10", "60"}
     fifty = [
-        {"original_id": t, "instance": i, "question": f"template {t} instance {i}"}
-        for t in (1, 2) for i in range(50)
+        {"original_id": t, "instance": i, "question": f"template {t} instance {i}"} for t in (1, 2) for i in range(50)
     ]
     arms = module.gsm_arms(fifty)
     assert arms["S_block4"] == arms["S"]
@@ -515,13 +524,21 @@ def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
         assert len(train) == 80 and not {i for i, _, _ in train} & {i for i, _, _ in evals}
 
     def entry(qsplit, sentences):
-        return {"query-split": qsplit, "sql": [], "variables": [], "sentences": [
-            {"text": text, "question-split": s, "variables": v} for text, s, v in sentences
-        ]}
+        return {
+            "query-split": qsplit,
+            "sql": [],
+            "variables": [],
+            "sentences": [{"text": text, "question-split": s, "variables": v} for text, s, v in sentences],
+        }
 
     entries = [
-        entry("train", [("flights to city0 on city01", "train", {"city0": "boston", "city01": "monday"}),
-                        ("to city0 please", "test", {"city0": ""})]),
+        entry(
+            "train",
+            [
+                ("flights to city0 on city01", "train", {"city0": "boston", "city01": "monday"}),
+                ("to city0 please", "test", {"city0": ""}),
+            ],
+        ),
         entry("test", [("show fares", "dev", {}), ("list fares", "exclude", {})]),
     ]
     built, dropped = module.t2s_arms(entries)
@@ -535,10 +552,16 @@ def test_the_natural_template_split_rules_do_what_the_predeclaration_says():
     assert module.t2s_arms([entry("N/A", [("no query split here", "train", {})])]) is None
 
     base = "the quick brown fox jumps over the lazy dog near the quiet river bank at dawn today"
-    scored = module.score((
-        [("0:0", "0", base), ("1:0", "1", "an unrelated sentence about something else entirely here")],
-        [("0:1", "0", base + " again"), ("0:2", "0", base), ("2:0", "2", "nothing in common with any of it at all")],
-    ))
+    scored = module.score(
+        (
+            [("0:0", "0", base), ("1:0", "1", "an unrelated sentence about something else entirely here")],
+            [
+                ("0:1", "0", base + " again"),
+                ("0:2", "0", base),
+                ("2:0", "2", "nothing in common with any of it at all"),
+            ],
+        )
+    )
     assert (scored["exact"], scored["near_dup"], scored["near_dup_same_template"]) == (1, 1, 1)
     assert scored["near_dup_flags"][0]["eval_item"] == "0:1"
 
@@ -584,7 +607,9 @@ def test_the_external_decomposition_recomputes_and_existing_keys_did_not_move():
         for mask in range(2 ** len(values))
     )
     assert block["sign_flip"] == {
-        "n": len(values), "assignments": 2 ** len(values), "as_or_more_extreme": hits,
+        "n": len(values),
+        "assignments": 2 ** len(values),
+        "as_or_more_extreme": hits,
         "p_two_sided": round(hits / 2 ** len(values), 4),
     }
     # Held so it cannot be rounded into a win: not below 0.05.
@@ -595,9 +620,7 @@ def test_the_external_decomposition_recomputes_and_existing_keys_did_not_move():
     per_env = full["per_env"]
     planted = sum(len(per_env[e]["planted"]) for e in derived["environments"])
     found = sum(len(set(per_env[e]["planted"]) & set(per_env[e]["assay_detected"])) for e in derived["environments"])
-    assert derived["class_level"] == {
-        "n_planted": planted, "n_detected": found, "recall": round(found / planted, 4)
-    }
+    assert derived["class_level"] == {"n_planted": planted, "n_detected": found, "recall": round(found / planted, 4)}
     task = derived["task_level_tau2"]
     assert task["recall"] == tau2["combined"]["rates"]["recall"]
     assert task["p_one_sided"] == tau2["combined"]["significance"]["p_one_sided"]
@@ -716,7 +739,8 @@ def test_every_number_in_the_natural_template_section_comes_from_an_artifact():
         f"question, {total(q, 'exact_same_template')} of them from the same query",
         f"synthetic grid's {grid_max:.3f} is not a rate",
         f"one cell at {grid['n_train']} reference items",
-        f"the {summary['sibling_present_neardup_verdicts']} verdicts are {summary['sibling_present_neardup_verdicts']} false alarms: "
+        f"the {summary['sibling_present_neardup_verdicts']} verdicts are "
+        f"{summary['sibling_present_neardup_verdicts']} false alarms: "
         f"{no[0]} under `research-run`, {no[1]} under `production-training`, {no[2]} under "
         f"`benchmark-publication`, {no[3]} under `flat`",
         f"That is {silent} suite, {silent_suite}, and {silent} HIGH miss: {yes[0]}, {yes[1]}, {yes[2]} and {yes[3]}",
@@ -765,22 +789,21 @@ def test_the_round_two_predeclarations_precede_the_code_that_computes_them():
     import subprocess
 
     def git(*args: str) -> list[str]:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
-        ).stdout.split()
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
 
     # A `git archive` export has no history to read. Raising CalledProcessError
     # there reported a broken test where the truth is "cannot be checked here".
-    probe = subprocess.run(
-        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True
-    )
+    probe = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT, capture_output=True, text=True)
     if probe.returncode != 0:
         pytest.skip("not a git checkout: the registration order needs history")
     if git("rev-parse", "--is-shallow-repository") != ["false"]:
         pytest.skip("shallow clone: the registration order needs full history")
     for doc, script, marker in (
-        ("docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md", "scripts/contamination_natural.py",
-         "eval_items_with_a_sibling_in_reference"),
+        (
+            "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md",
+            "scripts/contamination_natural.py",
+            "eval_items_with_a_sibling_in_reference",
+        ),
         ("docs/PREDECLARATION-QA-OVERLAP.md", "scripts/contamination_qa_overlap.py", "question_overlap"),
     ):
         commits = git("log", "--format=%H", "--", doc)
@@ -816,7 +839,7 @@ def test_the_question_overlap_artifact_recomputes_and_carries_no_question_text()
     assert f"below {module.PREDICTED['flag_fraction_on_negatives_below']} on both" in doc
     assert sorted(artifact["datasets"]) == sorted(module.DATASETS)
 
-    for name, d in artifact["datasets"].items():
+    for d in artifact["datasets"].values():
         pos, neg = d["by_label"]["question_overlap"], d["by_label"]["no_question_overlap"]
         assert d["n_eval"] == pos["n"] + neg["n"]
         flags = d["flags"]
@@ -887,7 +910,8 @@ def test_the_question_overlap_construction_and_statistics_do_what_they_say():
     by_id = lambda fs: sorted(fs, key=lambda f: f["eval_item"])  # noqa: E731
     whole = by_id(module.score((train, evals)))
     assert [(f["eval_item"], f["kind"], f["reference_item"]) for f in whole] == [
-        ("0", "near_dup", "t0"), ("1", "exact", "t1"),
+        ("0", "near_dup", "t0"),
+        ("1", "exact", "t1"),
     ]
     assert whole == by_id([f for e in evals for f in module.score((train, [e]))])
     summary = module.summarise(
@@ -919,8 +943,10 @@ def test_every_number_in_the_question_overlap_section_comes_from_the_artifact():
     def row(title: str, d: dict) -> str:
         pos, neg = d["by_label"]["question_overlap"], d["by_label"]["no_question_overlap"]
         fires = "yes" if d["class_level"]["verdicts"]["CONTAMINATION_NEARDUP"] else "no"
-        return (f"| {title} | {d['n_reference']:,} | {pos['n']} | {pos['flagged']} | {neg['n']} "
-                f"| {neg['flagged']} | {fires} |")
+        return (
+            f"| {title} | {d['n_reference']:,} | {pos['n']} | {pos['flagged']} | {neg['n']} "
+            f"| {neg['flagged']} | {fires} |"
+        )
 
     def both(path: tuple[str, str]):
         return [d[path[0]][path[1]] for d in (nq, wq)]

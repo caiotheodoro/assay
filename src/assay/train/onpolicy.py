@@ -31,8 +31,9 @@ explicit list of what a future run must record to use them.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 #: What a run must log, per rollout, for `sampler_trainer_kl` to be computable
 #: afterwards. Written as data so `scripts/env_health_report.py` can check an
@@ -53,8 +54,7 @@ REQUIRED_FIELDS: dict[str, str] = {
     ),
     "step": "the optimiser step, so KL can be plotted on the same axis as reward",
     "group_index": (
-        "which rollout group the row belongs to, so per-group KL can be read next "
-        "to that group's advantage spread"
+        "which rollout group the row belongs to, so per-group KL can be read next to that group's advantage spread"
     ),
 }
 
@@ -94,9 +94,7 @@ class KLEstimate:
         }
 
 
-def sampler_trainer_kl(
-    sampler_logprobs: Sequence[float], trainer_logprobs: Sequence[float]
-) -> KLEstimate:
+def sampler_trainer_kl(sampler_logprobs: Sequence[float], trainer_logprobs: Sequence[float]) -> KLEstimate:
     """KL(sampler || trainer) over the tokens that were actually sampled.
 
     The only estimate available from a single rollout: the tokens are drawn from
@@ -115,12 +113,9 @@ def sampler_trainer_kl(
         raise NotComputable("no tokens; an empty completion has no KL")
 
     k1_terms, k3_terms = [], []
-    for s, t in zip(sampler_logprobs, trainer_logprobs):
+    for s, t in zip(sampler_logprobs, trainer_logprobs, strict=True):
         if not (math.isfinite(s) and math.isfinite(t)):
-            raise NotComputable(
-                "non-finite logprob in the input; a masked or padded position "
-                "reached the estimator"
-            )
+            raise NotComputable("non-finite logprob in the input; a masked or padded position reached the estimator")
         log_r = t - s  # log(p_trainer / p_sampler)
         k1_terms.append(-log_r)
         k3_terms.append(math.exp(log_r) - 1.0 - log_r)
@@ -135,11 +130,7 @@ def run_kl(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     measurement exists will eventually forget to, so the absence is a value with
     a reason in it, not a `None` and a comment.
     """
-    missing = sorted(
-        name
-        for name in ("sampler_logprobs", "trainer_logprobs")
-        if not any(name in row for row in rows)
-    )
+    missing = sorted(name for name in ("sampler_logprobs", "trainer_logprobs") if not any(name in row for row in rows))
     if missing:
         return {
             "value": None,
@@ -153,9 +144,7 @@ def run_kl(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     estimates, failures = [], []
     for i, row in enumerate(rows):
         try:
-            estimates.append(
-                sampler_trainer_kl(row["sampler_logprobs"], row["trainer_logprobs"])
-            )
+            estimates.append(sampler_trainer_kl(row["sampler_logprobs"], row["trainer_logprobs"]))
         except NotComputable as exc:
             failures.append({"row": i, "reason": str(exc)})
     if not estimates:
@@ -167,9 +156,7 @@ def run_kl(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     total = sum(e.n_tokens for e in estimates)
     return {
         "value": round(sum(e.k3 * e.n_tokens for e in estimates) / total, 8),
-        "k1_token_weighted": round(
-            sum(e.k1 * e.n_tokens for e in estimates) / total, 8
-        ),
+        "k1_token_weighted": round(sum(e.k1 * e.n_tokens for e in estimates) / total, 8),
         "n_rows": len(estimates),
         "n_tokens": total,
         "n_rows_failed": len(failures),

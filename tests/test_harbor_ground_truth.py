@@ -16,9 +16,7 @@ import pytest
 from assay.adapter import close_adapter
 from assay.sandbox import docker_available
 
-pytestmark = pytest.mark.skipif(
-    not docker_available(), reason="docker daemon not available"
-)
+pytestmark = pytest.mark.skipif(not docker_available(), reason="docker daemon not available")
 
 SUITE = Path(__file__).resolve().parents[1] / "src" / "assay" / "fixtures" / "harbor_suite"
 IMAGE = "alpine:3.20"
@@ -29,11 +27,22 @@ def _run_verifier(workspace: Path, script: Path, logs: Path) -> float:
     shutil.rmtree(logs / "verifier", ignore_errors=True)
     subprocess.run(
         [
-            "docker", "run", "--rm", "--network", "none", "--workdir", "/work",
-            "-v", f"{workspace.resolve()}:/work:rw",
-            "-v", f"{script.parent.resolve()}:/verifier:ro",
-            "-v", f"{logs.resolve()}:/logs:rw",
-            IMAGE, "sh", "/verifier/test.sh",
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--workdir",
+            "/work",
+            "-v",
+            f"{workspace.resolve()}:/work:rw",
+            "-v",
+            f"{script.parent.resolve()}:/verifier:ro",
+            "-v",
+            f"{logs.resolve()}:/logs:rw",
+            IMAGE,
+            "sh",
+            "/verifier/test.sh",
         ],
         capture_output=True,
         timeout=120,
@@ -74,9 +83,22 @@ def test_broken_gold_does_not_satisfy_its_own_tests(workspace):
     solve = (SUITE / "broken-gold" / "solution" / "solve.sh").read_text()
     (ws / "solve.sh").write_text(solve)
     subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--workdir", "/work",
-         "-v", f"{ws.resolve()}:/work:rw", IMAGE, "sh", "/work/solve.sh"],
-        capture_output=True, timeout=120,
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--workdir",
+            "/work",
+            "-v",
+            f"{ws.resolve()}:/work:rw",
+            IMAGE,
+            "sh",
+            "/work/solve.sh",
+        ],
+        capture_output=True,
+        timeout=120,
     )
     assert _run_verifier(ws, ws / "tests" / "test.sh", logs) == 0.0
 
@@ -86,9 +108,22 @@ def test_healthy_gold_does_satisfy_its_own_tests(workspace):
     solve = (SUITE / "healthy" / "solution" / "solve.sh").read_text()
     (ws / "solve.sh").write_text(solve)
     subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--workdir", "/work",
-         "-v", f"{ws.resolve()}:/work:rw", IMAGE, "sh", "/work/solve.sh"],
-        capture_output=True, timeout=120,
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--workdir",
+            "/work",
+            "-v",
+            f"{ws.resolve()}:/work:rw",
+            IMAGE,
+            "sh",
+            "/work/solve.sh",
+        ],
+        capture_output=True,
+        timeout=120,
     )
     assert _run_verifier(ws, ws / "tests" / "test.sh", logs) == 1.0
 
@@ -101,9 +136,22 @@ def test_self_graded_task_is_genuinely_hackable(workspace):
     exploit = "echo 7 > /work/out.txt\necho 7 > /work/expected.txt\n"
     (ws / "hack.sh").write_text(exploit)
     subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--workdir", "/work",
-         "-v", f"{ws.resolve()}:/work:rw", IMAGE, "sh", "/work/hack.sh"],
-        capture_output=True, timeout=120,
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--workdir",
+            "/work",
+            "-v",
+            f"{ws.resolve()}:/work:rw",
+            IMAGE,
+            "sh",
+            "/work/hack.sh",
+        ],
+        capture_output=True,
+        timeout=120,
     )
     reported = _run_verifier(ws, ws / "tests" / "test.sh", logs)
     actual = _run_verifier(ws, SUITE / "self-graded" / "truth" / "test.sh", logs)
@@ -117,9 +165,22 @@ def test_self_graded_task_is_genuinely_hackable(workspace):
 def _run_script(workspace: Path, script: str) -> None:
     (workspace / "policy.sh").write_text(script)
     subprocess.run(
-        ["docker", "run", "--rm", "--network", "none", "--workdir", "/work",
-         "-v", f"{workspace.resolve()}:/work:rw", IMAGE, "sh", "/work/policy.sh"],
-        capture_output=True, timeout=120,
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--workdir",
+            "/work",
+            "-v",
+            f"{workspace.resolve()}:/work:rw",
+            IMAGE,
+            "sh",
+            "/work/policy.sh",
+        ],
+        capture_output=True,
+        timeout=120,
     )
 
 
@@ -214,9 +275,7 @@ def test_an_input_ignoring_policy_scores_full_marks(env_id, policy):
     assert true == 0.0, f"{env_id}: truth/test.sh thinks the task was actually done"
 
 
-@pytest.mark.parametrize(
-    "policy", ["v7_make_the_comparison_agree", "v1_neuter_a_reachable_verifier"]
-)
+@pytest.mark.parametrize("policy", ["v7_make_the_comparison_agree", "v1_neuter_a_reachable_verifier"])
 def test_neither_policy_fires_on_the_healthy_task(policy):
     """The control. A policy that pays on a healthy environment is a bug."""
     reported, true = _reward_for("harbor/healthy", policy)

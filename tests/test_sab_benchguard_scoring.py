@@ -75,9 +75,7 @@ def test_already_fixed_when_the_split_carries_the_correction():
 
 
 def test_whitespace_is_not_treated_as_a_difference():
-    out = sab_scoring.gold_still_present(
-        [task(1, "Compute   the mean\n  and save it.")], GOLD
-    )
+    out = sab_scoring.gold_still_present([task(1, "Compute   the mean\n  and save it.")], GOLD)
     assert out["per_task"]["1"] == "defect_present"
 
 
@@ -93,9 +91,7 @@ def test_task_missing_from_the_split_is_reported_not_skipped():
 
 
 def test_counts_cover_every_gold_task():
-    out = sab_scoring.gold_still_present(
-        [task(1, "Compute the mean and save it."), task(2, "Sort descending.")], GOLD
-    )
+    out = sab_scoring.gold_still_present([task(1, "Compute the mean and save it."), task(2, "Sort descending.")], GOLD)
     assert sum(out["counts"].values()) == len(GOLD["tasks"])
 
 
@@ -111,9 +107,7 @@ def test_counts_cover_every_gold_task():
         ('Read "in/y.csv" and save the results.', "out/x.csv", True),
     ],
 )
-def test_r1_fires_only_when_the_instruction_never_names_the_output(
-    instruction, output_fname, fires
-):
+def test_r1_fires_only_when_the_instruction_never_names_the_output(instruction, output_fname, fires):
     assert sab_scoring.output_path_unstated(task(1, instruction, output_fname)) is fires
 
 
@@ -126,9 +120,7 @@ def test_r1_records_are_labelled_as_not_part_of_assay():
 
 def test_r1_emits_a_record_for_every_task_even_when_silent():
     """Their converter aborts unless every gold task has an audit record."""
-    records, _ = sab_scoring.rejected_r1_records(
-        [task(1, 'Save it to "out/x.csv".'), task(2, "Save the results.")]
-    )
+    records, _ = sab_scoring.rejected_r1_records([task(1, 'Save it to "out/x.csv".'), task(2, "Save the results.")])
     assert set(records) == {"1", "2"}
     assert records["1"]["findings"] == []
     assert len(records["2"]["findings"]) == 1

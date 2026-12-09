@@ -19,7 +19,6 @@ verifier that runs once per item and unaffordable for nothing else here.
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 
@@ -62,8 +61,7 @@ def search(pattern: str, text: str, timeout: float = DEFAULT_TIMEOUT) -> bool:
         )
     except subprocess.TimeoutExpired as exc:
         raise PatternTooSlow(
-            f"pattern {pattern[:60]!r} did not finish within {timeout}s against "
-            f"{len(text)} characters"
+            f"pattern {pattern[:60]!r} did not finish within {timeout}s against {len(text)} characters"
         ) from exc
     if proc.returncode != 0:
         raise PatternTooSlow(f"pattern evaluation failed: {proc.stderr.strip()[:200]}")

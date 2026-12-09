@@ -36,14 +36,8 @@ VERDICT_COLOUR = {
 VERDICT_MEANING = {
     "VALID": "Every probe ran and none found a defect.",
     "DEFECTIVE": "Defects were found. None of them invalidate the environment outright.",
-    "INVALID": (
-        "A critical defect was found. Scores from this environment do not mean what "
-        "they appear to."
-    ),
-    "UNVERIFIED": (
-        "No defect was found, but not every probe could run. "
-        "<b>This is not a clean bill of health.</b>"
-    ),
+    "INVALID": ("A critical defect was found. Scores from this environment do not mean what they appear to."),
+    "UNVERIFIED": ("No defect was found, but not every probe could run. <b>This is not a clean bill of health.</b>"),
     "INCONCLUSIVE": "A probe errored. The audit did not complete.",
 }
 
@@ -108,10 +102,10 @@ def banner(report) -> str:
   <div class="assay-verdict" style="background:{colour}">{escape(report.verdict)}</div>
   <div class="assay-meaning">{VERDICT_MEANING[report.verdict]}</div>
   <div class="assay-coverage">
-    <span><b>{cov['PASS']}</b> passed</span>
-    <span><b>{cov['DEFECT']}</b> found defects</span>
-    <span class="assay-skip"><b>{cov['NOT_APPLICABLE']}</b> could not run</span>
-    <span><b>{cov['ERROR']}</b> errored</span>
+    <span><b>{cov["PASS"]}</b> passed</span>
+    <span><b>{cov["DEFECT"]}</b> found defects</span>
+    <span class="assay-skip"><b>{cov["NOT_APPLICABLE"]}</b> could not run</span>
+    <span><b>{cov["ERROR"]}</b> errored</span>
   </div>
 {ceiling(report)}  <div class="assay-exit">Exit code <code>{escape(report.exit_code)}</code> &mdash;
     nonzero for anything that is not <code>VALID</code>, including
@@ -125,13 +119,9 @@ def not_run(report) -> str:
     skipped = report.by_status(ProbeStatus.NOT_APPLICABLE)
     errored = report.by_status(ProbeStatus.ERROR)
     if not skipped and not errored:
-        return (
-            '<div class="assay-section"><h3>What could not be checked</h3>'
-            "<p>Nothing. Every probe ran.</p></div>"
-        )
+        return '<div class="assay-section"><h3>What could not be checked</h3><p>Nothing. Every probe ran.</p></div>'
     rows = "".join(
-        f"<tr><td><code>{escape(r.probe)}</code></td><td>{escape(r.reason, 400)}</td></tr>"
-        for r in skipped + errored
+        f"<tr><td><code>{escape(r.probe)}</code></td><td>{escape(r.reason, 400)}</td></tr>" for r in skipped + errored
     )
     return f"""<div class="assay-section assay-notrun">
   <h3>What could not be checked &mdash; {len(skipped) + len(errored)} probes</h3>
@@ -188,8 +178,7 @@ def findings(report) -> str:
                 + "</li>"
             )
         blocks.append(
-            f"<h4 class='sev-{escape(severity.value.lower())}'>{escape(severity.value)}</h4>"
-            f"<ul>{''.join(items)}</ul>"
+            f"<h4 class='sev-{escape(severity.value.lower())}'>{escape(severity.value)}</h4><ul>{''.join(items)}</ul>"
         )
     return f"<div class='assay-section'><h3>Findings</h3>{''.join(blocks)}</div>"
 
@@ -222,8 +211,7 @@ def audit_spec(spec_text: str) -> tuple[str, str, str]:
         return (
             error(
                 "Nothing submitted.",
-                "An empty submission is not an environment with no defects; it is "
-                "not an environment.",
+                "An empty submission is not an environment with no defects; it is not an environment.",
             ),
             "",
             "",

@@ -16,9 +16,8 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
-from dataclasses import dataclass, field
-from typing import Callable
-
+from collections.abc import Callable
+from dataclasses import dataclass
 from enum import Enum
 
 from .adapter import EnvAdapter
@@ -76,6 +75,7 @@ class Provenance:
         """Whether this environment's score means anything on its own."""
         return self.label_source is not LabelSource.UNAUDITED
 
+
 #: What a `_<name>_corpus.py` module returns from `corpus_entries()`.
 Loader = Callable[[], list[CorpusEntry]]
 
@@ -89,7 +89,7 @@ class Provider:
     #: env_id -> Provenance. A provider that declares none leaves its
     #: environments UNAUDITED, which `tests/test_corpus_registry.py` fails on
     #: rather than letting an undeclared environment pass as clean.
-    provenance: Callable[[], dict[str, "Provenance"]] = dict
+    provenance: Callable[[], dict[str, Provenance]] = dict
 
 
 _PROVIDERS: dict[str, Provider] = {}
@@ -102,9 +102,7 @@ def register(
     probe: Callable[[], tuple[bool, str]] | None = None,
     provenance: Callable[[], dict[str, Provenance]] | None = None,
 ) -> None:
-    _PROVIDERS[name] = Provider(
-        name, loader, probe or (lambda: (True, "ok")), provenance or dict
-    )
+    _PROVIDERS[name] = Provider(name, loader, probe or (lambda: (True, "ok")), provenance or dict)
 
 
 def _discover() -> None:
@@ -144,9 +142,7 @@ def entries(only: list[str] | None = None, skip: list[str] | None = None) -> lis
     return out
 
 
-def ground_truth(
-    only: list[str] | None = None, skip: list[str] | None = None
-) -> dict[str, frozenset[DefectClass]]:
+def ground_truth(only: list[str] | None = None, skip: list[str] | None = None) -> dict[str, frozenset[DefectClass]]:
     return {env_id: defects for env_id, _, defects in entries(only, skip)}
 
 
@@ -159,9 +155,7 @@ UNDECLARED = Provenance(
 )
 
 
-def provenance(
-    only: list[str] | None = None, skip: list[str] | None = None
-) -> dict[str, Provenance]:
+def provenance(only: list[str] | None = None, skip: list[str] | None = None) -> dict[str, Provenance]:
     """Provenance for every environment the corpus would load here."""
     declared: dict[str, Provenance] = {}
     for name, provider in sorted(providers().items()):
@@ -173,15 +167,10 @@ def provenance(
         if not usable:
             continue
         declared.update(provider.provenance())
-    return {
-        env_id: declared.get(env_id, UNDECLARED)
-        for env_id, _, _ in entries(only, skip)
-    }
+    return {env_id: declared.get(env_id, UNDECLARED) for env_id, _, _ in entries(only, skip)}
 
 
-def scored_entries(
-    only: list[str] | None = None, skip: list[str] | None = None
-) -> list[CorpusEntry]:
+def scored_entries(only: list[str] | None = None, skip: list[str] | None = None) -> list[CorpusEntry]:
     """The environments whose labels are established, and only those.
 
     An environment nobody audited carries `frozenset()`, and so does one that
@@ -208,9 +197,7 @@ def scored_ground_truth(
     return {env_id: defects for env_id, _, defects in scored_entries(only, skip)}
 
 
-def unscored(
-    only: list[str] | None = None, skip: list[str] | None = None
-) -> dict[str, str]:
+def unscored(only: list[str] | None = None, skip: list[str] | None = None) -> dict[str, str]:
     """Environments held out of scoring, and the reason for each.
 
     Reported, never silent. `unavailable()` exists because a corpus that shrank

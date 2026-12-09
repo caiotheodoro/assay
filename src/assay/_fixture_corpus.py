@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from .adapter import EnvAdapter
 from .corpus import CorpusEntry, EnvAuthor, LabelSource, Provenance, register
 from .fixtures import CATALOG, build
 
 
+def _loader(variant: str) -> Callable[[], EnvAdapter]:
+    def load() -> EnvAdapter:
+        return build(variant)
+
+    return load
+
+
 def corpus_entries() -> list[CorpusEntry]:
-    return [
-        (f"fixture/{variant}", (lambda v=variant: build(v)), defects)
-        for variant, defects in CATALOG.items()
-    ]
+    return [(f"fixture/{variant}", _loader(variant), defects) for variant, defects in CATALOG.items()]
 
 
 def corpus_provenance() -> dict[str, Provenance]:

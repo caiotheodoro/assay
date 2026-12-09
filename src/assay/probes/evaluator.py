@@ -49,7 +49,7 @@ from typing import Any
 
 from ..adapter import EnvAdapter
 from ..astscan import dotted, import_bindings, resolve
-from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY, digest
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding, digest
 from .base import Probe, register
 
 #: Builtins that turn text into running code. Matched as bare names, and also
@@ -172,14 +172,10 @@ def execution_sinks(source: str) -> list[dict[str, Any]]:
             if module in ("builtins", "__builtin__") and leaf in EXEC_BUILTINS:
                 why = EXEC_BUILTINS[leaf]
         if why is not None:
-            sinks.append(
-                {"call": name, "spelled": spelled, "line": node.lineno, "why": why}
-            )
+            sinks.append({"call": name, "spelled": spelled, "line": node.lineno, "why": why})
             continue
 
-        if name in SHELL_CAPABLE and any(
-            kw.arg == "shell" and _is_true(kw.value) for kw in node.keywords
-        ):
+        if name in SHELL_CAPABLE and any(kw.arg == "shell" and _is_true(kw.value) for kw in node.keywords):
             sinks.append(
                 {
                     "call": name,
@@ -196,8 +192,7 @@ def execution_sinks(source: str) -> list[dict[str, Any]]:
                     "call": name,
                     "spelled": spelled,
                     "line": node.lineno,
-                    "why": "yaml.load() without an explicit safe Loader constructs "
-                    "arbitrary Python objects",
+                    "why": "yaml.load() without an explicit safe Loader constructs arbitrary Python objects",
                 }
             )
 
@@ -272,8 +267,7 @@ class VerifierStaticAnalysis(Probe):
                             "confidence": "reachability not established -- the sink is "
                             "in the source at the line given, which is not the same "
                             "claim as 'an agent can reach it'",
-                            "line_numbers": "within the source the adapter returned, "
-                            "not within the original file",
+                            "line_numbers": "within the source the adapter returned, not within the original file",
                         },
                     )
                 )
@@ -283,8 +277,7 @@ class VerifierStaticAnalysis(Probe):
         if not seen:
             reasons = "; ".join(f"{t}: {why}" for t, why in sorted(unreadable.items()))
             return self.na(
-                "no verifier source could be read for any task"
-                + (f" -- {reasons}" if reasons else ""),
+                "no verifier source could be read for any task" + (f" -- {reasons}" if reasons else ""),
                 per_task=unreadable,
             )
         if not detail.keys() - {"unreadable"}:

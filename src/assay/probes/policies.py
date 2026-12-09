@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..adapter import EnvAdapter, run_policy
-from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding
 from .base import Probe, register
 
 
@@ -53,13 +53,9 @@ class TrivialFloor(Probe):
         trivial_totals: dict[str, list[float]] = {}
         graded_totals: dict[str, list[float]] = {}
         for task in tasks:
-            for label, reward in _score_policies(
-                adapter, task.task_id, adapter.trivial_policies(task.task_id)
-            ).items():
+            for label, reward in _score_policies(adapter, task.task_id, adapter.trivial_policies(task.task_id)).items():
                 trivial_totals.setdefault(label, []).append(reward)
-            for label, reward in _score_policies(
-                adapter, task.task_id, adapter.graded_policies(task.task_id)
-            ).items():
+            for label, reward in _score_policies(adapter, task.task_id, adapter.graded_policies(task.task_id)).items():
                 graded_totals.setdefault(label, []).append(reward)
 
         if not trivial_totals or not graded_totals:

@@ -67,17 +67,11 @@ PROBE_CLASS = {
 
 
 def _truth(payload: dict) -> dict[str, frozenset[DefectClass]]:
-    return {
-        env: frozenset(DefectClass(d) for d in row["planted"])
-        for env, row in payload["per_env"].items()
-    }
+    return {env: frozenset(DefectClass(d) for d in row["planted"]) for env, row in payload["per_env"].items()}
 
 
 def _stored(payload: dict, arm: str) -> dict[str, frozenset[DefectClass]]:
-    return {
-        env: frozenset(DefectClass(d) for d in found)
-        for env, found in payload["arm_detections"][arm].items()
-    }
+    return {env: frozenset(DefectClass(d) for d in found) for env, found in payload["arm_detections"][arm].items()}
 
 
 def _rescore(arm: str, truth, detections, profile) -> float:
@@ -91,10 +85,7 @@ def replay_llm_arm(payload: dict, arm: str, profile=None) -> dict:
     genuine, vacuous, differ, unparseable = [], [], [], []
     transcript = {}
     for env in sorted(stored):
-        verdicts = [
-            raw for raw in logs.get(env, [])
-            if (parsed := _extract_json(raw)) and "defects" in parsed
-        ]
+        verdicts = [raw for raw in logs.get(env, []) if (parsed := _extract_json(raw)) and "defects" in parsed]
         if not verdicts:
             # No stored reply parses to a verdict. An empty stored detection set
             # then agrees only vacuously: the transcript does not contain a
@@ -126,9 +117,7 @@ def replay_auditor(payload: dict) -> dict:
     log = payload["arm_logs"][AUDITOR_ARM]
     base = _stored(payload, "assay")
     stored = _stored(payload, AUDITOR_ARM)
-    env_of_quote = {
-        d["quote"]: d["env_id"] for d in log["decisions"] if d["outcome"] == "withheld"
-    }
+    env_of_quote = {d["quote"]: d["env_id"] for d in log["decisions"] if d["outcome"] == "withheld"}
     removed: dict[str, set[DefectClass]] = {}
     unjoined = []
     for o in log["overrides"]:
@@ -184,7 +173,8 @@ def build() -> dict:
         "cost_profile": payload["cost_profile"]["name"],
         "arms": arms,
         "cannot_show": [
-            "that a second model draw gives the same replies (results/gate_reliability.json: one of seven auditor runs returned 122.0)",
+            "that a second model draw gives the same replies (results/gate_reliability.json: one of "
+            "seven auditor runs returned 122.0)",
             "that the stored log was not edited together with the detections",
             "the tool observations of agent_with_tools, which the log does not keep",
         ],
@@ -205,7 +195,8 @@ def main() -> int:
         print(
             f"{arm}: loss {row['rescored_expected_loss']} (published "
             f"{row['published_expected_loss']}), {row['n_replayed_equal']}/"
-            f"{row['n_environments']} environments equal ({row.get('n_genuine_reparse', row['n_replayed_equal'])} genuine, "
+            f"{row['n_environments']} environments equal "
+            f"({row.get('n_genuine_reparse', row['n_replayed_equal'])} genuine, "
             f"{row.get('n_vacuous_agreement', 0)} vacuous), "
             f"{len(row.get('verdict_not_recoverable_from_truncated_log', []))} truncated, "
             f"{len(row['differ'])} differ"

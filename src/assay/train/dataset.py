@@ -78,9 +78,7 @@ def build_prompts(pool: EnvPool, *, max_actions: int = MAX_ACTIONS) -> PromptSet
     return PromptSet(rows=rows, excluded=excluded)
 
 
-def repeat_and_shuffle(
-    prompts: PromptSet, *, target: int, seed: int = 0, balance: str = "env"
-) -> PromptSet:
+def repeat_and_shuffle(prompts: PromptSet, *, target: int, seed: int = 0, balance: str = "env") -> PromptSet:
     """Grow the prompt set to `target` rows by cycling it, then shuffle once.
 
     Cycling before shuffling keeps the mix even at any prefix length, so a run

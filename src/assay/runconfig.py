@@ -33,7 +33,7 @@ import subprocess
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -55,14 +55,16 @@ def unavailable(reason: str) -> dict[str, Any]:
 
 
 def eval_date() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def git_revision() -> dict[str, Any]:
     try:
         proc = subprocess.run(
             ["git", "-C", str(_REPO), "rev-parse", "HEAD"],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return unavailable(f"git not usable: {exc}")
@@ -71,7 +73,9 @@ def git_revision() -> dict[str, Any]:
     sha = proc.stdout.strip()
     dirty = subprocess.run(
         ["git", "-C", str(_REPO), "status", "--porcelain"],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     ).stdout.strip()
     return {"commit": sha, "dirty": bool(dirty)}
 
@@ -104,9 +108,7 @@ def ollama_model_revision(model: str, host: str) -> dict[str, Any]:
 
 def claude_cli_revision() -> dict[str, Any]:
     try:
-        proc = subprocess.run(
-            ["claude", "--version"], capture_output=True, text=True, timeout=30
-        )
+        proc = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
         return unavailable(f"claude CLI not usable: {exc}")
     if proc.returncode != 0:
@@ -157,9 +159,7 @@ def client_config(client: Any) -> dict[str, Any]:
             "top_p": unavailable(no_control),
             "top_k": unavailable(no_control),
             "max_tokens": unavailable(no_control),
-            "thinking_mode": unavailable(
-                "not selectable through `claude -p`; the CLI decides"
-            ),
+            "thinking_mode": unavailable("not selectable through `claude -p`; the CLI decides"),
             "request_timeout_s": client.timeout,
         }
     return {
@@ -220,14 +220,14 @@ def docker_image_revision(image: str) -> dict[str, Any]:
     try:
         proc = subprocess.run(
             ["docker", "image", "inspect", image, "--format", "{{json .}}"],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return unavailable(f"docker not usable: {exc}")
     if proc.returncode != 0:
-        return unavailable(
-            f"docker image inspect {image} failed: {proc.stderr.strip()[:120]}"
-        )
+        return unavailable(f"docker image inspect {image} failed: {proc.stderr.strip()[:120]}")
     try:
         info = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:

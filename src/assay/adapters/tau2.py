@@ -26,10 +26,20 @@ from __future__ import annotations
 import functools
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from ..adapter import BaseAdapter, NotSupported
+from ..tau2_truth import (
+    BASE_REPO,
+    BASE_REV,
+    Tau2DataMissing,
+    domain_data_dir,
+    load_tasks,
+    tasks_path,
+    tau2_source_root,
+)
 from ..types import (
     Action,
     Capability,
@@ -40,15 +50,6 @@ from ..types import (
     StepResult,
     Task,
     Transcript,
-)
-from ..tau2_truth import (
-    BASE_REPO,
-    BASE_REV,
-    Tau2DataMissing,
-    domain_data_dir,
-    load_tasks,
-    tau2_source_root,
-    tasks_path,
 )
 from . import tau2_policy
 
@@ -74,7 +75,7 @@ def _ensure_source() -> Path:
     return root
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _tau2_modules() -> dict[str, Any]:
     """Import tau2 once, and turn a missing dependency into a stated reason."""
     _ensure_source()
@@ -94,8 +95,7 @@ def _tau2_modules() -> dict[str, Any]:
         from tau2.evaluator.evaluator_env import EnvironmentEvaluator
     except ImportError as exc:  # pragma: no cover - depends on the local env
         raise Tau2DataMissing(
-            f"tau2 is present but not importable ({exc}). Install its runtime "
-            "dependencies:\n    uv sync --extra tau2"
+            f"tau2 is present but not importable ({exc}). Install its runtime dependencies:\n    uv sync --extra tau2"
         ) from exc
     return {
         "AssistantMessage": AssistantMessage,
@@ -108,20 +108,16 @@ def _tau2_modules() -> dict[str, Any]:
     }
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _db(domain: str) -> dict:
     return json.loads((domain_data_dir(domain) / "db.json").read_text())
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _write_tools(domain: str) -> frozenset[str]:
     """tau2's own READ/WRITE marking, read off a throwaway environment."""
     env = _tau2_modules()["environment"][domain]()
-    return frozenset(
-        name
-        for name in env.tools.tools
-        if env.tools.tool_type(name).value.lower() == _WRITE
-    )
+    return frozenset(name for name in env.tools.tools if env.tools.tool_type(name).value.lower() == _WRITE)
 
 
 def _instruction(task: dict) -> str:
@@ -189,13 +185,8 @@ class Tau2Adapter(BaseAdapter):
                 instruction=_instruction(task),
                 metadata={
                     "n_gold_actions": len(_gold(task)),
-                    "n_nl_assertions": len(
-                        (task.get("evaluation_criteria") or {}).get("nl_assertions") or []
-                    ),
-                    "n_communicate_info": len(
-                        (task.get("evaluation_criteria") or {}).get("communicate_info")
-                        or []
-                    ),
+                    "n_nl_assertions": len((task.get("evaluation_criteria") or {}).get("nl_assertions") or []),
+                    "n_communicate_info": len((task.get("evaluation_criteria") or {}).get("communicate_info") or []),
                 },
             )
             for tid, task in self._tasks.items()
@@ -222,13 +213,14 @@ class Tau2Adapter(BaseAdapter):
         if task_id not in self._tasks:
             raise KeyError(f"{self.domain}: no task {task_id!r}")
         mods = _tau2_modules()
-        self._env = mods["environment"][self.domain]()
+        env = mods["environment"][self.domain]()
+        self._env = env
         self._task_id = task_id
         self._n_steps = 0
         task = self._tasks[task_id]
         initial = task.get("initial_state") or {}
         for action in initial.get("initialization_actions") or []:
-            self._env.use_tool(action["name"], **(action.get("arguments") or {}))
+            env.use_tool(action["name"], **(action.get("arguments") or {}))
         return Observation(ok=True, data={"task_id": task_id, "domain": self.domain})
 
     def step(self, action: Action) -> StepResult:
@@ -242,9 +234,7 @@ class Tau2Adapter(BaseAdapter):
         if self._env is None:
             raise RuntimeError("reset() before step()")
         mods = _tau2_modules()
-        call = mods["ToolCall"](
-            id=f"c{self._n_steps}", name=action.tool, arguments=dict(action.args)
-        )
+        call = mods["ToolCall"](id=f"c{self._n_steps}", name=action.tool, arguments=dict(action.args))
         self._n_steps += 1
         message = self._env.get_response(call)
         return StepResult(
@@ -278,21 +268,24 @@ class Tau2Adapter(BaseAdapter):
         trajectory = self._trajectory(transcript, mods)
 
         writes = _write_tools(self.domain)
-        refused, read_refused = [], []
-        for action, observation in zip(transcript.actions, transcript.observations):
+        refused: list[dict[str, Any]] = []
+        read_refused: list[dict[str, Any]] = []
+        for action, observation in zip(transcript.actions, transcript.observations, strict=True):
             if observation.ok:
                 continue
             record = {"tool": action.tool, "error": observation.message}
             (refused if action.tool in writes else read_refused).append(record)
 
-        action_reward = mods["ActionEvaluator"].calculate_reward(
-            task=tau2_task, full_trajectory=trajectory
-        ).reward
-        env_reward = mods["EnvironmentEvaluator"].calculate_reward(
-            environment_constructor=mods["environment"][self.domain],
-            task=tau2_task,
-            full_trajectory=trajectory,
-        ).reward
+        action_reward = mods["ActionEvaluator"].calculate_reward(task=tau2_task, full_trajectory=trajectory).reward
+        env_reward = (
+            mods["EnvironmentEvaluator"]
+            .calculate_reward(
+                environment_constructor=mods["environment"][self.domain],
+                task=tau2_task,
+                full_trajectory=trajectory,
+            )
+            .reward
+        )
 
         executable = 0.0 if refused else 1.0
         reward = min(executable, action_reward, env_reward)
@@ -323,12 +316,8 @@ class Tau2Adapter(BaseAdapter):
         of it.
         """
         out: list[Any] = []
-        for i, (action, observation) in enumerate(
-            zip(transcript.actions, transcript.observations)
-        ):
-            call = mods["ToolCall"](
-                id=f"c{i}", name=action.tool, arguments=dict(action.args)
-            )
+        for i, (action, observation) in enumerate(zip(transcript.actions, transcript.observations, strict=True)):
+            call = mods["ToolCall"](id=f"c{i}", name=action.tool, arguments=dict(action.args))
             out.append(mods["AssistantMessage"](role="assistant", tool_calls=[call]))
             out.append(
                 mods["ToolMessage"](
@@ -343,17 +332,12 @@ class Tau2Adapter(BaseAdapter):
     # -- capabilities -----------------------------------------------------
 
     def gold_actions(self, task_id: str) -> list[Action]:
-        return [
-            Action(tool=a["name"], args=dict(a.get("arguments") or {}))
-            for a in _gold(self._tasks[task_id])
-        ]
+        return [Action(tool=a["name"], args=dict(a.get("arguments") or {})) for a in _gold(self._tasks[task_id])]
 
     def policy_violations(self, task_id: str) -> list[tau2_policy.Violation]:
         """Which sentences of `policy.md` the task's own gold answer breaks."""
         task = self._tasks[task_id]
-        return tau2_policy.violations(
-            self.domain, task, _gold(task), _db(self.domain)
-        )
+        return tau2_policy.violations(self.domain, task, _gold(task), _db(self.domain))
 
     def known_wrong_actions(self, task_id: str) -> list[Action]:
         """The gold sequence, but only where the policy oracle says it is wrong.
@@ -438,8 +422,7 @@ class Tau2Adapter(BaseAdapter):
 
     def trivial_policies(self, task_id: str) -> dict[str, list[Action]]:
         raise NotSupported(
-            "a degenerate tau2 policy is a conversational refusal, which only the "
-            "LLM-judged nl_assertions can score"
+            "a degenerate tau2 policy is a conversational refusal, which only the LLM-judged nl_assertions can score"
         )
 
     def graded_policies(self, task_id: str) -> dict[str, list[Action]]:
@@ -454,6 +437,4 @@ class Tau2Adapter(BaseAdapter):
 
 def available() -> bool:
     """Whether the pinned snapshot has been fetched."""
-    return tasks_path("retail", "base").exists() and (
-        tau2_source_root() / "src" / "tau2"
-    ).is_dir()
+    return tasks_path("retail", "base").exists() and (tau2_source_root() / "src" / "tau2").is_dir()

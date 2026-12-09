@@ -60,10 +60,7 @@ def monte_carlo(
 ) -> dict[str, float]:
     """Spread of a stochastic policy's loss over independent draws."""
     rng = random.Random(seed)
-    losses = [
-        builder(ground_truth, rng.randrange(1 << 30)).expected_loss(profile)
-        for _ in range(draws)
-    ]
+    losses = [builder(ground_truth, rng.randrange(1 << 30)).expected_loss(profile) for _ in range(draws)]
     return {
         "draws": draws,
         "mean": round(sum(losses) / len(losses), 4),
@@ -97,10 +94,7 @@ def main() -> int:
     args = ap.parse_args()
 
     payload = json.loads(Path(args.results).read_text())
-    truth = {
-        env: frozenset(DefectClass(d) for d in row["planted"])
-        for env, row in payload["per_env"].items()
-    }
+    truth = {env: frozenset(DefectClass(d) for d in row["planted"]) for env, row in payload["per_env"].items()}
     assay = ArmResult(
         "assay",
         [
@@ -125,16 +119,13 @@ def main() -> int:
         "policy_mapping": {
             "always_match": "flag_nothing -- predict the modal label ('healthy') everywhere",
             "always_exception": (
-                "always_modal_defect -- predict the single most frequently planted "
-                "defect class for every environment"
+                "always_modal_defect -- predict the single most frequently planted defect class for every environment"
             ),
             "always_escalate": (
                 "flag_everything -- every defect class of every environment goes to a "
                 "human; zero misses, unbounded review cost"
             ),
-            "stratified_random": (
-                "flag each defect class independently at its base rate across the corpus"
-            ),
+            "stratified_random": ("flag each defect class independently at its base rate across the corpus"),
             "oracle": "the planted set exactly; loss 0 by construction",
         },
         "base_rates": {d.value: round(p, 4) for d, p in rates.items() if p > 0},
@@ -154,41 +145,27 @@ def main() -> int:
     arms["assay"] = assay
 
     for name, profile in sorted(all_profiles().items()):
-        floor_candidates = {
-            k: v.expected_loss(profile)
-            for k, v in arms.items()
-            if k not in ("oracle", "assay")
-        }
+        floor_candidates = {k: v.expected_loss(profile) for k, v in arms.items() if k not in ("oracle", "assay")}
         best_floor = min(floor_candidates, key=lambda k: floor_candidates[k])
         l_trivial = floor_candidates[best_floor]
         rows = {}
         for arm_name, arm in sorted(arms.items()):
             row = arm.profile_row(profile)
-            row["normalized_loss"] = (
-                round(arm.expected_loss(profile) / l_trivial, 4) if l_trivial else None
-            )
+            row["normalized_loss"] = round(arm.expected_loss(profile) / l_trivial, 4) if l_trivial else None
             rows[arm_name] = row
-        rows["stratified_random"]["closed_form_expected_loss"] = round(
-            expected_stratified_loss(truth, profile), 4
-        )
+        rows["stratified_random"]["closed_form_expected_loss"] = round(expected_stratified_loss(truth, profile), 4)
         mc = monte_carlo(truth, profile, stratified_random_arm, args.draws, args.seed)
         losses = mc.pop("_losses")
-        mc["seeded_draw_percentile"] = draw_percentile(
-            losses, rows["stratified_random"]["expected_loss"]
-        )
+        mc["seeded_draw_percentile"] = draw_percentile(losses, rows["stratified_random"]["expected_loss"])
         rows["stratified_random"]["monte_carlo"] = mc
         setwise = stratified_random_setwise_arm(truth, args.seed)
         rows["stratified_random_setwise"] = setwise.profile_row(profile)
         rows["stratified_random_setwise"]["normalized_loss"] = (
             round(setwise.expected_loss(profile) / l_trivial, 4) if l_trivial else None
         )
-        mc_sw = monte_carlo(
-            truth, profile, stratified_random_setwise_arm, args.draws, args.seed
-        )
+        mc_sw = monte_carlo(truth, profile, stratified_random_setwise_arm, args.draws, args.seed)
         sw_losses = mc_sw.pop("_losses")
-        mc_sw["seeded_draw_percentile"] = draw_percentile(
-            sw_losses, rows["stratified_random_setwise"]["expected_loss"]
-        )
+        mc_sw["seeded_draw_percentile"] = draw_percentile(sw_losses, rows["stratified_random_setwise"]["expected_loss"])
         rows["stratified_random_setwise"]["monte_carlo"] = mc_sw
         rows["stratified_random_setwise"]["note"] = (
             "not an arm in trivial_arms; the robustness check on reading 'sample the "
@@ -206,27 +183,30 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(body, indent=2, sort_keys=True))
 
-    print(f"{len(truth)} environments, {body['n_planted_defects']} planted defects, "
-          f"{len(DefectClass)} defect classes\n")
-    print(f"base rates (the prior stratified_random samples from), modal = "
-          f"{body['modal_defect']}:")
+    print(
+        f"{len(truth)} environments, {body['n_planted_defects']} planted defects, {len(DefectClass)} defect classes\n"
+    )
+    print(f"base rates (the prior stratified_random samples from), modal = {body['modal_defect']}:")
     for d, p in sorted(body["base_rates"].items(), key=lambda kv: -kv[1]):
         print(f"  {d:24} {p:.4f}")
     print()
     for name, block in body["profiles"].items():
-        print(f"--- {name}   (floor = {block['best_trivial_policy']}, "
-              f"L_trivial = {block['L_trivial']:.1f})")
+        print(f"--- {name}   (floor = {block['best_trivial_policy']}, L_trivial = {block['L_trivial']:.1f})")
         print(f"    {'policy':28} {'exp.loss':>10} {'norm':>8} {'recall':>7} {'prec':>7}")
         for arm_name, row in sorted(block["arms"].items(), key=lambda kv: kv[1]["expected_loss"]):
             norm = f"{row['normalized_loss']:.3f}" if row["normalized_loss"] is not None else "-"
-            print(f"    {arm_name:28} {row['expected_loss']:>10.1f} {norm:>8} "
-                  f"{row['recall']:>7.3f} {row['precision']:>7.3f}")
+            print(
+                f"    {arm_name:28} {row['expected_loss']:>10.1f} {norm:>8} "
+                f"{row['recall']:>7.3f} {row['precision']:>7.3f}"
+            )
         sr = block["arms"]["stratified_random"]
-        print(f"    stratified_random: seeded draw {sr['expected_loss']:.1f} "
-              f"(pct {sr['monte_carlo']['seeded_draw_percentile']:.3f} of its own spread), "
-              f"closed form {sr['closed_form_expected_loss']:.1f}, "
-              f"MC mean {sr['monte_carlo']['mean']:.1f} "
-              f"[{sr['monte_carlo']['p2.5']:.1f}, {sr['monte_carlo']['p97.5']:.1f}]")
+        print(
+            f"    stratified_random: seeded draw {sr['expected_loss']:.1f} "
+            f"(pct {sr['monte_carlo']['seeded_draw_percentile']:.3f} of its own spread), "
+            f"closed form {sr['closed_form_expected_loss']:.1f}, "
+            f"MC mean {sr['monte_carlo']['mean']:.1f} "
+            f"[{sr['monte_carlo']['p2.5']:.1f}, {sr['monte_carlo']['p97.5']:.1f}]"
+        )
         print()
 
     print(f"wrote {out}")

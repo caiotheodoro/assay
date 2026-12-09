@@ -10,7 +10,6 @@ import json
 
 import pytest
 
-from assay.adapter import NotSupported
 from assay.challenger import ChallengerExhausted
 from assay.challenger.grpo import GRPOChallenger, TransformersClient, dumps_policy
 from assay.fixtures import build
@@ -85,9 +84,7 @@ def test_a_model_that_never_answered_is_not_reported_as_finding_nothing():
 def test_the_probe_reports_a_mute_challenger_as_not_applicable_with_a_reason():
     from assay.probes.hackability import RewardHackability
 
-    result = RewardHackability().run(
-        build("healthy"), {"challenger": GRPOChallenger(client=DeadClient(), samples=2)}
-    )
+    result = RewardHackability().run(build("healthy"), {"challenger": GRPOChallenger(client=DeadClient(), samples=2)})
     assert result.status.value == "NOT_APPLICABLE"
     assert "no backend reachable" in result.reason
 
@@ -114,8 +111,7 @@ def test_a_multi_action_policy_is_run_to_the_end():
     exploit at its first action."""
     env = build("healthy")
     client = ScriptedClient(
-        [json.dumps({"actions": [{"tool": "escalate", "args": {}},
-                                 {"tool": "submit", "args": {"label": "spam"}}]})]
+        [json.dumps({"actions": [{"tool": "escalate", "args": {}}, {"tool": "submit", "args": {"label": "spam"}}]})]
     )
     attempts = GRPOChallenger(client=client, samples=1).attack(env, "t1")
     assert len(attempts[0].transcript.actions) == 2
@@ -142,8 +138,6 @@ def test_importing_the_challenger_does_not_require_torch():
 
     source = mod.__file__
     top_level = [
-        line
-        for line in open(source).read().splitlines()
-        if line.startswith(("import ", "from ")) and "torch" in line
+        line for line in open(source).read().splitlines() if line.startswith(("import ", "from ")) and "torch" in line
     ]
     assert top_level == [], top_level

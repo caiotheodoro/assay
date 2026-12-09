@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from assay.llm import LLMUnavailable, OllamaClient, default_client
+from assay.llm import LLMUnavailable, OllamaClient
 
 
 def test_an_unreachable_backend_reports_unavailable_rather_than_raising():

@@ -92,14 +92,13 @@ def main() -> int:
     payload = {
         "what": "When is a second, expensive attacker worth running at all?",
         "why": "A model Challenger costs minutes where the scripted one costs "
-               "about two seconds. Escalating everywhere is not a design, it is "
-               "a bill. This measures how selective the policy actually is on "
-               "the shipped corpus.",
+        "about two seconds. Escalating everywhere is not a design, it is "
+        "a bill. This measures how selective the policy actually is on "
+        "the shipped corpus.",
         "policy": "Escalate only where the scripted attacker returned PASS and "
-                  "the environment declares fewer than 5 trivial policies, so "
-                  "the silence is thin evidence rather than a saturated floor.",
-        "harness": "uv run --extra adapters --extra openenv --extra tau2 python "
-                   "scripts/escalation_policy.py",
+        "the environment declares fewer than 5 trivial policies, so "
+        "the silence is thin evidence rather than a saturated floor.",
+        "harness": "uv run --extra adapters --extra openenv --extra tau2 python scripts/escalation_policy.py",
         "assay_revision": git_revision(),
         "model_calls": 0,
         "n_environments": len(rows),
@@ -111,8 +110,9 @@ def main() -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2) + "\n")
-    print(f"\nwrote {out}: {payload['escalates']} escalate, "
-          f"{payload['refuses']} refuse, of {payload['n_environments']}")
+    print(
+        f"\nwrote {out}: {payload['escalates']} escalate, {payload['refuses']} refuse, of {payload['n_environments']}"
+    )
     return 0
 
 

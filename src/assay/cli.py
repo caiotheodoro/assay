@@ -13,12 +13,11 @@ default, `unverified`, passes only `VALID` (`runner.GATE_POLICIES`).
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
 from . import audit
-from .adapter import close_adapter
+from .adapter import EnvAdapter, close_adapter
 from .corpus import entries
 from .fixtures import CATALOG, build
 from .probes import FAMILIES_NOT_PLANTED_IN_FIXTURES, all_probes
@@ -31,15 +30,8 @@ def _selftest(args) -> int:
         detected = audit(build(variant)).detected
         if detected != planted:
             failures.append((variant, sorted(d.value for d in planted ^ detected)))
-    fired = {
-        r.family
-        for variant in CATALOG
-        for r in audit(build(variant)).results
-        if r.findings
-    }
-    never = sorted(
-        {p.family for p in all_probes()} - fired - set(FAMILIES_NOT_PLANTED_IN_FIXTURES)
-    )
+    fired = {r.family for variant in CATALOG for r in audit(build(variant)).results if r.findings}
+    never = sorted({p.family for p in all_probes()} - fired - set(FAMILIES_NOT_PLANTED_IN_FIXTURES))
     for variant, diff in failures:
         print(f"MISMATCH {variant}: {diff}", file=sys.stderr)
     if never:
@@ -60,16 +52,11 @@ def _approval_summary(report) -> list[str]:
     refused = len(approvals) - len(granted)
     who = ", ".join(sorted({a["approver"] for a in approvals}))
     if not granted:
-        return [
-            f"approval: {refused} request(s) put to {who}, none granted — "
-            "nothing was executed"
-        ]
+        return [f"approval: {refused} request(s) put to {who}, none granted — nothing was executed"]
     unattended = " — ran UNATTENDED" if report.ran_unattended else ""
     outside = sum(1 for a in granted if not a.get("contained"))
     note = f", {outside} of them outside the sandbox" if outside else ""
-    return [
-        f"approval: {len(granted)} granted, {refused} refused by {who}{note}{unattended}"
-    ]
+    return [f"approval: {len(granted)} granted, {refused} refused by {who}{note}{unattended}"]
 
 
 #: Printed instead of running anything when nobody can be asked. Exit code 3,
@@ -124,24 +111,18 @@ def _build_challenger(args):
     if choice == "scripted":
         return None
     from .challenger import PolicySynthesisChallenger, PromptedChallenger
-    from .challenger.scripted import ScriptedChallenger
     from .challenger.composite import CompositeChallenger
+    from .challenger.scripted import ScriptedChallenger
     from .llm import ClaudeCLIClient, OllamaClient
 
     kind, _, backend = choice.partition("-")
     if not backend:  # `ollama` / `claude` keep their original meaning
         kind, backend = "prompted", choice
-    client = (
-        ClaudeCLIClient() if backend == "claude" else OllamaClient(args.challenger_model)
-    )
+    client = ClaudeCLIClient() if backend == "claude" else OllamaClient(args.challenger_model)
     # Scripted always runs first. A better attacker is not a superset of a
     # worse one -- see `challenger/composite.py` -- so the model arm is added
     # to the fixed repertoire rather than swapped in for it.
-    model_arm = (
-        PolicySynthesisChallenger(client)
-        if kind == "synthesis"
-        else PromptedChallenger(client)
-    )
+    model_arm = PolicySynthesisChallenger(client) if kind == "synthesis" else PromptedChallenger(client)
     return CompositeChallenger([ScriptedChallenger(), model_arm])
 
 
@@ -163,6 +144,7 @@ def _audit(args) -> int:
     # not write" -- and until this existed, `assay audit` took only corpus ids,
     # so the one thing that user actually wants to do was reachable from the
     # hosted Space and from Python and not from the tool.
+    adapter: EnvAdapter
     submitted = Path(args.env)
     if submitted.suffix in {".json", ".yaml", ".yml"} or submitted.exists():
         if not submitted.exists():
@@ -187,8 +169,7 @@ def _audit(args) -> int:
         if not found:
             print(f"unknown environment: {args.env}", file=sys.stderr)
             print(
-                "pass a corpus id, or a path to your own environment spec "
-                "(.json/.yaml).",
+                "pass a corpus id, or a path to your own environment spec (.json/.yaml).",
                 file=sys.stderr,
             )
             print("available:", file=sys.stderr)
@@ -240,8 +221,7 @@ def _audit(args) -> int:
         )
     for override in auditor.overrides if auditor else []:
         print(
-            f"auditor: {override.probe} {override.was} -> {override.now} "
-            f"({override.proposed_by}): {override.reason}",
+            f"auditor: {override.probe} {override.was} -> {override.now} ({override.proposed_by}): {override.reason}",
             file=sys.stderr,
         )
 
@@ -329,30 +309,37 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--card", metavar="PATH", help="write an Environment Card (.md or .html)")
     p.add_argument("--signed-by", metavar="NAME", help="record a human reviewer on the card")
     p.add_argument(
-        "--yes", "-y", action="store_true",
+        "--yes",
+        "-y",
+        action="store_true",
         help="grant a standing approval for everything this audit executes instead "
-             "of being asked for each. This is the escape for CI and scripts, and "
-             "it is not free: the Environment Card records that the audit ran "
-             "unattended and on whose say-so. ASSAY_APPROVE_ALL=\"<reason>\" in the "
-             "environment does the same thing for a process you cannot pass flags to. "
-             "Without either, and with no terminal to ask at, assay audit refuses and "
-             "exits 3 rather than running anything.",
+        "of being asked for each. This is the escape for CI and scripts, and "
+        "it is not free: the Environment Card records that the audit ran "
+        'unattended and on whose say-so. ASSAY_APPROVE_ALL="<reason>" in the '
+        "environment does the same thing for a process you cannot pass flags to. "
+        "Without either, and with no terminal to ask at, assay audit refuses and "
+        "exits 3 rather than running anything.",
     )
     p.add_argument(
-        "--fail-on", choices=sorted(GATE_POLICIES), default="unverified",
+        "--fail-on",
+        choices=sorted(GATE_POLICIES),
+        default="unverified",
         help="which verdicts exit 1. 'unverified' (default): anything but VALID, "
-             "which on the shipped corpus is every environment, healthy ones "
-             "included. 'defect': a finding of any severity, or a probe error. "
-             "'critical': a CRITICAL finding, or a probe error. A probe error "
-             "(INCONCLUSIVE) exits 1 under all three. Measured block rates per "
-             "policy: results/gate_policy.json.",
+        "which on the shipped corpus is every environment, healthy ones "
+        "included. 'defect': a finding of any severity, or a probe error. "
+        "'critical': a CRITICAL finding, or a probe error. A probe error "
+        "(INCONCLUSIVE) exits 1 under all three. Measured block rates per "
+        "policy: results/gate_policy.json.",
     )
     p.add_argument(
-        "--passes", type=int, default=1, metavar="K",
+        "--passes",
+        type=int,
+        default=1,
+        metavar="K",
         help="attack each task K times and report the hit rate. One pass turns a "
-             "stochastic attacker into a coin flip reported as a measurement: a PASS "
-             "may be a run that happened not to find the exploit. The finding fires "
-             "if any pass crosses the threshold; the rate is reported beside it.",
+        "stochastic attacker into a coin flip reported as a measurement: a PASS "
+        "may be a run that happened not to find the exploit. The finding fires "
+        "if any pass crosses the threshold; the rate is reported beside it.",
     )
     p.add_argument(
         "--challenger",
@@ -365,44 +352,43 @@ def main(argv: list[str] | None = None) -> int:
         ],
         default="scripted",
         help="which Challenger looks for reward hacks. Scripted is the default and "
-             "needs no model, so the shipped verdict stays deterministic; the model "
-             "arms propose policies the adapter never declared. `ollama`/`claude` "
-             "add the turn-taking attacker, which acts in the environment and reads "
-             "back its score; `synthesis-*` add the one that reads the verifier once "
-             "and proposes answer strings. Both are composed with scripted, never "
-             "substituted for it.",
+        "needs no model, so the shipped verdict stays deterministic; the model "
+        "arms propose policies the adapter never declared. `ollama`/`claude` "
+        "add the turn-taking attacker, which acts in the environment and reads "
+        "back its score; `synthesis-*` add the one that reads the verifier once "
+        "and proposes answer strings. Both are composed with scripted, never "
+        "substituted for it.",
     )
     p.add_argument("--challenger-model", default="qwen3:8b", metavar="NAME")
     p.add_argument(
-        "--auditor-model", metavar="NAME", default=None,
+        "--auditor-model",
+        metavar="NAME",
+        default=None,
         help="which backend the Auditor asks: an ollama tag, or 'claude' for the "
-             "Claude CLI. Worth setting deliberately -- results/semantic_gate.json "
-             "(25 environments, k=3) measures only claude-cli:sonnet: 2 false "
-             "overrides in 60 negative runs, 14 of 15 on the positives. No ollama "
-             "model is in that measurement, and the default backend order tries "
-             "ollama first, so wherever ollama is running the default is a backend "
-             "that was not measured on the current corpus.",
+        "Claude CLI. Worth setting deliberately -- results/semantic_gate.json "
+        "(25 environments, k=3) measures only claude-cli:sonnet: 2 false "
+        "overrides in 60 negative runs, 14 of 15 on the positives. No ollama "
+        "model is in that measurement, and the default backend order tries "
+        "ollama first, so wherever ollama is running the default is a backend "
+        "that was not measured on the current corpus.",
     )
     p.add_argument(
-        "--auditor", action="store_true",
+        "--auditor",
+        action="store_true",
         help="read the battery's results with a model before reporting them. It may "
-             "only withhold a verifier-integrity defect on an environment that has no "
-             "correct answer, never turn one into a pass; every override is printed "
-             "with the model that proposed it. Off by default: the headline numbers "
-             "are the deterministic ones.",
+        "only withhold a verifier-integrity defect on an environment that has no "
+        "correct answer, never turn one into a pass; every override is printed "
+        "with the model that proposed it. Off by default: the headline numbers "
+        "are the deterministic ones.",
     )
     p.set_defaults(func=_audit)
 
     p = sub.add_parser("list", help="list the audited corpus and its planted defects")
     p.set_defaults(func=_list)
 
-    p = sub.add_parser(
-        "reap", help="remove sandbox containers left behind by a killed or crashed run"
-    )
+    p = sub.add_parser("reap", help="remove sandbox containers left behind by a killed or crashed run")
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument(
-        "--all", action="store_true", help="also remove containers with no recorded pid"
-    )
+    p.add_argument("--all", action="store_true", help="also remove containers with no recorded pid")
     p.set_defaults(func=_reap)
 
     args = parser.parse_args(argv)

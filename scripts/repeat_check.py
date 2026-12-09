@@ -37,9 +37,7 @@ from assay.runner import audit  # noqa: E402
 
 def _revision() -> dict[str, object]:
     def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
@@ -82,21 +80,22 @@ def main() -> int:
             a, b = first.get(env_id), run.get(env_id)
             if a == b:
                 continue
-            divergences.append({
-                "env_id": env_id,
-                "pass0": a,
-                f"pass{later}": b,
-                "detections_differ": (a or {}).get("detected") != (b or {}).get("detected"),
-            })
+            divergences.append(
+                {
+                    "env_id": env_id,
+                    "pass0": a,
+                    f"pass{later}": b,
+                    "detections_differ": (a or {}).get("detected") != (b or {}).get("detected"),
+                }
+            )
 
     payload = {
         "what": "The same deterministic battery over the same corpus, twice in one "
-                "process, compared on detections and on every probe's status.",
+        "process, compared on detections and on every probe's status.",
         "why": "docs/REPRODUCTION.md claims the headline reruns identically. Nothing "
-               "that runs had ever checked it, and one auditor-arm run disagreed with "
-               "every other on openenv/textarena-wordle with no mechanism ever found.",
-        "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 "
-                   "python scripts/repeat_check.py",
+        "that runs had ever checked it, and one auditor-arm run disagreed with "
+        "every other on openenv/textarena-wordle with no mechanism ever found.",
+        "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/repeat_check.py",
         "assay_revision": _revision(),
         "corpus_size": len(corpus),
         "passes": args.passes,

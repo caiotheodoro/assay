@@ -42,20 +42,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from intervals import bootstrap, load_arms  # noqa: E402
+
 from assay.corpus import EnvAuthor, provenance  # noqa: E402
 from assay.costs import CostProfile, load  # noqa: E402
 from assay.metrics import ArmResult, Outcome  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass, Severity  # noqa: E402
-from intervals import bootstrap, load_arms  # noqa: E402
 
 PROFILES = ["research-run", "production-training", "benchmark-publication", "flat"]
 
 
 def _revision() -> dict[str, object]:
     def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
@@ -118,8 +117,7 @@ def build_floor_arms(
 
     meta = {
         "thresholds_by_severity": {
-            sev.value: round(_threshold(profile.cost_of_miss(sev), profile.false_alarm), 6)
-            for sev in Severity
+            sev.value: round(_threshold(profile.cost_of_miss(sev), profile.false_alarm), 6) for sev in Severity
         },
         "n_present_classes": len(present),
         "present_classes": sorted(d.value for d in present),
@@ -213,8 +211,7 @@ def main() -> int:
         "post_hoc": True,
         "preanalysis_plan": "docs/changelog/129-paper-v2-preanalysis-plan.md",
         "harness": (
-            "uv run --extra adapters --extra sweep --extra openenv --extra tau2 "
-            "python scripts/prevalence_floor.py"
+            "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/prevalence_floor.py"
         ),
         "assay_revision": _revision(),
         "source": args.results,

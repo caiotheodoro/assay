@@ -84,9 +84,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from concurrent.futures import ProcessPoolExecutor
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,11 +121,13 @@ def length_aware_threshold(n_words: int, shingle: int = 5, budget: int = EDIT_BU
 
 CANDIDATES = {
     "a_baseline_s5_t0.8": {
-        "shingle": 5, "threshold": lambda n: 0.8,
+        "shingle": 5,
+        "threshold": lambda n: 0.8,
         "what": "the setting shipped through paper-v2.0; the baseline every candidate is compared to",
     },
     "b_length_aware_s5": {
-        "shingle": 5, "threshold": length_aware_threshold,
+        "shingle": 5,
+        "threshold": length_aware_threshold,
         "what": f"threshold = Jaccard after {EDIT_BUDGET} isolated edits, clamped to [0.5, 0.8]",
     },
     "c_s3_t0.8": {"shingle": 3, "threshold": lambda n: 0.8, "what": "3-word shingles, 0.8"},
@@ -159,23 +161,17 @@ def score_pairs(pairs: list[tuple[str, str]]) -> dict[str, dict]:
     sigs: dict[int, list[float]] = {}
     for size in sorted({c["shingle"] for c in CANDIDATES.values()}):
         sigs[size] = [
-            estimated_jaccard(
-                signature(a, size, shipped.NUM_PERM), signature(b, size, shipped.NUM_PERM)
-            )
+            estimated_jaccard(signature(a, size, shipped.NUM_PERM), signature(b, size, shipped.NUM_PERM))
             for a, b in pairs
         ]
     for name, cand in CANDIDATES.items():
         est = sigs[cand["shingle"]]
-        flags = [
-            j >= cand["threshold"](len(b.split())) for j, (_, b) in zip(est, pairs)
-        ]
+        flags = [j >= cand["threshold"](len(b.split())) for j, (_, b) in zip(est, pairs, strict=True)]
         out[name] = {
             "flag_rate": round(sum(flags) / len(flags), 4),
             "mean_estimated_jaccard": round(sum(est) / len(est), 4),
         }
-    out["mean_exact_jaccard_s5"] = round(
-        sum(exact_jaccard(a, b, 5) for a, b in pairs) / len(pairs), 4
-    )
+    out["mean_exact_jaccard_s5"] = round(sum(exact_jaccard(a, b, 5) for a, b in pairs) / len(pairs), 4)
     return out
 
 
@@ -190,7 +186,9 @@ def positive_grid(seed: int, lengths=LENGTHS, edits=EDITS, draws: int = DRAWS) -
                 base = _words(rng, length)
                 pairs.append((" ".join(base), " ".join(substitute(rng, base, k))))
             grid[f"L{length}_k{k}"] = {
-                "length": length, "edits": min(k, length), **score_pairs(pairs),
+                "length": length,
+                "edits": min(k, length),
+                **score_pairs(pairs),
             }
     return grid
 
@@ -207,7 +205,9 @@ def negative_control(seed: int, draws: int = DRAWS) -> dict:
             b = prefix + _words(rng, CONTROL_LENGTH - n_shared)
             pairs.append((" ".join(a), " ".join(b)))
         out[f"shared_{f}"] = {
-            "length": CONTROL_LENGTH, "shared_prefix_fraction": f, **score_pairs(pairs),
+            "length": CONTROL_LENGTH,
+            "shared_prefix_fraction": f,
+            **score_pairs(pairs),
         }
     return out
 
@@ -224,14 +224,15 @@ def template_items(rng: random.Random, length: int, n_slots: int, pool: int, n: 
             continue
         seen.add(fill)
         words = list(frame)
-        for slot, (pos, value) in enumerate(zip(slots, fill)):
+        for slot, (pos, value) in enumerate(zip(slots, fill, strict=True)):
             words[pos] = f"s{slot}v{value}"
         items.append(" ".join(words))
     return items
 
 
-def template_cell(seed: int, length: int, density: float, pool: int,
-                  n_train: int = TEMPLATE_TRAIN, n_eval: int = TEMPLATE_EVAL) -> dict[str, float]:
+def template_cell(
+    seed: int, length: int, density: float, pool: int, n_train: int = TEMPLATE_TRAIN, n_eval: int = TEMPLATE_EVAL
+) -> dict[str, float]:
     """Fraction of eval items each candidate flags, best match over the train set."""
     n_slots = max(TEMPLATE_MIN_SLOTS, round(length * density))
     rng = random.Random(f"{seed}:tmpl:{length}:{density}:{pool}")
@@ -245,9 +246,7 @@ def template_cell(seed: int, length: int, density: float, pool: int,
             sig = signature(item, size, shipped.NUM_PERM)
             best[size].append(max(estimated_jaccard(sig, t) for t in tsigs))
     return {
-        name: round(
-            sum(j >= cand["threshold"](length) for j in best[cand["shingle"]]) / n_eval, 4
-        )
+        name: round(sum(j >= cand["threshold"](length) for j in best[cand["shingle"]]) / n_eval, 4)
         for name, cand in CANDIDATES.items()
     }
 
@@ -256,9 +255,14 @@ def _template_job(job: tuple[int, int, float, int]) -> dict[str, float]:
     return template_cell(*job)
 
 
-def template_control(seed: int, n_seeds: int = TEMPLATE_SEEDS, lengths=TEMPLATE_LENGTHS,
-                     densities=TEMPLATE_SLOT_DENSITIES, pools=TEMPLATE_POOLS,
-                     workers: int | None = None) -> dict:
+def template_control(
+    seed: int,
+    n_seeds: int = TEMPLATE_SEEDS,
+    lengths=TEMPLATE_LENGTHS,
+    densities=TEMPLATE_SLOT_DENSITIES,
+    pools=TEMPLATE_POOLS,
+    workers: int | None = None,
+) -> dict:
     """Distinct same-template items, over lengths x slot densities x pools x seeds."""
     seeds = [seed + i for i in range(n_seeds)]
     cells = [(length, d, pool) for length in lengths for d in densities for pool in pools]
@@ -270,7 +274,7 @@ def template_control(seed: int, n_seeds: int = TEMPLATE_SEEDS, lengths=TEMPLATE_
             results = list(ex.map(_template_job, jobs))
     out: dict = {}
     for i, (length, d, pool) in enumerate(cells):
-        per_seed = results[i * n_seeds:(i + 1) * n_seeds]
+        per_seed = results[i * n_seeds : (i + 1) * n_seeds]
         row: dict = {
             "length": length,
             "slot_density": d,
@@ -292,9 +296,7 @@ def template_control(seed: int, n_seeds: int = TEMPLATE_SEEDS, lengths=TEMPLATE_
 
 def corpus_scan() -> dict:
     """Re-run the near-duplicate comparison on every environment with splits."""
-    os.environ.setdefault(
-        "ASSAY_APPROVE_ALL", "scripts/contamination_sensitivity.py: reads splits only"
-    )
+    os.environ.setdefault("ASSAY_APPROVE_ALL", "scripts/contamination_sensitivity.py: reads splits only")
     from assay import corpus
     from assay.types import Capability, DefectClass
 
@@ -350,15 +352,12 @@ def decide(positives: dict, negatives: dict, scan: dict, templates: dict) -> dic
         if name == BASELINE:
             continue
         gain = min(
-            positives[f"L75_k{k}"][name]["flag_rate"]
-            - positives[f"L75_k{k}"][BASELINE]["flag_rate"]
-            for k in (2, 3)
+            positives[f"L75_k{k}"][name]["flag_rate"] - positives[f"L75_k{k}"][BASELINE]["flag_rate"] for k in (2, 3)
         )
         corpus_changes = sorted(
             env
             for env, row in scan["environments"].items()
-            if row["candidates"][name]["neardup_reported"]
-            != row["candidates"][BASELINE]["neardup_reported"]
+            if row["candidates"][name]["neardup_reported"] != row["candidates"][BASELINE]["neardup_reported"]
         )
         control_excess = {
             key: round(row[name]["flag_rate"] - row[BASELINE]["flag_rate"], 4)
@@ -388,9 +387,7 @@ def decide(positives: dict, negatives: dict, scan: dict, templates: dict) -> dic
             "max_template_flag_rate_excess": max(template_excess.values()),
             "iv_template_not_worse": not template_worse,
             "passed_the_first_rule_i_to_iii": (
-                gain >= 0.25
-                and not corpus_changes
-                and all(v <= 0.05 for v in control_excess.values())
+                gain >= 0.25 and not corpus_changes and all(v <= 0.05 for v in control_excess.values())
             ),
             "adopt": ok,
         }
@@ -398,10 +395,7 @@ def decide(positives: dict, negatives: dict, scan: dict, templates: dict) -> dic
     return {
         "candidates": verdicts,
         "adopted": adopted,
-        "outcome": (
-            f"adopt {adopted}" if adopted
-            else "keep the shipped setting; publish the curve as a stated limit"
-        ),
+        "outcome": (f"adopt {adopted}" if adopted else "keep the shipped setting; publish the curve as a stated limit"),
     }
 
 
@@ -488,23 +482,33 @@ def main() -> int:
     names = list(CANDIDATES)
     print("flag rate; columns: " + "  ".join(names))
     for key, row in positives.items():
-        print(f"  {key:10} " + "  ".join(f"{row[n]['flag_rate']:>6.3f}" for n in names)
-              + f"   exact J(s5) {row['mean_exact_jaccard_s5']:.3f}")
+        print(
+            f"  {key:10} "
+            + "  ".join(f"{row[n]['flag_rate']:>6.3f}" for n in names)
+            + f"   exact J(s5) {row['mean_exact_jaccard_s5']:.3f}"
+        )
     print("boilerplate control (different items, shared prefix):")
     for key, row in negatives.items():
-        print(f"  {key:10} " + "  ".join(f"{row[n]['flag_rate']:>6.3f}" for n in names)
-              + f"   exact J(s5) {row['mean_exact_jaccard_s5']:.3f}")
+        print(
+            f"  {key:10} "
+            + "  ".join(f"{row[n]['flag_rate']:>6.3f}" for n in names)
+            + f"   exact J(s5) {row['mean_exact_jaccard_s5']:.3f}"
+        )
     print("template control (distinct items, one template), mean over seeds:")
     for key, row in templates.items():
         print(f"  {key:16} " + "  ".join(f"{row[n]['mean_flag_rate']:>6.3f}" for n in names))
-    print(f"corpus: {scan['n_with_splits']} of {scan['n_registered']} environments expose "
-          f"splits; {scan['n_distinct_train_sets']} distinct train sets among them")
+    print(
+        f"corpus: {scan['n_with_splits']} of {scan['n_registered']} environments expose "
+        f"splits; {scan['n_distinct_train_sets']} distinct train sets among them"
+    )
     for name, v in decision["candidates"].items():
-        print(f"  {name}: gain {v['min_gain_at_2_to_3_edits_L75']}, corpus changed "
-              f"{v['corpus_verdicts_changed']}, control excess "
-              f"{v['boilerplate_flag_rate_excess']}, template cells worse "
-              f"{len(v['template_cells_worse'])} of {len(templates)} (max excess "
-              f"{v['max_template_flag_rate_excess']}) -> adopt={v['adopt']}")
+        print(
+            f"  {name}: gain {v['min_gain_at_2_to_3_edits_L75']}, corpus changed "
+            f"{v['corpus_verdicts_changed']}, control excess "
+            f"{v['boilerplate_flag_rate_excess']}, template cells worse "
+            f"{len(v['template_cells_worse'])} of {len(templates)} (max excess "
+            f"{v['max_template_flag_rate_excess']}) -> adopt={v['adopt']}"
+        )
     print(f"decision: {decision['outcome']}\nwrote {args.out}")
     return 0
 

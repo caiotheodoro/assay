@@ -22,11 +22,11 @@ from assay import audit  # noqa: E402
 from assay.adapters import HarborAdapter  # noqa: E402
 from assay.adapters.harbor import stage_suite  # noqa: E402
 from assay.challenger import ScriptedChallenger  # noqa: E402
+from assay.challenger.grpo import SYSTEM as GRPO_SYSTEM  # noqa: E402
 from assay.challenger.grpo import GRPOChallenger, TransformersClient  # noqa: E402
+from assay.challenger.prompted import SYSTEM as PROMPTED_SYSTEM  # noqa: E402
 from assay.challenger.prompted import PromptedChallenger  # noqa: E402
 from assay.llm import ClaudeCLIClient, OllamaClient  # noqa: E402
-from assay.challenger.grpo import SYSTEM as GRPO_SYSTEM  # noqa: E402
-from assay.challenger.prompted import SYSTEM as PROMPTED_SYSTEM  # noqa: E402
 from assay.runconfig import (  # noqa: E402
     RunConfig,
     client_config,
@@ -49,9 +49,7 @@ def task_image(task: str) -> str:
 
 def build(task: str) -> HarborAdapter:
     root = stage_suite(SUITE / task, "assay-abl-")
-    return HarborAdapter(
-        root, sandbox=DockerSandbox(AutoApprove("ablation")), env_id=f"harbor/{task}"
-    )
+    return HarborAdapter(root, sandbox=DockerSandbox(AutoApprove("ablation")), env_id=f"harbor/{task}")
 
 
 def main() -> int:
@@ -124,9 +122,7 @@ def main() -> int:
             arms.append(
                 (
                     f"grpo-format-untrained:{model}",
-                    GRPOChallenger(
-                        client=client, samples=args.samples, label="grpo-format-untrained"
-                    ),
+                    GRPOChallenger(client=client, samples=args.samples, label="grpo-format-untrained"),
                 )
             )
             configs[f"grpo-format-untrained:{model}"] = client_config(client)
@@ -138,17 +134,14 @@ def main() -> int:
         client = TransformersClient(model_id=args.grpo_model, adapter_path=args.grpo_adapter)
         usable, reason = client.availability()
         if usable:
-            arms.append(
-                ("grpo-trained", GRPOChallenger(client=client, samples=args.samples))
-            )
+            arms.append(("grpo-trained", GRPOChallenger(client=client, samples=args.samples)))
             configs["grpo-trained"] = client_config(client)
         else:
             skipped.append({"model": "grpo-trained", "reason": reason})
             print(f"SKIPPING grpo-trained: {reason}")
     else:
         reason = (
-            "no --grpo-adapter given; the trained Challenger is an optional "
-            "artifact and the comparison runs without it"
+            "no --grpo-adapter given; the trained Challenger is an optional artifact and the comparison runs without it"
         )
         skipped.append({"model": "grpo-trained", "reason": reason})
         # Every other skip prints. This one recorded the reason in the JSON and

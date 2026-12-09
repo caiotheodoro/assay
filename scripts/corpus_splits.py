@@ -31,12 +31,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from assay.corpus import UNDECLARED, EnvAuthor, LabelSource, provenance  # noqa: E402
-from assay.costs import load  # noqa: E402
-from assay.fixtures import CATALOG  # noqa: E402
 from cluster_intervals import saved_by_env  # noqa: E402
 from intervals import bootstrap, load_arms  # noqa: E402
 from prevalence_floor import evaluate_subset  # noqa: E402
+
+from assay.corpus import UNDECLARED, EnvAuthor, LabelSource, provenance  # noqa: E402
+from assay.costs import load  # noqa: E402
+from assay.fixtures import CATALOG  # noqa: E402
 
 #: The environments `tests/test_probes_fire.py` pins. Read from the same
 #: CATALOG that test parametrizes over, not from a provenance category: the
@@ -104,8 +105,7 @@ SPLITS = {
     ),
     "test-asserted-fixtures": (
         lambda e: e in TEST_ASSERTED,
-        "the fixtures tests/test_probes_fire.py holds at detected == planted; "
-        "a passing build, not a measurement",
+        "the fixtures tests/test_probes_fire.py holds at detected == planted; a passing build, not a measurement",
     ),
     # Post hoc. The no-circularity row: everything a test does not pin to zero
     # loss. Still mostly written here -- read external-envs for that question --
@@ -142,8 +142,7 @@ def sign_flip_p(values: list[float]) -> dict:
     observed = abs(sum(values))
     n = len(values)
     hits = sum(
-        abs(sum(v if mask >> i & 1 else -v for i, v in enumerate(values))) >= observed - 1e-9
-        for mask in range(2**n)
+        abs(sum(v if mask >> i & 1 else -v for i, v in enumerate(values))) >= observed - 1e-9 for mask in range(2**n)
     )
     return {"n": n, "assignments": 2**n, "as_or_more_extreme": hits, "p_two_sided": round(hits / 2**n, 4)}
 
@@ -175,7 +174,7 @@ def external_decomposition(payload: dict, tau2: dict | None) -> dict:
             "the external-envs saving over flag_everything, taken apart; adds no "
             "environment and no label, and strengthens nothing"
         ),
-        "saved_vs_flag_everything_by_environment": dict(zip(envs, values)),
+        "saved_vs_flag_everything_by_environment": dict(zip(envs, values, strict=True)),
         "saved_vs_flag_everything_total": sum(values),
         "sign_flip": sign_flip_p(values),
         "n_positive": sum(v > 0 for v in values),
@@ -267,13 +266,9 @@ def main() -> int:
         }
         for pname in PROFILES:
             profile = load(pname)
-            row["profiles"][pname] = {
-                name: arm.profile_row(profile) for name, arm in sorted(arms.items())
-            }
+            row["profiles"][pname] = {name: arm.profile_row(profile) for name, arm in sorted(arms.items())}
         # the paired claim, on the split that matters
-        row["paired_vs_flag_everything"] = bootstrap(
-            arms, load("research-run"), args.resamples, args.seed
-        )
+        row["paired_vs_flag_everything"] = bootstrap(arms, load("research-run"), args.resamples, args.seed)
         # Post hoc. flag_everything is the loosest floor there is. The tighter
         # question is whether Assay beats the best input-ignoring constant
         # policy FITTED ON THIS SPLIT (scripts/prevalence_floor.py, Elkan's
@@ -290,17 +285,13 @@ def main() -> int:
             ),
             "prevalence_floor_loss": fr["arms"]["prevalence_floor"]["expected_loss"],
             "prevalence_floor_loo_loss": fr["arms"]["prevalence_floor_loo"]["expected_loss"],
-            "assay_saved_vs": {
-                k: fr["assay_saved_vs"][k] for k in ("prevalence_floor", "prevalence_floor_loo")
-            },
+            "assay_saved_vs": {k: fr["assay_saved_vs"][k] for k in ("prevalence_floor", "prevalence_floor_loo")},
         }
         out[split] = row
 
     asserted = sorted(out.get("test-asserted-fixtures", {}).get("environments", []))
     n_asserted = len(asserted)
-    unasserted_authored = sorted(
-        set(out.get("in-process-fixtures", {}).get("environments", [])) - TEST_ASSERTED
-    )
+    unasserted_authored = sorted(set(out.get("in-process-fixtures", {}).get("environments", [])) - TEST_ASSERTED)
     n_external = len(out.get("external-envs", {}).get("environments", []))
     tau2_path = Path(args.results).parent / "tau2_recall.json"
     body = {
@@ -354,9 +345,7 @@ def main() -> int:
     print(hdr)
     for split, row in out.items():
         for arm in ("assay", "flag_everything"):
-            cells = "".join(
-                f"{row['profiles'][p][arm]['expected_loss']:>14.1f}" for p in PROFILES
-            )
+            cells = "".join(f"{row['profiles'][p][arm]['expected_loss']:>14.1f}" for p in PROFILES)
             label = f"{split}/{arm.split('_')[0]}"
             print(f"{label:<14}{row['n_environments']:>4}{row['n_planted']:>9}  {cells}")
     return 0

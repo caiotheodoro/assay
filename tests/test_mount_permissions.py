@@ -54,8 +54,7 @@ class _StubSession:
 
     def exec(self, command, workdir="/work"):
         raise AssertionError(
-            f"asked the container to run {command}: the host should be able to "
-            "empty a directory it created itself"
+            f"asked the container to run {command}: the host should be able to empty a directory it created itself"
         )
 
 

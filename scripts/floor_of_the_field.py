@@ -45,17 +45,23 @@ from pathlib import Path
 PUBLISHED = [
     (
         "BenchGuard / SAB / Opus 4.6, definition-only",
-        102, 12, 10,
+        102,
+        12,
+        10,
         "arXiv 2604.24955 Table 2: 12 confirmed defects, 102 tasks, Rec_A 83.3%",
     ),
     (
         "BenchGuard / SAB / ensemble, Rec_A",
-        102, 12, 11,
+        102,
+        12,
+        11,
         "arXiv 2604.24955 Table 2: ensemble Rec_A 91.7%",
     ),
     (
         "BenchGuard / SAB / most single models",
-        102, 12, 7,
+        102,
+        12,
+        7,
         "arXiv 2604.24955 Table 2: Rec_A 58.3% for Gemini 3.0 Flash, Gemini 3.1 Pro, GPT-5.4, Sonnet 4.6",
     ),
 ]
@@ -66,8 +72,7 @@ def p_at_least(tp: int, n: int, positives: int, flagged: int) -> float:
     if flagged < tp:
         return float("nan")
     return sum(
-        comb(positives, i) * comb(n - positives, flagged - i)
-        for i in range(tp, min(positives, flagged) + 1)
+        comb(positives, i) * comb(n - positives, flagged - i) for i in range(tp, min(positives, flagged) + 1)
     ) / comb(n, flagged)
 
 
@@ -111,7 +116,7 @@ def main() -> int:
                     "number of tasks flagged is not recoverable from the table."
                 ),
                 "p_by_n_flagged": sweep,
-                f"stops_clearing_the_floor_at_or_above": knee,
+                "stops_clearing_the_floor_at_or_above": knee,
                 "reading": (
                     f"Flagging {knee} or more of {n} tasks makes {tp} of {positives} "
                     f"unremarkable at alpha={args.alpha}; flagging fewer makes it a "
@@ -124,8 +129,7 @@ def main() -> int:
 
     body = {
         "measurement": (
-            "what a published audit recall implies, swept over the flag count "
-            "the reporting convention omits"
+            "what a published audit recall implies, swept over the flag count the reporting convention omits"
         ),
         "method": (
             "One-sided hypergeometric. A flagger picking n of N tasks at random "
@@ -156,10 +160,14 @@ def main() -> int:
             f"  {r['n_detected']}/{r['n_positives']} defects on {r['n_tasks']} tasks "
             f"(recall {r['recall']:.3f}, base rate {r['base_rate']:.3f})"
         )
-        print(f"  tasks flagged: NOT REPORTED")
+        print("  tasks flagged: NOT REPORTED")
         print(f"  {'flagged':>9}  {'p(>= observed)':>15}")
         for f, p in r["p_by_n_flagged"].items():
-            mark = "  <- stops clearing" if r["stops_clearing_the_floor_at_or_above"] and int(f) >= r["stops_clearing_the_floor_at_or_above"] else ""
+            mark = (
+                "  <- stops clearing"
+                if r["stops_clearing_the_floor_at_or_above"] and int(f) >= r["stops_clearing_the_floor_at_or_above"]
+                else ""
+            )
             print(f"  {f:>9}  {p:>15.4f}{mark}")
         print()
     return 0

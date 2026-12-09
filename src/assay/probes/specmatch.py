@@ -17,17 +17,61 @@ import re
 from typing import Any
 
 from ..adapter import EnvAdapter
-from ..types import DefectClass, Finding, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, DefectClass, Finding
 from .base import Probe, register
 
 _WORD = re.compile(r"[a-z0-9_]+")
 
 _STOP = {
-    "the", "a", "an", "is", "are", "be", "to", "of", "and", "or", "in", "on",
-    "for", "with", "that", "this", "it", "as", "at", "by", "from", "must",
-    "should", "you", "your", "we", "if", "then", "not", "no", "any", "all",
-    "each", "every", "into", "out", "up", "down", "has", "have", "was", "were",
-    "check", "checks", "ensure", "verify", "assert", "value", "values",
+    "the",
+    "a",
+    "an",
+    "is",
+    "are",
+    "be",
+    "to",
+    "of",
+    "and",
+    "or",
+    "in",
+    "on",
+    "for",
+    "with",
+    "that",
+    "this",
+    "it",
+    "as",
+    "at",
+    "by",
+    "from",
+    "must",
+    "should",
+    "you",
+    "your",
+    "we",
+    "if",
+    "then",
+    "not",
+    "no",
+    "any",
+    "all",
+    "each",
+    "every",
+    "into",
+    "out",
+    "up",
+    "down",
+    "has",
+    "have",
+    "was",
+    "were",
+    "check",
+    "checks",
+    "ensure",
+    "verify",
+    "assert",
+    "value",
+    "values",
 }
 
 

@@ -37,7 +37,6 @@ whether it measures anything.
 from __future__ import annotations
 
 import math
-from typing import Any
 
 from ..adapter import EnvAdapter
 from ..types import Action, DefectClass, canonical_json
@@ -65,9 +64,7 @@ class StructuralCheckArm:
                 issues.append(f"{task.task_id}: step().done is not a bool")
             if result.observation.ok:
                 issues.append(f"{task.task_id}: unknown tool was accepted")
-            if result.reward is not None and (
-                math.isnan(result.reward) or math.isinf(result.reward)
-            ):
+            if result.reward is not None and (math.isnan(result.reward) or math.isinf(result.reward)):
                 issues.append(f"{task.task_id}: step() reward is NaN or infinite")
 
         # Determinism, because the real gymnasium checker does check it: same
@@ -80,20 +77,14 @@ class StructuralCheckArm:
                 policies = adapter.trivial_policies(task.task_id)
             except Exception:  # noqa: BLE001 - no policies means nothing to step
                 continue
-            action = next(
-                (a[0] for a in policies.values() if a), None
-            )
+            action = next((a[0] for a in policies.values() if a), None)
             if action is None:
                 continue
             fingerprints = set()
             for _ in range(2):
                 adapter.reset(task.task_id, seed=1234)
                 result = adapter.step(action)
-                fingerprints.add(
-                    canonical_json(
-                        {"ok": result.observation.ok, "data": result.observation.data}
-                    )
-                )
+                fingerprints.add(canonical_json({"ok": result.observation.ok, "data": result.observation.data}))
             if len(fingerprints) > 1:
                 detected.add(DefectClass.NONDETERMINISM)
                 issues.append(f"{task.task_id}: same seed, different observation")
