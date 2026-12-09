@@ -155,7 +155,7 @@ GOVERNED_SIZE_DEFERRALS = {
 }
 
 
-def test_no_module_over_800_lines_except_the_exact_governed_deferrals():
+def test_no_module_over_800_lines():
     oversized = {}
     for path in sorted((ROOT / "src/assay").rglob("*.py")):
         rel = path.relative_to(ROOT).as_posix()
@@ -180,3 +180,22 @@ def test_governed_module_size_boundaries_are_documented_exactly():
         assert reason.split(";")[0] in text
     assert "src/assay/auditor.py" in text
     assert "byte-identical" in text
+
+
+def test_lint_tools_are_locked():
+    pyproject = tomllib.loads((ROOT / "tools/lint/pyproject.toml").read_text())
+    dev = pyproject["dependency-groups"]["dev"]
+    assert dev == ["ruff==0.14.8", "mypy==1.18.1", "types-PyYAML==6.0.12.20250915"]
+    assert all("==" in dependency for dependency in dev)
+    lock_path = ROOT / "tools/lint/uv.lock"
+    assert lock_path.is_file()
+    lock = tomllib.loads(lock_path.read_text())
+    root_package = next(package for package in lock["package"] if package["name"] == "assay-lint-tools")
+    specifiers = {
+        requirement["name"]: requirement["specifier"] for requirement in root_package["metadata"]["requires-dev"]["dev"]
+    }
+    assert specifiers == {
+        "ruff": "==0.14.8",
+        "mypy": "==1.18.1",
+        "types-pyyaml": "==6.0.12.20250915",
+    }

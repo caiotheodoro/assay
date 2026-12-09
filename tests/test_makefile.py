@@ -52,8 +52,9 @@ def target_block(target: str) -> str:
 def test_reproduce_v2_is_coherent_about_absent_future_outcome_and_present_artifact():
     block = target_block("reproduce-v2")
     assert "results/v2/score.json" in block
-    assert "scripts/v2_study.py" in block
+    assert "scripts/v2_study.py" not in block
     assert "does not exist on this branch" in block
+    assert "no standalone safe scratch-output scorer" in block
     assert "fails closed" in block
     assert "exit 0" in block
     assert "exit 1" in block

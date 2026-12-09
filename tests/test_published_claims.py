@@ -2615,6 +2615,18 @@ def test_every_documented_headline_command_carries_the_extras_it_needs():
     assert not bad, "documented commands that do not produce the documented corpus:\n  " + "\n  ".join(bad)
 
 
+def test_every_documented_pytest_command_carries_the_dev_extra():
+    """A documented pytest invocation must install the test runner it invokes."""
+    pattern = re.compile(r"uv run(?: --extra [\w-]+)* pytest")
+    live = ["README.md", "AGENTS.md", "docs/FOR_AGENTS.md", "docs/REPRODUCTION.md", "docs/RESULTS.md"]
+    bad = []
+    for name in live:
+        for lineno, line in enumerate((ROOT / name).read_text().splitlines(), 1):
+            if pattern.search(line) and "--extra dev" not in line:
+                bad.append(f"{name}:{lineno}: {line.strip()}")
+    assert not bad, "documented pytest commands without --extra dev:\n  " + "\n  ".join(bad)
+
+
 # The words a separation can be pronounced in, and which way each one reads.
 # `separated` is the artifact's own field: the paired interval excludes zero.
 _SEPARATED = re.compile(r"\bseparated\b|\bseparates\b|\bseparating\b", re.I)

@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -161,3 +163,32 @@ def test_strip_removes_exactly_the_proven_volatile_set_and_no_more():
     assert repro_diff.VOLATILE == frozenset()
     value = {"assay_revision": "x", "seconds": 1, "keep": 2}
     assert repro_diff.strip(value) == value
+
+
+def test_volatility_probe_provenance_commit_still_covers_the_producer_code():
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: producer-commit provenance cannot be compared")
+    assert git("merge-base", "--is-ancestor", commit, "HEAD").returncode == 0
+    changed = git(
+        "diff",
+        "--name-only",
+        commit,
+        "HEAD",
+        "--",
+        "src/assay",
+        "scripts/full_run.py",
+        "scripts/intervals.py",
+        "scripts/repro_diff.py",
+        "scripts/repro_volatility.py",
+    )
+    assert changed.returncode == 0
+    assert not changed.stdout.split(), (
+        "producer code changed after the volatility probe; rerun two same-commit fixture probes "
+        "and commit a fresh results/repro_volatility.json"
+    )

@@ -228,10 +228,10 @@ touches the Hugging Face Hub either: both run offline against the installed pack
 
 ```bash
 # paws: a constant string scores 100%
-uv run --extra adapters --extra sweep pytest tests/test_wild_findings.py -q
+uv run --extra dev --extra adapters --extra sweep pytest tests/test_wild_findings.py -q
 
 # textarena_env: reset(seed=...) does nothing
-uv run --extra adapters --extra openenv pytest tests/test_openenv_ground_truth.py -q
+uv run --extra dev --extra adapters --extra openenv pytest tests/test_openenv_ground_truth.py -q
 ```
 
 **Measured: 26 passed in 6 s, and 7 passed in 3 s.**
@@ -300,7 +300,7 @@ committed, and `uv sync` will not put it there:
 ```bash
 uv run --extra tau2 python scripts/tau2_fetch.py
 uv run --extra openenv python -c "import nltk; nltk.download('words')"
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
+uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
 With Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH,
@@ -563,7 +563,7 @@ built so that skipping it costs you an arm in one table and nothing else.
 decides whether training would mean anything:
 
 ```bash
-uv run --extra adapters pytest tests/test_grpo_reward.py tests/test_grpo_challenger.py -q
+uv run --extra dev --extra adapters pytest tests/test_grpo_reward.py tests/test_grpo_challenger.py -q
 uv run --extra adapters python scripts/reward_landscape.py --holdout harbor/self-graded
 ```
 
