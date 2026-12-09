@@ -243,9 +243,9 @@ evidence than the detector getting better, and
 ## Run it
 
 ```bash
-uv sync --extra dev && uv run pytest -q                          # every planted defect, caught
-uv run --extra tau2 python scripts/tau2_fetch.py                 # the two pinned tau2 snapshots, ~1 min
-uv run --extra openenv python -c "import nltk; nltk.download('words')"   # 3.1 MB, once; the Wordle environment draws from it
+uv sync --extra dev && uv run pytest -q                          # raw smoke suite, for readers without make
+make fetch                                                      # the two pinned tau2 snapshots plus the NLTK corpus
+make validate                                                   # locked lint plus the test suite
 make reproduce                                                  # full corpus, intervals, exact comparison; no reduced headline
 ```
 
