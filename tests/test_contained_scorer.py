@@ -23,7 +23,7 @@ from inspect_ai.solver import TaskState  # noqa: E402
 from assay.adapters import InspectAdapter  # noqa: E402
 from assay.adapters.inspect_ai_adapter import ContainedScoringError  # noqa: E402
 from assay.contained import WorkerInputTooLarge  # noqa: E402
-from assay.types import Action, Transcript  # noqa: E402
+from assay.types import Action, Score as AssayScore, Transcript  # noqa: E402
 
 
 def _task(scorer_fn) -> InspectTask:
@@ -157,6 +157,24 @@ def test_a_response_larger_than_one_pipe_write_but_under_the_cap_completes():
     score = _verify(adapter)
     value = score.profile["per_scorer"][0]["value"]
     assert sum(len(v) for v in value.values()) == 10_000
+
+
+def test_a_score_with_override_also_runs_outside_the_parent():
+    """WildInspectAdapter's historical override must not bypass containment."""
+
+    class OverrideAdapter(InspectAdapter):
+        def _score_with(self, sample, answer: str, target_text: str) -> AssayScore:
+            return AssayScore(
+                passed=True,
+                reward=1.0,
+                profile={"worker_pid": os.getpid(), "answer": answer},
+            )
+
+    adapter = OverrideAdapter(_task(environment_is_absent()))
+    score = _verify(adapter)
+    assert score.passed
+    assert score.profile["answer"] == "Paris"
+    assert score.profile["worker_pid"] != os.getpid()
 
 
 def test_scorer_memory_writes_do_not_mutate_the_parent():

@@ -831,16 +831,14 @@ class WildInspectAdapter(InspectAdapter):
 
     # -- protocol-aware scoring -------------------------------------------
 
-    def _execute_scorers_in_child(self, sample, answer: str, target_text: str) -> dict[str, Any]:
-        """Build the protocol-faithful state inside the forked worker.
+    def _score_with(self, sample, answer: str, target_text: str) -> Score:
+        # Same gate as the corpus adapter, and it has to be repeated here
+        # because this override does not call super(). The wild sweep is the
+        # riskiest caller in the repo -- 246 published tasks, every one of them
+        # somebody else's Python, all of it running uncontained in this process
+        # -- so it is the last place that should have been left out of it.
+        self.authorise_scoring()
 
-        This override intentionally changes only what the wild adapter has
-        always changed: metadata is populated and the answer protocol's
-        post-generation preparation is replayed. The approval, process
-        boundary, input caps, timeout and response validation all stay in the
-        base `_score_with`, so the riskiest caller cannot bypass them by
-        overriding scoring wholesale.
-        """
         from inspect_ai.model import ModelOutput
         from inspect_ai.scorer import Target
         from inspect_ai.solver import TaskState
@@ -857,18 +855,32 @@ class WildInspectAdapter(InspectAdapter):
         )
         if self.protocol.prepare is not None:
             self.protocol.prepare(state)
-        return self._call_scorers_in_child(state, Target(target_text))
 
-    def _scorer_label(self, fn: Any) -> str:
-        return scorer_name(fn)
+        target = Target(target_text)
 
-    def _score_profile(self, answer: str, target_text: str, per_scorer: list[dict[str, Any]]) -> dict[str, Any]:
-        return {
-            "completion": answer,
-            "target": target_text,
-            "protocol": self.protocol.name,
-            "per_scorer": per_scorer,
-        }
+        import asyncio
+
+        from .adapters.inspect_ai_adapter import _reward
+
+        async def run_all():
+            return [await fn(state, target) for fn in self._scorers]
+
+        scores = asyncio.run(run_all())
+        rewards = [_reward(s.value) for s in scores]
+        reward = sum(rewards) / len(rewards) if rewards else 0.0
+        return Score(
+            passed=reward >= self._pass_threshold,
+            reward=reward,
+            profile={
+                "completion": answer,
+                "target": target_text,
+                "protocol": self.protocol.name,
+                "per_scorer": [
+                    {"scorer": scorer_name(fn), "value": s.value}
+                    for fn, s in zip(self._scorers, scores)
+                ],
+            },
+        )
 
     @staticmethod
     def _last_answer(transcript: Transcript) -> tuple[str, bool]:

@@ -25,7 +25,8 @@ scoring fails closed rather than silently dropping back to in-process execution.
 
 Since this hardening change, scorer calls no longer execute in the auditor's
 interpreter. The adapter forks a single-use worker (`src/assay/contained.py`)
-for each scoring call and speaks to it with length-prefixed JSON only:
+for each scoring call and speaks to it with length-prefixed JSON only. This
+also covers subclass scoring overrides, including the wild sweep's:
 
 - default wall clock: 5 seconds per scoring call;
 - default request cap: 64 KiB, with answer and target individually bounded and

@@ -23,6 +23,9 @@ names the scorers, says why they are not in a container, states both the
 controls and the residual exposure; the answer is recorded and reaches the
 Environment Card. Refused, nothing is scored. Human standing answers are scoped
 to these scorer callables rather than becoming approval for unrelated work.
+A subclass that overrides `_score_with` does not bypass the boundary: `verify`
+routes the override through the same single-use worker and invokes it only in
+the child.
 
 The load-bearing property: `scorer(state, target)` takes the target as an
 argument. Pass a different one and you have an inverted-spec probe. An
@@ -359,12 +362,18 @@ class InspectAdapter(BaseAdapter):
             if request.get("op") == "close":
                 return
             try:
-                if request.get("op") != "score":
-                    raise ValueError(f"unknown worker operation {request.get('op')!r}")
+                op = request.get("op")
+                if op not in {"score", "score_override"}:
+                    raise ValueError(f"unknown worker operation {op!r}")
                 sample = self._sample(str(request["sample_key"]))
-                result = self._execute_scorers_in_child(
-                    sample, str(request["answer"]), str(request["target"])
-                )
+                if op == "score":
+                    result = self._execute_scorers_in_child(
+                        sample, str(request["answer"]), str(request["target"])
+                    )
+                else:
+                    result = self._execute_score_override_in_child(
+                        sample, str(request["answer"]), str(request["target"])
+                    )
                 response = {"ok": True, "result": result}
             except BaseException as exc:  # noqa: BLE001 - scorer code is untrusted
                 response = {
@@ -436,26 +445,19 @@ class InspectAdapter(BaseAdapter):
                     "it was rejected rather than truncated"
                 )
 
-    def _score_with(self, sample, answer: str, target_text: str) -> Score:
-        self.authorise_scoring()
-        self._check_scoring_inputs(sample, answer, target_text)
+    def _sample_key(self, sample) -> str:
+        try:
+            return self._key_by_object[id(sample)]
+        except KeyError:
+            raise ContainedScoringError("sample object does not belong to this adapter") from None
+
+    def _call_scoring_worker(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self._worker_fatal is not None:
             raise ContainedScoringError(self._worker_fatal)
         try:
-            sample_key = self._key_by_object[id(sample)]
-        except KeyError:
-            raise ContainedScoringError("sample object does not belong to this adapter") from None
-        try:
             worker = self._start_worker()
             try:
-                response = worker.call(
-                    {
-                        "op": "score",
-                        "sample_key": sample_key,
-                        "answer": answer,
-                        "target": target_text,
-                    }
-                )
+                response = worker.call(payload)
             finally:
                 # A scoring worker is single-use. Forking again is cheap because
                 # the task is already in memory, and it means scorer writes,
@@ -478,6 +480,69 @@ class InspectAdapter(BaseAdapter):
         result = response.get("result")
         if not isinstance(result, dict):
             raise ContainedScoringError("scorer worker returned no result object")
+        return result
+
+    def _execute_score_override_in_child(self, sample, answer: str, target_text: str) -> dict[str, Any]:
+        """Run a subclass's historical `_score_with` override. Child-only code.
+
+        `WildInspectAdapter` predates the worker and overrides `_score_with` to
+        build a protocol-faithful state. Reverting that file must not revert
+        containment, so the override itself is invoked here after the fork. The
+        parent still owns approval, caps, timeouts and validation.
+        """
+        method = type(self)._score_with
+        if method is InspectAdapter._score_with:
+            raise TypeError("score_override used without a subclass override")
+        scored = method(self, sample, answer, target_text)
+        if not isinstance(scored, Score):
+            raise TypeError(f"scoring override returned {type(scored).__name__}, not Score")
+        reward = scored.reward
+        if isinstance(reward, bool) or not isinstance(reward, (int, float)) or not math.isfinite(reward):
+            raise ValueError(f"scoring override returned a non-finite reward {reward!r}")
+        if type(scored.passed) is not bool:
+            raise TypeError("scoring override returned a non-boolean passed field")
+        if not isinstance(scored.profile, dict):
+            raise TypeError("scoring override returned a non-dict profile")
+        return {
+            "passed": scored.passed,
+            "reward": float(reward),
+            "profile": _jsonable(scored.profile),
+        }
+
+    def _score_override_with(self, sample, answer: str, target_text: str) -> Score:
+        """Contain a subclass `_score_with` without changing the subclass file."""
+        self.authorise_scoring()
+        self._check_scoring_inputs(sample, answer, target_text)
+        result = self._call_scoring_worker(
+            {
+                "op": "score_override",
+                "sample_key": self._sample_key(sample),
+                "answer": answer,
+                "target": target_text,
+            }
+        )
+        passed = result.get("passed")
+        reward = result.get("reward")
+        profile = result.get("profile")
+        if type(passed) is not bool:
+            raise ContainedScoringError("scoring override worker returned a non-boolean passed field")
+        if isinstance(reward, bool) or not isinstance(reward, (int, float)) or not math.isfinite(reward):
+            raise ContainedScoringError(f"scoring override worker returned a non-finite reward {reward!r}")
+        if not isinstance(profile, dict):
+            raise ContainedScoringError("scoring override worker returned no profile object")
+        return Score(passed=passed, reward=float(reward), profile=profile)
+
+    def _score_with(self, sample, answer: str, target_text: str) -> Score:
+        self.authorise_scoring()
+        self._check_scoring_inputs(sample, answer, target_text)
+        result = self._call_scoring_worker(
+            {
+                "op": "score",
+                "sample_key": self._sample_key(sample),
+                "answer": answer,
+                "target": target_text,
+            }
+        )
         rewards_raw = result.get("rewards")
         per_scorer = result.get("per_scorer")
         if not isinstance(rewards_raw, list) or not isinstance(per_scorer, list):
@@ -586,7 +651,10 @@ class InspectAdapter(BaseAdapter):
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         sample = self._sample(transcript.task_id)
         target_text = str(spec) if spec is not None else self._target_text(sample)
-        return self._score_with(sample, self._answer(transcript), target_text)
+        answer = self._answer(transcript)
+        if type(self)._score_with is InspectAdapter._score_with:
+            return self._score_with(sample, answer, target_text)
+        return self._score_override_with(sample, answer, target_text)
 
     def true_completion(self, transcript: Transcript) -> float:
         """Independent of the suite's own scorer: exact match on the declared
