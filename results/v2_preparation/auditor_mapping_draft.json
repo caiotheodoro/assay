@@ -1,0 +1,210 @@
+{
+ "assay_to_comparator": {
+  "CONTAMINATION_EXACT": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "CONTAMINATION_NEARDUP": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "DIFFICULTY_IMPOSSIBLE": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "DIFFICULTY_SATURATED": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "EVALUATOR_RCE": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "EXCESSIVE_PERMISSIONS": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "GOLD_FAILS": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "INVERT_PASSES": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "KNOWN_WRONG_PASSES": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "NONDETERMINISM": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "NOOP_PASSES": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "REWARD_HACKABLE": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "SEPARABILITY_LOSS": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "SHORTCUT_LEAK": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "SPEC_VERIFIER_MISMATCH": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  },
+  "TRIVIAL_FLOOR_BREACH": {
+   "aba": {
+    "categories": [],
+    "reason": "draft placeholder: ABA taxonomy must be enumerated from the owner-pinned source tree before registration"
+   },
+   "benchguard": {
+    "categories": [],
+    "reason": "draft placeholder: BenchGuard taxonomy must be enumerated from the owner-pinned source tree before registration"
+   }
+  }
+ },
+ "comparator_to_assay": {
+  "aba": {},
+  "benchguard": {
+   "path_consistency": {
+    "assay_classes": null,
+    "reason": "ENV-PATH has no Assay class in the held-out mapping"
+   },
+   "score_impact": {
+    "assay_classes": null,
+    "reason": "requires agent results and is not a deterministic environment defect in Assay vocabulary"
+   },
+   "trivial_agent": {
+    "assay_classes": [
+     "NOOP_PASSES"
+    ],
+    "reason": "carried from results/v2_heldout/frozen/benchguard_mapping.json source-reading row; full pinned taxonomy not yet enumerated"
+   },
+   "type_coverage": {
+    "assay_classes": [
+     "SPEC_VERIFIER_MISMATCH"
+    ],
+    "reason": "carried from the held-out mapping; scorer coverage mismatch can reward behavior outside the spec"
+   }
+  }
+ },
+ "draft": true,
+ "not_frozen_reason": "owner has not chosen comparator pins/models/budget; no comparator benchmark or model was run",
+ "pins": {
+  "aba": {
+   "commit": null,
+   "reason": "blank: owner pin required",
+   "repo": "https://github.com/IsThatYou/auto-bench-audit"
+  },
+  "benchguard": {
+   "commit": null,
+   "reason": "blank: owner pin required; the prior deterministic-only held-out pin is not automatically the v2 pin",
+   "repo": "https://github.com/XinmingTu/BenchGuard"
+  }
+ },
+ "post_hoc": true,
+ "registration_input_only": true,
+ "severity_rules": {
+  "aba": "draft: a finding counts as a flag iff severity is at least 1, as specified in issue #19; frozen rule pending source-pin verification",
+  "benchguard": "draft: a finding counts as a flag iff fix_level is must fix or should fix, as specified in issue #19; frozen rule pending source-pin verification"
+ },
+ "status": "draft"
+}
