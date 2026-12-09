@@ -241,7 +241,7 @@ def test_the_corrected_answer_for_that_task_is_itself_unexecutable():
     refuses the call.
 
     Reproduce:
-        uv run --extra tau2 python scripts/tau2_recall.py
+        uv run --extra tau2 --extra sweep python scripts/tau2_recall.py
         # results/tau2_recall.json -> domains[0].control_post_fix
     """
     adapter = tau2.Tau2Adapter(

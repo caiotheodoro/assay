@@ -1,7 +1,7 @@
 """Score Assay against 62 human-confirmed tau-bench defects.
 
     uv run --extra tau2 python scripts/tau2_fetch.py
-    uv run --extra tau2 python scripts/tau2_recall.py
+    uv run --extra tau2 --extra sweep python scripts/tau2_recall.py
 
 Runs the whole probe battery against the *pre-fix* tau2 retail and airline task
 sets, treats every task that `amazon-agi/tau2-bench-verified` changed as a
