@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -146,7 +146,10 @@ def export_archive(source: Path, dest: Path) -> Path:
     return dest
 
 
-git_required = pytest.mark.skipif(shutil.which("git") is None, reason="git is required for provenance portability tests")
+git_required = pytest.mark.skipif(
+    shutil.which("git") is None,
+    reason="git is required for provenance portability tests",
+)
 
 
 @git_required
@@ -248,9 +251,9 @@ def test_new_uncommitted_fragment_may_use_current_utc_only_in_a_real_work_tree(t
         "## Uncommitted fixture\n\n**Decision.** A local row may use today's date before governance commits it.\n",
         encoding="utf-8",
     )
-    before = datetime.now(timezone.utc).date().isoformat()
+    before = datetime.now(UTC).date().isoformat()
     proc = run_index(full)
-    after = datetime.now(timezone.utc).date().isoformat()
+    after = datetime.now(UTC).date().isoformat()
     assert proc.returncode == 0, proc.stderr
     generated = (full / "docs/DECISIONS.md").read_text(encoding="utf-8")
     row = next(line for line in generated.splitlines() if "changelog/002-uncommitted.md" in line)

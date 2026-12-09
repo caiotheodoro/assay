@@ -74,7 +74,8 @@ def test_retraction_phrases_are_verbatim_in_their_historical_source():
 
 def test_historical_records_are_verbatim_not_deleted():
     assert (ROOT / "docs/RETRACTIONS.md").exists()
-    assert "Every claim this repository published and then had to take back, kept verbatim." in (
-        ROOT / "docs/RETRACTIONS.md"
-    ).read_text()
+    assert (
+        "Every claim this repository published and then had to take back, kept verbatim."
+        in (ROOT / "docs/RETRACTIONS.md").read_text()
+    )
     assert "The Environment Card is not signed" in (ROOT / "docs/RED-TEAM.md").read_text()
