@@ -47,7 +47,7 @@ from assay.tau2_truth import (  # noqa: E402
     VERIFIED_REV,
     ground_truth,
 )
-from assay.types import canonical_json  # noqa: E402
+from assay.types import ProbeStatus, canonical_json  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "tau2_recall.json"
 
@@ -124,6 +124,23 @@ def trivial_floor(cm: dict[str, int]) -> dict:
     return {"arm": "flag_everything", "confusion": every, "rates": rates(every)}
 
 
+def reject_probe_errors(report: AuditReport, stage: str) -> None:
+    """A crashed probe invalidates the measurement; it is not a negative.
+
+    The audit report keeps ERROR visible, but recall must not be computed over
+    the surviving probes as if the crashed one had found nothing. Failing here
+    prevents a new partial artifact from replacing the last complete one.
+    """
+    errors = report.by_status(ProbeStatus.ERROR)
+    if errors:
+        detail = "; ".join(
+            f"{result.probe}: {result.reason}" for result in errors
+        )
+        raise RuntimeError(
+            f"{stage}: probe ERROR invalidates recall measurement ({detail})"
+        )
+
+
 def per_category(labels: dict, predicted: set[str], key: str, names) -> dict:
     out = {}
     for name in names:
@@ -146,6 +163,7 @@ def run_domain(domain: str) -> dict:
 
     started = time.time()
     report = audit(adapter)
+    reject_probe_errors(report, f"{domain} pre-fix audit")
     elapsed = round(time.time() - started, 1)
 
     hits = flagged(report)
@@ -238,6 +256,7 @@ def run_control(domain: str, labels: dict, predicted_pre: set[str]) -> dict:
     """
     adapter = Tau2Adapter(domain, task_set="verified")
     report = audit(adapter)
+    reject_probe_errors(report, f"{domain} post-fix control audit")
     predicted_post = set(flagged(report))
     # The sharpest of these: a corrected gold answer that the domain's own
     # tools refuse to execute. Recorded separately because it is a claim about
