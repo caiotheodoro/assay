@@ -156,6 +156,14 @@ def _load_json(root: Path, name: str) -> dict:
     return json.loads((root / name).read_text(encoding="utf-8"))
 
 
+def _profile_intervals_name(profile: str) -> str:
+    """Canonical tracked intervals artifact for one cost profile."""
+
+    if profile == "research-run":
+        return "results/intervals.json"
+    return f"results/intervals-{profile}.json"
+
+
 def build_inventory(root: Path) -> RenderedInventory:
     """Render every admitted template instance from the artifacts.
 
@@ -172,7 +180,7 @@ def build_inventory(root: Path) -> RenderedInventory:
     cost_sensitivity = _load_json(root, "results/cost_sensitivity.json")
     cost_derivation = _load_json(root, "results/cost_derivation.json")
     profile_intervals = {
-        profile: _load_json(root, f"results/intervals-{profile}.json")
+        profile: _load_json(root, _profile_intervals_name(profile))
         for profile in ("flat", "research-run", "production-training", "benchmark-publication")
     }
     gate_reliability = _load_json(root, "results/gate_reliability.json")
@@ -776,6 +784,7 @@ def build_inventory(root: Path) -> RenderedInventory:
 
     profile_rows = []
     for profile in ("flat", "research-run", "production-training", "benchmark-publication"):
+        artifact_name = _profile_intervals_name(profile)
         artifact = profile_intervals[profile]
         assay_loss = float(artifact["arms"]["assay"]["expected_loss"]["point"])
         auditor_loss = float(artifact["arms"]["assay+auditor"]["expected_loss"]["point"])
@@ -789,10 +798,10 @@ def build_inventory(root: Path) -> RenderedInventory:
         )
         add(
             "corpus-profile-paired-saving-sentence",
-            f"Canonical corpus paired saving (`results/intervals-{profile}.json`, profile `{profile}`): "
+            f"Canonical corpus paired saving (`{artifact_name}`, profile `{profile}`): "
             f"`assay` saves {_number(saving['point'])} over `flag_everything` "
             f"(95% CI {_ci(saving['ci95'])}).",
-            f"results/intervals-{profile}.json",
+            artifact_name,
             arm="assay",
             comparator="flag_everything",
             profile=profile,
@@ -806,7 +815,7 @@ def build_inventory(root: Path) -> RenderedInventory:
             "|---|---|---|---|---|---|",
             *profile_rows,
         ],
-        "results/intervals-flat.json+results/intervals-research-run.json+results/intervals-production-training.json+results/intervals-benchmark-publication.json",
+        "results/intervals-flat.json+results/intervals.json+results/intervals-production-training.json+results/intervals-benchmark-publication.json",
         "docs/RESULTS.md",
         "## Every profile, including the ones that used to lose",
     )

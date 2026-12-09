@@ -6,9 +6,9 @@
  * the moment twelve claims were corrected; this module is the structural fix
  * for that. If a number changes in `results/`, it changes on screen.
  *
- * `results/intervals.json` is canonical for the research-run profile: it
- * carries all eight arms, where `results/intervals-research-run.json` carries
- * six. Both agree on every shared value.
+ * `results/intervals.json` is canonical for the research-run profile. No
+ * profile-specific duplicate is tracked; export staging writes any legacy-name
+ * compatibility copy from these canonical bytes.
  */
 import intervalsResearchRun from "../../../results/intervals.json";
 import intervalsFlat from "../../../results/intervals-flat.json";
