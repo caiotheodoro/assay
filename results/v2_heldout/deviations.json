@@ -40,25 +40,39 @@
    "why": "written in response to the registered run's eight lab_bench misses; lab_bench is its development set"
   },
   {
-   "date": "2026-12-08",
-   "effect_on_registered_result": "none: the CLI/card-writing surface is not imported by the probe battery, the sweep, scripts/v2_heldout.py, or the registered scoring path; the 87 run records and registered score are unchanged",
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and the registered score were produced at the freeze tag and are not re-run or recomputed. This CLI/card-writing surface is not imported by scripts/v2_heldout.py, src/assay/heldout.py, or src/assay/sweep.py; the change affects how current approval records are summarized, not the frozen evidence",
    "path": "src/assay/cli.py",
-   "what": "help text and one docstring for --auditor-model now quote the current semantic-gate measurement; the audit card writer now passes --fail-on into card rendering and writes the card path to stderr so JSON stdout remains machine-readable",
-   "why": "the text quoted a superseded 20-environment run, and the card writer previously rendered the default-policy exit code while the CLI exited under --fail-on and could contaminate JSON stdout with the card-path line"
-  },
-  {
-   "date": "2026-12-08",
-   "effect_on_registered_result": "none: the card renderer is not imported by the probe battery, the sweep, scripts/v2_heldout.py, or the registered scoring path; the 87 run records and registered score are unchanged",
-   "path": "src/assay/card/render.py",
-   "what": "the Markdown and HTML card renderers accept the selected gate policy and display that policy plus the policy-specific exit code",
-   "why": "cards written with --fail-on previously displayed the default-policy exit code, so a card could contradict the CLI exit status for the same audit"
+   "what": "2026-12-08: help text and one docstring for --auditor-model now quote the current semantic-gate measurement; the audit card writer passes --fail-on into card rendering and writes the card path to stderr so JSON stdout remains machine-readable. 2026-12-09: the approval summary distinguishes approvals that ran in Docker, in a forked scorer worker, or in the auditor process, and states that forked workers remain same-user/filesystem/network",
+   "why": "the 2026-12-08 text quoted a superseded 20-environment run, and the card writer previously rendered the default-policy exit code while the CLI exited under --fail-on and could contaminate JSON stdout with the card-path line; the 2026-12-09 change prevents a forked worker from being reported as either Docker containment or an undifferentiated in-process execution"
   },
   {
    "date": "2026-12-09",
-   "effect_on_registered_result": "none: the 87 run records and the registered score were produced by the detector at the freeze tag and are not re-run or recomputed from anything but those records. sandbox.py is not imported by scripts/v2_heldout.py, src/assay/heldout.py, src/assay/sweep.py, or the scoring path; the registered run used the inspect adapter's in-process scoring path, not a container",
+   "effect_on_registered_result": "none: the card renderer is not imported by scripts/v2_heldout.py, src/assay/heldout.py, src/assay/sweep.py, or the registered scoring path; the 87 run records and registered score are unchanged",
+   "path": "src/assay/card/render.py",
+   "what": "2026-12-08: the Markdown and HTML card renderers accept the selected gate policy and display that policy plus the policy-specific exit code. 2026-12-09: approval sections distinguish Docker, forked-worker, and in-process execution; forked-worker rows are labelled partial process isolation rather than sandboxing and state the same-user/filesystem/network residual",
+   "why": "cards written with --fail-on previously displayed the default-policy exit code, so a card could contradict the CLI exit status for the same audit; the 2026-12-09 change prevents the card from collapsing a partially contained forked scorer worker and true in-process third-party code into one misleading `in-process`/outside-sandbox category"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and the registered score were produced by the detector at the freeze tag and are not re-run or recomputed from anything but those records. sandbox.py is not imported by scripts/v2_heldout.py, src/assay/heldout.py, src/assay/sweep.py, or the registered scoring path; the registered run used the inspect adapter path frozen at the tag, not the current scoped-approval implementation",
    "path": "src/assay/sandbox.py",
-   "what": "wall-clock timeouts now terminate the workload instead of only returning a timeout-shaped result: a one-shot run names its container and issues a synchronous best-effort `docker rm -f` before returning, and a session exec issues a synchronous best-effort in-container SIGKILL sweep before returning; cleanup failure is reported in the result's stderr",
-   "why": "the timeout path previously killed only the docker client on the host while the daemon kept the untrusted workload running -- exit code 124 and timed_out=True were returned while the work continued, which is false in a safety-relevant API"
+   "what": "2026-12-09 earlier change: wall-clock timeouts terminate the workload instead of only returning a timeout-shaped result -- a one-shot run names its container and issues a synchronous best-effort `docker rm -f` before returning, and a session exec issues a synchronous best-effort in-container SIGKILL sweep before returning; cleanup failure is reported in stderr. 2026-12-09 containment-hardening change: keyboard standing approval (`a`) is scoped to the Docker command/mount/policy shape or to the exact scorer-request shape rather than process-wide; InProcessRequest records `in-process` versus `forked-worker`, explicit protections and residual risk; approval records carry a containment label; the documentation and prompt distinguish partial worker isolation from Docker and from true in-process execution",
+   "why": "the timeout path previously killed only the docker client on the host while the daemon kept the untrusted workload running -- exit code 124 and timed_out=True were returned while the work continued, which is false in a safety-relevant API. Separately, one keyboard `a` answer used to approve every later request in the process, including commands or scorer sets the operator had never seen; scorer execution also needed an explicit category for forked workers because they are neither Docker-contained nor in the auditor interpreter"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none for the registered result: the 87 run records and the registered score were produced once at the freeze tag and are not re-run or recomputed. The frozen sweep imports this adapter, so a future re-run would use the changed scorer-execution behavior and could differ operationally; that re-run would not be the registered run. No run record, label, score, frozen input, protocol, sweep module or scoring module is altered by this ledger entry",
+   "path": "src/assay/adapters/inspect_ai_adapter.py",
+   "what": "inspect_ai scorer execution is moved out of the auditing interpreter into a single-use forked worker reached through length-prefixed JSON IPC. Inputs are rejected rather than truncated above configured caps; sample representations and scorer-profile values are bounded; responses must be JSON objects with finite numeric rewards; worker crashes, exits, hangs, oversized output and protocol errors fail closed. A subclass `_score_with` override is wrapped at class creation and its original callable is invoked only inside the worker, including when the subclass also overrides `verify`; each scoring call uses a fresh worker so scorer state cannot carry across calls. Approval now describes a forked worker and its partial controls/residual risk rather than claiming either Docker containment or ordinary in-process execution",
+   "why": "calling third-party scorer closures in the auditor process gave those closures the auditor's memory, filesystem, environment and network and let `sys.exit`, crashes, hangs, output floods, cross-call state and subclass overrides bypass containment. Live inspect_ai scorers cannot generally be re-entered in a clean container because they close over an already-built task, so the implemented boundary is a forked worker rather than Docker"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none for the registered result: this module did not exist at the freeze tag and no registered run record or score is re-made with it. It is not imported by scripts/v2_heldout.py, src/assay/heldout.py, or src/assay/sweep.py directly, although the changed inspect adapter imports it; any future operational re-run would be a new measurement, not the frozen registered result",
+   "path": "src/assay/contained.py",
+   "what": "new module implementing the forked single-use worker boundary used by the inspect_ai adapter: length-prefixed JSON frames with input/output byte caps, monotonic wall-clock deadlines, child session/process-group SIGKILL cleanup, environment scrubbing, detached stdio, inherited-fd closure, niceness, address-space and file-size rlimits, and explicit errors for timeout, death, malformed output and oversized frames. The module documents that it is not a sandbox: same user, filesystem and network; no namespaces, seccomp or capability drop; fork copies parent memory and can copy held locks",
+   "why": "the inspect_ai scorer boundary needs a small mechanism for code that cannot be cleanly re-entered in a fresh interpreter. Keeping the controls and the residual boundary in one module makes the approval/card language auditable and prevents the worker from being represented as Docker-grade containment"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
