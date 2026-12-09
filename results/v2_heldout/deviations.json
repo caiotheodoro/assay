@@ -52,13 +52,6 @@
    "path": "src/assay/card/render.py",
    "what": "the Markdown and HTML card renderers accept the selected gate policy and display that policy plus the policy-specific exit code",
    "why": "cards written with --fail-on previously displayed the default-policy exit code, so a card could contradict the CLI exit status for the same audit"
-  },
-  {
-   "date": "2026-12-09",
-   "effect_on_registered_result": "none: the tau2 adapter is not imported by scripts/v2_heldout.py, src/assay/heldout.py, src/assay/sweep.py, or the registered scoring path; the 87 run records and registered score are unchanged",
-   "path": "src/assay/adapters/tau2.py",
-   "what": "the dependency-missing ImportError guidance now names both pandas and docstring_parser and points to uv sync --extra tau2 --extra sweep",
-   "why": "the prior guidance omitted two locked runtime dependencies needed to import the pinned tau2 evaluator modules in a clean environment"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",

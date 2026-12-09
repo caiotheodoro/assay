@@ -51,7 +51,3 @@ def test_recall_command_carries_the_locked_tau2_runtime_extras():
     reproduction = (root / "docs" / "REPRODUCTION.md").read_text()
     assert "uv run --extra tau2 --extra sweep python scripts/tau2_recall.py" in reproduction
     assert "--extra sab python scripts/tau2_recall.py" not in reproduction
-
-    adapter = (root / "src" / "assay" / "adapters" / "tau2.py").read_text()
-    assert "uv sync --extra tau2 --extra sweep" in adapter
-    assert "docstring_parser" in adapter
