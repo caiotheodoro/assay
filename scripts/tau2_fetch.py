@@ -18,11 +18,15 @@ airline data. Then the verified fork's task files and FIXES.md.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
+import os
 import shutil
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -79,10 +83,43 @@ def source_tree_digest(files: list[tuple[str, bytes]]) -> str:
 RAW = "https://raw.githubusercontent.com/{repo}/{rev}/{path}"
 TARBALL = "https://codeload.github.com/{repo}/tar.gz/{rev}"
 
+# No mirror URLs are invented here.  After the owner re-verifies both upstream
+# licences and publishes release assets, the mirror base can be supplied with
+# --mirror/--fallback-mirror or ASSAY_TAU2_MIRROR.  The expected asset names are
+# exactly the ones issue #15 names; every byte still has to pass PINNED_SHA256.
+MIRRORS: dict[str, str] = {}
+SOURCE_MIRROR_NAME = "tau2-bench-37199f3.tar.gz"
+VERIFIED_MIRROR_NAME = "tau2-bench-verified-a470e45.tar.gz"
 
-def _fetch(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=300) as resp:  # noqa: S310
-        return resp.read()
+
+def _fetch(url: str, tries: int = 4, initial_delay: float = 5.0) -> bytes:
+    delay = initial_delay
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as resp:  # noqa: S310
+                return resp.read()
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt == tries:
+                raise
+            print(f"  fetch failed ({exc}); retry {attempt}/{tries - 1} in {delay:.0f}s", file=sys.stderr)
+            time.sleep(delay)
+            delay *= 2
+    raise AssertionError("unreachable")
+
+
+def _join_mirror(base: str, name: str) -> str:
+    return base.rstrip("/") + "/" + name
+
+
+def _fetch_prefer(urls: list[str], tries: int = 4, initial_delay: float = 5.0) -> bytes:
+    errors = []
+    for url in urls:
+        try:
+            print(f"  fetching {url}")
+            return _fetch(url, tries=tries, initial_delay=initial_delay)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            errors.append(f"{url}: {exc}")
+    raise urllib.error.URLError("; ".join(errors))
 
 
 def _wanted(name: str) -> bool:
@@ -99,16 +136,22 @@ def _wanted(name: str) -> bool:
     return False
 
 
-def _unpack_source(out: Path) -> None:
+def _unpack_source(
+    out: Path, mirror_base: str | None = None, mirror_only: bool = False, tries: int = 4, initial_delay: float = 5.0
+) -> None:
     url = TARBALL.format(repo=BASE_REPO, rev=BASE_REV)
-    print(f"  fetching {url}")
-    blob = _fetch(url)
+    urls = []
+    if mirror_base and mirror_only:
+        urls = [_join_mirror(mirror_base, SOURCE_MIRROR_NAME)]
+    elif mirror_base:
+        urls = [url, _join_mirror(mirror_base, SOURCE_MIRROR_NAME)]
+    else:
+        urls = [url]
+    blob = _fetch_prefer(urls, tries=tries, initial_delay=initial_delay)
     print(f"  {len(blob):,} bytes")
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
         members = [m for m in tar.getmembers() if _wanted(m.name)]
-        files = [
-            (m.name.split("/", 1)[1], tar.extractfile(m).read()) for m in members if m.isfile()
-        ]
+        files = [(m.name.split("/", 1)[1], tar.extractfile(m).read()) for m in members if m.isfile()]
         # Before the old cache is removed and before anything is extracted.
         _verify("source_tree", source_tree_digest(files))
         print(f"  sha256 over {len(files)} kept files matches the pin")
@@ -121,32 +164,99 @@ def _unpack_source(out: Path) -> None:
     print(f"  extracted {len(members)} paths into {out}")
 
 
-def main() -> int:
+def _verified_files_from_mirror(blob: bytes) -> dict[str, bytes]:
+    wanted = {f"data/tau2/domains/{domain}/tasks.json": f"{domain}-tasks.json" for domain in DOMAINS}
+    wanted["FIXES.md"] = "FIXES.md"
+    out: dict[str, bytes] = {}
+    with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            if not member.isfile():
+                continue
+            rel = member.name.split("/", 1)[1] if "/" in member.name else member.name
+            if rel in wanted:
+                out[wanted[rel]] = tar.extractfile(member).read()
+    missing = sorted(set(wanted.values()) - set(out))
+    if missing:
+        raise ChecksumMismatch(f"verified mirror tarball is missing {missing}; nothing was written")
+    return out
+
+
+def _write_verified(name: str, blob: bytes, ver: Path) -> None:
+    _verify(name, hashlib.sha256(blob).hexdigest())
+    (ver / name).write_bytes(blob)
+    print(f"  {name} {len(blob):>10,} bytes")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument("--mirror", action="store_true", help="use only the mirror base from ASSAY_TAU2_MIRROR")
+    source.add_argument(
+        "--fallback-mirror", action="store_true", help="try upstream first, then the mirror base from ASSAY_TAU2_MIRROR"
+    )
+    ap.add_argument(
+        "--mirror-base",
+        default=os.environ.get("ASSAY_TAU2_MIRROR"),
+        help="base URL containing the two owner-published tarballs",
+    )
+    ap.add_argument("--tries", type=int, default=4)
+    ap.add_argument("--initial-delay", type=float, default=5.0)
+    args = ap.parse_args(argv)
+    mirror_base = args.mirror_base if (args.mirror or args.fallback_mirror) else None
+    if (args.mirror or args.fallback_mirror) and not mirror_base:
+        print(
+            "mirror requested but no --mirror-base/ASSAY_TAU2_MIRROR is configured; using upstream only",
+            file=sys.stderr,
+        )
     cache = cache_dir()
     cache.mkdir(parents=True, exist_ok=True)
     print(f"cache: {cache}")
 
     print(f"{BASE_REPO}@{BASE_REV[:10]}  (pre-fix task set + runnable environment)")
-    _unpack_source(tau2_source_root())
+    _unpack_source(
+        tau2_source_root(),
+        mirror_base=mirror_base,
+        mirror_only=args.mirror,
+        tries=args.tries,
+        initial_delay=args.initial_delay,
+    )
 
     print(f"{VERIFIED_REPO}@{VERIFIED_REV[:10]}  (post-fix task set + FIXES.md)")
     ver = verified_dir()
     ver.mkdir(parents=True, exist_ok=True)
-    for domain in DOMAINS:
-        blob = _fetch(
-            RAW.format(
-                repo=VERIFIED_REPO,
-                rev=VERIFIED_REV,
-                path=f"data/tau2/domains/{domain}/tasks.json",
+    files = None
+    if not args.mirror:
+        try:
+            for domain in DOMAINS:
+                blob = _fetch(
+                    RAW.format(
+                        repo=VERIFIED_REPO,
+                        rev=VERIFIED_REV,
+                        path=f"data/tau2/domains/{domain}/tasks.json",
+                    ),
+                    tries=args.tries,
+                    initial_delay=args.initial_delay,
+                )
+                _write_verified(f"{domain}-tasks.json", blob, ver)
+            blob = _fetch(
+                RAW.format(repo=VERIFIED_REPO, rev=VERIFIED_REV, path="FIXES.md"),
+                tries=args.tries,
+                initial_delay=args.initial_delay,
             )
+            _write_verified("FIXES.md", blob, ver)
+            files = "upstream"
+        except (urllib.error.URLError, TimeoutError):
+            if not args.fallback_mirror:
+                raise
+    if files is None:
+        if not mirror_base:
+            raise SystemExit("verified fetch failed and no mirror is configured")
+        mirror_url = _join_mirror(mirror_base, VERIFIED_MIRROR_NAME)
+        mirror_files = _verified_files_from_mirror(
+            _fetch_prefer([mirror_url], tries=args.tries, initial_delay=args.initial_delay)
         )
-        _verify(f"{domain}-tasks.json", hashlib.sha256(blob).hexdigest())
-        (ver / f"{domain}-tasks.json").write_bytes(blob)
-        print(f"  {domain}-tasks.json {len(blob):>10,} bytes")
-    blob = _fetch(RAW.format(repo=VERIFIED_REPO, rev=VERIFIED_REV, path="FIXES.md"))
-    _verify("FIXES.md", hashlib.sha256(blob).hexdigest())
-    (ver / "FIXES.md").write_bytes(blob)
-    print(f"  FIXES.md {len(blob):>16,} bytes")
+        for name in sorted(mirror_files):
+            _write_verified(name, mirror_files[name], ver)
     print("done")
     return 0
 

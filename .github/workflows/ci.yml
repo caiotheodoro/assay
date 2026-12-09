@@ -6,8 +6,22 @@ on:
   pull_request:
 
 jobs:
-  tests:
+  lint:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Ruff and mypy from the separate locked lint project
+        run: make lint
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -47,13 +61,11 @@ jobs:
       - name: Sync exactly the extras the documented command names
         run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
       - name: Fetch the tau2 snapshots the guide tells you to fetch
-        continue-on-error: true
-        run: uv run python scripts/tau2_fetch.py
+        run: uv run python scripts/tau2_fetch.py --tries 4 --initial-delay 5
       - name: Fetch the NLTK corpus the guide tells you to fetch
         # Assay checks for it and does not download it, so without this step the
         # openenv provider is unavailable and every test that needs the full
         # corpus skips -- on the one job whose point is that nothing skips.
-        continue-on-error: true
         run: uv run python -c "import nltk; nltk.download('words')"
       - name: The documented test command
         env:
@@ -89,8 +101,7 @@ jobs:
         with:
           enable-cache: true
       - name: Fetch the tau2 snapshots the README tells you to fetch
-        continue-on-error: true
-        run: uv run --extra tau2 python scripts/tau2_fetch.py
+        run: uv run --extra tau2 python scripts/tau2_fetch.py --tries 4 --initial-delay 5
       - name: The command the README gives a newcomer
         env:
           ASSAY_APPROVE_ALL: "ci: the readme's own command, .github/workflows/ci.yml"
@@ -132,6 +143,25 @@ jobs:
           for name, reason in (run.get("unavailable") or {}).items():
               print(f"unavailable on this runner: {name} -- {reason}")
           PY
+
+  exact-headline-reproduction:
+    # The committed headline is not a partial matrix job. This target fetches the
+    # pinned tau2 inputs, runs the full corpus, recomputes the seed-11 10,000-
+    # resample intervals, and compares exact detection/provider/interval content.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync every deterministic provider extra
+        run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
+      - name: Fetch the NLTK corpus
+        run: uv run python -c "import nltk; nltk.download('words')"
+      - name: Reproduce the committed headline exactly
+        run: make reproduce
+      - name: v2 reproduction is conditional and never fabricated
+        run: make reproduce-v2
 
   results-are-reproducible:
     # The headline table is a committed artifact. If the code no longer produces

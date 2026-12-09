@@ -60,7 +60,7 @@ daemon; see [Degradation](#degradation-checked-by-turning-things-off).
 
 ```bash
 git clone https://github.com/caiotheodoro/assay.git && cd assay
-uv sync --extra dev --extra adapters --extra sweep --extra openenv
+uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2
 ```
 
 > The tree is public at [https://github.com/caiotheodoro/assay](https://github.com/caiotheodoro/assay). Every number below was
@@ -93,9 +93,15 @@ their `importorskip` is at module scope.
 ## The headline comparison
 
 ```bash
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
-uv run --extra adapters --extra openenv --extra tau2 python scripts/intervals.py --resamples 10000 --seed 11
+make reproduce
 ```
+
+`make reproduce` is the one command: it fetches the two pinned tau2 snapshots,
+runs `scripts/full_run.py` with explicit unattended approval, recomputes
+`intervals.py` at 10,000 resamples and seed 11 in a temporary directory, and
+compares detections, provider availability and interval arms with the committed
+artifacts through `scripts/repro_diff.py`. Timing output is volatile; content is
+not.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone
