@@ -1,0 +1,136 @@
+{
+ "binding_floor": "transferred_constant_floor",
+ "draft": true,
+ "faithfulness_checks": {
+  "corpus_33_sum": {
+   "artifact": 417.0,
+   "computed": 417.0,
+   "equal": true
+  },
+  "external_8_sum": {
+   "artifact": 76.0,
+   "computed": 76.0,
+   "equal": true
+  }
+ },
+ "floors": {
+  "flag_everything": {
+   "differences": [
+    -25.0,
+    15.0,
+    15.0,
+    15.0,
+    16.0,
+    15.0,
+    13.0,
+    12.0
+   ],
+   "formula": "n = ((1.96 + 0.8416) * sample_sd / mean)^2; one-sided alpha 0.025, power 0.80",
+   "mean": 9.5,
+   "power_at_n": {
+    "30": 0.9605,
+    "40": 0.9901,
+    "55": 0.9989,
+    "70": 0.9999,
+    "90": 1.0
+   },
+   "required_n_ceiling": 18,
+   "required_n_exact": 17.0459,
+   "sample_sd": 14.0
+  },
+  "transferred_constant_floor": {
+   "differences": [
+    -30.0,
+    10.0,
+    10.0,
+    10.0,
+    11.0,
+    19.0,
+    8.0,
+    7.0
+   ],
+   "formula": "n = ((1.96 + 0.8416) * sample_sd / mean)^2; one-sided alpha 0.025, power 0.80",
+   "mean": 5.625,
+   "power_at_n": {
+    "30": 0.5461,
+    "40": 0.669,
+    "55": 0.8026,
+    "70": 0.8871,
+    "90": 0.949
+   },
+   "required_n_ceiling": 55,
+   "required_n_exact": 54.641,
+   "sample_sd": 14.8414
+  },
+  "transferred_flag_present": {
+   "differences": [
+    -29.0,
+    11.0,
+    11.0,
+    11.0,
+    12.0,
+    11.0,
+    9.0,
+    8.0
+   ],
+   "formula": "n = ((1.96 + 0.8416) * sample_sd / mean)^2; one-sided alpha 0.025, power 0.80",
+   "mean": 5.5,
+   "power_at_n": {
+    "30": 0.576,
+    "40": 0.7001,
+    "55": 0.8298,
+    "70": 0.9077,
+    "90": 0.9614
+   },
+   "required_n_ceiling": 51,
+   "required_n_exact": 50.8561,
+   "sample_sd": 14.0
+  }
+ },
+ "inputs": {
+  "assay_loss_source": "results/full_run.json per_env.missed, unchecked and spurious",
+  "cost_profile": "src/assay/costs/profiles/research-run.yaml",
+  "external_environments": [
+   "inspect_evals/boolq",
+   "inspect_evals/paws",
+   "inspect_evals/personality_BFI",
+   "inspect_evals/stereoset",
+   "openenv/echo",
+   "openenv/textarena-wordle",
+   "tau2/airline",
+   "tau2/retail"
+  ],
+  "external_source": "results/corpus_splits.json splits.external-envs.environments",
+  "severity_source": "src/assay/types.py DEFAULT_SEVERITY",
+  "transferred_floor_source": "results/v2_heldout/frozen/floor.json flagged_classes",
+  "transferred_present_source": "results/prevalence_floor.json splits.all.profiles.research-run.present_classes"
+ },
+ "minimum_admitted": 55,
+ "not_a_registration": "owner decisions, owner predictions, signed tags, deposit and a real frame are absent",
+ "pessimistic_input": {
+  "frame_size": 87,
+  "mean_per_task": -1.7241,
+  "point": -150.0,
+  "reading": "if the v2 frame behaves like this held-out intention-to-audit stratum, no n gives positive power and the predicted verdict is NOT_SUPPORTED",
+  "source": "results/v2_heldout/score.json intention_to_audit.profiles.research-run.assay_saved_vs.transferred_constant_floor"
+ },
+ "post_hoc": true,
+ "registration_input_only": true,
+ "simulation": {
+  "bootstrap_resamples": 2000,
+  "command": "uv run python scripts/v2_power.py --simulate --simulation-out <path>",
+  "implemented": true,
+  "n_values": [
+   30,
+   40,
+   55,
+   70,
+   90
+  ],
+  "not_run_for_this_draft": "the input artifact is preparatory; run the simulation only when the owner is ready to freeze the registration power table",
+  "seed": 20261209,
+  "simulations": 2000
+ },
+ "small_input_warning": "the external input has only 8 environments; inspect_evals/boolq contributes a -25.0 difference dominated by its unchecked SHORTCUT_LEAK and drives the variance",
+ "status": "draft"
+}
