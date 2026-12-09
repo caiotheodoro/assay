@@ -1,4 +1,3 @@
-# derivation: results/cost_derivation.json#research-run
 name: research-run
 description: >
   A researcher about to spend a single training run on this environment.

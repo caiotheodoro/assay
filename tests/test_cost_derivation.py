@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -15,6 +19,14 @@ from assay.costs import load as load_cost_profile  # noqa: E402
 from assay.types import Severity  # noqa: E402
 
 ARTIFACT = ROOT / "results/cost_derivation.json"
+
+
+def derive_costs_module():
+    spec = importlib.util.spec_from_file_location("derive_costs", ROOT / "scripts" / "derive_costs.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
 
 
 def load() -> dict[str, Any]:
@@ -145,7 +157,42 @@ def test_flat_is_exempt_with_reason():
     assert flat["why"] == "theorem test, not a scenario"
 
 
-def test_yaml_profiles_point_at_the_derivation_in_comments_only():
-    for name in ("research-run", "production-training", "benchmark-publication"):
-        text = (ROOT / "src/assay/costs/profiles" / f"{name}.yaml").read_text()
-        assert f"# derivation: results/cost_derivation.json#{name}" in text
+def test_frozen_profiles_are_bound_outside_the_yaml_inputs():
+    module = derive_costs_module()
+    artifact = load()
+    bindings = module.profile_input_bindings()
+    assert artifact["profile_input_bindings"] == bindings
+    assert set(bindings) == {"research-run", "production-training", "benchmark-publication"}
+    for name, binding in bindings.items():
+        data = (ROOT / binding["path"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == binding["sha256"]
+        text = data.decode("utf-8")
+        assert not any(line.startswith("# derivation:") for line in text.splitlines())
+        assert binding["derivation_artifact"] == "results/cost_derivation.json"
+        assert dig(artifact, binding["derivation_key"]) == artifact["profiles"][name]
+
+
+def test_profile_byte_tamper_fails_closed(tmp_path):
+    module = derive_costs_module()
+    name = "research-run"
+    binding = module.PROFILE_INPUT_BINDINGS[name]
+    target = tmp_path / binding["path"]
+    target.parent.mkdir(parents=True)
+    target.write_bytes((ROOT / binding["path"]).read_bytes() + b"\n")
+    with pytest.raises(module.ProfileBindingError, match="without the explicit derivation binding"):
+        module.verified_profile_bytes(tmp_path, name)
+
+
+def test_derivation_artifact_tamper_fails_check(tmp_path):
+    tampered = load()
+    tampered["profiles"]["research-run"]["derived"]["false_alarm_usd"]["low"] = 999999.0
+    out = tmp_path / "cost_derivation.json"
+    out.write_text(json.dumps(tampered, indent=1, sort_keys=True) + "\n")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/derive_costs.py"), "--out", str(out), "--check"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert proc.returncode == 1
+    assert "cost derivation differs" in proc.stderr

@@ -3,11 +3,14 @@
 No network is used. Measured inputs are read from committed artifacts; sourced
 inputs carry URL/access date; assumed inputs are literals in this file with a
 reason. Shipped YAML constants are scenario inputs and are never edited here.
+Because those YAML files are frozen inputs, the derivation provenance is the
+external byte binding below rather than a comment inside the files.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -30,6 +33,54 @@ WAGE = {
     },
 }
 BLS_WAGE = 64.44
+
+DERIVATION_ARTIFACT = "results/cost_derivation.json"
+# The YAML profiles are frozen inputs. Their provenance cannot live in the
+# files themselves: even a comment changes bytes that pre-date the gate stamp.
+# This external binding is the explicit post-freeze provenance surface. A
+# profile byte change fails closed until this mapping and the regenerated
+# derivation artifact change together in the same governed diff.
+PROFILE_INPUT_BINDINGS = {
+    "research-run": {
+        "path": "src/assay/costs/profiles/research-run.yaml",
+        "sha256": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0",
+        "derivation_artifact": DERIVATION_ARTIFACT,
+        "derivation_key": "profiles.research-run",
+    },
+    "production-training": {
+        "path": "src/assay/costs/profiles/production-training.yaml",
+        "sha256": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82",
+        "derivation_artifact": DERIVATION_ARTIFACT,
+        "derivation_key": "profiles.production-training",
+    },
+    "benchmark-publication": {
+        "path": "src/assay/costs/profiles/benchmark-publication.yaml",
+        "sha256": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
+        "derivation_artifact": DERIVATION_ARTIFACT,
+        "derivation_key": "profiles.benchmark-publication",
+    },
+}
+
+
+class ProfileBindingError(RuntimeError):
+    """A frozen cost-profile input no longer matches its external binding."""
+
+
+def profile_input_bindings() -> dict[str, dict[str, str]]:
+    return {name: dict(binding) for name, binding in PROFILE_INPUT_BINDINGS.items()}
+
+
+def verified_profile_bytes(root: str | Path, name: str) -> bytes:
+    binding = PROFILE_INPUT_BINDINGS[name]
+    path = Path(root) / binding["path"]
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != binding["sha256"]:
+        raise ProfileBindingError(
+            f"{binding['path']} sha256 is {digest}, expected bound {binding['sha256']}; "
+            "the frozen input changed without the explicit derivation binding"
+        )
+    return data
 
 
 def read(path: str | Path) -> Any:
@@ -88,7 +139,12 @@ def false_alarm_value(inp: dict[str, Any]) -> dict[str, float]:
 
 
 def profile_constants(name: str) -> dict[str, float]:
-    raw = yaml.safe_load((ROOT / "src/assay/costs/profiles" / f"{name}.yaml").read_text())
+    path = ROOT / "src/assay/costs/profiles" / f"{name}.yaml"
+    if name in PROFILE_INPUT_BINDINGS:
+        text = verified_profile_bytes(ROOT, name).decode("utf-8")
+    else:
+        text = path.read_text()
+    raw = yaml.safe_load(text)
     return {
         "critical": float(raw["miss"]["CRITICAL"]),
         "high": float(raw["miss"]["HIGH"]),
@@ -258,6 +314,7 @@ def build() -> dict[str, Any]:
         "no_network": True,
         "input_kinds": ["measured", "sourced", "assumed"],
         "assumption_warning": "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy remains assumed until real blind human labels produce minutes_logged",
+        "profile_input_bindings": profile_input_bindings(),
         "profiles": profiles,
         "ratio_sensitivity": ratio_sensitivity(),
         "shipped_constants_were_not_changed": True,
@@ -274,7 +331,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results/cost_derivation.json"))
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    data = build()
+    try:
+        data = build()
+    except ProfileBindingError as exc:
+        print(f"cost profile binding error: {exc}", file=sys.stderr)
+        return 2
     out = Path(args.out)
     if args.check:
         if not out.exists() or read(out) != data:

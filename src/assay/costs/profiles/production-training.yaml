@@ -1,4 +1,3 @@
-# derivation: results/cost_derivation.json#production-training
 name: production-training
 description: >
   A team committing a production post-training cycle. The asymmetry widens:

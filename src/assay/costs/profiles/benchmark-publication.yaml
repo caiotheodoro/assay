@@ -1,4 +1,3 @@
-# derivation: results/cost_derivation.json#benchmark-publication
 name: benchmark-publication
 description: >
   Publishing an environment others will score against. A missed defect
