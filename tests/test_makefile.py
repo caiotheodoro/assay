@@ -1,6 +1,8 @@
 """Static checks for the reproduction entry points."""
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,10 +49,32 @@ def target_block(target: str) -> str:
     return m.group(0)
 
 
-def test_reproduce_v2_fails_closed_instead_of_calling_an_absent_script():
+def test_reproduce_v2_is_coherent_about_absent_future_outcome_and_present_artifact():
     block = target_block("reproduce-v2")
-    assert "scripts/v2_study.py" not in block
-    assert "results/v2/score.json" not in block
+    assert "results/v2/score.json" in block
+    assert "scripts/v2_study.py" in block
+    assert "does not exist on this branch" in block
     assert "fails closed" in block
-    assert "canonical artifact in place" in block
+    assert "exit 0" in block
     assert "exit 1" in block
+    assert not (ROOT / "results/v2/score.json").exists(), "this branch intentionally has no future-v2 outcome artifact"
+    proc = subprocess.run(["make", "reproduce-v2"], cwd=ROOT, text=True, capture_output=True)
+    assert proc.returncode == 0, proc.stderr
+    assert "skipped" in proc.stdout
+    assert "nothing to reproduce" in proc.stdout
+
+
+def test_ci_reproduction_uses_full_corpus_make_targets_without_reduced_escape():
+    workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "results-are-reproducible" not in workflow
+    assert "--allow-reduced" not in workflow
+    assert "run: make reproduce" in workflow
+    assert "run: make reproduce-v2" in workflow
+    assert "make lint" in workflow
+
+
+def test_intervals_args_match_the_committed_artifact():
+    recipe = "\n".join(lines("reproduce"))
+    intervals = json.loads((ROOT / "results/intervals.json").read_text())
+    assert f"--resamples {intervals['resamples']} --seed {intervals['seed']}" in recipe
+    assert (intervals["resamples"], intervals["seed"]) == (10000, 11)

@@ -25,7 +25,16 @@ reproduce: fetch
 	uv run python scripts/repro_diff.py --fresh-run $(TMP)/full_run.json --fresh-intervals $(TMP)/intervals.json
 
 reproduce-v2:
-	@echo "reproduce-v2 fails closed: this branch has no standalone safe v2 scoring entry point."
-	@echo "scripts/v2_heldout.py is frozen evidence harness code and its score command writes the canonical artifact in place."
-	@echo "Not running it here; no reduced or substitute v2 result is fabricated."
-	@exit 1
+	@if [ ! -f results/v2/score.json ]; then \
+		echo "reproduce-v2 skipped: results/v2/score.json does not exist on this branch."; \
+		echo "The future v2 study has no outcome artifact to rescore, so there is nothing to reproduce."; \
+		exit 0; \
+	elif [ ! -f scripts/v2_study.py ]; then \
+		echo "reproduce-v2 fails closed: results/v2/score.json exists but scripts/v2_study.py is absent."; \
+		echo "Not fabricating a substitute scorer or overwriting evidence."; \
+		exit 1; \
+	else \
+		tmp="$$(mktemp -d)"; \
+		uv run $(RUNX) python scripts/v2_study.py score --out "$$tmp/v2-score.json" && \
+		uv run python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) == json.load(open(sys.argv[2])) else 1)' "$$tmp/v2-score.json" results/v2/score.json; \
+	fi

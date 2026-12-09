@@ -41,6 +41,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .adapter import EnvAdapter
+from .auditor_semantics import _NONE as _NONE
 from .auditor_semantics import _PARTS_SYSTEM, _SYSTEM, _parse, _quotes_something, decide
 from .auditor_semantics import _names_nothing as _names_nothing
 from .llm import LLMClient, LLMUnavailable

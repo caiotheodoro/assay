@@ -1,5 +1,6 @@
 """Exact semantic comparison for reproduction output."""
 
+import copy
 import json
 import subprocess
 import sys
@@ -9,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import repro_diff  # noqa: E402
+import repro_volatility  # noqa: E402
+
+OUT_OF_SCOPE = {"agent_with_tools", "direct_prompt", "assay+auditor"}
 
 
 def base():
@@ -17,138 +21,143 @@ def base():
     return run, intervals
 
 
-def test_volatile_fields_are_ignored_everywhere():
-    run, _ = base()
-    assert repro_diff.strip(run) == repro_diff.strip({**run, "assay_revision": "other", "generated_at": "later"})
-    nested = {"x": [{"seconds": 1, "keep": 2}]}
-    assert repro_diff.strip(nested) == {"x": [{"keep": 2}]}
+def bare_fresh_copy():
+    """A test-independent bare-run copy: remove exactly the optional model rows."""
 
-
-def test_committed_artifacts_compare_equal_to_themselves(tmp_path):
     run, intervals = base()
+    run = copy.deepcopy(run)
+    intervals = copy.deepcopy(intervals)
+    for key in ("arms", "arm_detections"):
+        for name in OUT_OF_SCOPE:
+            run[key].pop(name, None)
+    for name in OUT_OF_SCOPE:
+        run["arm_logs"].pop(name, None)
+        intervals["arms"].pop(name, None)
+    for row in run["by_ecosystem"].values():
+        for name in OUT_OF_SCOPE:
+            row["arms"].pop(name, None)
+    for row in intervals["arms"].values():
+        for name in OUT_OF_SCOPE:
+            row.get("loss_saved_vs", {}).pop(name, None)
+    return run, intervals
+
+
+def invoke(
+    fresh_run: Path, fresh_intervals: Path, committed_run: Path | None = None, committed_intervals: Path | None = None
+):
+    command = [
+        sys.executable,
+        str(ROOT / "scripts/repro_diff.py"),
+        "--fresh-run",
+        str(fresh_run),
+        "--fresh-intervals",
+        str(fresh_intervals),
+    ]
+    if committed_run is not None:
+        command.extend(["--committed-run", str(committed_run)])
+    if committed_intervals is not None:
+        command.extend(["--committed-intervals", str(committed_intervals)])
+    return subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+
+
+def write_pair(tmp_path, run, intervals):
     fresh_run = tmp_path / "run.json"
     fresh_intervals = tmp_path / "intervals.json"
     fresh_run.write_text(json.dumps(run))
     fresh_intervals.write_text(json.dumps(intervals))
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/repro_diff.py"),
-            "--fresh-run",
-            str(fresh_run),
-            "--fresh-intervals",
-            str(fresh_intervals),
-        ],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
+    return fresh_run, fresh_intervals
+
+
+def test_bare_committed_artifact_content_compares_equal_to_itself(tmp_path):
+    run, intervals = bare_fresh_copy()
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode == 0, proc.stderr
     assert "reproduced" in proc.stdout
 
 
 def test_detection_drift_is_an_exact_failure(tmp_path):
-    run, intervals = base()
+    run, intervals = bare_fresh_copy()
     env = sorted(run["per_env"])[0]
     run["per_env"][env]["assay_detected"] = sorted(set(run["per_env"][env]["assay_detected"]) | {"wrong-right-answer"})
-    fresh_run = tmp_path / "run.json"
-    fresh_intervals = tmp_path / "intervals.json"
-    fresh_run.write_text(json.dumps(run))
-    fresh_intervals.write_text(json.dumps(intervals))
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/repro_diff.py"),
-            "--fresh-run",
-            str(fresh_run),
-            "--fresh-intervals",
-            str(fresh_intervals),
-        ],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode != 0
     assert env in proc.stderr
     assert "wrong-right-answer" in proc.stderr
 
 
-def test_volatile_key_list_is_the_exact_closed_list():
-    assert repro_diff.VOLATILE == frozenset({"assay_revision", "seconds", "wall_seconds", "generated_at", "host"})
+def test_new_unproven_top_level_metadata_is_not_hidden_by_a_projection(tmp_path):
+    run, intervals = bare_fresh_copy()
+    run["new_unproven_metadata"] = {"host": "runner-a"}
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
+    assert proc.returncode != 0
+    assert "new_unproven_metadata" in proc.stderr
+    assert "only in fresh" in proc.stderr
 
 
-def test_same_commit_metadata_only_difference_compares_equal(tmp_path):
-    """The closed volatile list is proven by same-content artifacts, not guessed."""
-    run, intervals = base()
-    run["assay_revision"] = "same-content-checkout-a"
+def test_extra_fresh_arm_is_not_hidden_as_out_of_scope(tmp_path):
+    run, intervals = bare_fresh_copy()
+    run["arms"]["new_optional_arm"] = copy.deepcopy(run["arms"]["assay"])
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
+    assert proc.returncode != 0
+    assert "deterministic reproduction set" in proc.stderr
+
+
+def test_volatile_key_list_equals_the_committed_same_commit_probe_manifest():
+    manifest_path = ROOT / "results/repro_volatility.json"
+    assert manifest_path.is_file(), "commit the provenance cache generated by scripts/repro_volatility.py"
+    manifest = json.loads(manifest_path.read_text())
+    assert repro_diff.VOLATILE == frozenset(manifest["volatile_keys"])
+    assert manifest["producer_revision"]["dirty"] is False
+    assert len(manifest["producer_revision"]["commit"]) == 40
+    assert manifest["differences"] == []
+    assert manifest["volatile_keys"] == []
+    assert "fixture-only" in manifest["scope"]
+    assert "not a headline" in manifest["scope"]
+
+
+def test_unproven_metadata_examples_now_fail_because_the_proven_volatile_set_is_empty(tmp_path):
+    run, intervals = bare_fresh_copy()
+    run["assay_revision"] = {"commit": "0" * 40, "dirty": False}
     run["generated_at"] = "2026-12-09T00:00:00Z"
-    run["arms"]["assay"]["wall_seconds"] = 12.5
     intervals["host"] = "runner-a"
-    intervals["arms"]["assay"]["expected_loss"]["seconds"] = 0.1
-    fresh_run = tmp_path / "run.json"
-    fresh_intervals = tmp_path / "intervals.json"
-    fresh_run.write_text(json.dumps(run))
-    fresh_intervals.write_text(json.dumps(intervals))
-    committed_run = tmp_path / "committed_run.json"
-    committed_intervals = tmp_path / "committed_intervals.json"
-    original_run, original_intervals = base()
-    committed_run.write_text(json.dumps(original_run))
-    committed_intervals.write_text(json.dumps(original_intervals))
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/repro_diff.py"),
-            "--fresh-run",
-            str(fresh_run),
-            "--fresh-intervals",
-            str(fresh_intervals),
-            "--committed-run",
-            str(committed_run),
-            "--committed-intervals",
-            str(committed_intervals),
-        ],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
-    assert proc.returncode == 0, proc.stderr
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
+    assert repro_diff.VOLATILE == frozenset()
+    assert proc.returncode != 0
+    assert "assay_revision" in proc.stderr
+    assert "generated_at" in proc.stderr
+    assert "host" in proc.stderr
 
 
 def test_a_missing_deterministic_arm_is_a_negative_control(tmp_path):
-    run, intervals = base()
+    run, intervals = bare_fresh_copy()
     del run["arms"]["assay"]
-    fresh_run = tmp_path / "run.json"
-    fresh_intervals = tmp_path / "intervals.json"
-    fresh_run.write_text(json.dumps(run))
-    fresh_intervals.write_text(json.dumps(intervals))
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/repro_diff.py"),
-            "--fresh-run",
-            str(fresh_run),
-            "--fresh-intervals",
-            str(fresh_intervals),
-        ],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
+    fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
+    proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode != 0
     assert "missing deterministic arms" in proc.stderr
     assert "assay" in proc.stderr
 
 
-def test_model_only_paired_rows_do_not_make_a_bare_deterministic_run_fail():
-    run, intervals = base()
-    model = {"agent_with_tools", "direct_prompt", "assay+auditor"}
-    for key in ("arms", "arm_detections", "arm_logs"):
-        for name in model:
-            run.get(key, {}).pop(name, None)
-    for name in model:
-        intervals["arms"].pop(name, None)
-    for row in intervals["arms"].values():
-        for name in model:
-            row.get("loss_saved_vs", {}).pop(name, None)
+def test_model_only_committed_rows_do_not_make_a_bare_deterministic_run_fail():
+    run, intervals = bare_fresh_copy()
     committed_run, committed_intervals = base()
     assert repro_diff.compare(run, committed_run, intervals, committed_intervals) == []
+
+
+def test_volatility_diff_classifies_scalar_movement_but_not_structural_drift():
+    scalar = repro_volatility.differing_leaf_values({"meta": {"host": "a"}}, {"meta": {"host": "b"}})
+    assert scalar == [{"path": "meta/host", "key": "host", "why": "scalar value changed"}]
+    structural = repro_volatility.differing_leaf_values({"meta": {"host": "a"}}, {"meta": {}})
+    assert structural == [{"path": "meta/host", "key": "host", "why": "key presence changed"}]
+    assert structural[0]["why"] != "scalar value changed"
+
+
+def test_strip_removes_exactly_the_proven_volatile_set_and_no_more():
+    assert repro_diff.VOLATILE == frozenset()
+    value = {"assay_revision": "x", "seconds": 1, "keep": 2}
+    assert repro_diff.strip(value) == value

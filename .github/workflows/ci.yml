@@ -106,12 +106,8 @@ jobs:
         run: uv run python -c "import nltk; nltk.download('words')"
       - name: Reproduce the committed headline exactly
         run: make reproduce
-      - name: v2 reproduction target fails closed rather than fabricating a runner
-        run: |
-          if make reproduce-v2; then
-            echo "::error::reproduce-v2 succeeded, but this branch has no standalone safe v2 scoring entry point"
-            exit 1
-          fi
+      - name: Exercise the coherent v2 reproduction entry point
+        run: make reproduce-v2
 
   the-readme-first-command:
     # `uv sync --extra dev && uv run pytest -q` is the first line under "Run it"

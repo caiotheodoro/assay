@@ -1,36 +1,47 @@
 """The Auditor module split is behavioural compatibility, not a rewrite."""
 
 import hashlib
+import importlib
+import json
+from pathlib import Path
 
 from assay import auditor
 from assay import auditor_semantics as semantics
+
+ROOT = Path(__file__).resolve().parents[1]
+SURFACE = json.loads((ROOT / "tests/fixtures/public_surface_8350a28.json").read_text())
 
 
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def test_public_surface_fixture_is_the_graded_base_commit():
+    assert SURFACE["base_commit"] == "8350a28d5d80991b048e89da71018a67e64b6ca9"
+    assert sorted(SURFACE["modules"]) == ["auditor", "sandbox", "sweep"]
+    assert sorted(SURFACE["auditor_prompts"]) == ["_PARTS_SYSTEM", "_SYSTEM"]
+
+
 def test_auditor_prompts_are_byte_identical_to_the_pre_split_prompts():
-    assert len(semantics._SYSTEM) == 1639
-    assert digest(semantics._SYSTEM) == "03e484dedf204584e7ebef487c06409ddd969f794cc8d88ed7c3c2494875bd8d"
-    assert len(semantics._PARTS_SYSTEM) == 1649
-    assert digest(semantics._PARTS_SYSTEM) == "f90b2b49ccc5f7c4312df8d297a2394929f20853a6f6d7519e2347835a559de0"
+    for name, expected in SURFACE["auditor_prompts"].items():
+        text = getattr(semantics, name)
+        assert len(text) == expected["length"]
+        assert digest(text) == expected["sha256"]
+        assert getattr(auditor, name) is text
 
 
-def test_auditor_keeps_its_public_compatibility_names():
-    for name in (
-        "Auditor",
-        "Override",
-        "decide",
-        "_SYSTEM",
-        "_PARTS_SYSTEM",
-        "_parse",
-        "_names_nothing",
-        "_quotes_something",
-    ):
-        assert hasattr(auditor, name), name
-    for name in ("decide", "_SYSTEM", "_PARTS_SYSTEM", "_parse", "_names_nothing", "_quotes_something"):
-        assert getattr(auditor, name) is getattr(semantics, name), name
+def test_every_public_name_from_the_graded_base_survives_on_all_three_modules():
+    """The committed surface cache makes this test valid in archive exports too."""
+    for module_name, names in SURFACE["modules"].items():
+        module = importlib.import_module(f"assay.{module_name}")
+        missing = [name for name in names if not hasattr(module, name)]
+        assert not missing, f"assay.{module_name} lost public compatibility names: {missing}"
+
+
+def test_auditor_compatibility_names_are_the_same_objects_after_the_split():
+    for name in SURFACE["modules"]["auditor"]:
+        if hasattr(semantics, name):
+            assert getattr(auditor, name) is getattr(semantics, name), name
 
 
 def test_semantic_decision_pure_functions_still_answer_their_known_cases():

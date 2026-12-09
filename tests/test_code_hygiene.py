@@ -146,14 +146,37 @@ def logical_lines(path: str) -> int:
     return len((ROOT / path).read_text().splitlines())
 
 
-def test_auditor_split_meets_the_module_size_bound_and_defers_only_governed_files():
+GOVERNED_SIZE_DEFERRALS = {
+    "src/assay/sweep.py": (
+        "byte-frozen as registered detector evidence input; splitting it requires the owner-approved "
+        "freeze-test amendment"
+    ),
+    "src/assay/sandbox.py": "active containment/approval lane; this branch may not edit it",
+}
+
+
+def test_no_module_over_800_lines_except_the_exact_governed_deferrals():
+    oversized = {}
+    for path in sorted((ROOT / "src/assay").rglob("*.py")):
+        rel = path.relative_to(ROOT).as_posix()
+        lines = logical_lines(rel)
+        if rel in GOVERNED_SIZE_DEFERRALS:
+            assert lines > 800, f"{rel} can now be split or the deferral must be removed"
+            continue
+        if lines > 800:
+            oversized[rel] = lines
+    assert not oversized
+    assert set(GOVERNED_SIZE_DEFERRALS) == {"src/assay/sweep.py", "src/assay/sandbox.py"}
     assert logical_lines("src/assay/auditor.py") <= 800
     assert logical_lines("src/assay/auditor_semantics.py") <= 800
-    # These two remain over the target on purpose. sweep.py is byte-frozen as
-    # the registered detector, and sandbox.py is inside the active containment
-    # lane. The test names the governance reason instead of silently excluding
-    # them from lint or treating the split as completed.
-    assert logical_lines("src/assay/sweep.py") > 800
-    assert "src/assay/sweep.py" in EXPECTED_RUFF_EXCLUDES
-    assert logical_lines("src/assay/sandbox.py") > 800
-    assert "src/assay/sandbox.py" in EXPECTED_RUFF_EXCLUDES
+
+
+def test_governed_module_size_boundaries_are_documented_exactly():
+    changelog = ROOT / "docs/changelog/144-infra-provenance-and-reproduction-correction.md"
+    assert changelog.is_file()
+    text = changelog.read_text()
+    for path, reason in GOVERNED_SIZE_DEFERRALS.items():
+        assert path in text
+        assert reason.split(";")[0] in text
+    assert "src/assay/auditor.py" in text
+    assert "byte-identical" in text

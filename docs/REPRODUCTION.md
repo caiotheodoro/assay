@@ -99,16 +99,21 @@ make reproduce
 `make reproduce` is the one command: it fetches the two pinned tau2 snapshots,
 runs `scripts/full_run.py` with explicit unattended approval, recomputes
 `intervals.py` at 10,000 resamples and seed 11 in a temporary directory, and
-compares detections, provider availability and the six deterministic interval
-arms with the committed artifacts through `scripts/repro_diff.py`. Timing,
-host and revision metadata are volatile; measurement content is not. The exact
-volatile-key list is pinned and tested rather than open-ended.
+compares the full normalized artifacts through `scripts/repro_diff.py`. The
+comparison is not a field whitelist: a new unproven top-level key is a
+difference. The current producers write no commit, timing, generation-time, or
+host metadata, and a same-commit fixture-producer probe recorded in
+`results/repro_volatility.json` found no moving keys. The proven volatile-key
+set is therefore empty; a future producer key may be ignored only after the
+same kind of two-run probe proves that it moves while measurement content does
+not. The probe is a schema/volatility control on the fixture ecosystem, not a
+headline reproduction claim.
 
-
-`make reproduce-v2` is deliberately fail-closed on this branch. The frozen
-v2 scorer writes the canonical artifact in place and has no standalone
-scratch-output mode, so the target exits nonzero with the reason instead of
-fabricating a substitute or overwriting evidence.
+`make reproduce-v2` is coherent about absence: when `results/v2/score.json`
+does not exist, as on this branch, it prints an explicit skip and exits 0
+because there is no v2 outcome artifact to rescore. If that artifact exists but
+the standalone scratch-output scorer is absent, the target fails closed rather
+than fabricating a substitute or overwriting evidence.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone
