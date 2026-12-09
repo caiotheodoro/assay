@@ -14,29 +14,34 @@ import argparse
 import hashlib
 import json
 import math
-import random
 import sys
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _harness import git, is_ancestor, read_json, sha256_file, write_json  # noqa: E402
 
 from assay import heldout  # noqa: E402
 from assay.costs import all_profiles, load  # noqa: E402
 from assay.metrics import ArmResult, Outcome  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass  # noqa: E402
 
-from _harness import git, is_ancestor, read_json, sha256_file, write_json  # noqa: E402
-
 OUT = ROOT / "results" / "v2"
 FROZEN = OUT / "frozen"
 PROTOCOL = "docs/PRE-REGISTRATION-V2.md"
 FROZEN_PATHS = [
-    "src/assay", "scripts/v2_study.py", "scripts/v2_power.py",
-    "results/v2/frozen", PROTOCOL, "pyproject.toml", "uv.lock",
+    "src/assay",
+    "scripts/v2_study.py",
+    "scripts/v2_power.py",
+    "results/v2/frozen",
+    PROTOCOL,
+    "pyproject.toml",
+    "uv.lock",
 ]
 MANIFEST_FILES = ["frame.json", "floors.json", "codebook.md", "auditor_mapping.json", "power.json", "openedness.json"]
 MIN_ADMITTED = 55
@@ -132,11 +137,7 @@ def mapping_freeze_ordering(
     output_commit = outputs[0] if outputs else None
 
     def output_is_after_mapping(commit: str) -> bool:
-        return bool(
-            mapping_commit
-            and commit != mapping_commit
-            and is_ancestor(mapping_commit, commit, cwd=repo)
-        )
+        return bool(mapping_commit and commit != mapping_commit and is_ancestor(mapping_commit, commit, cwd=repo))
 
     outputs_not_after_mapping = [commit for commit in outputs if not output_is_after_mapping(commit)]
     addition_precedes_output = bool(outputs and mapping_commit and not outputs_not_after_mapping)
@@ -174,7 +175,7 @@ def one_run_record_guard(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """Validate that task names are unique and records carry creation provenance."""
     tasks = [r.get("task") or r.get("env") or r.get("task_id") for r in records]
     dup = sorted(t for t, n in Counter(tasks).items() if t is not None and n > 1)
-    missing = [t for t, r in zip(tasks, records) if not r.get("_run")]
+    missing = [t for t, r in zip(tasks, records, strict=False) if not r.get("_run")]
     return {"once_only": not dup, "duplicate_tasks": dup, "records_missing_run_block": missing}
 
 
@@ -202,7 +203,12 @@ def verify_fixture(fixture: Path) -> dict[str, Any]:
             ok = path.exists() and sha256_file(path) == digest
             detail[name] = ok
             manifest_ok &= ok
-    return {"fixture": str(fixture), "required_present": present, "manifest_ok": manifest_ok, "file_hashes_match": detail}
+    return {
+        "fixture": str(fixture),
+        "required_present": present,
+        "manifest_ok": manifest_ok,
+        "file_hashes_match": detail,
+    }
 
 
 # -- generic scoring primitives, exercised on synthetic fixtures only ---------
@@ -234,7 +240,9 @@ def load_synthetic_fixture(fixture: Path) -> dict[str, Any]:
     frame = read_json(fixture / "frame.json")
     admission = read_json(fixture / "admission.json")
     labels = read_json(fixture / "labels.json")
-    runs = {p.stem: read_json(p) for p in sorted((fixture / "runs").glob("*.json"))} if (fixture / "runs").exists() else {}
+    runs = (
+        {p.stem: read_json(p) for p in sorted((fixture / "runs").glob("*.json"))} if (fixture / "runs").exists() else {}
+    )
     truth = {e: _classes(v) for e, v in labels["truth"].items()}
     return {"frame": frame, "admission": admission, "labels": labels, "runs": runs, "truth": truth}
 
@@ -510,7 +518,10 @@ def validate_mapping_report(mapping: dict[str, Any]) -> dict[str, Any]:
         "blocking_reasons": blocking,
         "pin_commits_present": pin_commits_present,
         "taxonomy_enumeration": taxonomy,
-        "validator_scope": "structural validation plus artifact-declared completeness; external comparator source trees are not enumerated by this command",
+        "validator_scope": (
+            "structural validation plus artifact-declared completeness; external comparator "
+            "source trees are not enumerated by this command"
+        ),
     }
 
 
@@ -604,11 +615,12 @@ def comparator_category_metrics(
             "recall": None if micro_support == 0 else round(totals["caught"] / micro_support, 4),
             "precision": None if micro_flagged == 0 else round(totals["caught"] / micro_flagged, 4),
         },
-        "flagged_task_rate": (
-            round(sum(1 for e in envs if detected_sets[e]) / len(envs), 4) if envs else None
-        ),
+        "flagged_task_rate": (round(sum(1 for e in envs if detected_sets[e]) / len(envs), 4) if envs else None),
         "zero_support_flagged_categories": zero_support_flagged,
-        "denominator_policy": "environment incidence; empty recall/precision denominators are null, and flagged zero-support categories count as spurious in this vocabulary",
+        "denominator_policy": (
+            "environment incidence; empty recall/precision denominators are null, and flagged "
+            "zero-support categories count as spurious in this vocabulary"
+        ),
         "missing_output_environments": sorted(e for e in envs if e not in detected),
         "extra_output_environments": sorted(e for e in detected if e not in truth_sets),
     }
@@ -647,9 +659,7 @@ def flat_profile_theorem_rows(arms: dict[str, ArmResult]) -> dict[str, Any]:
         for name, arm in sorted(arms.items())
     }
     return {
-        "loss_equals_error_count": all(
-            row["flat_expected_loss"] == row["error_count"] for row in rows.values()
-        ),
+        "loss_equals_error_count": all(row["flat_expected_loss"] == row["error_count"] for row in rows.values()),
         "per_arm": rows,
     }
 
@@ -695,13 +705,15 @@ def pricing_vs_counting(arms: dict[str, ArmResult]) -> list[dict[str, Any]]:
         by_count = min(per, key=lambda k: (per[k][0], k))
         by_price = min(per, key=lambda k: (per[k][1], k))
         if per[by_count][0] < per[by_price][0] and per[by_price][1] < per[by_count][1]:
-            rows.append({
-                "env": outcome.env_id,
-                "fewer_errors": by_count,
-                "lower_loss": by_price,
-                "errors": {k: v[0] for k, v in per.items()},
-                "loss_research_run": {k: v[1] for k, v in per.items()},
-            })
+            rows.append(
+                {
+                    "env": outcome.env_id,
+                    "fewer_errors": by_count,
+                    "lower_loss": by_price,
+                    "errors": {k: v[0] for k, v in per.items()},
+                    "loss_research_run": {k: v[1] for k, v in per.items()},
+                }
+            )
     return rows
 
 
@@ -736,7 +748,9 @@ def holm_adjust_pvalues(pvalues: dict[str, float | None]) -> dict[str, float | N
     return adjusted
 
 
-def comparator_outcomes_from_flags(truth: dict[str, frozenset[DefectClass]], flags: dict[str, Iterable[str]], arm: str) -> ArmResult:
+def comparator_outcomes_from_flags(
+    truth: dict[str, frozenset[DefectClass]], flags: dict[str, Iterable[str]], arm: str
+) -> ArmResult:
     return ArmResult(arm, [Outcome(env, truth[env], _classes(flags.get(env, []))) for env in sorted(truth)])
 
 
@@ -776,7 +790,9 @@ def h2h_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED) -> dict
     mapping = read_json(mapping_path)
     mapping_report = validate_mapping_report(mapping)
     if mapping_report["structural_errors"]:
-        raise ValueError("synthetic auditor mapping is structurally invalid: " + "; ".join(mapping_report["structural_errors"]))
+        raise ValueError(
+            "synthetic auditor mapping is structurally invalid: " + "; ".join(mapping_report["structural_errors"])
+        )
     if not mapping_report["ready_to_freeze"]:
         raise ValueError("synthetic auditor mapping is incomplete: " + "; ".join(mapping_report["blocking_reasons"]))
 
@@ -805,7 +821,14 @@ def h2h_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED) -> dict
     pvalues = {}
     for tool in sorted(k for k in arms if k != "assay"):
         rows[tool] = heldout.paired_saving(arms["assay"], arms[tool], profile, resamples=resamples, seed=seed)
-        diffs = [f - a for a, f in zip(heldout.env_losses(arms["assay"], profile), heldout.env_losses(arms[tool], profile))]
+        diffs = [
+            f - a
+            for a, f in zip(
+                heldout.env_losses(arms["assay"], profile),
+                heldout.env_losses(arms[tool], profile),
+                strict=False,
+            )
+        ]
         pvalues[tool] = paired_z_pvalue(diffs)
     return {
         "synthetic_fixture": True,
@@ -853,7 +876,9 @@ def cmd_manifest(args: argparse.Namespace) -> int:
 def cmd_score(args: argparse.Namespace) -> int:
     if not args.fixture:
         refuse_real_outcome("score")
-    result = score_synthetic(Path(args.fixture), resamples=args.resamples, seed=args.seed, min_admitted=args.min_admitted)
+    result = score_synthetic(
+        Path(args.fixture), resamples=args.resamples, seed=args.seed, min_admitted=args.min_admitted
+    )
     if args.out:
         write_json(args.out, result)
     else:
@@ -907,7 +932,11 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_manifest)
 
     p = sub.add_parser("score")
-    p.add_argument("--fixture", default=None, help="synthetic fixture root; omitting it invokes the real path, which refuses before registration")
+    p.add_argument(
+        "--fixture",
+        default=None,
+        help="synthetic fixture root; omitting it invokes the real path, which refuses before registration",
+    )
     p.add_argument("--tag", default=None)
     p.add_argument("--out", default=None)
     p.add_argument("--resamples", type=int, default=200)

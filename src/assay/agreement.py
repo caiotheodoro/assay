@@ -27,8 +27,8 @@ and its cell count and not on its own.
 from __future__ import annotations
 
 import random
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Sequence
 
 from .types import DefectClass
 
@@ -52,9 +52,7 @@ def cells(a: Labelling, b: Labelling, classes: Iterable[DefectClass] | None = No
     """
     classes = list(classes or DefectClass)
     shared = sorted(set(a) & set(b))
-    return [
-        Cell(env, d, d in a[env], d in b[env]) for env in shared for d in classes
-    ]
+    return [Cell(env, d, d in a[env], d in b[env]) for env in shared for d in classes]
 
 
 def confusion(grid: Sequence[Cell]) -> dict[str, int]:
@@ -102,11 +100,13 @@ def per_class(grid: Sequence[Cell]) -> dict[str, dict]:
             continue
         conf = confusion(subset)
         n = len(subset)
+        agreement = percent_agreement(subset)
+        assert agreement is not None  # subset is non-empty by construction
         out[defect.value] = {
             **conf,
             "prevalence_rater_a": round(sum(1 for c in subset if c.a) / n, 4),
             "prevalence_rater_b": round(sum(1 for c in subset if c.b) / n, 4),
-            "percent_agreement": round(percent_agreement(subset), 4),
+            "percent_agreement": round(agreement, 4),
             "kappa": _round(cohen_kappa(subset)),
             "kappa_undefined_reason": (
                 None
@@ -138,9 +138,7 @@ def per_environment(a: Labelling, b: Labelling) -> list[dict]:
     return rows
 
 
-def bootstrap_kappa(
-    a: Labelling, b: Labelling, resamples: int = 10000, seed: int = 11
-) -> dict:
+def bootstrap_kappa(a: Labelling, b: Labelling, resamples: int = 10000, seed: int = 11) -> dict:
     """95% CI on kappa, resampling ENVIRONMENTS.
 
     Same resampling unit as `scripts/intervals.py`, for the same reason: the 14

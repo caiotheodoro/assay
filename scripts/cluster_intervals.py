@@ -49,11 +49,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from assay.costs import CostProfile, load  # noqa: E402
-from assay.metrics import ArmResult, Outcome  # noqa: E402
-from assay.runconfig import git_revision  # noqa: E402
 from intervals import _percentile, load_arms  # noqa: E402
 from prevalence_floor import build_floor_arms  # noqa: E402
+
+from assay.costs import CostProfile, load  # noqa: E402
+from assay.metrics import ArmResult  # noqa: E402
+from assay.runconfig import git_revision  # noqa: E402
 
 PROFILES = ["research-run", "production-training", "benchmark-publication", "flat"]
 FLOORS = ("flag_everything", "flag_present", "prevalence_floor")
@@ -81,9 +82,7 @@ def per_env_loss(arm: ArmResult, profile: CostProfile) -> dict[str, float]:
     return {o.env_id: ArmResult(arm.arm, [o]).expected_loss(profile) for o in arm.outcomes}
 
 
-def saved_by_env(
-    payload: dict, profile: CostProfile, keep=None
-) -> tuple[list[str], dict[str, list[float]]]:
+def saved_by_env(payload: dict, profile: CostProfile, keep=None) -> tuple[list[str], dict[str, list[float]]]:
     """Per-environment loss saved by Assay over each floor, floors fitted on `keep`."""
     arms, truth = load_arms(payload, keep)
     envs = list(truth)  # payload order: the order scripts/intervals.py resamples in
@@ -103,12 +102,10 @@ def environment_draws(diffs: list[float], resamples: int, seed: int) -> list[flo
     return [sum(diffs[rng.randrange(n)] for _ in range(n)) for _ in range(resamples)]
 
 
-def cluster_draws(
-    envs: list[str], diffs: list[float], resamples: int, seed: int
-) -> tuple[list[float], list[float]]:
+def cluster_draws(envs: list[str], diffs: list[float], resamples: int, seed: int) -> tuple[list[float], list[float]]:
     """Resample whole ecosystems. Returns (summed saving, saving rescaled to n)."""
     clusters: dict[str, list[float]] = {}
-    for env, d in zip(envs, diffs):
+    for env, d in zip(envs, diffs, strict=True):
         clusters.setdefault(ecosystem(env), []).append(d)
     blocks = [clusters[k] for k in sorted(clusters)]
     sums = [sum(b) for b in blocks]
@@ -169,6 +166,7 @@ def analyse(
         # that had seen the data it is being compared on.
         loo = {}
         for k in names:
+
             def rest(e, k=k):
                 return ecosystem(e) != k and (keep is None or keep(e))
 
@@ -240,8 +238,13 @@ def main() -> int:
     for sname, keep in subsets.items():
         out[sname] = {
             pname: analyse(
-                payload, load(pname), keep, args.resamples,
-                args.bonferroni_resamples, args.seed, m,
+                payload,
+                load(pname),
+                keep,
+                args.resamples,
+                args.bonferroni_resamples,
+                args.seed,
+                m,
             )
             for pname in PROFILES
         }
@@ -250,8 +253,7 @@ def main() -> int:
         "measurement": "post hoc ecosystem-clustered and multiplicity-adjusted intervals",
         "post_hoc": True,
         "harness": (
-            "uv run --extra adapters --extra sweep --extra openenv --extra tau2 "
-            "python scripts/cluster_intervals.py"
+            "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/cluster_intervals.py"
         ),
         "assay_revision": git_revision(),
         "source": args.results,

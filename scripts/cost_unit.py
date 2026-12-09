@@ -58,6 +58,7 @@ def crossover() -> float:
     """
     return float(json.loads(SENSITIVITY.read_text())["exact_crossover_critical_cost"])
 
+
 # --- measured in this repo -------------------------------------------------
 # docs/CHANGELOG.md: "Two spot runs of ~16 minutes each: g5.xlarge at
 # $0.4612/hr and g6.xlarge". Our own runs were minutes because the model is
@@ -75,9 +76,9 @@ SWEBENCH_SAMPLES = 1699
 SWEBENCH_SOURCE = "OpenAI, 'Introducing SWE-bench Verified' (2024)"
 
 # --- swept -----------------------------------------------------------------
-ENGINEER_USD_PER_HOUR = [75.0, 150.0, 250.0]     # fully-loaded, order of magnitude
-CYCLE_GPU_HOURS = [24.0, 168.0, 720.0]           # 1 day / 1 week / 1 month of one GPU
-SCREEN_MINUTES_PER_SAMPLE = [5.0, 15.0, 30.0]    # per developer-sample, for the ceiling
+ENGINEER_USD_PER_HOUR = [75.0, 150.0, 250.0]  # fully-loaded, order of magnitude
+CYCLE_GPU_HOURS = [24.0, 168.0, 720.0]  # 1 day / 1 week / 1 month of one GPU
+SCREEN_MINUTES_PER_SAMPLE = [5.0, 15.0, 30.0]  # per developer-sample, for the ceiling
 
 
 def floor_hours() -> list[dict]:
@@ -133,8 +134,7 @@ def main() -> int:
         "shipped_value": SHIPPED,
         "unit": "engineer-hours-equivalent; false_alarm = 1 by definition",
         "floor": {
-            "what": "GPU spend on one post-training cycle discarded because the "
-                    "environment was broken; compute only",
+            "what": "GPU spend on one post-training cycle discarded because the environment was broken; compute only",
             "spot_instance": SPOT_INSTANCE,
             "spot_usd_per_hour": SPOT_USD_PER_HOUR,
             "spot_source": "this repo's own runs, docs/CHANGELOG.md",
@@ -184,8 +184,7 @@ def main() -> int:
     print(f"crossover {cross:>9.2f}                          (cost_sensitivity.py)")
     print(f"ceiling {ceil_lo:>8.1f} - {ceil_hi:>8.1f} engineer-hours   (benchmark repair, cited)")
     print(f"\nshipped inside the bound: {body['shipped_sits_inside_the_bound']}")
-    print(f"crossover above the ceiling: {cross > ceil_hi}  "
-          f"-- assay wins across the whole defensible range")
+    print(f"crossover above the ceiling: {cross > ceil_hi}  -- assay wins across the whole defensible range")
     print(f"wrote {OUT.relative_to(ROOT)}")
     return 0
 

@@ -61,9 +61,7 @@ def test_decomposition_identity_holds():
     'reliability' number -- the one worth reading -- is meaningless."""
     pairs = [p(1.0, 1.0), p(1.0, 0.0), p(0.0, 0.0), p(0.0, 1.0), p(1.0, 1.0)]
     d = brier_decomposition(pairs)
-    assert d["reliability"] - d["resolution"] + d["uncertainty"] == pytest.approx(
-        mean_brier(pairs)
-    )
+    assert d["reliability"] - d["resolution"] + d["uncertainty"] == pytest.approx(mean_brier(pairs))
 
 
 def test_a_forecaster_that_always_says_the_same_thing_has_zero_resolution():
@@ -155,9 +153,7 @@ def test_the_published_calibration_file_is_internally_consistent():
     if not path.exists():
         pytest.skip("results/calibration.json not generated on this machine")
     body = json.loads(path.read_text())
-    for block in [body["pooled"]] + [
-        arm["calibration"] for arm in body["per_arm"].values()
-    ]:
+    for block in [body["pooled"]] + [arm["calibration"] for arm in body["per_arm"].values()]:
         assert block["decomposition_identity_holds"], block
         d = block["brier_decomposition"]
         assert d["reliability"] >= 0.0
@@ -175,7 +171,4 @@ def test_the_replay_reproduced_every_recorded_score():
     body = json.loads(path.read_text())
     for name, arm in body["per_arm"].items():
         fidelity = arm["replay_fidelity"]
-        assert (
-            fidelity["turns_where_replay_reproduced_the_recorded_score"]
-            == fidelity["of"]
-        ), name
+        assert fidelity["turns_where_replay_reproduced_the_recorded_score"] == fidelity["of"], name

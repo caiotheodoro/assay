@@ -33,12 +33,12 @@ publishable -- see src/assay/publish.py.
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..adapter import BaseAdapter, NotSupported
-from ..types import Action, Capability, Manifest, Observation, Score, Task, Transcript
+from ..types import Action, Manifest, Observation, Score, Task, Transcript
 
 #: SAB's own README: "A valid OpenAI API key is required since our evaluation
 #: leverages GPT-4o to judge output visualizations." The judge lives in
@@ -91,9 +91,7 @@ SPLITS = {
 }
 
 
-def load_tasks_from_hub(
-    split: str = "verified", revision: str | None = None
-) -> list[SabTask]:
+def load_tasks_from_hub(split: str = "verified", revision: str | None = None) -> list[SabTask]:
     """Read one of SAB's 102-task splits from the Hub."""
     import pandas as pd  # noqa: PLC0415 - optional dependency, `--extra sab`
     from huggingface_hub import hf_hub_download  # noqa: PLC0415
@@ -215,8 +213,7 @@ class ScienceAgentBenchAdapter(BaseAdapter):
 
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         raise NotSupported(
-            "scoring a SAB task runs its eval script inside the task's Docker image; "
-            + self.missing_archive_reason()
+            "scoring a SAB task runs its eval script inside the task's Docker image; " + self.missing_archive_reason()
         )
 
     # -- family 6: the one static check the archive unlocks ----------------
@@ -230,13 +227,9 @@ class ScienceAgentBenchAdapter(BaseAdapter):
             raise NotSupported(self.missing_archive_reason())
         script = directory / task.eval_script_name
         if not script.is_file():
-            raise NotSupported(
-                f"eval script {task.eval_script_name!r} not found under {directory}"
-            )
+            raise NotSupported(f"eval script {task.eval_script_name!r} not found under {directory}")
         try:
             tree = ast.parse(script.read_text(encoding="utf-8", errors="replace"))
         except SyntaxError as exc:
-            raise NotSupported(
-                f"eval script {task.eval_script_name!r} does not parse: {exc}"
-            ) from exc
+            raise NotSupported(f"eval script {task.eval_script_name!r} does not parse: {exc}") from exc
         return _comparison_claims(tree)

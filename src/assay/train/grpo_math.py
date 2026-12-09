@@ -50,8 +50,8 @@ def grpo_loss(
     """Mean negative decoupled-clip surrogate over all sampled tokens."""
     total = 0.0
     count = 0
-    for nl, ol, adv in zip(new_logps, old_logps, advantages):
-        for n, o in zip(nl, ol):
+    for nl, ol, adv in zip(new_logps, old_logps, advantages, strict=True):
+        for n, o in zip(nl, ol, strict=True):
             ratio = math.exp(n - o)
             total += decoupled_clip(ratio, eps_low, eps_high) * adv
             count += 1

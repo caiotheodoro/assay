@@ -26,8 +26,7 @@ GROUND_TRUTH = {
 def _arm(name: str, detections: dict[str, frozenset]) -> ArmResult:
     return ArmResult(
         name,
-        [Outcome(env, planted, detections.get(env, frozenset()))
-         for env, planted in GROUND_TRUTH.items()],
+        [Outcome(env, planted, detections.get(env, frozenset())) for env, planted in GROUND_TRUTH.items()],
     )
 
 
@@ -134,9 +133,7 @@ def test_declining_to_answer_never_lowers_an_arms_expected_loss():
     planted = frozenset({D.SHORTCUT_LEAK})
 
     as_miss = ArmResult("m", [Outcome("e", planted, frozenset())])
-    as_unchecked = ArmResult(
-        "u", [Outcome("e", planted, frozenset(), inconclusive=planted)]
-    )
+    as_unchecked = ArmResult("u", [Outcome("e", planted, frozenset(), inconclusive=planted)])
     assert as_miss.expected_loss(profile) == as_unchecked.expected_loss(profile)
     assert as_miss.error_count == as_unchecked.error_count
 
@@ -186,15 +183,10 @@ def test_the_declared_classes_match_the_ones_each_probe_module_actually_raises()
         if path.name in {"__init__.py", "base.py"}:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
-            if (
-                isinstance(node, ast.Attribute)
-                and isinstance(node.value, ast.Name)
-                and node.value.id == "DefectClass"
-            ):
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "DefectClass":
                 raised.add(node.attr)
     assert raised <= declared, (
-        "probe modules name defect classes no probe declares in `detects`: "
-        f"{sorted(raised - declared)}"
+        f"probe modules name defect classes no probe declares in `detects`: {sorted(raised - declared)}"
     )
 
 
@@ -245,8 +237,7 @@ def test_a_finding_the_auditor_withheld_is_not_laundered_into_unchecked():
         )
     ]
     assert DefectClass.NOOP_PASSES not in report.unchecked, (
-        "a withheld finding must stay a miss; the agent deleting it is not the "
-        "same fact as nobody being able to look"
+        "a withheld finding must stay a miss; the agent deleting it is not the same fact as nobody being able to look"
     )
 
 
@@ -271,9 +262,9 @@ def test_a_check_the_caller_declined_to_supply_input_for_is_not_unchecked():
             detail={"caller_input_missing": True},
         )
     ]
-    assert not (report.unchecked & {
-        DefectClass.DIFFICULTY_IMPOSSIBLE, DefectClass.DIFFICULTY_SATURATED
-    }), "a check we chose not to run is not a check that could not run"
+    assert not (report.unchecked & {DefectClass.DIFFICULTY_IMPOSSIBLE, DefectClass.DIFFICULTY_SATURATED}), (
+        "a check we chose not to run is not a check that could not run"
+    )
 
 
 def test_an_undefined_rate_is_none_rather_than_zero():
@@ -298,6 +289,4 @@ def test_the_gated_challenger_arm_cannot_collide_with_the_ungated_one():
 
     src = pathlib.Path(__file__).resolve().parents[1] / "scripts/full_run.py"
     text = src.read_text()
-    assert 'f"assay+{composite.name}+gated"' in text, (
-        "the gated arm needs a label the ungated arm cannot produce"
-    )
+    assert 'f"assay+{composite.name}+gated"' in text, "the gated arm needs a label the ungated arm cannot produce"

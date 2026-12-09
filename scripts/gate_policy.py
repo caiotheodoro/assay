@@ -44,6 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from full_run import _closing  # noqa: E402
+
 from assay import audit  # noqa: E402
 from assay.corpus import (  # noqa: E402
     EnvAuthor,
@@ -53,7 +55,6 @@ from assay.corpus import (  # noqa: E402
 )
 from assay.runconfig import git_revision  # noqa: E402
 from assay.runner import GATE_POLICIES  # noqa: E402
-from full_run import _closing  # noqa: E402
 
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
@@ -162,7 +163,8 @@ def main() -> int:
     cpu, wall = time.process_time() - cpu0, time.time() - wall0
 
     drift = sorted(
-        e for e in rows
+        e
+        for e in rows
         if e in reference["per_env"] and rows[e]["detected"] != reference["per_env"][e]["assay_detected"]
     )
     if drift:
@@ -200,14 +202,17 @@ def main() -> int:
         "unit": "environment",
         "label": "an environment is 'defective' if it carries at least one planted defect class",
         "interval": "exact Clopper-Pearson, two-sided 95%, per rate; no multiplicity correction "
-                    "across the 3 policies x 3 subsets",
+        "across the 3 policies x 3 subsets",
         "policies": {p: sorted(v) for p, v in GATE_POLICIES.items()},
         "verdict_counts": dict(sorted(verdicts.items())),
         "all": summarise(rows),
         "external-envs": summarise(rows, external),
         "not-external": summarise(rows, lambda e: not external(e)),
-        "observed_effort": {"cpu_seconds_this_process": round(cpu, 1), "wall_seconds": round(wall, 1),
-                            "note": "child processes and containers are not in the CPU figure"},
+        "observed_effort": {
+            "cpu_seconds_this_process": round(cpu, 1),
+            "wall_seconds": round(wall, 1),
+            "note": "child processes and containers are not in the CPU figure",
+        },
         "per_env": rows,
     }
     out_path = ROOT / args.out

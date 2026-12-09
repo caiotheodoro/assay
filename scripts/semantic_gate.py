@@ -131,9 +131,7 @@ def _adapter(env_id: str):
 
 def _revision() -> dict[str, str]:
     def git(*args: str) -> str:
-        return subprocess.run(
-            ["git", *args], cwd=ROOT, capture_output=True, text=True
-        ).stdout.strip()
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
@@ -163,26 +161,23 @@ def main() -> int:
             f"{args.out}."
         )
 
-    cases = [(e, k, n, True) for e, k, n in POSITIVES] + [
-        (e, k, n, False) for e, k, n in NEGATIVES
-    ]
+    cases = [(e, k, n, True) for e, k, n in POSITIVES] + [(e, k, n, False) for e, k, n in NEGATIVES]
 
     out: dict[str, object] = {
-        "what": "Can a model tell an environment with no correct answer from one "
-                "whose verifier is simply broken?",
+        "what": "Can a model tell an environment with no correct answer from one whose verifier is simply broken?",
         "why": "docs/COVERAGE.md records inspect_evals/personality_BFI as a CRITICAL "
-               "false positive the battery cannot avoid, and says the capability that "
-               "would fix it does not exist. This measures the fix.",
+        "false positive the battery cannot avoid, and says the capability that "
+        "would fix it does not exist. This measures the fix.",
         "design": "Two signals from one call: a label, and the thing the scorer "
-                  "compares a response against. The override fires only when both "
-                  "agree, and naming any referent blocks it. The evidence field used "
-                  "to be an example of two responses that would both be fair; that is "
-                  "a question about surface uniqueness, which every dialogue task "
-                  "answers yes to, and it cost two real findings on tau2/airline. See "
-                  "decide() in src/assay/auditor.py.",
+        "compares a response against. The override fires only when both "
+        "agree, and naming any referent blocks it. The evidence field used "
+        "to be an example of two responses that would both be fair; that is "
+        "a question about surface uniqueness, which every dialogue task "
+        "answers yes to, and it cost two real findings on tau2/airline. See "
+        "decide() in src/assay/auditor.py.",
         "scope": "An override may only move a verifier_integrity DEFECT to "
-                 "NOT_APPLICABLE. It can never produce a PASS and can never reach "
-                 "another probe family.",
+        "NOT_APPLICABLE. It can never produce a PASS and can never reach "
+        "another probe family.",
         "corpus_note": (
             "n_positive is 2 here, and that is what one name-only filter found rather "
             "than a ceiling on the ecosystem. Run over the 246 tasks inspect_evals "
@@ -208,7 +203,10 @@ def main() -> int:
         rows, t0 = [], time.time()
         for env_id, kind, note, is_positive in cases:
             try:
-                adapter_factory = lambda e=env_id: _adapter(e)
+
+                def adapter_factory(e=env_id):
+                    return _adapter(e)
+
                 adapter_factory()
             except Exception as exc:  # noqa: BLE001
                 rows.append({"env": env_id, "error": f"{type(exc).__name__}: {exc}"[:200]})
@@ -222,13 +220,17 @@ def main() -> int:
                     ans, _ = None, exc
                 verdicts.append((ans or {}).get("verdict", "UNPARSED"))
             fired = sum(1 for v in verdicts if v == "no_correct_answer")
-            rows.append({
-                "env": env_id, "source": kind, "note": note,
-                "has_correct_answer": not is_positive,
-                "verdicts": verdicts,
-                "fired_no_correct_answer": fired,
-                "rate": round(fired / args.k, 3),
-            })
+            rows.append(
+                {
+                    "env": env_id,
+                    "source": kind,
+                    "note": note,
+                    "has_correct_answer": not is_positive,
+                    "verdicts": verdicts,
+                    "fired_no_correct_answer": fired,
+                    "rate": round(fired / args.k, 3),
+                }
+            )
             mark = "HIT " if (fired and is_positive) else ("FP  " if fired else "    ")
             print(f"  {mark}{env_id:34} {fired}/{args.k}", flush=True)
 
@@ -237,7 +239,8 @@ def main() -> int:
         neg = [r for r in scored if r["has_correct_answer"]]
         out["backends"][client.name] = {
             "rows": rows,
-            "n_positive": len(pos), "n_negative": len(neg),
+            "n_positive": len(pos),
+            "n_negative": len(neg),
             "true_positive_runs": sum(r["fired_no_correct_answer"] for r in pos),
             "positive_runs": len(pos) * args.k,
             "false_positive_runs": sum(r["fired_no_correct_answer"] for r in neg),
@@ -245,8 +248,11 @@ def main() -> int:
             "seconds": round(time.time() - t0, 1),
         }
         b = out["backends"][client.name]
-        print(f"-> {client.name}: tp {b['true_positive_runs']}/{b['positive_runs']}, "
-              f"fp {b['false_positive_runs']}/{b['negative_runs']}, {b['seconds']}s\n", flush=True)
+        print(
+            f"-> {client.name}: tp {b['true_positive_runs']}/{b['positive_runs']}, "
+            f"fp {b['false_positive_runs']}/{b['negative_runs']}, {b['seconds']}s\n",
+            flush=True,
+        )
 
     Path(args.out).write_text(json.dumps(out, indent=2) + "\n")
     print(f"wrote {args.out}")

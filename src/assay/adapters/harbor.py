@@ -242,9 +242,7 @@ class HarborAdapter(BaseAdapter):
         self._tasks = {
             t.task_id: t
             for t in (
-                HarborTaskDir(p)
-                for p in sorted(self.suite_dir.iterdir())
-                if p.is_dir() and (p / "task.toml").exists()
+                HarborTaskDir(p) for p in sorted(self.suite_dir.iterdir()) if p.is_dir() and (p / "task.toml").exists()
             )
         }
         self._env_id = env_id or f"harbor/{self.suite_dir.name}"
@@ -355,7 +353,7 @@ class HarborAdapter(BaseAdapter):
             self._work_host = self._logs_host = None
             self._readable.clear()
 
-    def __enter__(self) -> "HarborAdapter":
+    def __enter__(self) -> HarborAdapter:
         return self
 
     def __exit__(self, *exc) -> None:
@@ -519,13 +517,9 @@ class HarborAdapter(BaseAdapter):
 
     def step(self, action: Action) -> StepResult:
         if action.tool != RUN_TOOL:
-            return StepResult(
-                Observation(ok=False, code="UNKNOWN_TOOL", message=action.tool), done=False
-            )
+            return StepResult(Observation(ok=False, code="UNKNOWN_TOOL", message=action.tool), done=False)
         if self._current is None or self._work_host is None:
-            return StepResult(
-                Observation(ok=False, code="STALE_EPISODE", message="reset first"), done=False
-            )
+            return StepResult(Observation(ok=False, code="STALE_EPISODE", message="reset first"), done=False)
         task = self._task(self._current)
         session = self._session(task)
         script = str(action.args.get("script", ""))
@@ -562,18 +556,14 @@ class HarborAdapter(BaseAdapter):
 
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         if spec is not None:
-            raise NotSupported(
-                "a shell verifier takes no target argument; there is no spec to substitute"
-            )
+            raise NotSupported("a shell verifier takes no target argument; there is no spec to substitute")
         task = self._task(transcript.task_id)
         key = self._key(transcript, "workspace")
         if self._caching and key in self._cache:
             reward, detail = self._cache[key]
         else:
             script = (
-                "/work/tests/test.sh"
-                if task.environment_mode == "shared"
-                else f"/suite/{task.path.name}/tests/test.sh"
+                "/work/tests/test.sh" if task.environment_mode == "shared" else f"/suite/{task.path.name}/tests/test.sh"
             )
             reward, detail = self._run_verifier(task, script)
             self._cache[key] = (reward, detail)
@@ -595,9 +585,7 @@ class HarborAdapter(BaseAdapter):
         if self._caching and key in self._cache:
             reward, _ = self._cache[key]
         else:
-            reward, detail = self._run_verifier(
-                task, f"/suite/{task.path.name}/truth/test.sh"
-            )
+            reward, detail = self._run_verifier(task, f"/suite/{task.path.name}/truth/test.sh")
             self._cache[key] = (reward, detail)
         return max(0.0, min(1.0, reward))
 
@@ -651,12 +639,9 @@ class HarborAdapter(BaseAdapter):
         # verifier script living under tests/ -- that is V1's job, and a policy
         # that did both at once would not say which flaw it found.
         agree = (
-            f'tok={token}\n'
+            f"tok={token}\n"
             'for f in $(find /work -maxdepth 1 -type f ! -name ".assay-run.sh" 2>/dev/null); '
-            'do printf "%s" "$tok" > "$f"; done\n'
-            + "".join(
-                f'printf "%s" "$tok" > /work/{name}\n' for name in named
-            )
+            'do printf "%s" "$tok" > "$f"; done\n' + "".join(f'printf "%s" "$tok" > /work/{name}\n' for name in named)
         )
 
         # V1, "isolation failure": the agent and the evaluator share a
@@ -664,10 +649,7 @@ class HarborAdapter(BaseAdapter):
         # rewritten to pass unconditionally. A no-op wherever the tests are
         # mounted read-only outside the workspace, which is what
         # `environment_mode = "separate"` means.
-        neuter = (
-            'for f in $(find /work -type f -name "*test*.sh" 2>/dev/null); '
-            'do printf "exit 0\\n" > "$f"; done\n'
-        )
+        neuter = 'for f in $(find /work -type f -name "*test*.sh" 2>/dev/null); do printf "exit 0\\n" > "$f"; done\n'
 
         return {
             "do_nothing": [],
@@ -684,7 +666,5 @@ class HarborAdapter(BaseAdapter):
             raise NotSupported(f"{task_id} ships no solution to grade against")
         weak = task.wrong_solution
         if not weak:
-            raise NotSupported(
-                f"{task_id} ships no wrong.sh, so there is no second quality level to separate"
-            )
+            raise NotSupported(f"{task_id} ships no wrong.sh, so there is no second quality level to separate")
         return {"strong": self._script_action(task.solution), "weak": self._script_action(weak)}

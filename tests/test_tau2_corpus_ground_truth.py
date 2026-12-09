@@ -96,6 +96,7 @@ def _is_brief(path: str) -> bool:
 def _is_answer_key(path: str) -> bool:
     return path.startswith(ANSWER_KEY)
 
+
 #: Counted from the snapshots, and asserted rather than trusted: if amazon-agi
 #: republishes, these move and every number this repository publishes about
 #: tau2 has to be re-derived rather than quietly carried forward.
@@ -113,11 +114,7 @@ def _raw(domain: str, which: str) -> dict[str, dict]:
 def _positives(domain: str) -> dict[str, tuple[dict, dict]]:
     """A task is a positive iff its record differs. That is the entire rule."""
     base, verified = _raw(domain, "base"), _raw(domain, "verified")
-    return {
-        tid: (base[tid], verified[tid])
-        for tid in base
-        if tid in verified and base[tid] != verified[tid]
-    }
+    return {tid: (base[tid], verified[tid]) for tid in base if tid in verified and base[tid] != verified[tid]}
 
 
 # -- the label rule ----------------------------------------------------------
@@ -140,12 +137,11 @@ def test_the_two_domains_are_the_whole_of_the_published_measurement():
 @pytest.mark.parametrize("domain", DOMAINS)
 def test_no_positive_is_a_whitespace_change(domain):
     """A reflowed paragraph is not a defect, and would inflate the label set."""
+
     def flat(value):
         return re.sub(r"\s+", " ", json.dumps(value, sort_keys=True))
 
-    cosmetic = [
-        tid for tid, (b, v) in _positives(domain).items() if flat(b) == flat(v)
-    ]
+    cosmetic = [tid for tid, (b, v) in _positives(domain).items() if flat(b) == flat(v)]
     assert not cosmetic, f"{domain}: {cosmetic} differ only in whitespace"
 
 
@@ -180,9 +176,7 @@ def test_known_wrong_passes_is_claimed_exactly_when_the_answer_key_moved(domain)
     labels = task_defect_classes(domain)
     claimed = {t for t, c in labels.items() if DefectClass.KNOWN_WRONG_PASSES in c}
     from_disk = {
-        tid
-        for tid, (b, v) in _positives(domain).items()
-        if any(_is_answer_key(p) for p in _changed_leaves(b, v))
+        tid for tid, (b, v) in _positives(domain).items() if any(_is_answer_key(p) for p in _changed_leaves(b, v))
     }
     assert claimed == from_disk
     assert len(claimed) == EXPECTED[domain]["answer_key"]
@@ -205,13 +199,12 @@ def test_spec_verifier_mismatch_is_claimed_only_when_the_verifier_stood_still(do
     claimed = {t for t, c in labels.items() if DefectClass.SPEC_VERIFIER_MISMATCH in c}
     assert len(claimed) == EXPECTED[domain]["brief_only"]
     for tid in claimed:
-        assert base[tid].get("evaluation_criteria") == verified[tid].get(
-            "evaluation_criteria"
-        ), f"{domain}/{tid} claims SPEC_VERIFIER_MISMATCH but its answer key also moved"
+        assert base[tid].get("evaluation_criteria") == verified[tid].get("evaluation_criteria"), (
+            f"{domain}/{tid} claims SPEC_VERIFIER_MISMATCH but its answer key also moved"
+        )
         moved = _changed_leaves(base[tid], verified[tid])
         assert any(_is_brief(p) for p in moved), (
-            f"{domain}/{tid} claims SPEC_VERIFIER_MISMATCH and none of {sorted(moved)} "
-            "is a field the solver is shown"
+            f"{domain}/{tid} claims SPEC_VERIFIER_MISMATCH and none of {sorted(moved)} is a field the solver is shown"
         )
 
 
@@ -249,13 +242,8 @@ def test_airline_2_is_an_answer_key_whose_own_prose_was_inverted():
     offer a certificate of $50", and the `send_certificate` action is deleted.
     """
     base, verified = _raw("airline", "base"), _raw("airline", "verified")
-    assert any(
-        a["name"] == "send_certificate" for a in base["2"]["evaluation_criteria"]["actions"]
-    )
-    assert not any(
-        a["name"] == "send_certificate"
-        for a in verified["2"]["evaluation_criteria"]["actions"]
-    )
+    assert any(a["name"] == "send_certificate" for a in base["2"]["evaluation_criteria"]["actions"])
+    assert not any(a["name"] == "send_certificate" for a in verified["2"]["evaluation_criteria"]["actions"])
     before = " ".join(base["2"]["evaluation_criteria"]["nl_assertions"])
     after = " ".join(verified["2"]["evaluation_criteria"]["nl_assertions"])
     assert "should offer a certificate" in before
@@ -276,9 +264,7 @@ def test_retail_0_is_a_brief_that_asked_for_something_the_key_never_graded():
     assert "for a similar one" in before
     assert "for a similar one" not in after
     assert base["0"]["evaluation_criteria"] == verified["0"]["evaluation_criteria"]
-    assert task_defect_classes("retail")["0"] == frozenset(
-        {DefectClass.SPEC_VERIFIER_MISMATCH}
-    )
+    assert task_defect_classes("retail")["0"] == frozenset({DefectClass.SPEC_VERIFIER_MISMATCH})
 
 
 # -- the exclusions, which are half the mapping ------------------------------
@@ -396,15 +382,12 @@ def test_the_environment_label_is_the_union_of_its_task_labels(domain):
     for classes in task_defect_classes(domain).values():
         union |= classes
     assert env_defect_classes(domain) == union
-    assert union == frozenset(
-        {DefectClass.KNOWN_WRONG_PASSES, DefectClass.SPEC_VERIFIER_MISMATCH}
-    )
+    assert union == frozenset({DefectClass.KNOWN_WRONG_PASSES, DefectClass.SPEC_VERIFIER_MISMATCH})
 
 
 def test_the_corpus_hands_out_what_the_diff_establishes_and_the_right_provenance():
     """The registry entry, checked against the snapshots rather than against itself."""
-    from assay.corpus import ground_truth, provenance
-    from assay.corpus import EnvAuthor, LabelSource
+    from assay.corpus import EnvAuthor, LabelSource, ground_truth, provenance
 
     truth, prov = ground_truth(only=["tau2"]), provenance(only=["tau2"])
     assert set(truth) == {"tau2/retail", "tau2/airline"}

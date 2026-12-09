@@ -31,8 +31,7 @@ def _spec(**over) -> str:
         "env_id": "you/your-eval",
         "verifier": "includes",
         "tasks": [
-            {"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes",
-             "gold": "Yes", "known_wrong": "No"}
+            {"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes", "gold": "Yes", "known_wrong": "No"}
         ],
     }
     spec.update(over)
@@ -50,10 +49,19 @@ def test_a_task_id_cannot_inject_html():
     reaches `_findings`, which interpolated `f.task_id` straight into a
     `<code>` element.
     """
-    html = _audit(_spec(tasks=[
-        {"task_id": PAYLOAD, "instruction": "Answer Yes or No", "target": "Yes",
-         "gold": "Yes", "known_wrong": "No"}
-    ]))
+    html = _audit(
+        _spec(
+            tasks=[
+                {
+                    "task_id": PAYLOAD,
+                    "instruction": "Answer Yes or No",
+                    "target": "Yes",
+                    "gold": "Yes",
+                    "known_wrong": "No",
+                }
+            ]
+        )
+    )
     assert "<img src=x" not in html, "a submitted task id reached the page as live HTML"
     assert "&lt;img src=x" in html, "the id should still be shown, escaped"
 
@@ -67,9 +75,7 @@ def test_a_malformed_spec_cannot_inject_html_through_its_error_message():
 
 def test_a_skipped_probe_reason_cannot_inject_html():
     """Reasons quote task ids, so `_not_run` carries submitted text as well."""
-    html = _audit(_spec(tasks=[
-        {"task_id": PAYLOAD, "instruction": "x", "target": "Yes"}
-    ]))
+    html = _audit(_spec(tasks=[{"task_id": PAYLOAD, "instruction": "x", "target": "Yes"}]))
     assert "<img src=x" not in html
     assert "could not be checked" in html
 
@@ -85,14 +91,23 @@ def test_a_clean_submission_is_told_why_valid_is_out_of_reach():
     `difficulty_band` needs a rollout sampler; a Space without Docker has none,
     so `VALID` is unreachable here no matter how good the submission is.
     """
-    html = _audit(_spec(
-        verifier="exact",
-        tasks=[{"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes",
-                "gold": "Yes", "known_wrong": "No"}],
-        train=[{"item_id": "tr1", "text": "a", "label": "Yes"}],
-        eval=[{"item_id": "ev1", "text": "b", "label": "No", "parts": {"h": "b"}}],
-        asserts="the answer matches the target exactly",
-    ))
+    html = _audit(
+        _spec(
+            verifier="exact",
+            tasks=[
+                {
+                    "task_id": "q1",
+                    "instruction": "Answer Yes or No",
+                    "target": "Yes",
+                    "gold": "Yes",
+                    "known_wrong": "No",
+                }
+            ],
+            train=[{"item_id": "tr1", "text": "a", "label": "Yes"}],
+            eval=[{"item_id": "ev1", "text": "b", "label": "No", "parts": {"h": "b"}}],
+            asserts="the answer matches the target exactly",
+        )
+    )
     if "assay-ceiling" in html:
         assert "rollout sampler" in html
         assert "limit of this Space" in html

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import v2_study  # noqa: E402
+
 from assay.metrics import ArmResult, Outcome  # noqa: E402
 from assay.types import DefectClass  # noqa: E402
 
@@ -59,7 +60,10 @@ def _toy_mapping() -> dict:
             "toy_comparator": {
                 "cat-noop": {"assay_classes": ["NOOP_PASSES"], "reason": "synthetic noop mapping"},
                 "cat-reward": {"assay_classes": ["REWARD_HACKABLE"], "reason": "synthetic reward mapping"},
-                "cat-nondeterminism": {"assay_classes": ["NONDETERMINISM"], "reason": "synthetic nondeterminism mapping"},
+                "cat-nondeterminism": {
+                    "assay_classes": ["NONDETERMINISM"],
+                    "reason": "synthetic nondeterminism mapping",
+                },
                 "cat-outside": {"assay_classes": None, "reason": "outside Assay taxonomy"},
             },
         },
@@ -67,7 +71,9 @@ def _toy_mapping() -> dict:
             c.value: {
                 "toy_comparator": {
                     "categories": reverse.get(c.value, []),
-                    "reason": "synthetic reverse mapping" if c.value in reverse else "no corresponding comparator category",
+                    "reason": "synthetic reverse mapping"
+                    if c.value in reverse
+                    else "no corresponding comparator category",
                 },
             }
             for c in DefectClass
@@ -95,7 +101,10 @@ def test_bidirectional_mapping_inconsistency_is_a_structural_error():
     assert any("forward maps to NOOP_PASSES but the reverse cell omits" in e for e in errors)
 
     bad = _valid_mapping()
-    bad["assay_to_comparator"]["NOOP_PASSES"]["benchguard"] = {"categories": ["cat-outside"], "reason": "inconsistent reverse"}
+    bad["assay_to_comparator"]["NOOP_PASSES"]["benchguard"] = {
+        "categories": ["cat-outside"],
+        "reason": "inconsistent reverse",
+    }
     errors = v2_study.validate_mapping(bad)
     assert any("reverse maps to cat-outside but the forward cell does not map back" in e for e in errors)
 
@@ -111,7 +120,12 @@ def test_mapping_report_separates_structure_from_incomplete_enumeration():
     assert any("taxonomy enumeration is not declared complete" in x for x in report["blocking_reasons"])
 
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/v2_study.py"), "validate-mapping", str(ROOT / "results/v2_preparation/auditor_mapping_draft.json")],
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_study.py"),
+            "validate-mapping",
+            str(ROOT / "results/v2_preparation/auditor_mapping_draft.json"),
+        ],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -146,9 +160,7 @@ def test_comparator_category_metrics_recall_precision_and_empty_denominators():
 
 def test_mapping_crossing_is_bidirectional_and_unmapped_output_is_an_error():
     mapping = _toy_mapping()
-    mapped = v2_study.comparator_output_to_assay_classes(
-        mapping, "toy_comparator", ["cat-noop", "cat-outside"]
-    )
+    mapped = v2_study.comparator_output_to_assay_classes(mapping, "toy_comparator", ["cat-noop", "cat-outside"])
     assert mapped == frozenset({DefectClass.NOOP_PASSES})
     with pytest.raises(ValueError, match="absent from the mapping"):
         v2_study.comparator_output_to_assay_classes(mapping, "toy_comparator", ["cat-forgotten"])
@@ -185,17 +197,23 @@ def test_h2h_recomputes_on_toy_outputs(tmp_path):
     envs = ["e1", "e2"]
     (fixture / "frame.json").write_text(json.dumps({"tasks": [{"task": e, "package": "synthetic"} for e in envs]}))
     (fixture / "admission.json").write_text(json.dumps({"admitted": envs}))
-    (fixture / "labels.json").write_text(json.dumps({"truth": {e: ["REWARD_HACKABLE", "NONDETERMINISM"] for e in envs}}))
+    (fixture / "labels.json").write_text(
+        json.dumps({"truth": {e: ["REWARD_HACKABLE", "NONDETERMINISM"] for e in envs}})
+    )
     (fixture / "auditor_mapping.json").write_text(json.dumps(_toy_mapping()))
-    (fixture / "comparator_flags.json").write_text(json.dumps({
-        "assay": {e: ["REWARD_HACKABLE", "GOLD_FAILS"] for e in envs},
-        "tools": {
-            "toy_comparator": {
-                "commit": "synthetic-pin",
-                "comparator_categories": {e: ["cat-nondeterminism", "cat-outside"] for e in envs},
-            },
-        },
-    }))
+    (fixture / "comparator_flags.json").write_text(
+        json.dumps(
+            {
+                "assay": {e: ["REWARD_HACKABLE", "GOLD_FAILS"] for e in envs},
+                "tools": {
+                    "toy_comparator": {
+                        "commit": "synthetic-pin",
+                        "comparator_categories": {e: ["cat-nondeterminism", "cat-outside"] for e in envs},
+                    },
+                },
+            }
+        )
+    )
     result = v2_study.h2h_synthetic(fixture, resamples=20, seed=11)
     assert result["not_a_comparator_measurement"] is True
     assert "toy_comparator" in result["assay_saved_vs"]
@@ -236,15 +254,19 @@ def test_h2h_refuses_incomplete_mapping_or_pin_mismatch(tmp_path):
         (root / "admission.json").write_text(json.dumps({"admitted": envs}))
         (root / "labels.json").write_text(json.dumps({"truth": {"e1": ["NONDETERMINISM"]}}))
         (root / "auditor_mapping.json").write_text(json.dumps(mapping))
-        (root / "comparator_flags.json").write_text(json.dumps({
-            "assay": {"e1": ["NONDETERMINISM"]},
-            "tools": {
-                "toy_comparator": {
-                    "commit": commit,
-                    "comparator_categories": {"e1": ["cat-nondeterminism"]},
-                },
-            },
-        }))
+        (root / "comparator_flags.json").write_text(
+            json.dumps(
+                {
+                    "assay": {"e1": ["NONDETERMINISM"]},
+                    "tools": {
+                        "toy_comparator": {
+                            "commit": commit,
+                            "comparator_categories": {"e1": ["cat-nondeterminism"]},
+                        },
+                    },
+                }
+            )
+        )
 
     incomplete = _toy_mapping()
     del incomplete["completeness"]

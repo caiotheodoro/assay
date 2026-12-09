@@ -69,12 +69,14 @@ def scan(train: list[str], evals: list[str], seed: int) -> dict:
     disagreements = []
     for i in sorted(flagged["s3_t0.8"] ^ flagged["s5_t0.8"]):
         j3, t3 = best["s3_t0.8"][i]
-        disagreements.append({
-            "flagged_only_by": "s3_t0.8" if i in flagged["s3_t0.8"] else "s5_t0.8",
-            "estimated_jaccard": {n: round(best[n][i][0], 4) for n in SETTINGS},
-            "eval_item": evals[i],
-            "best_train_item_s3": train[t3],
-        })
+        disagreements.append(
+            {
+                "flagged_only_by": "s3_t0.8" if i in flagged["s3_t0.8"] else "s5_t0.8",
+                "estimated_jaccard": {n: round(best[n][i][0], 4) for n in SETTINGS},
+                "eval_item": evals[i],
+                "best_train_item_s3": train[t3],
+            }
+        )
     return {
         "n_train_sampled": len(train),
         "n_eval_sampled_after_exact_dedup": len(evals),
@@ -101,14 +103,20 @@ def main() -> int:
     sources = {
         "paws/sentence-pair": (
             "google-research-datasets/paws labeled_final, train vs test, the two sentences joined",
-            [pair(r) for r in paws["train"]], [pair(r) for r in paws["test"]]),
+            [pair(r) for r in paws["train"]],
+            [pair(r) for r in paws["test"]],
+        ),
         "boolq/question+passage": (
             "google/boolq, train vs validation, question and passage joined; passages are "
             "shared across questions, so real train/held-out overlap exists here",
-            [qp(r) for r in boolq["train"]], [qp(r) for r in boolq["validation"]]),
+            [qp(r) for r in boolq["train"]],
+            [qp(r) for r in boolq["validation"]],
+        ),
         "boolq/question": (
             "google/boolq, train vs validation, the question alone (median 8 words)",
-            [r["question"] for r in boolq["train"]], [r["question"] for r in boolq["validation"]]),
+            [r["question"] for r in boolq["train"]],
+            [r["question"] for r in boolq["validation"]],
+        ),
     }
     body = {
         "measurement": "near-duplicate flags on real text, 5-word against 3-word shingles",
@@ -130,8 +138,10 @@ def main() -> int:
     for name, (what, train, evals) in sources.items():
         row = scan(train, evals, args.seed)
         body["sources"][name] = {"what": what, **row}
-        print(f"{name}: n={row['n_eval_sampled_after_exact_dedup']} median {row['median_eval_words']} "
-              f"words; flagged {row['flagged']}; disagreements {len(row['disagreements'])}")
+        print(
+            f"{name}: n={row['n_eval_sampled_after_exact_dedup']} median {row['median_eval_words']} "
+            f"words; flagged {row['flagged']}; disagreements {len(row['disagreements'])}"
+        )
     (ROOT / args.out).write_text(json.dumps(body, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {args.out}")
     return 0

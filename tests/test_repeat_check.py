@@ -31,10 +31,12 @@ def _twice(env_id, factory):
         adapter = factory()
         try:
             report = audit(adapter, None)
-            seen.append((
-                tuple(sorted(d.value for d in report.detected)),
-                tuple(sorted((r.probe, r.status.value) for r in report.results)),
-            ))
+            seen.append(
+                (
+                    tuple(sorted(d.value for d in report.detected)),
+                    tuple(sorted((r.probe, r.status.value) for r in report.results)),
+                )
+            )
         finally:
             close = getattr(adapter, "close", None)
             if close:
@@ -54,8 +56,7 @@ def test_the_battery_gives_the_same_answer_twice(env_id):
     factory = next(f for e, f, _ in scored_entries() if e == env_id)
     first, second = _twice(env_id, factory)
     assert first[0] == second[0], (
-        f"{env_id} reported different defects on two runs of the same tree: "
-        f"{first[0]} then {second[0]}"
+        f"{env_id} reported different defects on two runs of the same tree: {first[0]} then {second[0]}"
     )
     assert first[1] == second[1], (
         f"{env_id} reported the same defects but a different probe status on the "
@@ -69,8 +70,7 @@ def test_the_recorded_full_corpus_repeat_check_found_no_divergence():
     if not path.exists():
         pytest.skip("no recorded repeat check; run scripts/repeat_check.py")
     recorded = json.loads(path.read_text())
-    assert recorded["n_divergences"] == 0, (
-        "the recorded full-corpus repeat check found divergences:\n"
-        + json.dumps(recorded["divergences"], indent=2)
+    assert recorded["n_divergences"] == 0, "the recorded full-corpus repeat check found divergences:\n" + json.dumps(
+        recorded["divergences"], indent=2
     )
     assert recorded["passes"] >= 2

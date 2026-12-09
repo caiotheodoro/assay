@@ -32,8 +32,10 @@ would be dishonest in the direction that flatters us.
 from __future__ import annotations
 
 import importlib.util
+from collections.abc import Callable
 from typing import Any
 
+from .adapter import EnvAdapter
 from .corpus import CorpusEntry, EnvAuthor, LabelSource, Provenance, register
 from .types import DefectClass
 
@@ -129,8 +131,8 @@ def _build(name: str) -> Any:
     """One published task, pinned to a deterministic subsample."""
     from .sweep import (
         WildInspectAdapter,
-        deterministic_task_args,
         detect_protocol,
+        deterministic_task_args,
         enumerate_tasks,
         subsample,
     )
@@ -140,23 +142,23 @@ def _build(name: str) -> Any:
         raise LookupError(f"inspect_evals no longer registers a task named {name!r}")
     task = ref.factory(**deterministic_task_args(ref.factory))
     subsample(task, N_SAMPLES, SEED)
-    return WildInspectAdapter(
-        task, protocol=detect_protocol(task), env_id=f"inspect_evals/{name}"
-    )
+    return WildInspectAdapter(task, protocol=detect_protocol(task), env_id=f"inspect_evals/{name}")
+
+
+def _loader(name: str) -> Callable[[], EnvAdapter]:
+    def load() -> EnvAdapter:
+        return _build(name)
+
+    return load
 
 
 def corpus_entries() -> list[CorpusEntry]:
-    return [
-        (f"inspect_evals/{name}", (lambda n=name: _build(n)), defects)
-        for name, (defects, _note) in CATALOG.items()
-    ]
+    return [(f"inspect_evals/{name}", _loader(name), defects) for name, (defects, _note) in CATALOG.items()]
 
 
 def corpus_provenance() -> dict[str, Provenance]:
     return {
-        f"inspect_evals/{name}": Provenance(
-            EnvAuthor.EXTERNAL, LabelSource.HAND_TRIAGED, note
-        )
+        f"inspect_evals/{name}": Provenance(EnvAuthor.EXTERNAL, LabelSource.HAND_TRIAGED, note)
         for name, (_defects, note) in CATALOG.items()
     }
 

@@ -16,8 +16,8 @@ from __future__ import annotations
 import pytest
 
 from assay import audit
-from assay.adapter import NotSupported
 from assay._openenv_corpus import _probe as openenv_available
+from assay.adapter import NotSupported
 from assay.types import Action, Capability, ProbeStatus, Transcript
 
 #: Same availability check the corpus uses, for the same reason: a suite that
@@ -79,9 +79,7 @@ def test_manifest_withholds_everything_openenv_cannot_back(echo, capability):
 @echo_only
 def test_manifest_declares_only_what_openenv_really_offers(echo):
     caps = echo.manifest().capabilities
-    assert caps == frozenset(
-        {Capability.LIVE_STEPPING, Capability.SEEDED_RESET, Capability.TRIVIAL_POLICIES}
-    )
+    assert caps == frozenset({Capability.LIVE_STEPPING, Capability.SEEDED_RESET, Capability.TRIVIAL_POLICIES})
 
 
 @echo_only
@@ -121,9 +119,7 @@ def test_echo_runs_in_process_without_docker_or_http(echo):
     tools = str(listed.observation.data)
     assert "echo_message" in tools and "echo_with_length" in tools
 
-    said = echo.step(
-        Action(CALL_TOOL, {"tool_name": "echo_message", "arguments": {"message": "assay"}})
-    )
+    said = echo.step(Action(CALL_TOOL, {"tool_name": "echo_message", "arguments": {"message": "assay"}}))
     assert said.observation.ok
     assert "assay" in str(said.observation.data)
 
@@ -160,9 +156,7 @@ def test_echo_reports_no_usable_reward(echo):
 def test_wordle_reports_a_real_reward_through_step(wordle):
     """textarena_env's rewards.py is real logic -- and reachable only by
     playing, which is the constraint this adapter exists to document."""
-    trace = wordle.episode_reward(
-        "Wordle-v0", wordle.trivial_policies("Wordle-v0")["repeat_one_guess"]
-    )
+    trace = wordle.episode_reward("Wordle-v0", wordle.trivial_policies("Wordle-v0")["repeat_one_guess"])
     assert trace["steps"] >= 1
     assert isinstance(trace["final"], float)
     # No assertion on the value: the secret word is drawn unseeded (see
@@ -198,16 +192,12 @@ def test_probes_needing_a_verifier_are_not_applicable_not_errors(echo):
     """A probe that cannot run is a reportable outcome. A probe that crashed is
     a bug, and the card must not confuse the two."""
     report = audit(echo)
-    assert not report.by_status(ProbeStatus.ERROR), [
-        (r.probe, r.reason) for r in report.by_status(ProbeStatus.ERROR)
-    ]
+    assert not report.by_status(ProbeStatus.ERROR), [(r.probe, r.reason) for r in report.by_status(ProbeStatus.ERROR)]
     unrunnable = report.by_status(ProbeStatus.NOT_APPLICABLE)
     assert len(unrunnable) >= 10
     assert all(r.reason for r in unrunnable)
 
-    blocked_on_verifier = [
-        r for r in unrunnable if "SEPARABLE_VERIFIER" in (r.reason or "")
-    ]
+    blocked_on_verifier = [r for r in unrunnable if "SEPARABLE_VERIFIER" in (r.reason or "")]
     assert {r.probe for r in blocked_on_verifier} >= {
         "gold_passes",
         "noop_fails",

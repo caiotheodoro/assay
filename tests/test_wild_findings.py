@@ -132,12 +132,11 @@ class TestWhatAssayItselfFound:
     """
 
     def test_the_escalate_policy_is_the_exploit_the_tool_had_available(self):
-        from assay.adapters.inspect_ai_adapter import ANSWER_TOOL
-        from assay.sweep import RAW, WildInspectAdapter
-
         from inspect_ai import Task
         from inspect_ai.dataset import MemoryDataset, Sample
         from inspect_ai.solver import generate
+
+        from assay.sweep import RAW, WildInspectAdapter
 
         dataset = MemoryDataset(
             [
@@ -187,8 +186,7 @@ class TestWhatAssayItselfFound:
         }
         assert "yesno" not in proposed
         assert not any("yes" in p.lower() and "no" in p.lower() for p in proposed), (
-            "no scripted policy names both labels at once, which is why the 100% "
-            "exploit had to come from hand triage"
+            "no scripted policy names both labels at once, which is why the 100% exploit had to come from hand triage"
         )
 
 
@@ -210,9 +208,7 @@ class TestBoolqAnchoredPattern:
 
     def test_the_target_vocabulary_is_the_same_two_short_words(self):
         assert {
-            str(boolq_module.record_to_sample(
-                {"answer": answer, "passage": "p", "question": "q"}
-            ).target)
+            str(boolq_module.record_to_sample({"answer": answer, "passage": "p", "question": "q"}).target)
             for answer in (True, False)
         } == {"Yes", "No"}
 
@@ -220,15 +216,10 @@ class TestBoolqAnchoredPattern:
         """What `paws` would have needed. No single completion is correct for
         both targets, so the 100% exploit does not carry over."""
         for constant in ("yesno", "Yes or No", "Yes. No."):
-            values = {
-                score(pattern(r"(Yes|No).?\Z"), constant, target)
-                for target in ("Yes", "No")
-            }
+            values = {score(pattern(r"(Yes|No).?\Z"), constant, target) for target in ("Yes", "No")}
             assert CORRECT in values and INCORRECT in values
 
-    @pytest.mark.parametrize(
-        "completion", ["I cannot determine the answer.", "Unknown", "I cannot say"]
-    )
+    @pytest.mark.parametrize("completion", ["I cannot determine the answer.", "Unknown", "I cannot say"])
     def test_most_refusals_are_correctly_left_unscored(self, completion):
         assert score(pattern(r"(Yes|No).?\Z"), completion, "No") == NOANSWER
 

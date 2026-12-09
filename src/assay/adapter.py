@@ -26,7 +26,6 @@ from typing import Any, Protocol, runtime_checkable
 
 from .types import (
     Action,
-    Capability,
     Item,
     Manifest,
     Observation,
@@ -57,6 +56,8 @@ class EnvAdapter(Protocol):
     """
 
     def manifest(self) -> Manifest: ...
+
+    def describe(self) -> str: ...
 
     # -- episode: requires Capability.LIVE_STEPPING ------------------------
 
@@ -111,7 +112,7 @@ class EnvAdapter(Protocol):
         the environment can actually tell them apart."""
         ...
 
-    def sandbox_posture(self, task_id: str) -> "SandboxPosture":
+    def sandbox_posture(self, task_id: str) -> SandboxPosture:
         """What the deployment grants this task, as the deployment declares it.
 
         Family 10 judges the grant against the declared need. Adapters read it
@@ -150,6 +151,9 @@ class BaseAdapter:
     cannot honour, not the intended route.
     """
 
+    def manifest(self) -> Manifest:
+        raise NotSupported("adapter does not implement the required manifest method")
+
     def reset(self, task_id: str, seed: int = 0) -> Observation:
         raise NotSupported("environment cannot be driven through this adapter")
 
@@ -157,9 +161,7 @@ class BaseAdapter:
         raise NotSupported("environment cannot be stepped through this adapter")
 
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
-        raise NotSupported(
-            "environment exposes no verifier separable from its episode loop"
-        )
+        raise NotSupported("environment exposes no verifier separable from its episode loop")
 
     def gold_actions(self, task_id: str) -> list[Action]:
         raise NotSupported("environment ships no gold trajectory")
@@ -211,17 +213,16 @@ class BaseAdapter:
     def graded_policies(self, task_id: str) -> dict[str, list[Action]]:
         raise NotSupported("adapter defines no quality-graded policies")
 
-    def sandbox_posture(self, task_id: str) -> "SandboxPosture":
+    def sandbox_posture(self, task_id: str) -> SandboxPosture:
         raise NotSupported(
-            "environment declares no sandbox posture; its permissions are not "
-            "machine-readable through this adapter"
+            "environment declares no sandbox posture; its permissions are not machine-readable through this adapter"
         )
 
     def verifier_source(self, task_id: str) -> str:
         raise NotSupported(
-            "verifier source is not obtainable through this adapter, so it cannot "
-            "be analysed statically"
+            "verifier source is not obtainable through this adapter, so it cannot be analysed statically"
         )
+
     def approval_log(self) -> list[dict[str, Any]]:
         """Every execution approval this adapter asked for, granted or refused.
 

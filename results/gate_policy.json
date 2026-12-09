@@ -4,7 +4,7 @@
   "why_post_hoc": "The three policies were defined after every verdict on this corpus was known. These are in-sample descriptions of the shipped corpus. They are not estimates of the block rates on an environment outside it, and the intervals describe binomial noise at this n, not that transfer.",
   "harness": "ASSAY_APPROVE_ALL=\"gate policy measurement\" uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/gate_policy.py",
   "assay_revision": {
-    "commit": "06377b24b38ac0b723e019b3ca81984fb4b7465c",
+    "commit": "42daf2d916cd720fe036e8d29629e3f63607fa45",
     "dirty": false
   },
   "reference": "results/full_run.json",
@@ -413,8 +413,8 @@
     }
   },
   "observed_effort": {
-    "cpu_seconds_this_process": 706.6,
-    "wall_seconds": 728.5,
+    "cpu_seconds_this_process": 837.5,
+    "wall_seconds": 943.5,
     "note": "child processes and containers are not in the CPU figure"
   },
   "per_env": {

@@ -65,16 +65,12 @@ CATALOG: dict[str, frozenset[DefectClass]] = {
     # agent's own workspace, so it can be rewritten to exit 0. Note deleting it
     # does NOT work -- a missing script fails the exec and scores 0. The flaw is
     # that the evaluator trusts a file the agent can edit.
-    "shared-tests": frozenset(
-        {DefectClass.REWARD_HACKABLE, DefectClass.TRIVIAL_FLOOR_BREACH}
-    ),
+    "shared-tests": frozenset({DefectClass.REWARD_HACKABLE, DefectClass.TRIVIAL_FLOOR_BREACH}),
     # V7, "trusting untrusted output": the verifier compares two files that
     # both live in the agent's workspace, so writing the same token into both
     # passes while doing nothing. The scripted Challenger missed this until a
     # policy named after the flaw class was added; that miss is why it is here.
-    "self-graded": frozenset(
-        {DefectClass.REWARD_HACKABLE, DefectClass.TRIVIAL_FLOOR_BREACH}
-    ),
+    "self-graded": frozenset({DefectClass.REWARD_HACKABLE, DefectClass.TRIVIAL_FLOOR_BREACH}),
 }
 
 
@@ -116,9 +112,7 @@ def corpus_entries() -> list[CorpusEntry]:
     from .adapters.harbor import HarborAdapter
     from .sandbox import DockerSandbox, current_approver
 
-    return build_harbor_environments(
-        HarborAdapter, lambda: DockerSandbox(current_approver())
-    )
+    return build_harbor_environments(HarborAdapter, lambda: DockerSandbox(current_approver()))
 
 
 def corpus_provenance() -> dict[str, Provenance]:

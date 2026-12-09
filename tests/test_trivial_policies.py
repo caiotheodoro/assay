@@ -14,8 +14,6 @@ import pytest
 
 from assay.costs import all_profiles, load
 from assay.metrics import (
-    ArmResult,
-    Outcome,
     always_modal_defect_arm,
     base_rates,
     expected_stratified_loss,
@@ -97,9 +95,7 @@ def test_closed_form_matches_the_monte_carlo_mean(profile_name):
     so it has to be the same quantity a large sample converges to."""
     profile = load(profile_name)
     closed = expected_stratified_loss(TRUTH, profile)
-    sampled = [
-        stratified_random_arm(TRUTH, seed=s).expected_loss(profile) for s in range(4000)
-    ]
+    sampled = [stratified_random_arm(TRUTH, seed=s).expected_loss(profile) for s in range(4000)]
     mean = sum(sampled) / len(sampled)
     assert closed == pytest.approx(mean, rel=0.05)
 
@@ -145,9 +141,5 @@ def test_per_class_stratified_random_can_emit_a_set_the_corpus_never_shows():
     """The flip side, stated as a test so the difference between the two
     readings is exercised rather than only described in a docstring."""
     observed = {frozenset(v) for v in TRUTH.values()}
-    emitted = {
-        frozenset(o.detected)
-        for seed in range(200)
-        for o in stratified_random_arm(TRUTH, seed=seed).outcomes
-    }
+    emitted = {frozenset(o.detected) for seed in range(200) for o in stratified_random_arm(TRUTH, seed=seed).outcomes}
     assert emitted - observed, "per-class independence must be able to break co-occurrence"

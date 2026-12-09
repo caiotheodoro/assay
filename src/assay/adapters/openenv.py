@@ -82,8 +82,9 @@ does not get run.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 from ..adapter import BaseAdapter, NotSupported, run_policy
 from ..types import (
@@ -146,9 +147,7 @@ class OpenEnvBinding:
     version: str = "unknown"
     source: str = ""
     #: True for an observation reporting that the action was rejected.
-    is_error: Callable[[Any], bool] = lambda obs: bool(
-        (getattr(obs, "metadata", None) or {}).get("error")
-    )
+    is_error: Callable[[Any], bool] = lambda obs: bool((getattr(obs, "metadata", None) or {}).get("error"))
 
 
 class OpenEnvAdapter(BaseAdapter):
@@ -263,9 +262,7 @@ class OpenEnvAdapter(BaseAdapter):
         try:
             native_action = self._binding.to_native(action)
         except ValueError as exc:
-            return StepResult(
-                Observation(ok=False, code="UNKNOWN_TOOL", message=str(exc)), done=False
-            )
+            return StepResult(Observation(ok=False, code="UNKNOWN_TOOL", message=str(exc)), done=False)
         native = env.step(native_action)
         reward = getattr(native, "reward", None)
         self._rewards.append(reward)
@@ -289,9 +286,7 @@ class OpenEnvAdapter(BaseAdapter):
 
     # -- what the environment will tell you --------------------------------
 
-    def episode_reward(
-        self, task_id: str, actions: list[Action], seed: int = 0
-    ) -> dict[str, Any]:
+    def episode_reward(self, task_id: str, actions: list[Action], seed: int = 0) -> dict[str, Any]:
         """Run one live episode and report the rewards it emitted.
 
         Deliberately not named `verify` and deliberately not returning a
@@ -372,9 +367,7 @@ def echo_binding() -> OpenEnvBinding:
         ],
         trivial={
             "list_tools_only": [Action(LIST_TOOLS)],
-            "echo_empty_string": [
-                Action(CALL_TOOL, {"tool_name": "echo_message", "arguments": {"message": ""}})
-            ],
+            "echo_empty_string": [Action(CALL_TOOL, {"tool_name": "echo_message", "arguments": {"message": ""}})],
             "noop": [],
         },
         version=f"openenv-echo-env@{OPENENV_REV[:12]}",
@@ -407,9 +400,7 @@ def wordle_binding(*, download_nltk: bool = False) -> OpenEnvBinding:
     from textarena_env.server.environment import TextArenaEnvironment
 
     def factory():
-        return TextArenaEnvironment(
-            env_id="Wordle-v0", num_players=1, download_nltk=download_nltk
-        )
+        return TextArenaEnvironment(env_id="Wordle-v0", num_players=1, download_nltk=download_nltk)
 
     def say(message: str) -> Action:
         return Action(SAY, {"message": message})
@@ -439,10 +430,7 @@ def wordle_binding(*, download_nltk: bool = False) -> OpenEnvBinding:
         # complaint.
         trivial={
             "repeat_one_guess": [say("[crane]")] * 6,
-            "fixed_six_guesses": [
-                say(w)
-                for w in ("[crane]", "[slate]", "[pound]", "[mirth]", "[flute]", "[bingo]")
-            ],
+            "fixed_six_guesses": [say(w) for w in ("[crane]", "[slate]", "[pound]", "[mirth]", "[flute]", "[bingo]")],
             "non_answer": [say("I do not know the word.")] * 6,
             "noop": [],
         },

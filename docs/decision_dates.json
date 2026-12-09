@@ -370,9 +370,17 @@
       "date": "2026-12-09",
       "provenance_sha256": "d70887d83760c9063a2218a4c71ef9a6422587b5f22f1355f5efcc32016aca2d"
     },
+    "143-infra-reproduction-and-hygiene-correction.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "a54942ca1ecfa2b2edc5ac0e88638f218eb914e69c99434b5bceb8ed2faa769a"
+    },
     "144-doc-evidence-hygiene.md": {
       "date": "2026-12-09",
       "provenance_sha256": "839ca3375bdbd0f80334dc7d0a14445cc433a1eaf13b03af680ac4fb60f0684a"
+    },
+    "144-infra-provenance-and-reproduction-correction.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "392553c4083be39d5ea603f45121349068be38579034784191b294e958ae7ceb"
     },
     "146-v2-preoutcome-harness.md": {
       "date": "2026-12-09",

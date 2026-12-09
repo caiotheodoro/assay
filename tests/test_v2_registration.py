@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -28,7 +27,13 @@ def test_power_inputs_are_faithful_and_binding_n_is_55():
 
 def test_power_check_reproduces_committed_draft():
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/v2_power.py"), "--check", "--draft", str(ROOT / "results/v2_preparation/power_inputs_draft.json")],
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_power.py"),
+            "--check",
+            "--draft",
+            str(ROOT / "results/v2_preparation/power_inputs_draft.json"),
+        ],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -101,10 +106,14 @@ def test_mapping_freeze_before_comparator_output_on_synthetic_git_history(tmp_pa
     assert status["first_comparator_output_commit"] == first_output
 
     repo = _synthetic_repo(tmp_path / "same_commit")
-    _commit_files(repo, {
-        "results/v2/frozen/auditor_mapping.json": "{}\n",
-        "results/v2/auditor_runs/toy/task.json": "{}\n",
-    }, "same commit cannot prove order")
+    _commit_files(
+        repo,
+        {
+            "results/v2/frozen/auditor_mapping.json": "{}\n",
+            "results/v2/auditor_runs/toy/task.json": "{}\n",
+        },
+        "same commit cannot prove order",
+    )
     status = v2_study.mapping_freeze_ordering(repo)
     assert status["status"] == "FAIL"
     assert status["mapping_frozen_before_comparator_output"] is False
@@ -112,7 +121,7 @@ def test_mapping_freeze_before_comparator_output_on_synthetic_git_history(tmp_pa
     repo = _synthetic_repo(tmp_path / "edited_after_output")
     _commit(repo, "results/v2/frozen/auditor_mapping.json", "{}\n")
     _commit(repo, "results/v2/auditor_runs/toy/task.json", "{}\n")
-    edit_commit = _commit(repo, "results/v2/frozen/auditor_mapping.json", "{\"edited\": true}\n")
+    edit_commit = _commit(repo, "results/v2/frozen/auditor_mapping.json", '{"edited": true}\n')
     status = v2_study.mapping_freeze_ordering(repo)
     assert status["status"] == "FAIL"
     assert status["addition_precedes_output"] is True

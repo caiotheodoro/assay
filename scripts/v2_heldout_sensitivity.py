@@ -65,9 +65,9 @@ def main() -> int:
     }
     path = OUT / "sensitivity_drop_previously_opened.json"
     write(path, payload)
-    primary = result["intention_to_audit"]["profiles"][heldout.PRIMARY_PROFILE][
-        "assay_saved_vs"
-    ]["transferred_constant_floor"]
+    primary = result["intention_to_audit"]["profiles"][heldout.PRIMARY_PROFILE]["assay_saved_vs"][
+        "transferred_constant_floor"
+    ]
     print(
         f"wrote {path}: frame {len(frame)}, admitted {result['n_admitted']}, "
         f"ITT saving {primary['point']} {primary['ci95']}"

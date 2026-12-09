@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 from typing import Any
 
 from ..adapter import EnvAdapter
-from ..types import Capability, DefectClass, Finding, Item, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding, Item
 from .base import Probe, register
 
 #: How far above the majority-class rate a single part must predict before we
@@ -42,11 +42,7 @@ def _part_accuracy(train: list[Item], evals: list[Item], part: str) -> float:
             buckets[value][str(item.label)] += 1
     lookup = {v: c.most_common(1)[0][0] for v, c in buckets.items()}
     fallback = Counter(str(i.label) for i in train).most_common(1)[0][0] if train else None
-    correct = sum(
-        1
-        for item in evals
-        if lookup.get(item.parts.get(part, ""), fallback) == str(item.label)
-    )
+    correct = sum(1 for item in evals if lookup.get(item.parts.get(part, ""), fallback) == str(item.label))
     return correct / len(evals) if evals else 0.0
 
 

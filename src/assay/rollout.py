@@ -17,7 +17,6 @@ of samples is enough to be sure.
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -50,7 +49,7 @@ class SolveRateSampler:
 
     @property
     def name(self) -> str:
-        return f"solver[{self.client.name}]"
+        return f"solver[{self.client.name if self.client else 'unavailable'}]"
 
     def _prompt(self, instruction: str, vocabulary: list[tuple[str, list[str]]]) -> str:
         tools = "\n".join(f"  {tool}({', '.join(args)})" for tool, args in vocabulary)
@@ -71,9 +70,8 @@ class SolveRateSampler:
             attempted = 0
             for sample in range(self.samples):
                 try:
-                    raw = self.client.complete(
-                        SYSTEM, self._prompt(task.instruction, vocabulary)
-                    )
+                    assert self.client is not None  # __post_init__ either set it or raised
+                    raw = self.client.complete(SYSTEM, self._prompt(task.instruction, vocabulary))
                 except LLMUnavailable as exc:
                     turn += 1
                     self.trace.append(
@@ -98,8 +96,7 @@ class SolveRateSampler:
                             "task_id": task.task_id,
                             "sample": sample,
                             "malformed": raw[:400],
-                            "observation": "reply was not a single JSON action; "
-                            "counted as a failed attempt",
+                            "observation": "reply was not a single JSON action; counted as a failed attempt",
                             "solved": False,
                         }
                     )
@@ -115,9 +112,7 @@ class SolveRateSampler:
                         "task_id": task.task_id,
                         "sample": sample,
                         "action": {"tool": action.tool, "args": action.args},
-                        "observation": json.dumps(
-                            [o.data for o in transcript.observations], default=str
-                        )[:300],
+                        "observation": json.dumps([o.data for o in transcript.observations], default=str)[:300],
                         "solved": bool(score.passed),
                         "reported": score.reward,
                     }

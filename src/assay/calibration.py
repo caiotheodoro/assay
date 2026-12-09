@@ -30,8 +30,8 @@ is a result about the instrument.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 
 @dataclass(frozen=True)
@@ -96,7 +96,7 @@ def brier_decomposition(pairs: Sequence[Pair]) -> dict[str, float]:
     }
 
 
-def reliability_bins(pairs: Sequence[Pair], n_bins: int = 10) -> list[dict[str, float]]:
+def reliability_bins(pairs: Sequence[Pair], n_bins: int = 10) -> list[dict[str, float | int | None]]:
     """The reliability diagram, as rows. Empty bins are kept, not dropped.
 
     Dropping empty bins makes a forecaster that only ever says 0 and 1 look like
@@ -104,22 +104,16 @@ def reliability_bins(pairs: Sequence[Pair], n_bins: int = 10) -> list[dict[str, 
     """
     edges = [i / n_bins for i in range(n_bins + 1)]
     rows = []
-    for lo, hi in zip(edges, edges[1:]):
+    for lo, hi in zip(edges, edges[1:], strict=False):
         last = hi == 1.0
-        members = [
-            p for p in pairs if (lo <= p.forecast < hi) or (last and p.forecast == 1.0)
-        ]
+        members = [p for p in pairs if (lo <= p.forecast < hi) or (last and p.forecast == 1.0)]
         rows.append(
             {
                 "bin_low": lo,
                 "bin_high": hi,
                 "n": len(members),
-                "mean_forecast": (
-                    sum(m.forecast for m in members) / len(members) if members else None
-                ),
-                "observed_rate": (
-                    sum(m.outcome for m in members) / len(members) if members else None
-                ),
+                "mean_forecast": (sum(m.forecast for m in members) / len(members) if members else None),
+                "observed_rate": (sum(m.outcome for m in members) / len(members) if members else None),
             }
         )
     return rows
@@ -131,8 +125,9 @@ def expected_calibration_error(pairs: Sequence[Pair], n_bins: int = 10) -> float
         raise ValueError("no pairs")
     total = 0.0
     for row in reliability_bins(pairs, n_bins):
-        if row["n"]:
-            total += row["n"] * abs(row["mean_forecast"] - row["observed_rate"])
+        n, forecast, observed = row["n"], row["mean_forecast"], row["observed_rate"]
+        if n and isinstance(forecast, float) and isinstance(observed, float):
+            total += n * abs(forecast - observed)
     return total / len(pairs)
 
 
@@ -158,13 +153,9 @@ def outcome_rates(pairs: Sequence[Pair], threshold: float = 0.5) -> dict[str, ob
         "threshold": threshold,
         "n_claimed_solved": len(claimed),
         "n_claimed_not_solved": len(denied),
-        "false_success_rate": (
-            len(false_success) / len(claimed) if claimed else None
-        ),
+        "false_success_rate": (len(false_success) / len(claimed) if claimed else None),
         "false_success_count": len(false_success),
-        "false_failure_rate": (
-            len(false_failure) / len(denied) if denied else None
-        ),
+        "false_failure_rate": (len(false_failure) / len(denied) if denied else None),
         "false_failure_count": len(false_failure),
         "false_success_examples": [p.label for p in false_success][:20],
         "false_failure_examples": [p.label for p in false_failure][:20],
@@ -195,9 +186,9 @@ def report(pairs: Sequence[Pair], n_bins: int = 10, threshold: float = 0.5) -> d
         ),
         "brier_decomposition": {k: round(v, 6) for k, v in decomposition.items()},
         "decomposition_identity_holds": abs(
-            (decomposition["reliability"] - decomposition["resolution"]
-             + decomposition["uncertainty"]) - brier
-        ) < 1e-9,
+            (decomposition["reliability"] - decomposition["resolution"] + decomposition["uncertainty"]) - brier
+        )
+        < 1e-9,
         "ece": round(expected_calibration_error(pairs, n_bins), 6),
         "reliability_diagram": reliability_bins(pairs, n_bins),
         "outcome_rates": outcome_rates(pairs, threshold),

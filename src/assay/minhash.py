@@ -45,15 +45,13 @@ def signature(text: str, shingle_size: int = 5, num_perm: int = 128) -> tuple[in
         return tuple([_MAX32] * num_perm)
     coeffs = _coefficients(num_perm)
     hashes = [_token_hash(g) for g in grams]
-    return tuple(
-        min(((a * h + b) % _MERSENNE) & _MAX32 for h in hashes) for a, b in coeffs
-    )
+    return tuple(min(((a * h + b) % _MERSENNE) & _MAX32 for h in hashes) for a, b in coeffs)
 
 
 def estimated_jaccard(sig_a: tuple[int, ...], sig_b: tuple[int, ...]) -> float:
     if not sig_a or len(sig_a) != len(sig_b):
         raise ValueError("signatures must be same non-zero length")
-    return sum(1 for x, y in zip(sig_a, sig_b) if x == y) / len(sig_a)
+    return sum(1 for x, y in zip(sig_a, sig_b, strict=True) if x == y) / len(sig_a)
 
 
 def exact_signature(text: str) -> str:

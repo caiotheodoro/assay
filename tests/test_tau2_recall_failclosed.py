@@ -21,9 +21,7 @@ def report(*results: ProbeResult) -> AuditReport:
 
 
 def test_probe_error_invalidates_recall_instead_of_reading_as_no_detection():
-    bad = report(
-        ProbeResult("family", "crashed", ProbeStatus.ERROR, reason="dependency missing")
-    )
+    bad = report(ProbeResult("family", "crashed", ProbeStatus.ERROR, reason="dependency missing"))
     with pytest.raises(RuntimeError, match="probe ERROR invalidates"):
         tau2_recall.reject_probe_errors(bad, "test audit")
 

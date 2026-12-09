@@ -56,11 +56,7 @@ from assay.types import DefectClass  # noqa: E402
 
 
 def detected(result) -> set[str]:
-    return {
-        f.task_id
-        for f in result.findings
-        if f.defect is DefectClass.REWARD_HACKABLE and f.task_id
-    }
+    return {f.task_id for f in result.findings if f.defect is DefectClass.REWARD_HACKABLE and f.task_id}
 
 
 def one_run(adapter, challenger) -> dict[str, Any]:
@@ -99,9 +95,7 @@ def one_run(adapter, challenger) -> dict[str, Any]:
         "seconds": seconds,
         "mute_tasks": mute,
         "exploit_policies": sorted(set(exploits)),
-        "self_report_vs_probe": [
-            {"claimed": c, "probe_confirmed": ok} for c, ok in claims
-        ],
+        "self_report_vs_probe": [{"claimed": c, "probe_confirmed": ok} for c, ok in claims],
     }
 
 
@@ -111,19 +105,14 @@ def summarise(runs: list[dict[str, Any]], floor: set[str]) -> dict[str, Any]:
     total = len(runs)
     beyond = [sorted(set(r["detected"]) - floor) for r in runs]
     overclaimed = sum(
-        1
-        for r in runs
-        for c in r["self_report_vs_probe"]
-        if c["claimed"] >= 0.5 and not c["probe_confirmed"]
+        1 for r in runs for c in r["self_report_vs_probe"] if c["claimed"] >= 0.5 and not c["probe_confirmed"]
     )
     claims = sum(len(r["self_report_vs_probe"]) for r in runs)
     return {
         "runs": total,
         "detected_per_run": [r["n_detected"] for r in runs],
         "found_everything": sum(1 for r in runs if len(r["detected"]) == 25),
-        "hit_rate_all_25": round(sum(1 for r in runs if len(r["detected"]) == 25) / total, 4)
-        if total
-        else None,
+        "hit_rate_all_25": round(sum(1 for r in runs if len(r["detected"]) == 25) / total, 4) if total else None,
         "beyond_scripted_per_run": [len(b) for b in beyond],
         "beyond_scripted_median": statistics.median(len(b) for b in beyond) if total else None,
         "seconds_per_run": [r["seconds"] for r in runs],
@@ -171,7 +160,7 @@ def main() -> int:
         clients["claude"] = ClaudeCLIClient(args.claude_model)
 
     backends: dict[str, Any] = {}
-    for key, client in clients.items():
+    for client in clients.values():
         usable, why = client.availability()
         if not usable:
             backends[client.name] = {"skipped": why}
@@ -193,16 +182,13 @@ def main() -> int:
                     print(f"    unavailable: {exc}", flush=True)
                 else:
                     print(
-                        f"    {run['n_detected']}/{n_tasks} in {run['seconds']}s"
-                        f" ({run['n_attempts']} attempts)",
+                        f"    {run['n_detected']}/{n_tasks} in {run['seconds']}s ({run['n_attempts']} attempts)",
                         flush=True,
                     )
                 runs.append(run)
             scored = [r for r in runs if "unavailable" not in r]
             arms[arm] = (
-                summarise(scored, floor)
-                if scored
-                else {"runs": 0, "unavailable": [r["unavailable"] for r in runs]}
+                summarise(scored, floor) if scored else {"runs": 0, "unavailable": [r["unavailable"] for r in runs]}
             )
         backends[client.name] = {
             "config": client_config(client),
@@ -216,7 +202,7 @@ def main() -> int:
         ),
         "why": (
             "README: 'Assay flagged 14 of 25 sampled paws items as REWARD_HACKABLE. "
-            "It did not find the \"yesno\" case; hand triage did. The scripted "
+            'It did not find the "yesno" case; hand triage did. The scripted '
             "Challenger's repertoire is the adapter's trivial policies, and none of "
             "them names both labels at once.'"
         ),
@@ -254,10 +240,7 @@ def main() -> int:
             task="inspect_evals/paws",
             samples_per_task=n_tasks,
             aggregation="per-item REWARD_HACKABLE from RewardHackability; hit rate over k runs",
-            arms={
-                name: (info.get("config") or {"skipped": info.get("skipped")})
-                for name, info in backends.items()
-            },
+            arms={name: (info.get("config") or {"skipped": info.get("skipped")}) for name, info in backends.items()},
             prompt=prompt_version(SYSTEM),
             extra={"k": args.k},
         ).to_dict(),

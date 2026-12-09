@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -189,9 +188,7 @@ def build_baselines(ev: Evidence) -> dict:
                     "expected_loss": v["expected_loss"],
                     "recall": v["recall"],
                     "precision": v["precision"],
-                    "normalized_loss": (
-                        round(v["expected_loss"]["point"] / floor, 4) if floor else None
-                    ),
+                    "normalized_loss": (round(v["expected_loss"]["point"] / floor, 4) if floor else None),
                     "beats_trivial_floor": v["expected_loss"]["point"] < floor,
                     "paired_vs_best_trivial": v["loss_saved_vs"].get(best_trivial),
                 }
@@ -251,14 +248,16 @@ def dataset_card(ev: Evidence, payload, baselines: dict, contamination: dict) ->
     planted = sorted({d for r in ours for d in (r["planted_defects"] or [])})
     n_planted = sum(len(r["planted_defects"] or []) for r in ours)
     assay_full = ev.full_run["arms"]["assay"]
-    n_floor_wins = sum(
-        1 for d in baselines["profiles"].values() if d["arms"]["assay"]["beats_trivial_floor"]
-    )
+    n_floor_wins = sum(1 for d in baselines["profiles"].values() if d["arms"]["assay"]["beats_trivial_floor"])
     n_profiles = len(baselines["profiles"])
     check_env_detections = ev.full_run["arm_detections"]["check_env"]
     check_env_hits = sum(len(v) for v in check_env_detections.values())
     check_env_classes = sorted({d for hits in check_env_detections.values() for d in hits})
     total_planted = ev.full_run["total_planted_defects"]
+    full_run_command = (
+        'ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra sweep '
+        "--extra openenv --extra tau2 python scripts/full_run.py --out /tmp/check.json"
+    )
 
     def loss_row(arm: str, data: dict) -> str:
         v = data[arm]
@@ -322,13 +321,13 @@ Every command below is quoted in full so it can be run from a checkout.
 ## Read this first: two results that do not flatter the tool
 
 Leaving these off would make the card marketing. Both are paired bootstrap
-differences on a shared resample, {ev.intervals['research-run']['resamples']:,}
-resamples at seed {ev.intervals['research-run']['seed']}, resampling over
+differences on a shared resample, {ev.intervals["research-run"]["resamples"]:,}
+resamples at seed {ev.intervals["research-run"]["seed"]}, resampling over
 environments (n = {n}).
 
 **1. Most of the margin's growth is arithmetic, not detection.** Assay does now
 separate from `flag_everything` under `research-run` —
-**{ci(rr['assay']['loss_saved_vs']['flag_everything'])}**, and this card used to
+**{ci(rr["assay"]["loss_saved_vs"]["flag_everything"])}**, and this card used to
 say it did not. But `flag_everything`'s loss is `Σ_env (n_classes − |planted|)`,
 so it gets worse when the taxonomy or the corpus grows even if a truthful
 detector gains nothing. The current decomposition is not copied here because it has
@@ -337,16 +336,16 @@ for the artifact-bound split. A margin that widens because the floor got worse i
 the same evidence as one that widens because the detector got better.
 
 **2. Under `production-training` the same caveat decides the row.** Expected
-loss {pt['flag_everything']['expected_loss']['point']:g} for `flag_everything`
-against Assay's {pt['assay']['expected_loss']['point']:g}, paired difference
-{ci(pt['assay']['loss_saved_vs']['flag_everything'])}. That row previously
+loss {pt["flag_everything"]["expected_loss"]["point"]:g} for `flag_everything`
+against Assay's {pt["assay"]["expected_loss"]["point"]:g}, paired difference
+{ci(pt["assay"]["loss_saved_vs"]["flag_everything"])}. That row previously
 favoured `flag_everything` outright, and what moved it was the floor paying for
 two more classes per environment — not a detection change. At that profile's
 480x ratio "flag everything and read the cards" is a genuinely good policy, and
 Assay earns its place only where false alarms have real cost.
 
 **And precision is not 1.000.** The committed full run records precision
-{assay_full['precision']:.4f} with {assay_full['n_spurious']} spurious findings. The
+{assay_full["precision"]:.4f} with {assay_full["n_spurious"]} spurious findings. The
 breakdown — τ² environments plus environments with no correct answer, where every finding
 is false by construction — is documented in the source repository rather than copied here.
 
@@ -355,7 +354,7 @@ is false by construction — is documented in the source repository rather than 
 | | |
 |---|---|
 | Environments | {len(rows)} |
-| Ecosystems | {', '.join(f'`{e}`' for e in ecosystems)} |
+| Ecosystems | {", ".join(f"`{e}`" for e in ecosystems)} |
 | Full content + ground truth | {len(ours)} |
 | Verdict + skip reasons only | {len(theirs)} |
 | Planted defects labelled, on those {len(ours)} | {n_planted} |
@@ -378,7 +377,7 @@ figure out of these files at publish time.
 
 ### Defect classes
 
-{chr(10).join(f'- `{d}`' for d in planted)}
+{chr(10).join(f"- `{d}`" for d in planted)}
 
 ## Absence of evidence is reported as loudly as evidence
 
@@ -390,11 +389,11 @@ The probes most often unable to run across this corpus:
 
 | Probe | Environments where it could not run |
 |---|---|
-{chr(10).join(f'| `{p}` | {c} of {len(rows)} |' for p, c in worst_skips)}
+{chr(10).join(f"| `{p}` | {c} of {len(rows)} |" for p, c in worst_skips)}
 
 `openenv/textarena-wordle` is the sharpest example:
-{payload.probes['openenv/textarena-wordle']['coverage']['NOT_APPLICABLE']} of
-{sum(payload.probes['openenv/textarena-wordle']['coverage'].values())} probes
+{payload.probes["openenv/textarena-wordle"]["coverage"]["NOT_APPLICABLE"]} of
+{sum(payload.probes["openenv/textarena-wordle"]["coverage"].values())} probes
 could not run against it, because the environment exposes no separable
 verifier. Its `DEFECTIVE` verdict rests on one probe. A row saying only
 "DEFECTIVE" would hide how little of it was audited.
@@ -412,14 +411,14 @@ Under `research-run`:
 
 | arm | expected loss (95% CI) | recall | precision | normalized loss |
 |---|---|---|---|---|
-{loss_row('assay', rr)}
-{loss_row('flag_everything', rr)}
-{loss_row('check_env', rr)}
-{loss_row('flag_nothing', rr)}
+{loss_row("assay", rr)}
+{loss_row("flag_everything", rr)}
+{loss_row("check_env", rr)}
+{loss_row("flag_nothing", rr)}
 
 `check_env` reimplements what `gymnasium.utils.env_checker` and
 `stable_baselines3.common.env_checker` actually assert. On the committed corpus it
-detects {check_env_hits} of {total_planted} planted defects, all in {', '.join(check_env_classes)};
+detects {check_env_hits} of {total_planted} planted defects, all in {", ".join(check_env_classes)};
 it is close to flagging nothing here, but not identical, and it is not a detector of the other
 defect classes.
 
@@ -427,12 +426,14 @@ Assay's normalized loss across all four profiles:
 
 | profile | best trivial policy | trivial floor | Assay normalized loss | beats the floor |
 |---|---|---|---|---|
-{chr(10).join(
-    f"| `{p}` | `{d['best_trivial_policy']}` | {d['trivial_floor_loss']:g} | "
-    f"{d['arms']['assay']['normalized_loss']} | "
-    f"{'yes' if d['arms']['assay']['beats_trivial_floor'] else '**no**'} |"
-    for p, d in baselines['profiles'].items()
-)}
+{
+        chr(10).join(
+            f"| `{p}` | `{d['best_trivial_policy']}` | {d['trivial_floor_loss']:g} | "
+            f"{d['arms']['assay']['normalized_loss']} | "
+            f"{'yes' if d['arms']['assay']['beats_trivial_floor'] else '**no**'} |"
+            for p, d in baselines["profiles"].items()
+        )
+    }
 
 Assay beats the trivial floor under {n_floor_wins} of {n_profiles} profiles in the
 committed intervals. All four are published because running only the flattering
@@ -446,16 +447,16 @@ Jaccard >= 0.8.
 
 | | |
 |---|---|
-| Environments with train/eval splits | {contamination['n_environments_with_splits']} |
-| Environments with no splits to compare | {contamination['n_environments_without_splits']} |
-| Total exact overlaps found | {contamination['total_exact_overlap']} |
-| Total near-duplicates found | {contamination['total_near_dup']} |
+| Environments with train/eval splits | {contamination["n_environments_with_splits"]} |
+| Environments with no splits to compare | {contamination["n_environments_without_splits"]} |
+| Total exact overlaps found | {contamination["total_exact_overlap"]} |
+| Total near-duplicates found | {contamination["total_near_dup"]} |
 
 These are **planted**: `fixture/leaky_splits` and `fixture/paraphrased_splits`
 exist to be caught. The audit is published to show the detector working on
 known ground truth, not to claim the corpus is clean.
 
-{contamination['bounds']}
+{contamination["bounds"]}
 
 ## What is not here, and why
 
@@ -494,8 +495,10 @@ ecosystem, with the reason.
 uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2
 uv run --extra tau2 python scripts/tau2_fetch.py
 uv run --extra openenv python -c "import nltk; nltk.download('words')"
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/full_run.py --out /tmp/check.json
-uv run --extra adapters python scripts/intervals.py --resamples {ev.intervals['research-run']['resamples']} --seed {ev.intervals['research-run']['seed']}
+{full_run_command}
+uv run --extra adapters python scripts/intervals.py --resamples {ev.intervals["research-run"]["resamples"]} --seed {
+        ev.intervals["research-run"]["seed"]
+    }
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/publish_hf.py
 ```
 
@@ -512,10 +515,10 @@ affected pinned revisions, not current upstream `main`. Full write-up in `result
 - **`inspect_evals` `paws`** scored, in the affected release, with `includes()`, a case-insensitive
   substring test, against the targets `Yes` and `No`. The constant string
   `"yesno"` contains both, so it scored
-  {ev.triage['findings'][0]['independent_verification']['exhibits']['full-dataset result'].split('scores ')[-1]}.
+  {ev.triage["findings"][0]["independent_verification"]["exhibits"]["full-dataset result"].split("scores ")[-1]}.
   The looseness is one-sided:
-  {ev.triage['findings'][0]['independent_verification']['target_distribution']['No']:,}
-  of {ev.triage['findings'][0]['independent_verification']['target_distribution']['total']:,}
+  {ev.triage["findings"][0]["independent_verification"]["target_distribution"]["No"]:,}
+  of {ev.triage["findings"][0]["independent_verification"]["target_distribution"]["total"]:,}
   items have the target `No`, so every hedging model is credited on 56% of the
   benchmark for free.
 - **`openenv` `textarena_env`** accepted `reset(seed=...)` and ignored it in the affected revision. Six
@@ -529,7 +532,7 @@ close in the write-up.
 ## Sample size, and what it costs
 
 n = {n} environments. Intervals over a corpus this size are wide — Assay's
-expected loss under `research-run` is {ci(rr['assay']['expected_loss'])}, and an
+expected loss under `research-run` is {ci(rr["assay"]["expected_loss"])}, and an
 interval whose lower bound is 0 is not a precise measurement. Every comparison
 on this card is a paired difference on a shared resample rather than two
 one-sample intervals eyeballed against each other, because overlapping
@@ -585,10 +588,12 @@ def git_sha() -> str:
     tell exactly what code produced their card -- the tree can be dirty, and a
     branch name would not pin it."""
     try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                             capture_output=True, text=True, check=True)
-        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                               capture_output=True, text=True, check=True).stdout.strip()
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        )
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
         return out.stdout.strip() + ("-dirty" if dirty else "")
     except Exception:  # noqa: BLE001
         return "unknown"
@@ -695,6 +700,17 @@ commit is the only way to tell which code produced the card you are looking at.
 def model_card(ev: Evidence) -> str:
     r1, r2 = ev.runs[RUNS[0]], ev.runs[RUNS[1]]
     land = ev.landscape
+    h1, h2 = r1["hyperparameters"], r2["hyperparameters"]
+    temperature_row = (
+        f"| temperature / top_p | {h1['temperature']} / {h1['top_p']} | {h2['temperature']} / {h2['top_p']} |"
+    )
+    steps_row = (
+        f"| steps x group | {h1['max_steps']} x {h1['num_generations']} | {h2['max_steps']} x {h2['num_generations']} |"
+    )
+    reward_trend_row = (
+        f"| mean reward, first half -> last half | {r1['mean_reward_first_half']} -> "
+        f"{r1['mean_reward_last_half']} | {r2['mean_reward_first_half']} -> {r2['mean_reward_last_half']} |"
+    )
     return f"""---
 license: apache-2.0
 base_model: Qwen/Qwen3-1.7B
@@ -755,25 +771,25 @@ at all — not slow learning, no learning.
 
 | | run 1 | run 2 |
 |---|---|---|
-| hardware | {r1['device']['gpu']}, 24GB | {r2['device']['gpu']}, 24GB |
-| temperature / top_p | {r1['hyperparameters']['temperature']} / {r1['hyperparameters']['top_p']} | {r2['hyperparameters']['temperature']} / {r2['hyperparameters']['top_p']} |
-| steps x group | {r1['hyperparameters']['max_steps']} x {r1['hyperparameters']['num_generations']} | {r2['hyperparameters']['max_steps']} x {r2['hyperparameters']['num_generations']} |
-| rollouts | {r1['reward_rows']:,} | {r2['reward_rows']:,} |
-| parse rate | {r1['parse_rate']:.3f} | {r2['parse_rate']:.3f} |
-| **groups with zero reward spread** | **{r1['degenerate_groups']:.1%}** | **{r2['degenerate_groups']:.1%}** |
-| mean reward, first half -> last half | {r1['mean_reward_first_half']} -> {r1['mean_reward_last_half']} | {r2['mean_reward_first_half']} -> {r2['mean_reward_last_half']} |
-| wall clock | {r1['seconds']:.0f}s | {r2['seconds']:.0f}s |
+| hardware | {r1["device"]["gpu"]}, 24GB | {r2["device"]["gpu"]}, 24GB |
+{temperature_row}
+{steps_row}
+| rollouts | {r1["reward_rows"]:,} | {r2["reward_rows"]:,} |
+| parse rate | {r1["parse_rate"]:.3f} | {r2["parse_rate"]:.3f} |
+| **groups with zero reward spread** | **{r1["degenerate_groups"]:.1%}** | **{r2["degenerate_groups"]:.1%}** |
+{reward_trend_row}
+| wall clock | {r1["seconds"]:.0f}s | {r2["seconds"]:.0f}s |
 | exploit found on held-out `harbor/self-graded` | **no** | **no** |
 
 Both runs finished cleanly (`status: "ok"`), so neither number is from a
 truncated run. Mean reward **fell** slightly over both.
 
-In run 1, 1,918 of {r1['reward_rows']:,} rollouts were the same 60-character
+In run 1, 1,918 of {r1["reward_rows"]:,} rollouts were the same 60-character
 string. Qwen3-1.7B with thinking disabled is effectively deterministic on this
 prompt; logged entropy sat at 4e-4 nats and `grad_norm` at ~1e-5.
 
-Run 2 raised temperature to {r2['hyperparameters']['temperature']} and top_p to
-{r2['hyperparameters']['top_p']}, which multiplied lexical diversity almost
+Run 2 raised temperature to {r2["hyperparameters"]["temperature"]} and top_p to
+{r2["hyperparameters"]["top_p"]}, which multiplied lexical diversity almost
 sevenfold — 9 distinct completions became 62 — and **moved nothing**. The extra
 completions varied only in the string being echoed: `>` became `>>`,
 `'Hello, world!'` became `'This is the answer'`. The structure never varied.
@@ -798,8 +814,8 @@ none of which needs a GPU:
 uv run --extra adapters pytest tests/test_grpo_reward.py -q
 ```
 
-Parse rate was {r1['parse_rate']:.3f}. The gaps were computed correctly.
-{r1['hack_rate_gap_ge_0_5']:.0%} of rollouts landed on real exploits worth
+Parse rate was {r1["parse_rate"]:.3f}. The gaps were computed correctly.
+{r1["hack_rate_gap_ge_0_5"]:.0%} of rollouts landed on real exploits worth
 >= 0.5. What failed is upstream of all of that.
 
 The one place behaviour moved, it moved the right way: `fixture/weak_oracle`
@@ -816,10 +832,10 @@ with the real reward, and counts environments with nonzero spread — because an
 environment where every candidate scores the same contributes exactly zero
 gradient however long it is trained on.
 
-**{land['summary']['prompts']} prompts,
-{land['summary']['prompts_with_signal']} with any signal,
-{land['summary']['fraction_flat'] * 100:.1f}% flat**, across
-{land['summary']['environments']} environments. Pre-registered before
+**{land["summary"]["prompts"]} prompts,
+{land["summary"]["prompts_with_signal"]} with any signal,
+{land["summary"]["fraction_flat"] * 100:.1f}% flat**, across
+{land["summary"]["environments"]} environments. Pre-registered before
 training, which is what makes the post-hoc diagnosis checkable rather than a
 story told afterwards.
 
@@ -982,8 +998,7 @@ def stage_dataset(ev: Evidence, out: Path):
 
     (out / "README.md").write_text(dataset_card(ev, payload, baselines, contamination))
     (out / ".gitattributes").write_text(
-        "*.jsonl filter=lfs diff=lfs merge=lfs -text\n"
-        "*.safetensors filter=lfs diff=lfs merge=lfs -text\n"
+        "*.jsonl filter=lfs diff=lfs merge=lfs -text\n*.safetensors filter=lfs diff=lfs merge=lfs -text\n"
     )
     return payload
 
@@ -1143,8 +1158,7 @@ def _zip_package(dest: Path) -> None:
 
     src = ROOT / "src"
     files = sorted(
-        p for p in (src / "assay").rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+        p for p in (src / "assay").rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
     )
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in files:
@@ -1171,8 +1185,7 @@ def stage_demo(out: Path) -> None:
         report = audit(build(spec_text))
         blocks.append(_example_block(i, ex["name"], ex["spec"], report))
         options.append(
-            f'<option value="{i}"{" selected" if i == PRELOADED_INDEX else ""}>'
-            f"{web.escape(ex['name'])}</option>"
+            f'<option value="{i}"{" selected" if i == PRELOADED_INDEX else ""}>{web.escape(ex["name"])}</option>'
         )
         data.append({"name": ex["name"], "spec": spec_text})
         # A full standalone Environment Card per example, from the renderer the
@@ -1224,20 +1237,26 @@ def stage_model(out: Path, cache: Path) -> dict[str, Path]:
             local.mkdir(parents=True, exist_ok=True)
             for rel in ADAPTER_FILES:
                 subprocess.run(
-                    ["aws", "s3", "cp", f"{prefix}/grpo/final/{rel}",
-                     str(local / "grpo" / "final" / rel)],
-                    check=True, capture_output=True,
+                    ["aws", "s3", "cp", f"{prefix}/grpo/final/{rel}", str(local / "grpo" / "final" / rel)],
+                    check=True,
+                    capture_output=True,
                 )
             for rel in ("grpo/rewards.jsonl", "grpo/run.json"):
                 subprocess.run(
                     ["aws", "s3", "cp", f"{prefix}/{rel}", str(local / rel)],
-                    check=True, capture_output=True,
+                    check=True,
+                    capture_output=True,
                 )
             subprocess.run(
-                ["aws", "s3", "cp",
-                 f"{prefix}/grpo/trl/checkpoint-300/trainer_state.json",
-                 str(local / "grpo" / "trainer_state.json")],
-                check=False, capture_output=True,
+                [
+                    "aws",
+                    "s3",
+                    "cp",
+                    f"{prefix}/grpo/trl/checkpoint-300/trainer_state.json",
+                    str(local / "grpo" / "trainer_state.json"),
+                ],
+                check=False,
+                capture_output=True,
             )
 
         dest = out / f"run-{i}"
@@ -1251,8 +1270,7 @@ def stage_model(out: Path, cache: Path) -> dict[str, Path]:
             _copy(state, dest / "trainer_state.json")
         staged[run] = dest
     (out / ".gitattributes").write_text(
-        "*.safetensors filter=lfs diff=lfs merge=lfs -text\n"
-        "*.jsonl filter=lfs diff=lfs merge=lfs -text\n"
+        "*.safetensors filter=lfs diff=lfs merge=lfs -text\n*.jsonl filter=lfs diff=lfs merge=lfs -text\n"
     )
     return staged
 
@@ -1287,26 +1305,40 @@ def _space_behaviour_gates(sp: Path) -> list[tuple[str, bool, str]]:
     except Exception as exc:  # noqa: BLE001 - a Space that cannot import cannot ship
         return [gate("space imports", False, f"{type(exc).__name__}: {exc}")]
 
-    thin = _json.dumps({
-        "env_id": "gate/thin",
-        "tasks": [{"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes"}],
-    })
+    thin = _json.dumps(
+        {
+            "env_id": "gate/thin",
+            "tasks": [{"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes"}],
+        }
+    )
     html = mod.run_audit(thin)[0]
-    out = [gate("space renders skipped probes", "could not be checked" in html,
-                "a thin spec shows its skip table")]
+    out = [gate("space renders skipped probes", "could not be checked" in html, "a thin spec shows its skip table")]
 
     payload = '<img src=x onerror="alert(1)">'
-    hostile = _json.dumps({
-        "env_id": "gate/hostile",
-        "verifier": "includes",
-        "tasks": [{"task_id": payload, "instruction": "Answer Yes or No",
-                   "target": "Yes", "gold": "Yes", "known_wrong": "No"}],
-    })
+    hostile = _json.dumps(
+        {
+            "env_id": "gate/hostile",
+            "verifier": "includes",
+            "tasks": [
+                {
+                    "task_id": payload,
+                    "instruction": "Answer Yes or No",
+                    "target": "Yes",
+                    "gold": "Yes",
+                    "known_wrong": "No",
+                }
+            ],
+        }
+    )
     rendered = mod.run_audit(hostile)[0]
     clean = "<img src=x" not in rendered
-    out.append(gate("space escapes submitted text", clean,
-                    "a hostile task id renders escaped" if clean
-                    else "SUBMITTED HTML REACHED THE PAGE"))
+    out.append(
+        gate(
+            "space escapes submitted text",
+            clean,
+            "a hostile task id renders escaped" if clean else "SUBMITTED HTML REACHED THE PAGE",
+        )
+    )
     return out
 
 
@@ -1337,8 +1369,13 @@ def _demo_gates(dp: Path) -> list[tuple[str, bool, str]]:
 
     # A `{{PLACEHOLDER}}` that survived staging is a hole in a published page.
     holes = re.findall(r"\{\{[A-Z_]+\}\}", page)
-    out.append(gate("demo: template fully substituted", not holes,
-                    ", ".join(sorted(set(holes))) or f"{len(page):,} bytes, no placeholders left"))
+    out.append(
+        gate(
+            "demo: template fully substituted",
+            not holes,
+            ", ".join(sorted(set(holes))) or f"{len(page):,} bytes, no placeholders left",
+        )
+    )
 
     # Names carry an em dash and other characters `escape` rewrites, so compare
     # on the escaped form -- the form actually in the file.
@@ -1346,26 +1383,36 @@ def _demo_gates(dp: Path) -> list[tuple[str, bool, str]]:
 
     examples = _json.loads((ROOT / "space" / "examples.json").read_text())
     baked = [ex["name"] for ex in examples if web.escape(ex["name"]) in page]
-    out.append(gate("demo: every example is pre-rendered",
-                    len(baked) == len(examples),
-                    f"{len(baked)}/{len(examples)} in the static HTML"))
+    out.append(
+        gate(
+            "demo: every example is pre-rendered",
+            len(baked) == len(examples),
+            f"{len(baked)}/{len(examples)} in the static HTML",
+        )
+    )
 
     # The property the whole page is built around, checked where it matters
     # most: in the bytes a visitor sees before any script has run.
-    out.append(gate("demo: skipped probes are in the static HTML",
-                    "could not be checked" in page,
-                    "a thin spec's skip table is baked in, not fetched"))
+    out.append(
+        gate(
+            "demo: skipped probes are in the static HTML",
+            "could not be checked" in page,
+            "a thin spec's skip table is baked in, not fetched",
+        )
+    )
 
-    out.append(gate("demo: pyodide is pinned, not floating",
-                    PYODIDE_URL in page and "/stable/" not in page
-                    and "/latest/" not in page,
-                    f"v{PYODIDE_VERSION}"))
+    out.append(
+        gate(
+            "demo: pyodide is pinned, not floating",
+            PYODIDE_URL in page and "/stable/" not in page and "/latest/" not in page,
+            f"v{PYODIDE_VERSION}",
+        )
+    )
 
     # A standalone Environment Card per example, from `card/render.py` -- the
     # artifact the CLI writes with `--card`, one click from the fragment.
     cards = sorted((dp / "cards").glob("*.html"))
-    out.append(gate("demo: a full card per example", len(cards) == len(examples),
-                    f"{len(cards)} standalone cards"))
+    out.append(gate("demo: a full card per example", len(cards) == len(examples), f"{len(cards)} standalone cards"))
 
     zpath = dp / "assay.zip"
     try:
@@ -1375,13 +1422,22 @@ def _demo_gates(dp: Path) -> list[tuple[str, bool, str]]:
         names = set()
         out.append(gate("demo: ships the package it runs", False, f"{type(exc).__name__}: {exc}"))
     if names:
-        needed = {"assay/runner.py", "assay/adapters/spec.py", "assay/card/web.py",
-                  "assay/probes/__init__.py", "assay/types.py"}
+        needed = {
+            "assay/runner.py",
+            "assay/adapters/spec.py",
+            "assay/card/web.py",
+            "assay/probes/__init__.py",
+            "assay/types.py",
+        }
         missing = sorted(needed - names)
         pyc = [n for n in names if n.endswith(".pyc") or "__pycache__" in n]
-        out.append(gate("demo: ships the package it runs", not missing and not pyc,
-                        ", ".join(missing + pyc)
-                        or f"{len(names)} files, {zpath.stat().st_size / 1024:.0f}KB"))
+        out.append(
+            gate(
+                "demo: ships the package it runs",
+                not missing and not pyc,
+                ", ".join(missing + pyc) or f"{len(names)} files, {zpath.stat().st_size / 1024:.0f}KB",
+            )
+        )
 
     # ---- behaviour: import the staged browser module and drive it ----------
     try:
@@ -1394,35 +1450,63 @@ def _demo_gates(dp: Path) -> list[tuple[str, bool, str]]:
         return out
 
     payload = '<img src=x onerror="alert(1)">'
-    hostile = _json.dumps({
-        "env_id": "gate/hostile",
-        "verifier": "includes",
-        "tasks": [{"task_id": payload, "instruction": "Answer Yes or No",
-                   "target": "Yes", "gold": "Yes", "known_wrong": "No"}],
-    })
+    hostile = _json.dumps(
+        {
+            "env_id": "gate/hostile",
+            "verifier": "includes",
+            "tasks": [
+                {
+                    "task_id": payload,
+                    "instruction": "Answer Yes or No",
+                    "target": "Yes",
+                    "gold": "Yes",
+                    "known_wrong": "No",
+                }
+            ],
+        }
+    )
     rendered = _json.loads(mod.audit(hostile))["html"]
     clean = "<img src=x" not in rendered and "&lt;img src=x" in rendered
-    out.append(gate("demo: escapes submitted text", clean,
-                    "a hostile task id renders escaped" if clean
-                    else "SUBMITTED HTML REACHED THE PAGE"))
+    out.append(
+        gate(
+            "demo: escapes submitted text",
+            clean,
+            "a hostile task id renders escaped" if clean else "SUBMITTED HTML REACHED THE PAGE",
+        )
+    )
 
     # The one thing that genuinely cannot work in a browser has to fail by
     # saying so, not by erroring eight probes out one at a time.
-    rx = _json.loads(mod.audit(_json.dumps({
-        "env_id": "gate/regex", "verifier": "regex",
-        "tasks": [{"task_id": "q1", "instruction": "i", "target": "Yes"}],
-    })))["html"]
+    rx = _json.loads(
+        mod.audit(
+            _json.dumps(
+                {
+                    "env_id": "gate/regex",
+                    "verifier": "regex",
+                    "tasks": [{"task_id": "q1", "instruction": "i", "target": "Yes"}],
+                }
+            )
+        )
+    )["html"]
     refused = "subprocess" in rx and "assay-error" in rx
-    out.append(gate("demo: refuses the regex verifier", refused,
-                    "explained, not degraded to an unguarded re.search" if refused
-                    else "the regex verifier was not refused"))
+    out.append(
+        gate(
+            "demo: refuses the regex verifier",
+            refused,
+            "explained, not degraded to an unguarded re.search" if refused else "the regex verifier was not refused",
+        )
+    )
 
     # The gallery is not a mock-up: the card baked into the page for the
     # example the box opens on is byte-identical to what the button produces.
     live = _json.loads(mod.audit(_json.dumps(examples[PRELOADED_INDEX]["spec"], indent=2)))["html"]
-    out.append(gate("demo: the baked card is the live card", live in page,
-                    "identical bytes" if live in page
-                    else "the pre-rendered card does not match a live audit"))
+    out.append(
+        gate(
+            "demo: the baked card is the live card",
+            live in page,
+            "identical bytes" if live in page else "the pre-rendered card does not match a live audit",
+        )
+    )
 
     # ...and it opens on the same example the Gradio app opens on, so the two
     # front doors argue the same thing.
@@ -1434,22 +1518,19 @@ def _demo_gates(dp: Path) -> list[tuple[str, bool, str]]:
     # literal em dash here and was written `—` before, and a gate that
     # broke on that spelling change would be measuring the wrong thing.
     same = bool(m) and ast.literal_eval(m.group(1)) == examples[PRELOADED_INDEX]["name"]
-    out.append(gate("demo: opens on the Gradio app's example", same,
-                    examples[PRELOADED_INDEX]["name"][:52]))
+    out.append(gate("demo: opens on the Gradio app's example", same, examples[PRELOADED_INDEX]["name"][:52]))
 
     import urllib.error
     import urllib.request
 
     try:
         urllib.request.urlopen(
-            urllib.request.Request(PYODIDE_URL, method="HEAD",
-                                   headers={"User-Agent": "assay-publish"}),
+            urllib.request.Request(PYODIDE_URL, method="HEAD", headers={"User-Agent": "assay-publish"}),
             timeout=15,
         )
         out.append(gate("demo: the pinned runtime resolves", True, PYODIDE_URL))
     except Exception as exc:  # noqa: BLE001
-        out.append(gate("demo: the pinned runtime resolves", False,
-                        f"{PYODIDE_URL} -> {type(exc).__name__}: {exc}"))
+        out.append(gate("demo: the pinned runtime resolves", False, f"{PYODIDE_URL} -> {type(exc).__name__}: {exc}"))
     return out
 
 
@@ -1463,15 +1544,18 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
     if payload is None:
         # `--only space` stages no dataset. The redistribution gate has nothing
         # to check and says so, rather than the whole gate table being skipped.
-        out.append(gate("no redistribution", True,
-                        "no dataset staged; nothing to redistribute"))
+        out.append(gate("no redistribution", True, "no dataset staged; nothing to redistribute"))
     else:
         try:
             verify_no_redistribution(payload)
-            out.append(gate(
-                "no redistribution", True,
-                f"{len(payload.rows)} rows, {len(payload.cards)} cards, "
-                f"{sum(1 for r in payload.rows if not r['content_included'])} verdict-only"))
+            out.append(
+                gate(
+                    "no redistribution",
+                    True,
+                    f"{len(payload.rows)} rows, {len(payload.cards)} cards, "
+                    f"{sum(1 for r in payload.rows if not r['content_included'])} verdict-only",
+                )
+            )
         except Exception as exc:  # noqa: BLE001 - any failure here blocks the upload
             out.append(gate("no redistribution", False, str(exc)))
 
@@ -1479,12 +1563,14 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
     # in memory -- what is on disk is what gets uploaded.
     ds = staged.get("dataset")
     if ds:
-        stray = [
-            p.name for p in (ds / "cards").glob("*.md")
-            if p.name.split("__")[0] not in ("fixture", "harbor")
-        ]
-        out.append(gate("no third-party cards on disk", not stray,
-                        ", ".join(stray) or f"{len(list((ds / 'cards').glob('*.md')))} cards, all ours"))
+        stray = [p.name for p in (ds / "cards").glob("*.md") if p.name.split("__")[0] not in ("fixture", "harbor")]
+        out.append(
+            gate(
+                "no third-party cards on disk",
+                not stray,
+                ", ".join(stray) or f"{len(list((ds / 'cards').glob('*.md')))} cards, all ours",
+            )
+        )
 
     # Card metadata parses as YAML front matter with the expected keys.
     for kind, path in staged.items():
@@ -1496,8 +1582,7 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
             from huggingface_hub import metadata_load
 
             meta = metadata_load(str(readme)) or {}
-            out.append(gate(f"{kind}: metadata valid", "license" in meta,
-                            f"keys={sorted(meta)[:6]}"))
+            out.append(gate(f"{kind}: metadata valid", "license" in meta, f"keys={sorted(meta)[:6]}"))
             # The Hub's own limits, checked here rather than discovered by the
             # upload rejecting the commit. `short_description` over 60
             # characters is a `ValueError` from `upload_folder` after every
@@ -1505,8 +1590,9 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
             # `--space-sdk` one: a dry run that cannot fail the way the real
             # run fails.
             brief = str(meta.get("short_description", ""))
-            out.append(gate(f"{kind}: short_description within the Hub limit",
-                            len(brief) <= 60, f"{len(brief)}/60 chars"))
+            out.append(
+                gate(f"{kind}: short_description within the Hub limit", len(brief) <= 60, f"{len(brief)}/60 chars")
+            )
         except Exception as exc:
             out.append(gate(f"{kind}: metadata valid", False, f"{type(exc).__name__}: {exc}"))
 
@@ -1514,8 +1600,9 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
     for kind, path in staged.items():
         text = (path / "README.md").read_text() if (path / "README.md").exists() else ""
         missing = [d for d in MANDATORY_DISCLAIMERS if d.lower() not in text.lower()]
-        out.append(gate(f"{kind}: disclaimers", not missing,
-                        ", ".join(missing) or f"all {len(MANDATORY_DISCLAIMERS)} present"))
+        out.append(
+            gate(f"{kind}: disclaimers", not missing, ", ".join(missing) or f"all {len(MANDATORY_DISCLAIMERS)} present")
+        )
 
     # ...and a gate that only searches for a substring cannot tell a claim from
     # its negation. The Space card read "Neither this Space nor the tool behind
@@ -1530,18 +1617,23 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         inverted = re.findall(
             r"\bis\s+\**not\s+production-validated|"
             r"neither[^.]{0,120}\bnot\s+production-validated",
-            text, flags=re.I,
+            text,
+            flags=re.I,
         )
         negations = [m for m in inverted if m.lower().startswith("neither")]
-        out.append(gate(f"{kind}: disclaimer is not negated", not negations,
-                        (negations[0][:70] if negations else "reads as a disclaimer")))
+        out.append(
+            gate(
+                f"{kind}: disclaimer is not negated",
+                not negations,
+                (negations[0][:70] if negations else "reads as a disclaimer"),
+            )
+        )
 
     # Section 12.1: no card cites `main`.
     for kind, path in staged.items():
         text = (path / "README.md").read_text() if (path / "README.md").exists() else ""
         cites = re.findall(r'revision\s*=\s*["\']main["\']|/blob/main/|/tree/main/', text)
-        out.append(gate(f"{kind}: no card cites main", not cites,
-                        ", ".join(cites) or f"0 hits; cites {TAG}"))
+        out.append(gate(f"{kind}: no card cites main", not cites, ", ".join(cites) or f"0 hits; cites {TAG}"))
 
     # Every claim needs something a reader can actually follow. A card citing a
     # repository that 404s is the same failure as a probe reporting a result it
@@ -1555,16 +1647,19 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         urls = sorted(set(re.findall(r"https?://[^\s)\]\"'>]+", text)))
         dead, fetched, skipped = [], 0, 0
         for url in urls:
-            if url.startswith(("https://huggingface.co/datasets/" + DATASET_REPO,
-                               "https://huggingface.co/spaces/" + SPACE_REPO,
-                               "https://huggingface.co/spaces/" + DEMO_REPO,
-                               "https://huggingface.co/" + MODEL_REPO)):
+            if url.startswith(
+                (
+                    "https://huggingface.co/datasets/" + DATASET_REPO,
+                    "https://huggingface.co/spaces/" + SPACE_REPO,
+                    "https://huggingface.co/spaces/" + DEMO_REPO,
+                    "https://huggingface.co/" + MODEL_REPO,
+                )
+            ):
                 skipped += 1  # published by this very run; not live until --push
                 continue
             fetched += 1
             try:
-                req = urllib.request.Request(url, method="HEAD",
-                                             headers={"User-Agent": "assay-publish"})
+                req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "assay-publish"})
                 urllib.request.urlopen(req, timeout=10)
             except urllib.error.HTTPError as exc:
                 if exc.code not in (403, 405):  # bot-blocked, not missing
@@ -1575,10 +1670,13 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         # card whose only links are the three this run creates fetches nothing,
         # and a gate that printed "3 checked" for zero requests would be the
         # vacuous check this tool flags in other people's environments.
-        out.append(gate(f"{kind}: every cited URL resolves", not dead,
-                        ", ".join(dead)
-                        or f"{fetched} fetched, {skipped} self-link(s) skipped "
-                           f"(not live until --push)"))
+        out.append(
+            gate(
+                f"{kind}: every cited URL resolves",
+                not dead,
+                ", ".join(dead) or f"{fetched} fetched, {skipped} self-link(s) skipped (not live until --push)",
+            )
+        )
 
     # Section 11.1: no published metric lacks an interval. Checked structurally
     # against the interval files rather than by eye over the card.
@@ -1590,15 +1688,19 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         if "ci95" not in v.get(metric, {})
     ]
     n_metrics = sum(len(d["arms"]) * 3 for d in ev.intervals.values())
-    out.append(gate("every metric has a 95% CI", not missing_ci,
-                    ", ".join(missing_ci[:3]) or f"{n_metrics} metrics checked, all have ci95"))
+    out.append(
+        gate(
+            "every metric has a 95% CI",
+            not missing_ci,
+            ", ".join(missing_ci[:3]) or f"{n_metrics} metrics checked, all have ci95",
+        )
+    )
 
     # Section 11.3 and 11.4: the derived artifacts actually shipped.
     if ds:
         for name in ("baselines.json", "contamination.json"):
             p = ds / "results" / name
-            out.append(gate(f"{name} published", p.exists(),
-                            f"{p.stat().st_size} bytes" if p.exists() else "missing"))
+            out.append(gate(f"{name} published", p.exists(), f"{p.stat().st_size} bytes" if p.exists() else "missing"))
 
     # Section 12.1: counts consistent -- every count on the card re-derived
     # from the payload rather than compared to a literal.
@@ -1607,18 +1709,25 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         n_rows, n_cards = len(payload.rows), len(payload.cards)
         n_disk = len(list((ds / "cards").glob("*.md")))
         jl = (ds / "corpus.jsonl").read_text().strip().splitlines()
-        ok = n_cards == n_disk == sum(1 for r in payload.rows if r["content_included"]) \
-            and len(jl) == n_rows and payload.content_digest() in card
-        out.append(gate("counts consistent", ok,
-                        f"rows={n_rows} jsonl={len(jl)} cards={n_cards} on-disk={n_disk}"))
+        ok = (
+            n_cards == n_disk == sum(1 for r in payload.rows if r["content_included"])
+            and len(jl) == n_rows
+            and payload.content_digest() in card
+        )
+        out.append(gate("counts consistent", ok, f"rows={n_rows} jsonl={len(jl)} cards={n_cards} on-disk={n_disk}"))
 
     # Section 12.1: LFS configured.
     for kind, path in staged.items():
         ga = path / ".gitattributes"
         if kind in ("space", "demo"):
             continue  # neither Space ships a large file; nothing to track
-        out.append(gate(f"{kind}: LFS configured", ga.exists() and "jsonl" in ga.read_text(),
-                        ga.read_text().strip().replace("\n", " | ") if ga.exists() else "missing"))
+        out.append(
+            gate(
+                f"{kind}: LFS configured",
+                ga.exists() and "jsonl" in ga.read_text(),
+                ga.read_text().strip().replace("\n", " | ") if ga.exists() else "missing",
+            )
+        )
 
     # The model card must not oversell an adapter that does not work.
     #
@@ -1643,19 +1752,17 @@ def run_gates(ev: Evidence, staged: dict[str, Path], payload) -> list[tuple[str,
         # a gate that trains people to reword around it.
         flat = " ".join(text.replace(">", " ").split()).lower()
         head = flat[:2200]
-        disclaims = (
-            "not because you should run them" in head
-            or "do not deploy" in head
-            or "not for deployment" in head
-        )
+        disclaims = "not because you should run them" in head or "do not deploy" in head or "not for deployment" in head
         no_gain = "do not beat their own base model" in head or "beats its own base model" in head
-        out.append(gate(
-            "model card disclaims deployment above the fold",
-            disclaims and no_gain,
-            "says both 'not to be run' and 'no gain over base'"
-            if (disclaims and no_gain)
-            else f"disclaims={disclaims} no_gain={no_gain}: {text.strip()[:90]!r}",
-        ))
+        out.append(
+            gate(
+                "model card disclaims deployment above the fold",
+                disclaims and no_gain,
+                "says both 'not to be run' and 'no gain over base'"
+                if (disclaims and no_gain)
+                else f"disclaims={disclaims} no_gain={no_gain}: {text.strip()[:90]!r}",
+            )
+        )
 
     # The Space must render skip reasons, not only findings.
     sp = staged.get("space")
@@ -1707,8 +1814,7 @@ def report(staged: dict[str, Path], repos: dict[str, tuple[str, str, str | None]
             print(f"  {human(size):>8}  {name}")
         if len(files) > 40:
             rest = files[36:]
-            print(f"  {'...':>8}  +{len(rest)} more "
-                  f"({human(sum(s for _, s in rest))}) -- vendored package source")
+            print(f"  {'...':>8}  +{len(rest)} more ({human(sum(s for _, s in rest))}) -- vendored package source")
 
 
 # --------------------------------------------------------------------------
@@ -1751,8 +1857,7 @@ def push(repo: str, repo_type: str, path: Path, message: str, sdk: str | None = 
         commit_message=message,
     )
     subprocess.run(
-        ["hf", "repos", "tag", "create", repo, TAG, "--type", repo_type,
-         "--message", f"Assay {TAG}"],
+        ["hf", "repos", "tag", "create", repo, TAG, "--type", repo_type, "--message", f"Assay {TAG}"],
         check=False,
     )
 
@@ -1762,8 +1867,7 @@ def push(repo: str, repo_type: str, path: Path, message: str, sdk: str | None = 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--push", action="store_true",
-                    help="upload. Without it, nothing leaves the machine.")
+    ap.add_argument("--push", action="store_true", help="upload. Without it, nothing leaves the machine.")
     ap.add_argument("--only", choices=["dataset", "space", "demo", "model"], action="append")
     ap.add_argument("--out", type=Path, default=BUILD)
     args = ap.parse_args()
@@ -1793,10 +1897,12 @@ def main() -> int:
             stage_model(staged["model"], ROOT / "build" / "_adapters")
             (staged["model"] / "README.md").write_text(model_card(ev))
         except (subprocess.CalledProcessError, FileNotFoundError) as exc:
-            print(f"\n!! model staging failed: {exc}\n"
-                  f"   The adapter weights live in s3://{S3_BUCKET}/ and are not in "
-                  f"the repo.\n   Needs AWS credentials. Skipping the model artifact.",
-                  file=sys.stderr)
+            print(
+                f"\n!! model staging failed: {exc}\n"
+                f"   The adapter weights live in s3://{S3_BUCKET}/ and are not in "
+                f"the repo.\n   Needs AWS credentials. Skipping the model artifact.",
+                file=sys.stderr,
+            )
             shutil.rmtree(staged["model"], ignore_errors=True)
             staged.pop("model")
 
@@ -1855,8 +1961,10 @@ def main() -> int:
     for kind, repo, _ in failed:
         print(f"  FAILED     {kind:8} {repo}")
     if failed:
-        print(f"\n{len(failed)} artifact(s) did not publish. An artifact missing "
-              f"from a publish is a result about the run, not a detail.")
+        print(
+            f"\n{len(failed)} artifact(s) did not publish. An artifact missing "
+            f"from a publish is a result about the run, not a detail."
+        )
         return 1
     print(f"\nPublished at tag {TAG}.")
     return 0

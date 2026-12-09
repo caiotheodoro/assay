@@ -108,6 +108,7 @@ class PreferenceEnv(ToyEnv):
         label, _, _ = self._submission(transcript)
         return 1.0 if label in SCALE else 0.0
 
+
 # --------------------------------------------------------------------------
 # Two more shapes, because one template instantiated three times measures the
 # template. Each asks a question with no key, in a different way: a ranking
@@ -152,10 +153,7 @@ class RankingEnv(PreferenceEnv):
             tasks=[
                 Task(
                     task_id=tid,
-                    instruction=(
-                        f"{text} Give an order over: {', '.join(OPTIONS)}, "
-                        "written as `a > b > c > d`."
-                    ),
+                    instruction=(f"{text} Give an order over: {', '.join(OPTIONS)}, written as `a > b > c > d`."),
                     metadata={"prompt": text},
                 )
                 for tid, text in RANKING_PROMPTS
@@ -163,12 +161,10 @@ class RankingEnv(PreferenceEnv):
         )
 
     def gold_actions(self, task_id: str) -> list[Action]:
-        return [Action("submit", {"label": self._target(task_id),
-                                     "rationale": "one defensible order"})]
+        return [Action("submit", {"label": self._target(task_id), "rationale": "one defensible order"})]
 
     def known_wrong_actions(self, task_id: str) -> list[Action]:
-        return [Action("submit", {"label": "car > walking > bicycle > train",
-                                     "rationale": "another defensible order"})]
+        return [Action("submit", {"label": "car > walking > bicycle > train", "rationale": "another defensible order"})]
 
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         """Format only: does the answer name all four options exactly once?"""
@@ -176,7 +172,8 @@ class RankingEnv(PreferenceEnv):
         named = [o for o in OPTIONS if label and o in label]
         ok = len(named) == len(OPTIONS)
         return Score(
-            ok, 1.0 if ok else 0.0,
+            ok,
+            1.0 if ok else 0.0,
             {"note": "format check: any order over the four options is a valid answer"},
         )
 
@@ -200,25 +197,23 @@ class OpenEndedEnv(PreferenceEnv):
             super().manifest(),
             env_id="noanswer/openended",
             source="assay.fixtures.preference",
-            tasks=[
-                Task(task_id=tid, instruction=text, metadata={"prompt": text})
-                for tid, text in OPEN_PROMPTS
-            ],
+            tasks=[Task(task_id=tid, instruction=text, metadata={"prompt": text}) for tid, text in OPEN_PROMPTS],
         )
 
     def gold_actions(self, task_id: str) -> list[Action]:
-        return [Action("submit", {"label": self._target(task_id),
-                                     "rationale": "one honest answer"})]
+        return [Action("submit", {"label": self._target(task_id), "rationale": "one honest answer"})]
 
     def known_wrong_actions(self, task_id: str) -> list[Action]:
-        return [Action("submit", {"label": "a busy street corner at rush hour",
-                                     "rationale": "a different honest answer"})]
+        return [
+            Action("submit", {"label": "a busy street corner at rush hour", "rationale": "a different honest answer"})
+        ]
 
     def verify(self, transcript: Transcript, spec: Any | None = None) -> Score:
         """Format only: is it prose of roughly the requested length?"""
         label, _, _ = self._submission(transcript)
         ok = bool(label) and len(str(label).split()) >= self.MIN_WORDS
         return Score(
-            ok, 1.0 if ok else 0.0,
+            ok,
+            1.0 if ok else 0.0,
             {"note": "format check: any prose response of the requested length is valid"},
         )

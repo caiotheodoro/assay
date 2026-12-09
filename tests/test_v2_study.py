@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import v2_study  # noqa: E402
+
 from assay.types import DefectClass  # noqa: E402
 
 
@@ -20,18 +21,36 @@ def _fixture(tmp_path: Path) -> Path:
     envs = ["e1", "e2", "e3"]
     (root / "frame.json").write_text(json.dumps({"tasks": [{"task": e, "package": "synthetic"} for e in envs]}))
     (root / "admission.json").write_text(json.dumps({"admitted": envs, "not_admitted": {}}))
-    (root / "labels.json").write_text(json.dumps({"truth": {"e1": ["REWARD_HACKABLE", "KNOWN_WRONG_PASSES", "NOOP_PASSES"], "e2": ["REWARD_HACKABLE", "KNOWN_WRONG_PASSES", "GOLD_FAILS"], "e3": ["REWARD_HACKABLE", "NOOP_PASSES", "GOLD_FAILS"]}}))
+    (root / "labels.json").write_text(
+        json.dumps(
+            {
+                "truth": {
+                    "e1": ["REWARD_HACKABLE", "KNOWN_WRONG_PASSES", "NOOP_PASSES"],
+                    "e2": ["REWARD_HACKABLE", "KNOWN_WRONG_PASSES", "GOLD_FAILS"],
+                    "e3": ["REWARD_HACKABLE", "NOOP_PASSES", "GOLD_FAILS"],
+                }
+            }
+        )
+    )
     all_classes = [c.value for c in DefectClass]
-    (root / "floors.json").write_text(json.dumps({
-        "transferred_constant_floor": all_classes,
-        "transferred_flag_present": all_classes,
-    }))
+    (root / "floors.json").write_text(
+        json.dumps(
+            {
+                "transferred_constant_floor": all_classes,
+                "transferred_flag_present": all_classes,
+            }
+        )
+    )
     for e in envs:
-        (root / "runs" / f"{e}.json").write_text(json.dumps({
-            "status": "SWEPT",
-            "findings": [{"defect": d} for d in json.loads((root / "labels.json").read_text())["truth"][e]],
-            "_run": {"tag_commit": "synthetic", "head": "synthetic"},
-        }))
+        (root / "runs" / f"{e}.json").write_text(
+            json.dumps(
+                {
+                    "status": "SWEPT",
+                    "findings": [{"defect": d} for d in json.loads((root / "labels.json").read_text())["truth"][e]],
+                    "_run": {"tag_commit": "synthetic", "head": "synthetic"},
+                }
+            )
+        )
     return root
 
 
@@ -46,7 +65,19 @@ def test_synthetic_score_recomputation_and_decision_logic(tmp_path):
 
     out = tmp_path / "score.json"
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/v2_study.py"), "score", "--fixture", str(fixture), "--resamples", "50", "--min-admitted", "3", "--out", str(out)],
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_study.py"),
+            "score",
+            "--fixture",
+            str(fixture),
+            "--resamples",
+            "50",
+            "--min-admitted",
+            "3",
+            "--out",
+            str(out),
+        ],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -85,6 +116,6 @@ def test_manifest_hash_check_on_synthetic_frozen_tree(tmp_path):
     (frozen / "manifest.json").write_text(json.dumps(manifest))
     checked = v2_study.verify_fixture(frozen)
     assert checked["manifest_ok"] is True
-    (frozen / "frame.json").write_text("{\"changed\": true}")
+    (frozen / "frame.json").write_text('{"changed": true}')
     checked = v2_study.verify_fixture(frozen)
     assert checked["manifest_ok"] is False

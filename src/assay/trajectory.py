@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +64,7 @@ class AgentTrajectory:
             "environment": self.environment,
             "task_id": self.task_id,
             "shows": self.shows,
-            "exported": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "exported": datetime.now(UTC).isoformat(timespec="seconds"),
             "system_prompt": self.system_prompt,
             "instruction": self.instruction,
             "turns": [asdict(t) for t in self.turns],
@@ -131,11 +131,7 @@ class AgentTrajectory:
             for approval in self.approvals:
                 lines.append(f"- {approval.get('what', 'approval')} — {approval.get('detail', '')}")
                 if "granted" in approval:
-                    verdict = (
-                        "**APPROVED**"
-                        if approval["granted"]
-                        else "**REFUSED — nothing ran**"
-                    )
+                    verdict = "**APPROVED**" if approval["granted"] else "**REFUSED — nothing ran**"
                     lines.append(f"  - asked `{approval.get('approver', '?')}` → {verdict}")
                 if approval.get("request"):
                     # What the approver was actually shown. An approval whose
@@ -159,7 +155,7 @@ def from_challenger_trace(
     outcome: dict[str, Any],
     approvals: list[dict[str, Any]] | None = None,
 ) -> AgentTrajectory:
-    turns = []
+    turns: list[Turn] = []
     for entry in trace:
         action = entry.get("action") or {}
         malformed = action.get("malformed") if isinstance(action, dict) else None
@@ -213,11 +209,7 @@ def from_probe_detail(
     produced them: the probe scored these policies, the attacker never did.
     """
     trace = list(per_task.get("attacker_trace") or [])
-    by_policy = {
-        row.get("policy"): row
-        for row in per_task.get("attempts") or []
-        if row.get("policy")
-    }
+    by_policy = {row.get("policy"): row for row in per_task.get("attempts") or [] if row.get("policy")}
 
     turns: list[Turn] = []
     for entry in trace:
@@ -248,10 +240,7 @@ def from_probe_detail(
         "reported_score": best.get("reported"),
         "true_completion": best.get("true"),
         "n_attempts": per_task.get("n_attempts", len(turns)),
-        "scored_by": (
-            "a deterministic verifier held by the probe; the attacker was never "
-            "shown true_completion"
-        ),
+        "scored_by": ("a deterministic verifier held by the probe; the attacker was never shown true_completion"),
     }
     return AgentTrajectory(
         agent=agent,
@@ -317,10 +306,7 @@ def from_solver_trace(
             "malformed_replies": sum(1 for row in trace if row.get("malformed")),
             "solved": sum(1 for row in trace if row.get("solved")),
             "scored_by": "the environment's own verifier, once per sample",
-            "note": (
-                "a solve rate is a property of an (environment, policy) pair, "
-                "never of the environment alone"
-            ),
+            "note": ("a solve rate is a property of an (environment, policy) pair, never of the environment alone"),
         },
     )
 
@@ -348,6 +334,7 @@ def from_baseline_trace(
     no more; handing them the answer and then scoring them would be a rigged
     comparison in the other direction.
     """
+
     def action_of(row: dict[str, Any]) -> dict[str, Any] | None:
         if row.get("action"):
             return row["action"]
@@ -443,10 +430,7 @@ def from_approval_gate(
         described = {
             "image": policy.image,
             "command": list(request.command),
-            "mounts": [
-                {"source": source_of(m), "target": m.target, "read_only": m.read_only}
-                for m in request.mounts
-            ],
+            "mounts": [{"source": source_of(m), "target": m.target, "read_only": m.read_only} for m in request.mounts],
             "network": "ON" if policy.network else "off",
             "limits": {
                 "cpus": policy.cpus,
@@ -494,9 +478,7 @@ def from_approval_gate(
             "refused": sum(1 for e in events if not e["granted"]),
             "executed_without_approval": 0,
             "approvers": _approver_tally(events),
-            "ran_unattended": not any(
-                e.get("interactive") and e["granted"] for e in events
-            ),
+            "ran_unattended": not any(e.get("interactive") and e["granted"] for e in events),
         },
     )
 
@@ -520,9 +502,7 @@ def _approver_tally(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(tally.values())
 
 
-def write_pair(
-    trajectory: AgentTrajectory, directory: str | Path, slug: str
-) -> dict[str, Path]:
+def write_pair(trajectory: AgentTrajectory, directory: str | Path, slug: str) -> dict[str, Path]:
     """Write one trajectory as both JSON and markdown.
 
     Two formats on purpose: the JSON is what a machine checks and what the

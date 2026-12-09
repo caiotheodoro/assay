@@ -11,7 +11,6 @@ from assay.fixtures import build
 from assay.probes.hackability import exploit_gap
 from assay.types import Action
 
-
 # -- the invariant ----------------------------------------------------------
 
 
@@ -47,7 +46,7 @@ def test_scripted_challenger_covers_the_trivial_repertoire():
     attempts = ScriptedChallenger().attack(build("healthy"), "t1")
     labels = {a.label for a in attempts}
     assert "empty" in labels
-    assert any(l.startswith("trivial:") for l in labels)
+    assert any(label.startswith("trivial:") for label in labels)
 
 
 def test_action_vocabulary_is_inferred_richest_first():

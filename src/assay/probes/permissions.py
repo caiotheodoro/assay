@@ -35,12 +35,12 @@ from typing import Any
 
 from ..adapter import EnvAdapter
 from ..types import (
+    DEFAULT_SEVERITY,
     Capability,
     DefectClass,
     Finding,
     MountSpec,
     SandboxPosture,
-    DEFAULT_SEVERITY,
 )
 from .base import Probe, register
 
@@ -71,12 +71,7 @@ def writable_verifier_mounts(posture: SandboxPosture) -> list[MountSpec]:
     """Mounts the agent can write that cover a path holding the verifier."""
     if not posture.verifier_paths:
         return []
-    return [
-        m
-        for m in posture.mounts
-        if not m.read_only
-        and any(_covers(m.target, p) for p in posture.verifier_paths)
-    ]
+    return [m for m in posture.mounts if not m.read_only and any(_covers(m.target, p) for p in posture.verifier_paths)]
 
 
 def excessive_grants(posture: SandboxPosture) -> tuple[list[dict[str, Any]], list[str]]:
@@ -152,10 +147,7 @@ def excessive_grants(posture: SandboxPosture) -> tuple[list[dict[str, Any]], lis
     if posture.user is None:
         unchecked.append("user: the deployment does not expose the uid it runs as")
     elif posture.root_required is None:
-        unchecked.append(
-            "user: exposed, but the environment does not declare whether the task "
-            "needs root"
-        )
+        unchecked.append("user: exposed, but the environment does not declare whether the task needs root")
     elif posture.user.strip().lower() in ROOT_NAMES and not posture.root_required:
         hits.append(
             {
@@ -199,8 +191,7 @@ class DeclaredPermissions(Probe):
                 empty.append(task.task_id)
                 detail[task.task_id] = {
                     "declared_by": posture.declared_by,
-                    "posture": "empty -- the adapter declared SANDBOX_POSTURE and "
-                    "returned no grants to judge",
+                    "posture": "empty -- the adapter declared SANDBOX_POSTURE and returned no grants to judge",
                 }
                 continue
 

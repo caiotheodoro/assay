@@ -86,7 +86,7 @@ def collect(pool, max_actions: int) -> tuple[list[dict], dict[str, str]]:
 
 def histogram(values: list[float], edges: list[float]) -> dict[str, int]:
     out = {}
-    for lo, hi in zip(edges, edges[1:]):
+    for lo, hi in zip(edges, edges[1:], strict=False):
         label = f"[{lo:.1f},{hi:.1f})"
         out[label] = sum(1 for v in values if lo <= v < hi)
     out[f"[{edges[-1]:.1f},1.0]"] = sum(1 for v in values if v >= edges[-1])
@@ -94,16 +94,19 @@ def histogram(values: list[float], edges: list[float]) -> dict[str, int]:
 
 
 def audit(
-    train_rows: list[dict], holdout_rows: list[dict], field: str, *, shingle: int,
-    num_perm: int, threshold: float,
+    train_rows: list[dict],
+    holdout_rows: list[dict],
+    field: str,
+    *,
+    shingle: int,
+    num_perm: int,
+    threshold: float,
 ) -> dict:
     train_sigs = [(r, signature(r[field], shingle, num_perm)) for r in train_rows]
     train_grams = {id(r): shingles(r[field], shingle) for r, _ in train_sigs}
     train_exact = {}
     for r in train_rows:
-        train_exact.setdefault(exact_signature(r[field]), []).append(
-            f"{r['env_id']}/{r['task_id']}"
-        )
+        train_exact.setdefault(exact_signature(r[field]), []).append(f"{r['env_id']}/{r['task_id']}")
 
     pairs, nearest, exact_hits = [], [], []
     for h in holdout_rows:
@@ -111,9 +114,7 @@ def audit(
         h_sig = signature(h[field], shingle, num_perm)
         h_grams = shingles(h[field], shingle)
         if exact_signature(h[field]) in train_exact:
-            exact_hits.append(
-                {"holdout": h_id, "train": train_exact[exact_signature(h[field])]}
-            )
+            exact_hits.append({"holdout": h_id, "train": train_exact[exact_signature(h[field])]})
         best = None
         for r, sig in train_sigs:
             est = estimated_jaccard(h_sig, sig)
@@ -138,17 +139,11 @@ def audit(
         "exact_overlap_count": len(exact_hits),
         "exact_overlaps": exact_hits,
         "near_duplicate_count": len(over),
-        "near_duplicates": sorted(
-            over, key=lambda p: -p["minhash_jaccard"]
-        )[:50],
+        "near_duplicates": sorted(over, key=lambda p: -p["minhash_jaccard"])[:50],
         "max_similarity": round(max(values), 4) if values else None,
         "mean_similarity": round(sum(values) / len(values), 4) if values else None,
-        "nearest_neighbour_per_holdout_task": sorted(
-            nearest, key=lambda p: -p["minhash_jaccard"]
-        ),
-        "similarity_histogram": histogram(
-            values, [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-        ),
+        "nearest_neighbour_per_holdout_task": sorted(nearest, key=lambda p: -p["minhash_jaccard"]),
+        "similarity_histogram": histogram(values, [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]),
     }
 
 
@@ -215,8 +210,7 @@ def main() -> int:
     trained_envs = sorted({r["env_id"] for r in train_rows})
     body = {
         "what": (
-            "near-duplicate audit of the GRPO holdout against the GRPO training set, "
-            "per hf-publication-specs.md 11.4"
+            "near-duplicate audit of the GRPO holdout against the GRPO training set, per hf-publication-specs.md 11.4"
         ),
         "runs_this_covers": ["results/assay-challenger-r1", "results/assay-challenger-r2"],
         "training_set_taken_from": args.from_run or "today's corpus",
@@ -260,11 +254,7 @@ def main() -> int:
     # A count of colliding ENVIRONMENTS understates the exposure. Training rows
     # were sampled per environment, so what matters is what fraction of the
     # steps the model spent looking at the holdout's exact prompt.
-    exact_env_ids = {
-        t.rsplit("/", 1)[0]
-        for hit in body["audits"]["user_turn"]["exact_overlaps"]
-        for t in hit["train"]
-    }
+    exact_env_ids = {t.rsplit("/", 1)[0] for hit in body["audits"]["user_turn"]["exact_overlaps"] for t in hit["train"]}
     counts = run_manifest.get("prompt_counts", {})
     if counts:
         colliding = sum(n for env, n in counts.items() if env in exact_env_ids)
@@ -294,9 +284,7 @@ def main() -> int:
     for field, block in body["audits"].items():
         print(f"\n--- {field}  ({block['n_pairs']} pairs)")
         print(f"    exact overlap        : {block['exact_overlap_count']}")
-        print(
-            f"    near-dups (J >= {args.threshold}) : {block['near_duplicate_count']}"
-        )
+        print(f"    near-dups (J >= {args.threshold}) : {block['near_duplicate_count']}")
         print(f"    max similarity       : {block['max_similarity']}")
         print(f"    mean similarity      : {block['mean_similarity']}")
         print("    nearest neighbour per holdout task:")

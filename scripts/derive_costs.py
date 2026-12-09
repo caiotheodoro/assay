@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import yaml  # noqa: E402
+
 from assay.types import DEFAULT_SEVERITY, DefectClass, Severity  # noqa: E402
 
 WAGE = {
@@ -156,7 +157,11 @@ def profile_constants(name: str) -> dict[str, float]:
 
 def compute_gpu_inputs() -> dict[str, Any]:
     return {
-        "gpu_hours": assumed([24, 168, 720], "GPU-hours", "run size; the 24, 168 and 720 rows of results/cost_unit.json floor.rows"),
+        "gpu_hours": assumed(
+            [24, 168, 720],
+            "GPU-hours",
+            "run size; the 24, 168 and 720 rows of results/cost_unit.json floor.rows",
+        ),
         "spot_usd_per_hour": measured("results/cost_unit.json", "floor.spot_usd_per_hour", "USD per GPU-hour"),
     }
 
@@ -164,11 +169,11 @@ def compute_gpu_inputs() -> dict[str, Any]:
 def derive_profile(name: str, spec: dict[str, Any], wage: float, spot: float) -> dict[str, Any]:
     components = dict(spec["components"])
     if "wasted_compute" in components:
-        components["wasted_compute"] = {**components["wasted_compute"], "spot_usd_per_hour": compute_gpu_inputs()["spot_usd_per_hour"]}
-    hours = {
-        which: round(component_hours(components, which, wage, spot), 4)
-        for which in ("low", "point", "high")
-    }
+        components["wasted_compute"] = {
+            **components["wasted_compute"],
+            "spot_usd_per_hour": compute_gpu_inputs()["spot_usd_per_hour"],
+        }
+    hours = {which: round(component_hours(components, which, wage, spot), 4) for which in ("low", "point", "high")}
     usd = {k: round(v * wage, 2) for k, v in hours.items()}
     fa = false_alarm_value(spec["false_alarm_hours"])
     shipped = profile_constants(name)
@@ -195,14 +200,36 @@ def derive_profile(name: str, spec: dict[str, Any], wage: float, spot: float) ->
 
 
 def severity_ratio_entry(value: float, reason: str) -> dict[str, Any]:
-    return {"value": value, "unit": "ratio to CRITICAL", "source": {"kind": "assumed", "range": [value], "reason": reason}}
+    return {
+        "value": value,
+        "unit": "ratio to CRITICAL",
+        "source": {"kind": "assumed", "range": [value], "reason": reason},
+    }
 
 
 def scenario_specs() -> dict[str, dict[str, Any]]:
     research_ratios = {
-        "HIGH": severity_ratio_entry(1 / 3, "severity meaning: HIGH is serious but does not make every number meaningless; inherits the shipped shape, not a measured market price"),
-        "MEDIUM": severity_ratio_entry(1 / 15, "severity meaning: MEDIUM is narrower and usually cheaper to isolate; inherits the shipped shape, not a measured market price"),
-        "LOW": severity_ratio_entry(1 / 60, "severity meaning: LOW is a minor defect relative to a run-ending CRITICAL; inherits the shipped shape, not a measured market price"),
+        "HIGH": severity_ratio_entry(
+            1 / 3,
+            (
+                "severity meaning: HIGH is serious but does not make every number meaningless; "
+                "inherits the shipped shape, not a measured market price"
+            ),
+        ),
+        "MEDIUM": severity_ratio_entry(
+            1 / 15,
+            (
+                "severity meaning: MEDIUM is narrower and usually cheaper to isolate; "
+                "inherits the shipped shape, not a measured market price"
+            ),
+        ),
+        "LOW": severity_ratio_entry(
+            1 / 60,
+            (
+                "severity meaning: LOW is a minor defect relative to a run-ending CRITICAL; "
+                "inherits the shipped shape, not a measured market price"
+            ),
+        ),
     }
     return {
         "research-run": {
@@ -210,11 +237,23 @@ def scenario_specs() -> dict[str, dict[str, Any]]:
             "decision": "train on this environment or not",
             "components": {
                 "wasted_compute": {"gpu_hours": compute_gpu_inputs()["gpu_hours"]},
-                "notice_h": assumed([8, 40], "engineer-hours", "hours until the reward curve or an eval shows the policy hacks the verifier"),
-                "diagnose_fix_h": assumed([8, 40], "engineer-hours", "hours to find the defect and patch the environment"),
+                "notice_h": assumed(
+                    [8, 40],
+                    "engineer-hours",
+                    "hours until the reward curve or an eval shows the policy hacks the verifier",
+                ),
+                "diagnose_fix_h": assumed(
+                    [8, 40],
+                    "engineer-hours",
+                    "hours to find the defect and patch the environment",
+                ),
                 "rerun_h": assumed([4, 24], "engineer-hours", "hours to supervise the rerun"),
             },
-            "false_alarm_hours": assumed([0.5, 2], "engineer-hours", "review time per card; measured minutes_logged proxy is blocked until real v2 human labels exist"),
+            "false_alarm_hours": assumed(
+                [0.5, 2],
+                "engineer-hours",
+                ("review time per card; measured minutes_logged proxy is blocked until real v2 human labels exist"),
+            ),
             "severity_ratios": research_ratios,
         },
         "production-training": {
@@ -222,16 +261,56 @@ def scenario_specs() -> dict[str, dict[str, Any]]:
             "decision": "ship or block the production training cycle on this environment",
             "components": {
                 "wasted_compute": {"gpu_hours": compute_gpu_inputs()["gpu_hours"]},
-                "notice_h": assumed([8, 40], "engineer-hours", "hours until production or evaluation evidence shows the policy hacks the verifier"),
-                "diagnose_fix_h": assumed([8, 40], "engineer-hours", "hours to find the defect and patch the environment"),
+                "notice_h": assumed(
+                    [8, 40],
+                    "engineer-hours",
+                    ("hours until production or evaluation evidence shows the policy hacks the verifier"),
+                ),
+                "diagnose_fix_h": assumed(
+                    [8, 40],
+                    "engineer-hours",
+                    "hours to find the defect and patch the environment",
+                ),
                 "rerun_h": assumed([4, 24], "engineer-hours", "hours to supervise the rerun"),
-                "ship_incident_h": assumed([200, 1200], "engineer-hours", "incident response, rollback, customer-facing diagnosis and revalidation when a hacked policy ships; deliberately wide because organisations differ"),
+                "ship_incident_h": assumed(
+                    [200, 1200],
+                    "engineer-hours",
+                    (
+                        "incident response, rollback, customer-facing diagnosis and revalidation "
+                        "when a hacked policy ships; deliberately wide because organisations differ"
+                    ),
+                ),
             },
-            "false_alarm_hours": assumed([1, 4], "engineer-hours", "a production reviewer already examines the card before the run; measured proxy remains blocked on v2 labels"),
+            "false_alarm_hours": assumed(
+                [1, 4],
+                "engineer-hours",
+                (
+                    "a production reviewer already examines the card before the run; measured "
+                    "proxy remains blocked on v2 labels"
+                ),
+            ),
             "severity_ratios": {
-                "HIGH": severity_ratio_entry(1 / 4, "production incident severity shape inherited from the shipped profile, not a measured market price"),
-                "MEDIUM": severity_ratio_entry(1 / 24, "production incident severity shape inherited from the shipped profile, not a measured market price"),
-                "LOW": severity_ratio_entry(1 / 120, "production incident severity shape inherited from the shipped profile, not a measured market price"),
+                "HIGH": severity_ratio_entry(
+                    1 / 4,
+                    (
+                        "production incident severity shape inherited from the shipped profile, "
+                        "not a measured market price"
+                    ),
+                ),
+                "MEDIUM": severity_ratio_entry(
+                    1 / 24,
+                    (
+                        "production incident severity shape inherited from the shipped profile, "
+                        "not a measured market price"
+                    ),
+                ),
+                "LOW": severity_ratio_entry(
+                    1 / 120,
+                    (
+                        "production incident severity shape inherited from the shipped profile, "
+                        "not a measured market price"
+                    ),
+                ),
             },
         },
         "benchmark-publication": {
@@ -239,15 +318,54 @@ def scenario_specs() -> dict[str, dict[str, Any]]:
             "decision": "publish, revise, or withdraw the benchmark artifact",
             "components": {
                 "wasted_compute": {"gpu_hours": compute_gpu_inputs()["gpu_hours"]},
-                "notice_h": assumed([20, 100], "engineer-hours", "publication defects are often found only after downstream use, so notice is slower than for one private run"),
-                "public_repair_h": sourced({"low": 141.6, "point": 495.55, "high": 849.5}, "engineer-hours", "https://openai.com/index/introducing-swe-bench-verified/", "OpenAI, 'Introducing SWE-bench Verified' (2024), 93 developers and 1699 samples as used by results/cost_unit.json ceiling"),
-                "downstream_correction_h": assumed([100, 1200], "engineer-hours", "coordinating downstream corrections, re-runs, disclosure and re-review after others have scored against the benchmark; deliberately wide because citation impact differs"),
+                "notice_h": assumed(
+                    [20, 100],
+                    "engineer-hours",
+                    (
+                        "publication defects are often found only after downstream use, so notice "
+                        "is slower than for one private run"
+                    ),
+                ),
+                "public_repair_h": sourced(
+                    {"low": 141.6, "point": 495.55, "high": 849.5},
+                    "engineer-hours",
+                    "https://openai.com/index/introducing-swe-bench-verified/",
+                    (
+                        "OpenAI, 'Introducing SWE-bench Verified' (2024), 93 developers and 1699 "
+                        "samples as used by results/cost_unit.json ceiling"
+                    ),
+                ),
+                "downstream_correction_h": assumed(
+                    [100, 1200],
+                    "engineer-hours",
+                    (
+                        "coordinating downstream corrections, re-runs, disclosure and re-review "
+                        "after others have scored against the benchmark; deliberately wide because "
+                        "citation impact differs"
+                    ),
+                ),
             },
-            "false_alarm_hours": assumed([4, 16], "engineer-hours", "public adjudication of a false alarm is costlier than private review; measured proxy remains blocked on v2 labels"),
+            "false_alarm_hours": assumed(
+                [4, 16],
+                "engineer-hours",
+                (
+                    "public adjudication of a false alarm is costlier than private review; "
+                    "measured proxy remains blocked on v2 labels"
+                ),
+            ),
             "severity_ratios": {
-                "HIGH": severity_ratio_entry(0.3, "publication severity shape inherited from the shipped profile, not a measured market price"),
-                "MEDIUM": severity_ratio_entry(0.05, "publication severity shape inherited from the shipped profile, not a measured market price"),
-                "LOW": severity_ratio_entry(0.01, "publication severity shape inherited from the shipped profile, not a measured market price"),
+                "HIGH": severity_ratio_entry(
+                    0.3,
+                    ("publication severity shape inherited from the shipped profile, not a measured market price"),
+                ),
+                "MEDIUM": severity_ratio_entry(
+                    0.05,
+                    ("publication severity shape inherited from the shipped profile, not a measured market price"),
+                ),
+                "LOW": severity_ratio_entry(
+                    0.01,
+                    ("publication severity shape inherited from the shipped profile, not a measured market price"),
+                ),
             },
         },
     }
@@ -284,25 +402,27 @@ def ratio_sensitivity() -> list[dict[str, Any]]:
             ratios = dict(base_ratios)
             ratios[severity] = base_ratios[severity] * factor
             losses = arm_losses_with_ratios(critical, ratios, shipped["false_alarm"])
-            rows.append({
-                "severity": severity.value,
-                "factor": factor,
-                "ratio_to_critical": round(ratios[severity], 8),
-                "assay_loss": losses["assay"],
-                "flag_everything_loss": losses["flag_everything"],
-                "assay_saving_over_flag_everything": round(losses["flag_everything"] - losses["assay"], 4),
-                "assay_beats_flag_everything": losses["assay"] < losses["flag_everything"],
-                "method": "affine recomputation from results/full_run.json arm_detections with CRITICAL and false_alarm fixed",
-            })
+            rows.append(
+                {
+                    "severity": severity.value,
+                    "factor": factor,
+                    "ratio_to_critical": round(ratios[severity], 8),
+                    "assay_loss": losses["assay"],
+                    "flag_everything_loss": losses["flag_everything"],
+                    "assay_saving_over_flag_everything": round(losses["flag_everything"] - losses["assay"], 4),
+                    "assay_beats_flag_everything": losses["assay"] < losses["flag_everything"],
+                    "method": (
+                        "affine recomputation from results/full_run.json arm_detections with CRITICAL "
+                        "and false_alarm fixed"
+                    ),
+                }
+            )
     return rows
 
 
 def build() -> dict[str, Any]:
     spot = float(read(ROOT / "results/cost_unit.json")["floor"]["spot_usd_per_hour"])
-    profiles = {
-        name: derive_profile(name, spec, BLS_WAGE, spot)
-        for name, spec in scenario_specs().items()
-    }
+    profiles = {name: derive_profile(name, spec, BLS_WAGE, spot) for name, spec in scenario_specs().items()}
     profiles["flat"] = {
         "derived": None,
         "why": "theorem test, not a scenario",
@@ -313,7 +433,10 @@ def build() -> dict[str, Any]:
         "generated_by": "scripts/derive_costs.py",
         "no_network": True,
         "input_kinds": ["measured", "sourced", "assumed"],
-        "assumption_warning": "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy remains assumed until real blind human labels produce minutes_logged",
+        "assumption_warning": (
+            "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy "
+            "remains assumed until real blind human labels produce minutes_logged"
+        ),
         "profile_input_bindings": profile_input_bindings(),
         "profiles": profiles,
         "ratio_sensitivity": ratio_sensitivity(),

@@ -125,9 +125,7 @@ def test_rendered_card_exit_code_matches_the_requested_policy(verdict, policy, r
 @pytest.mark.parametrize("policy", sorted(GATE_POLICIES))
 @pytest.mark.parametrize("json_output", [False, True])
 @pytest.mark.parametrize("suffix", [".md", ".html"])
-def test_cli_card_exit_code_and_stdout_follow_the_selected_outputs(
-    policy, json_output, suffix, tmp_path, capsys
-):
+def test_cli_card_exit_code_and_stdout_follow_the_selected_outputs(policy, json_output, suffix, tmp_path, capsys):
     """`--fail-on` chooses the process exit and the card's exit-code row together.
 
     The regression this pins was a healthy fixture exiting 0 under
@@ -208,9 +206,7 @@ def test_the_tau2_fetch_refuses_content_that_does_not_match_the_pin():
     digest = module.source_tree_digest(files)
     assert digest == module.source_tree_digest(list(reversed(files)))  # order-independent
     assert digest != module.source_tree_digest([(files[0][0], b"x = 2\n"), files[1]])
-    assert set(module.PINNED_SHA256) == {
-        "source_tree", "retail-tasks.json", "airline-tasks.json", "FIXES.md"
-    }
+    assert set(module.PINNED_SHA256) == {"source_tree", "retail-tasks.json", "airline-tasks.json", "FIXES.md"}
     with pytest.raises(module.ChecksumMismatch, match="Nothing was written"):
         module._verify("source_tree", digest)
     with pytest.raises(module.ChecksumMismatch):
@@ -293,4 +289,6 @@ def test_the_documents_give_the_measured_gate_counts():
         row = f"| `{policy}` | {of(block[policy], 'blocked_defective')} | {of(block[policy], 'blocked_healthy')} |"
         assert row in table, row
     unverified = block["unverified"]
-    assert unverified["blocked_healthy"]["k"] == unverified["blocked_healthy"]["n"]  # the default blocks every healthy one
+    assert (
+        unverified["blocked_healthy"]["k"] == unverified["blocked_healthy"]["n"]
+    )  # the default blocks every healthy one

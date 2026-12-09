@@ -100,7 +100,7 @@ def build(include_third_party_verdicts: bool = True) -> Payload:
         finally:
             close_adapter(adapter)
 
-        row = {
+        row: dict[str, Any] = {
             "env_id": env_id,
             "ecosystem": eco,
             "verdict": report.verdict,
@@ -153,9 +153,7 @@ def _redacted_probes(report) -> dict[str, Any]:
                 "status": r.status.value,
                 "reason": r.reason,
                 "n_findings": len(r.findings),
-                "detail": {
-                    k: v for k, v in r.detail.items() if k in THIRD_PARTY_DETAIL_KEYS
-                },
+                "detail": {k: v for k, v in r.detail.items() if k in THIRD_PARTY_DETAIL_KEYS},
             }
             for r in report.results
         ],
@@ -167,9 +165,7 @@ def verify_no_redistribution(payload: Payload) -> None:
     for row in payload.rows:
         eco = row["ecosystem"]
         if eco in THEIRS and row.get("content_included"):
-            raise RedistributionRefused(
-                f"{row['env_id']}: {eco} content marked for inclusion"
-            )
+            raise RedistributionRefused(f"{row['env_id']}: {eco} content marked for inclusion")
         if eco not in OURS and eco not in THEIRS:
             raise RedistributionRefused(
                 f"{row['env_id']}: ecosystem {eco!r} is not classified as ours or "
@@ -209,19 +205,14 @@ def verify_no_redistribution(payload: Payload) -> None:
 def write(payload: Payload, out: Path) -> Path:
     verify_no_redistribution(payload)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "corpus.jsonl").write_text(
-        "\n".join(canonical_json(r) for r in payload.rows) + "\n"
-    )
+    (out / "corpus.jsonl").write_text("\n".join(canonical_json(r) for r in payload.rows) + "\n")
     cards = out / "cards"
     cards.mkdir(exist_ok=True)
     for env_id, card in payload.cards.items():
         (cards / f"{env_id.replace('/', '__')}.md").write_text(card)
     if payload.probes:
         (out / "probes.jsonl").write_text(
-            "\n".join(
-                canonical_json(payload.probes[k]) for k in sorted(payload.probes)
-            )
-            + "\n"
+            "\n".join(canonical_json(payload.probes[k]) for k in sorted(payload.probes)) + "\n"
         )
     (out / "manifest.json").write_text(
         json.dumps(

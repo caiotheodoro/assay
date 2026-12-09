@@ -1,7 +1,6 @@
 """`assay.rebuild`: a task that is rebuilt differently is reported; one that cannot be built is not passed."""
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -11,11 +10,16 @@ pytest.importorskip("inspect_ai")
 from assay import rebuild  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "tests"), str(ROOT / "src"), os.environ.get("PYTHONPATH", "")])}
+ENV = {
+    **os.environ,
+    "PYTHONPATH": os.pathsep.join([str(ROOT / "tests"), str(ROOT / "src"), os.environ.get("PYTHONPATH", "")]),
+}
 
 
 def check(name: str, **kw) -> rebuild.RebuildResult:
-    return rebuild.rebuild_check(f"fixtures_rebuild.tasks:{name}", approve="synthetic fixture", env=ENV, timeout=120, **kw)
+    return rebuild.rebuild_check(
+        f"fixtures_rebuild.tasks:{name}", approve="synthetic fixture", env=ENV, timeout=120, **kw
+    )
 
 
 def test_a_seeded_task_with_chat_messages_and_images_is_identical_across_processes():
@@ -86,7 +90,10 @@ def test_a_build_that_hangs_is_killed_and_not_passed():
 
 def test_the_watchdog_can_stop_a_build_and_its_reason_is_kept():
     r = rebuild.rebuild_check(
-        "fixtures_rebuild.tasks:hangs", approve="synthetic fixture", env=ENV, timeout=120,
+        "fixtures_rebuild.tasks:hangs",
+        approve="synthetic fixture",
+        env=ENV,
+        timeout=120,
         watchdog=lambda: "cache directory exceeded its allowance",
     )
     assert r.status == rebuild.NOT_BUILT

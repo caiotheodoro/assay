@@ -43,10 +43,7 @@ from assay.types import DefectClass  # noqa: E402
 
 
 def as_labelling(raw: dict[str, list[str]]) -> dict[str, frozenset[DefectClass]]:
-    return {
-        env: frozenset(DefectClass(name) for name in names)
-        for env, names in raw.items()
-    }
+    return {env: frozenset(DefectClass(name) for name in names) for env, names in raw.items()}
 
 
 def majority(runs: list[dict[str, list[str]]]) -> dict[str, frozenset[DefectClass]]:
@@ -63,11 +60,7 @@ def majority(runs: list[dict[str, list[str]]]) -> dict[str, frozenset[DefectClas
     for env in envs:
         covering = [run[env] for run in runs if env in run]
         counts = Counter(name for names in covering for name in names)
-        out[env] = frozenset(
-            DefectClass(name)
-            for name, n in counts.items()
-            if n * 2 > len(covering)
-        )
+        out[env] = frozenset(DefectClass(name) for name, n in counts.items() if n * 2 > len(covering))
     return out
 
 
@@ -235,8 +228,7 @@ def main() -> int:
         }
 
     body = {
-        "spec": "eval-methodology.md:64 -- measure inter-rater agreement (Cohen's "
-                "kappa) before trusting human labels",
+        "spec": "eval-methodology.md:64 -- measure inter-rater agreement (Cohen's kappa) before trusting human labels",
         "rater_a": "assay.corpus.ground_truth() -- the repo's hand labels",
         "rater_b": (
             f"blinded second labelling by {primary}, majority over {len(runs)} "
@@ -273,47 +265,59 @@ def main() -> int:
     out.write_text(json.dumps(body, indent=2))
 
     a = headline
-    print(f"{a['n_environments']} environments x {len(DefectClass)} classes "
-          f"= {a['n_cells']} cells\n")
-    print(f"  percent agreement     : {a['percent_agreement']:.4f}   "
-          f"(high by construction -- most cells are 'not planted' under both)")
+    print(f"{a['n_environments']} environments x {len(DefectClass)} classes = {a['n_cells']} cells\n")
+    print(
+        f"  percent agreement     : {a['percent_agreement']:.4f}   "
+        f"(high by construction -- most cells are 'not planted' under both)"
+    )
     print(f"  Cohen's kappa         : {a['cohen_kappa']}  ({a['interpretation']})")
     bs = a["bootstrap"]
     print(f"  95% CI (env bootstrap): [{bs['ci95'][0]}, {bs['ci95'][1]}]")
-    print(f"  exact set match       : {a['n_environments_exact_set_match']} of "
-          f"{a['n_environments']} environments")
+    print(f"  exact set match       : {a['n_environments_exact_set_match']} of {a['n_environments']} environments")
     print(f"  mean Jaccard          : {a['mean_jaccard']}")
     c = a["confusion"]
-    print(f"  confusion             : both_yes={c['both_yes']} both_no={c['both_no']} "
-          f"a_only={c['a_only']} b_only={c['b_only']}")
+    print(
+        f"  confusion             : both_yes={c['both_yes']} both_no={c['both_no']} "
+        f"a_only={c['a_only']} b_only={c['b_only']}"
+    )
     print(f"\n  rater B vs itself     : mean kappa {self_mean} ({interpret(self_mean)})")
     for p in self_pairs:
-        print(f"    runs {p['runs']}: kappa {p['cohen_kappa']}, "
-              f"{p['n_environments_exact_set_match']}/{p['n_environments']} exact")
+        print(
+            f"    runs {p['runs']}: kappa {p['cohen_kappa']}, "
+            f"{p['n_environments_exact_set_match']}/{p['n_environments']} exact"
+        )
     print("\n  per run against rater A:")
     for r in per_run:
-        print(f"    run {r['run']}: kappa {r['cohen_kappa']}, "
-              f"{r['n_environments_exact_set_match']}/{r['n_environments']} exact, "
-              f"{r['n_disagreements']} disagreements")
+        print(
+            f"    run {r['run']}: kappa {r['cohen_kappa']}, "
+            f"{r['n_environments_exact_set_match']}/{r['n_environments']} exact, "
+            f"{r['n_disagreements']} disagreements"
+        )
 
     print("\n  panel -- each rater family against the catalogue:")
     for family, blk in panel.items():
-        print(f"    {family:26} kappa {str(blk['cohen_kappa']):>8} "
-              f"({blk['interpretation']}), "
-              f"{blk['n_environments_exact_set_match']}/{blk['n_environments']} exact, "
-              f"{len(blk['disagreements'])} disagreements")
+        print(
+            f"    {family:26} kappa {str(blk['cohen_kappa']):>8} "
+            f"({blk['interpretation']}), "
+            f"{blk['n_environments_exact_set_match']}/{blk['n_environments']} exact, "
+            f"{len(blk['disagreements'])} disagreements"
+        )
     if cross_family:
-        print(f"\n  cross-family {cross_family['families']}: "
-              f"kappa {cross_family['cohen_kappa']} "
-              f"({cross_family['interpretation']}), "
-              f"{cross_family['n_environments_exact_set_match']}/"
-              f"{cross_family['n_environments']} exact")
+        print(
+            f"\n  cross-family {cross_family['families']}: "
+            f"kappa {cross_family['cohen_kappa']} "
+            f"({cross_family['interpretation']}), "
+            f"{cross_family['n_environments_exact_set_match']}/"
+            f"{cross_family['n_environments']} exact"
+        )
 
     print("\n  per class (kappa, prevalence A / B, cells where only one rater said yes):")
     for name, row in a["per_class"].items():
-        print(f"    {name:24} k={str(row['kappa']):>8}  "
-              f"prev {row['prevalence_rater_a']:.3f}/{row['prevalence_rater_b']:.3f}  "
-              f"a_only={row['a_only']:2} b_only={row['b_only']:2}")
+        print(
+            f"    {name:24} k={str(row['kappa']):>8}  "
+            f"prev {row['prevalence_rater_a']:.3f}/{row['prevalence_rater_b']:.3f}  "
+            f"a_only={row['a_only']:2} b_only={row['b_only']:2}"
+        )
 
     print(f"\n  DISAGREEMENTS ({len(a['disagreements'])} environments):")
     for row in a["disagreements"]:

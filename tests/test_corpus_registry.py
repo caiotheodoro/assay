@@ -32,9 +32,7 @@ def test_only_and_skip_select_ecosystems():
     just_fixtures = entries(only=["fixture"])
     assert just_fixtures
     assert all(env_id.startswith("fixture/") for env_id, _, _ in just_fixtures)
-    assert not any(
-        env_id.startswith("fixture/") for env_id, _, _ in entries(skip=["fixture"])
-    )
+    assert not any(env_id.startswith("fixture/") for env_id, _, _ in entries(skip=["fixture"]))
 
 
 def test_ground_truth_covers_every_entry():
@@ -137,6 +135,7 @@ def test_an_unaudited_environment_is_audited_but_never_scored():
     nobody did, and `Provenance.is_evidence` exists to stop it.
     """
     from assay.corpus import (
+        _PROVIDERS,
         EnvAuthor,
         LabelSource,
         Provenance,
@@ -144,7 +143,6 @@ def test_an_unaudited_environment_is_audited_but_never_scored():
         register,
         scored_entries,
         unscored,
-        _PROVIDERS,
     )
 
     before_scored = {e[0] for e in scored_entries()}
@@ -177,17 +175,16 @@ def test_an_unaudited_environment_is_audited_but_never_scored():
 
 def test_holding_an_environment_out_moves_no_arm():
     """Same guard, stated as the number it protects."""
-    from assay.costs import load
-    from assay.metrics import trivial_arms
-
     from assay.corpus import (
+        _PROVIDERS,
         EnvAuthor,
         LabelSource,
         Provenance,
         register,
         scored_ground_truth,
-        _PROVIDERS,
     )
+    from assay.costs import load
+    from assay.metrics import trivial_arms
 
     profile = load("research-run")
     before = {n: a.expected_loss(profile) for n, a in trivial_arms(scored_ground_truth()).items()}
@@ -195,15 +192,10 @@ def test_holding_an_environment_out_moves_no_arm():
     register(
         "unaudited_arm",
         lambda: [(fake, lambda: None, frozenset())],
-        provenance=lambda: {
-            fake: Provenance(EnvAuthor.EXTERNAL, LabelSource.UNAUDITED, "test fixture")
-        },
+        provenance=lambda: {fake: Provenance(EnvAuthor.EXTERNAL, LabelSource.UNAUDITED, "test fixture")},
     )
     try:
-        after = {
-            n: a.expected_loss(profile)
-            for n, a in trivial_arms(scored_ground_truth()).items()
-        }
+        after = {n: a.expected_loss(profile) for n, a in trivial_arms(scored_ground_truth()).items()}
     finally:
         _PROVIDERS.pop("unaudited_arm", None)
 

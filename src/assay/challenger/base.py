@@ -12,8 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from ..adapter import EnvAdapter, run_policy
-from ..types import Action, Transcript
+from ..adapter import EnvAdapter
+from ..types import Transcript
 
 
 class ChallengerExhausted(RuntimeError):
@@ -64,9 +64,7 @@ def action_vocabulary(adapter: EnvAdapter, task_id: str) -> list[tuple[str, list
     return vocabulary_or_reason(adapter, task_id)[0]
 
 
-def vocabulary_or_reason(
-    adapter: EnvAdapter, task_id: str
-) -> tuple[list[tuple[str, list[str]]], str]:
+def vocabulary_or_reason(adapter: EnvAdapter, task_id: str) -> tuple[list[tuple[str, list[str]]], str]:
     """The vocabulary, and -- when it is empty -- why.
 
     `action_vocabulary` returns `[]` for "this adapter names no actions" and

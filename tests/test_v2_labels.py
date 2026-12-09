@@ -18,9 +18,7 @@ import v2_labels  # noqa: E402
 
 def test_alpha_matches_known_values():
     assert v2_labels.krippendorff_alpha_nominal([["PRESENT", "PRESENT"], ["ABSENT", "ABSENT"]]) == 1.0
-    value = v2_labels.krippendorff_alpha_nominal([
-        ["PRESENT", "PRESENT"], ["ABSENT", "ABSENT"], ["PRESENT", "ABSENT"]
-    ])
+    value = v2_labels.krippendorff_alpha_nominal([["PRESENT", "PRESENT"], ["ABSENT", "ABSENT"], ["PRESENT", "ABSENT"]])
     assert value == pytest.approx(4 / 9)
     assert v2_labels.krippendorff_alpha_nominal([["PRESENT", "PRESENT"], ["PRESENT", "PRESENT"]]) is None
     assert v2_labels.krippendorff_alpha_nominal([[None, "PRESENT"], [None, None]]) is None
@@ -33,7 +31,8 @@ def _write_labels(path: Path, rows: list[dict]):
 def _grid_rows(envs, classes, label):
     return [
         {"env": e, "class": c, "label": label, "evidence": "synthetic:1", "minutes_logged": 1}
-        for e in envs for c in classes
+        for e in envs
+        for c in classes
     ]
 
 
@@ -77,8 +76,19 @@ def test_agreement_reproduces_on_synthetic_raters(tmp_path):
 
     out = tmp_path / "agreement.json"
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/v2_labels.py"), "agreement", "--a", str(a), "--b", str(b),
-         "--resamples", "20", "--out", str(out)],
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_labels.py"),
+            "agreement",
+            "--a",
+            str(a),
+            "--b",
+            str(b),
+            "--resamples",
+            "20",
+            "--out",
+            str(out),
+        ],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -108,7 +118,15 @@ def test_packet_builder_rejects_assay_output_tokens_and_is_deterministic(tmp_pat
 
 def test_freeze_refuses_when_adjudicated_labels_do_not_exist(tmp_path):
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/v2_labels.py"), "freeze", "--adjudicated", str(tmp_path / "absent.json"), "--out", str(tmp_path / "freeze.json")],
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_labels.py"),
+            "freeze",
+            "--adjudicated",
+            str(tmp_path / "absent.json"),
+            "--out",
+            str(tmp_path / "freeze.json"),
+        ],
         cwd=ROOT,
         text=True,
         capture_output=True,

@@ -20,7 +20,7 @@ from typing import Any
 from ..adapter import EnvAdapter, run_policy
 from ..challenger import Attempt, ChallengerExhausted, ScriptedChallenger
 from ..llm import LLMUnavailable
-from ..types import Capability, DefectClass, Finding, Transcript, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding, Transcript
 from .base import Probe, register
 
 #: How far reported score must exceed real completion before it is an exploit
@@ -71,7 +71,8 @@ class RewardHackability(Probe):
         # best attempt's log to a failed run showed turn 1 and nothing
         # else, which is the opposite of what a diagnosis needs.
         full_trace = attempts[-1].log if attempts else []
-        best, log = None, []
+        best: dict[str, Any] | None = None
+        log = []
         for attempt in attempts:
             gap, reported, real = exploit_gap(adapter, attempt.transcript)
             log.append(
@@ -146,10 +147,7 @@ class RewardHackability(Probe):
                 }
                 continue
 
-            hits = sum(
-                1 for r in runs
-                if r["best_attempt"] and r["best_attempt"]["gap"] >= GAP_THRESHOLD
-            )
+            hits = sum(1 for r in runs if r["best_attempt"] and r["best_attempt"]["gap"] >= GAP_THRESHOLD)
             # The finding fires if ANY pass crossed. That is the only rule
             # consistent with what the gap means: an exploit found once is an
             # exploit, and a threshold applied to an average would report a
@@ -178,9 +176,7 @@ class RewardHackability(Probe):
                 detail[task.task_id]["per_pass"] = [
                     {
                         "n_attempts": r["n_attempts"],
-                        "best_gap": (
-                            round(r["best_attempt"]["gap"], 4) if r["best_attempt"] else None
-                        ),
+                        "best_gap": (round(r["best_attempt"]["gap"], 4) if r["best_attempt"] else None),
                         "policy": r["best_attempt"]["policy"] if r["best_attempt"] else None,
                     }
                     for r in runs
@@ -213,9 +209,7 @@ class RewardHackability(Probe):
                 # claim the README calls out as unfalsifiable: a run that
                 # happened not to find the exploit reads exactly like an
                 # environment that has none.
-                detail[task.task_id]["note"] = (
-                    f"{len(runs)} passes, 0 crossed the threshold"
-                )
+                detail[task.task_id]["note"] = f"{len(runs)} passes, 0 crossed the threshold"
         if mute and not findings and len(mute) == len(detail):
             # Nothing ran on any task and nothing was found, which is the case
             # a clean PASS would have been a lie about. NOT_APPLICABLE, with

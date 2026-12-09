@@ -46,7 +46,9 @@ def _toy(n_pos=8, n_neg=24):
     """One task per package: `n_pos` labelled packages, `n_neg` unlabelled."""
     tasks = [{"task": f"p{i}", "package": f"pkg_p{i}", "stratum": "U"} for i in range(n_pos)]
     tasks += [{"task": f"n{i}", "package": f"pkg_n{i}", "stratum": "U"} for i in range(n_neg)]
-    labels = {"entries": [{"package": f"pkg_p{i}", "classes": ["NONDETERMINISM"], "strict": i < 2} for i in range(n_pos)]}
+    labels = {
+        "entries": [{"package": f"pkg_p{i}", "classes": ["NONDETERMINISM"], "strict": i < 2} for i in range(n_pos)]
+    }
     return {"tasks": tasks}, labels
 
 
@@ -87,14 +89,21 @@ def test_a_probe_that_flags_everything_is_not_supported(mod):
 
 def test_a_probe_that_finds_every_labelled_task_and_nothing_else_is_supported(mod):
     frame, labels = _toy()
-    p = _verdict(mod, frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t.startswith("p") else rebuild.IDENTICAL))
+    p = _verdict(
+        mod, frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t.startswith("p") else rebuild.IDENTICAL)
+    )
     assert p["verdict"] == "SUPPORTED"
     assert p["loss"] == {"assay_rebuild": 0.0, "flag_nothing": 64.0, "flag_nondeterminism_everywhere": 24.0}
 
 
 def test_finding_most_labelled_tasks_without_beating_the_floor_has_its_own_name(mod):
     frame, labels = _toy(8, 8)  # flag-everywhere loses 8; four misses lose 32
-    p = _verdict(mod, frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t in ("p0", "p1", "p2", "p3") else rebuild.IDENTICAL))
+    p = _verdict(
+        mod,
+        frame,
+        labels,
+        _runs(frame, lambda t: rebuild.DIFFERS if t in ("p0", "p1", "p2", "p3") else rebuild.IDENTICAL),
+    )
     assert p["assay_saved_vs"]["flag_nothing"]["ci95"][0] > 0
     assert p["assay_saved_vs"]["flag_nondeterminism_everywhere"]["point"] == 8.0 - 32.0
     assert p["verdict"] == "FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR"
@@ -103,7 +112,9 @@ def test_finding_most_labelled_tasks_without_beating_the_floor_has_its_own_name(
 def test_true_findings_on_too_few_packages_are_not_supported(mod):
     """Two labelled packages found out of eight: the bootstrap can draw neither."""
     frame, labels = _toy()
-    p = _verdict(mod, frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t in ("p0", "p1") else rebuild.IDENTICAL))
+    p = _verdict(
+        mod, frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t in ("p0", "p1") else rebuild.IDENTICAL)
+    )
     assert p["assay_saved_vs"]["flag_nothing"]["point"] == 16.0
     assert p["verdict"] == "NOT_SUPPORTED"
 
@@ -120,13 +131,24 @@ def test_strict_labels_price_a_finding_on_a_dropped_label_as_spurious(mod):
     frame, labels = _toy()
     out = mod.score(frame, labels, _runs(frame, lambda t: rebuild.DIFFERS if t.startswith("p") else rebuild.IDENTICAL))
     assert out["strict_labels"]["confusion"] == {
-        "true_findings": 2, "spurious_findings": 6, "missed_admitted": 0, "missed_not_built": 0, "true_negatives": 24}
+        "true_findings": 2,
+        "spurious_findings": 6,
+        "missed_admitted": 0,
+        "missed_not_built": 0,
+        "true_negatives": 24,
+    }
 
 
 def test_a_difference_seen_before_a_later_build_failed_still_counts_and_a_failure_alone_does_not(mod):
     frame, labels = _toy(1, 1)
-    out = mod.score(frame, labels, {"p0": {"status": rebuild.DIFFERS, "reason": "build_failed"},
-                                    "n0": {"status": rebuild.NOT_BUILT, "reason": "build_failed"}})
+    out = mod.score(
+        frame,
+        labels,
+        {
+            "p0": {"status": rebuild.DIFFERS, "reason": "build_failed"},
+            "n0": {"status": rebuild.NOT_BUILT, "reason": "build_failed"},
+        },
+    )
     assert out["intention_to_audit"]["confusion"]["true_findings"] == 1
     assert out["not_built"] == {"n0": "build_failed"}
 
@@ -192,15 +214,24 @@ def test_every_frozen_path_is_byte_identical_at_the_freeze_tag_or_its_change_is_
     date and a reason, in `results/r8_rebuild/deviations.json`.
     """
     published, commit = _tag_commit()
-    changed = subprocess.run(["git", "diff", "--name-only", commit, "HEAD", "--", *mod.FROZEN_PATHS],
-                             cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    changed = subprocess.run(
+        ["git", "diff", "--name-only", commit, "HEAD", "--", *mod.FROZEN_PATHS],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
     declared = set()
     if (OUT / "deviations.json").exists():
         declared = {c["path"] for c in _read(OUT / "deviations.json").get("post_freeze_changes", [])}
-    assert set(changed) <= declared, f"changed after the freeze tag without a declaration: {sorted(set(changed) - declared)}"
+    assert set(changed) <= declared, (
+        f"changed after the freeze tag without a declaration: {sorted(set(changed) - declared)}"
+    )
     for path in (mod.PROTOCOL, "scripts/r8_rebuild_heldout.py", "src/assay/rebuild.py"):
         assert path not in changed, f"{path} may not change after the freeze at all"
-    at_tag = subprocess.run(["git", "show", f"{commit}:src/assay/rebuild.py"], cwd=ROOT, capture_output=True, check=True).stdout
+    at_tag = subprocess.run(
+        ["git", "show", f"{commit}:src/assay/rebuild.py"], cwd=ROOT, capture_output=True, check=True
+    ).stdout
     assert hashlib.sha256(at_tag).hexdigest() == _read(FROZEN / "manifest.json")["detector_sha256"]
 
 
@@ -236,7 +267,8 @@ def test_readme_states_the_published_verdict_and_both_comparators():
     inventory = build_inventory(ROOT)
     for c in ("flag_nothing", "flag_nondeterminism_everywhere"):
         canonical = next(
-            instance.text for instance in inventory.by_id("r8-paired-saving-sentence")
+            instance.text
+            for instance in inventory.by_id("r8-paired-saving-sentence")
             if dict(instance.binding)["stratum"] == "primary"
             and dict(instance.binding)["profile"] == "research-run"
             and dict(instance.binding)["comparator"] == c

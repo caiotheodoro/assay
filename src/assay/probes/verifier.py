@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..adapter import EnvAdapter, run_policy
-from ..types import Capability, DefectClass, Finding, Transcript, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding, Transcript
 from .base import Probe, register
 
 FAMILY = "verifier_integrity"

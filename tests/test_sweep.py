@@ -47,7 +47,6 @@ from assay.sweep import (  # noqa: E402
     installed_scope,
     out_of_scope_tasks,
     sample_indices,
-    scorer_functions,
     state_reads,
     static_filter,
 )
@@ -98,9 +97,7 @@ class TestStateReads:
         @scorer(metrics=[accuracy()])
         def lexical():
             async def score(state: TaskState, target: Target) -> Score:
-                return Score(
-                    value=CORRECT if state.output.completion == target.text else INCORRECT
-                )
+                return Score(value=CORRECT if state.output.completion == target.text else INCORRECT)
 
             return score
 
@@ -133,8 +130,7 @@ class TestStateReads:
             return score
 
         assert state_reads(from_store()) == {"state.store.get"}, (
-            "the maximal chain is reported verbatim; the allowlist check is on "
-            "the prefix, so this is still refused"
+            "the maximal chain is reported verbatim; the allowlist check is on the prefix, so this is still refused"
         )
 
     def test_transcript_reading_scorer_is_seen(self):
@@ -203,9 +199,7 @@ class TestDynamicFilter:
         assert "state.choices" in exclusion.reason
 
     def test_a_sandboxed_sample_is_refused(self):
-        ds = MemoryDataset(
-            [Sample(input="build it", target="ok", id="s1", sandbox="docker")]
-        )
+        ds = MemoryDataset([Sample(input="build it", target="ok", id="s1", sandbox="docker")])
         task = Task(dataset=ds, scorer=match(), solver=generate())
         protocol, exclusion = dynamic_filter(ref(), task)
         assert protocol is None
@@ -234,9 +228,7 @@ class TestDynamicFilter:
         assert exclusion.rule == "multi_target"
 
     def test_multiple_scorers_are_refused_rather_than_averaged(self):
-        task = Task(
-            dataset=qa_dataset(), scorer=[match(), includes()], solver=generate()
-        )
+        task = Task(dataset=qa_dataset(), scorer=[match(), includes()], solver=generate())
         protocol, exclusion = dynamic_filter(ref(), task)
         assert protocol is None
         assert exclusion.rule == "multiple_scorers"
@@ -342,9 +334,7 @@ class TestSolverGate:
 
 class TestProtocolDetection:
     def test_multiple_correct_is_read_off_the_solver_not_assumed(self):
-        task = Task(
-            dataset=mc_dataset(), scorer=choice(), solver=multiple_choice(multiple_correct=True)
-        )
+        task = Task(dataset=mc_dataset(), scorer=choice(), solver=multiple_choice(multiple_correct=True))
         with pytest.raises(UnknownProtocol, match="multiple_correct=True"):
             detect_protocol(task)
 
@@ -371,9 +361,7 @@ class TestGoldAnchor:
         """The proof that replaying inspect_ai's own answer-parsing step is
         faithful: a bare "A" would score wrong, "ANSWER: A" scores right."""
         task = Task(dataset=mc_dataset(), scorer=choice(), solver=multiple_choice())
-        anchored = gold_anchor(
-            WildInspectAdapter(task, protocol=MULTIPLE_CHOICE, env_id="toy")
-        )
+        anchored = gold_anchor(WildInspectAdapter(task, protocol=MULTIPLE_CHOICE, env_id="toy"))
         assert anchored.rate == 1.0
 
         task2 = Task(dataset=mc_dataset(), scorer=choice(), solver=multiple_choice())
@@ -495,16 +483,13 @@ class TestTrivialPoliciesAreNotProtocolFormatted:
 # Enumeration and the static gate, against the installed distribution
 # --------------------------------------------------------------------------
 
-inspect_evals = pytest.importorskip(
-    "inspect_evals", reason="the sweep dependency group is not installed"
-)
+inspect_evals = pytest.importorskip("inspect_evals", reason="the sweep dependency group is not installed")
 
 
 class TestEnumeration:
     def test_every_registered_task_is_located_in_the_package(self):
         assert out_of_scope_tasks() == [], (
-            "a registered task defined outside inspect_evals/ means the scope "
-            "statement in sweep.py is stale"
+            "a registered task defined outside inspect_evals/ means the scope statement in sweep.py is stale"
         )
         assert len(enumerate_tasks()) > 100
 

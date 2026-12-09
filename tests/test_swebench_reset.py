@@ -62,7 +62,9 @@ def exact_balanced_loss(arm: dict) -> Fraction:
 
 def test_evidence_files_are_the_exact_copied_bytes():
     assert set(EXPECTED_SHA256) == {
-        str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file() and p.name not in {"INTEGRATION.md", "integration.json"}
+        str(p.relative_to(OUT))
+        for p in OUT.rglob("*")
+        if p.is_file() and p.name not in {"INTEGRATION.md", "integration.json"}
     }
     for rel, expected in EXPECTED_SHA256.items():
         assert (OUT / rel).is_file(), rel
@@ -74,7 +76,9 @@ def test_integration_manifest_matches_every_committed_evidence_file_and_excludes
     manifest = json.loads(manifest_raw.decode("utf-8"))
     assert manifest_raw == canonical_bytes(manifest)
     assert manifest["schema_version"] == "assay-swebench-reset-integration/1"
-    assert manifest["integration"] == "byte-exact evidence copy only; no measurement rerun and no evidence bytes altered"
+    assert (
+        manifest["integration"] == "byte-exact evidence copy only; no measurement rerun and no evidence bytes altered"
+    )
     assert set(manifest["files"]) == set(EXPECTED_SHA256)
     for rel, entry in manifest["files"].items():
         blob = (OUT / rel).read_bytes()
@@ -103,8 +107,17 @@ def test_score_json_is_canonical_and_has_the_terminal_shape():
     assert score["terminal_status"] == "COMPLETE"
     assert score["verdict"] == "FIXED_FRAME_ADVANTAGE"
     assert set(score) == {
-        "schema_version", "terminal_status", "verdict", "implementation", "assay", "assets",
-        "frame", "primary_endpoint", "negative_control", "resource_usage", "environment",
+        "schema_version",
+        "terminal_status",
+        "verdict",
+        "implementation",
+        "assay",
+        "assets",
+        "frame",
+        "primary_endpoint",
+        "negative_control",
+        "resource_usage",
+        "environment",
     }
 
 
@@ -158,18 +171,28 @@ def test_predictions_are_canonical_rows_in_the_frozen_grid_order():
     assert len(rows) == 3398
     assert all(set(row) == ROW_KEYS for row in rows)
     forbidden_keys = {
-        "problem_statement", "test_patch", "patch", "annotation", "annotation_note", "label",
-        "labels", "y_true", "text", "benchmark_text", "fail_to_pass", "FAIL_TO_PASS",
+        "problem_statement",
+        "test_patch",
+        "patch",
+        "annotation",
+        "annotation_note",
+        "label",
+        "labels",
+        "y_true",
+        "text",
+        "benchmark_text",
+        "fail_to_pass",
+        "FAIL_TO_PASS",
     }
     assert not any(set(row) & forbidden_keys for row in rows)
 
-    pairs = list(zip(rows[0::2], rows[1::2]))
+    pairs = list(zip(rows[0::2], rows[1::2], strict=True))
     assert len(pairs) == 1699
     assert all(a["arm"] == ASSAY and b["arm"] == COMPARATOR for a, b in pairs)
     assert all(a["instance_id"] == b["instance_id"] for a, b in pairs)
     ids = [a["instance_id"] for a, _ in pairs]
     assert len(set(ids)) == 1699
-    assert all(a < b for a, b in zip(ids, ids[1:])), "instance order is not strict ascending order"
+    assert all(a < b for a, b in zip(ids, ids[1:], strict=False)), "instance order is not strict ascending order"
 
     instance_re = re.compile(r"^[a-z0-9][a-z0-9_.-]*__[a-z0-9][a-z0-9_.-]*$")
     hash_re = re.compile(r"^[0-9a-f]{64}$")
@@ -239,8 +262,12 @@ def test_governance_hashes_cross_check_the_committed_evidence():
     witness_hash = sha256(OUT / "frozen" / "freeze-witness.json")
     anchor_hash = sha256(OUT / "frozen" / "freeze-anchor.json")
 
-    assert score["implementation"]["design_sha256"] == freeze["design_sha256"] == witness["design_sha256"] == design_hash
-    assert score["implementation"]["freeze_sha256"] == witness["freeze_sha256"] == anchor["freeze_sha256"] == freeze_hash
+    assert (
+        score["implementation"]["design_sha256"] == freeze["design_sha256"] == witness["design_sha256"] == design_hash
+    )
+    assert (
+        score["implementation"]["freeze_sha256"] == witness["freeze_sha256"] == anchor["freeze_sha256"] == freeze_hash
+    )
     assert score["implementation"]["witness_sha256"] == anchor["witness_sha256"] == witness_hash
     assert score["implementation"]["anchor_sha256"] == anchor_hash
     assert score["implementation"]["source_sha256"] == freeze["source_sha256"] == witness["source_sha256"]
@@ -265,6 +292,7 @@ def test_governance_hashes_cross_check_the_committed_evidence():
 
 def test_observer_resource_evidence_is_parseable_and_consistent():
     text = (OUT / "validation" / "observer.txt").read_text(encoding="utf-8")
+
     def one(label):
         matches = re.findall(rf"^\s*{re.escape(label)}: (.+)$", text, flags=re.M)
         assert len(matches) == 1, label
@@ -315,7 +343,7 @@ def _swebench_passages(text: str) -> list[str]:
     for match in re.finditer(r"swebench_reset|SWE-bench public annotations", text):
         start = text.rfind("\n\n", 0, match.start()) + 2
         end = text.find("\n\n", match.end())
-        passages.append(text[start: len(text) if end == -1 else end])
+        passages.append(text[start : len(text) if end == -1 else end])
     return passages
 
 
@@ -338,9 +366,13 @@ def test_public_prose_cannot_inflate_the_swebench_result():
             for match in re.finditer(re.escape(literal), text):
                 start = max(0, text.rfind("\n\n", 0, match.start()))
                 end = text.find("\n\n", match.end())
-                paragraph = text[start: len(text) if end == -1 else end]
+                paragraph = text[start : len(text) if end == -1 else end]
                 assert "retrospective fixed-frame concordance" in paragraph, (path, literal, paragraph)
-                assert "not assay-wide validation" in paragraph or "no assay-wide validation" in paragraph, (path, literal, paragraph)
+                assert "not assay-wide validation" in paragraph or "no assay-wide validation" in paragraph, (
+                    path,
+                    literal,
+                    paragraph,
+                )
         joined_passages = "\n".join(_swebench_passages(text))
         if joined_passages:
             lowered = joined_passages.lower()

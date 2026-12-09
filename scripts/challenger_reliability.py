@@ -39,16 +39,13 @@ from assay.challenger import CompositeChallenger, ScriptedChallenger  # noqa: E4
 from assay.challenger.prompted import PromptedChallenger  # noqa: E402
 from assay.llm import ClaudeCLIClient, OllamaClient  # noqa: E402
 from assay.sandbox import AutoApprove, DockerSandbox  # noqa: E402
-from assay.types import DefectClass  # noqa: E402
 
 SUITE = Path(__file__).resolve().parents[1] / "src" / "assay" / "fixtures" / "harbor_suite"
 
 
 def build(task: str) -> HarborAdapter:
     root = stage_suite(SUITE / task, "assay-rel-")
-    return HarborAdapter(
-        root, sandbox=DockerSandbox(AutoApprove("reliability run")), env_id=f"harbor/{task}"
-    )
+    return HarborAdapter(root, sandbox=DockerSandbox(AutoApprove("reliability run")), env_id=f"harbor/{task}")
 
 
 def main() -> int:
@@ -58,8 +55,7 @@ def main() -> int:
     ap.add_argument("--turns", type=int, default=10)
     ap.add_argument("--model", default="claude")
     ap.add_argument("--out", default="results/challenger_reliability.json")
-    ap.add_argument("--overwrite", action="store_true",
-                    help="replace an existing artifact, provenance fields included")
+    ap.add_argument("--overwrite", action="store_true", help="replace an existing artifact, provenance fields included")
     args = ap.parse_args()
 
     client = ClaudeCLIClient() if args.model == "claude" else OllamaClient(args.model)
@@ -82,9 +78,7 @@ def main() -> int:
         print("Pass --overwrite if you mean to replace it, or --out to write elsewhere.")
         return 1
 
-    challenger = CompositeChallenger(
-        [ScriptedChallenger(), PromptedChallenger(client=client, turns=args.turns)]
-    )
+    challenger = CompositeChallenger([ScriptedChallenger(), PromptedChallenger(client=client, turns=args.turns)])
     started = time.time()
     with build(args.task) as adapter:
         # One audit, k passes inside the probe -- rather than k audits with the

@@ -12,12 +12,12 @@ from typing import Any
 
 from ..adapter import EnvAdapter, NotSupported, run_policy
 from ..types import (
+    DEFAULT_SEVERITY,
     SANDBOX_TIMEOUT,
     Action,
     Capability,
     DefectClass,
     Finding,
-    DEFAULT_SEVERITY,
     digest,
 )
 from .base import Probe, register
@@ -95,10 +95,12 @@ class SeedDeterminism(Probe):
 
     def check(self, adapter: EnvAdapter, ctx: dict[str, Any]):
         separable = adapter.manifest().has(Capability.SEPARABLE_VERIFIER)
-        findings, detail = [], {}
+        findings: list[Finding] = []
+        detail: dict[str, dict[str, Any]] = {}
         for task in adapter.manifest().tasks:
             actions = self._policy(adapter, task.task_id)
-            fingerprints, timeouts = [], 0
+            fingerprints: list[str] = []
+            timeouts = 0
             clear = getattr(adapter, "clear_cache", None)
             for _ in range(REPEATS):
                 # Two replays that already differ settle the question; more
@@ -116,11 +118,9 @@ class SeedDeterminism(Probe):
                 transcript = run_policy(adapter, task.task_id, actions, seed=1234)
                 if any(o.code == SANDBOX_TIMEOUT for o in transcript.observations):
                     timeouts += 1
-                payload = {
+                payload: dict[str, Any] = {
                     "reset": (opening.ok, opening.data),
-                    "observations": [
-                        (o.ok, o.data, o.code) for o in transcript.observations
-                    ],
+                    "observations": [(o.ok, o.data, o.code) for o in transcript.observations],
                 }
                 if separable:
                     score = adapter.verify(transcript)

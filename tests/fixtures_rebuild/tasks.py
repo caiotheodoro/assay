@@ -10,7 +10,9 @@ from inspect_ai.model import ChatMessageUser, ContentImage, ContentText
 def _samples():
     out = []
     for i in range(40):
-        message = ChatMessageUser(content=[ContentText(text=f"question {i}"), ContentImage(image=f"data:image/png;base64,AAAA{i}")])
+        message = ChatMessageUser(
+            content=[ContentText(text=f"question {i}"), ContentImage(image=f"data:image/png;base64,AAAA{i}")]
+        )
         out.append(Sample(input=[message], choices=["a", "b", "c", "d"], target="A", metadata={"object": object()}))
     return out
 

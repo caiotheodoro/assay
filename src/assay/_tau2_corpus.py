@@ -44,6 +44,9 @@ of them makes the entry look worse than it could:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from .adapter import EnvAdapter
 from .adapters.tau2 import DOMAINS, Tau2Adapter, available
 from .corpus import CorpusEntry, EnvAuthor, LabelSource, Provenance, register
 from .tau2_truth import (
@@ -106,15 +109,15 @@ def _note(domain: str, defects: frozenset[DefectClass]) -> str:
     )
 
 
+def _loader(domain: str) -> Callable[[], EnvAdapter]:
+    def load() -> EnvAdapter:
+        return Tau2Adapter(domain, task_set=TASK_SET)
+
+    return load
+
+
 def corpus_entries() -> list[CorpusEntry]:
-    return [
-        (
-            f"tau2/{domain}",
-            (lambda d=domain: Tau2Adapter(d, task_set=TASK_SET)),
-            env_defect_classes(domain),
-        )
-        for domain in DOMAINS
-    ]
+    return [(f"tau2/{domain}", _loader(domain), env_defect_classes(domain)) for domain in DOMAINS]
 
 
 def corpus_provenance() -> dict[str, Provenance]:

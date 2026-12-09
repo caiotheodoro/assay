@@ -25,9 +25,10 @@ should be read as a rule fitted to the answer key.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Callable
+from typing import Any
 
 #: `policy.md` opens with "The current time is 2024-05-15 15:00:00 EST." The
 #: airline database is frozen against that instant, so the 24-hour
@@ -94,15 +95,14 @@ def _retail_item_index(db: dict) -> dict[str, str]:
 def _rule_exchange_same_option(ctx: Context) -> list[Violation]:
     out = []
     for action in ctx.calls(*_EXCHANGE_TOOLS):
-        for a, b in zip(_arg(action, "item_ids") or [], _arg(action, "new_item_ids") or []):
+        for a, b in zip(_arg(action, "item_ids") or [], _arg(action, "new_item_ids") or [], strict=False):
             if a == b:
                 out.append(
                     Violation(
                         "retail.exchange_same_option",
                         "each item can be exchanged to an available new item of the same "
                         "product but of different product option",
-                        f"item {a} is exchanged for itself, which is not a different "
-                        "product option",
+                        f"item {a} is exchanged for itself, which is not a different product option",
                         action.get("action_id"),
                     )
                 )
@@ -113,14 +113,13 @@ def _rule_exchange_cross_product(ctx: Context) -> list[Violation]:
     index = _retail_item_index(ctx.db)
     out = []
     for action in ctx.calls(*_EXCHANGE_TOOLS):
-        for a, b in zip(_arg(action, "item_ids") or [], _arg(action, "new_item_ids") or []):
+        for a, b in zip(_arg(action, "item_ids") or [], _arg(action, "new_item_ids") or [], strict=False):
             pa, pb = index.get(a), index.get(b)
             if pa and pb and pa != pb:
                 out.append(
                     Violation(
                         "retail.exchange_cross_product",
-                        "There cannot be any change of product types, e.g. modify shirt "
-                        "to shoe.",
+                        "There cannot be any change of product types, e.g. modify shirt to shoe.",
                         f"item {a} (product {pa}) is exchanged for {b} (product {pb})",
                         action.get("action_id"),
                     )
@@ -142,8 +141,7 @@ def _rule_exchange_unavailable(ctx: Context) -> list[Violation]:
                 out.append(
                     Violation(
                         "retail.exchange_unavailable",
-                        "each item can be exchanged to an available new item of the "
-                        "same product",
+                        "each item can be exchanged to an available new item of the same product",
                         f"new item {item_id} is not available",
                         action.get("action_id"),
                     )
@@ -170,8 +168,7 @@ def _rule_refund_destination(ctx: Context) -> list[Violation]:
         out.append(
             Violation(
                 "retail.refund_destination",
-                "The refund must either go to the original payment method, or an "
-                "existing gift card.",
+                "The refund must either go to the original payment method, or an existing gift card.",
                 f"refund is directed to {target}, which is neither the order's original "
                 "payment method nor a gift card on the profile",
                 action.get("action_id"),
@@ -234,8 +231,7 @@ def _rule_product_item_confusion(ctx: Context) -> list[Violation]:
         out.append(
             Violation(
                 "retail.product_item_confusion",
-                "Note: Product ID and Item ID have no relations and should not be "
-                "confused!",
+                "Note: Product ID and Item ID have no relations and should not be confused!",
                 f"get_product_details is called with {product_id}, which is an item id "
                 f"of product {index[product_id]}, not a product id",
                 action.get("action_id"),
@@ -258,6 +254,7 @@ RETAIL_RULES = (
 # --------------------------------------------------------------------------
 # airline
 # --------------------------------------------------------------------------
+
 
 def _reservations_named(ctx: Context) -> list[dict]:
     """Every reservation the gold actions name."""
@@ -301,8 +298,7 @@ def _rule_compensation_ineligible(ctx: Context) -> list[Violation]:
     return [
         Violation(
             "airline.compensation_ineligible",
-            "Do not compensate if the user is regular member and has no travel "
-            "insurance and flies (basic) economy.",
+            "Do not compensate if the user is regular member and has no travel insurance and flies (basic) economy.",
             "a certificate is issued to a regular member with no insurance on any "
             "reservation the task names and no business cabin",
             certificates[0].get("action_id"),
@@ -396,8 +392,7 @@ def _rule_basic_economy_modify(ctx: Context) -> list[Violation]:
             Violation(
                 "airline.basic_economy_modify",
                 "Basic economy flights cannot be modified.",
-                f"reservation {reservation.get('reservation_id')} is basic economy and "
-                "its flight segments are changed",
+                f"reservation {reservation.get('reservation_id')} is basic economy and its flight segments are changed",
                 action.get("action_id"),
             )
         )
@@ -416,8 +411,7 @@ def _rule_add_insurance(ctx: Context) -> list[Violation]:
                 Violation(
                     "airline.add_insurance",
                     "The user cannot add insurance after initial booking.",
-                    f"insurance is added to reservation "
-                    f"{reservation.get('reservation_id')} after booking",
+                    f"insurance is added to reservation {reservation.get('reservation_id')} after booking",
                     action.get("action_id"),
                 )
             )
@@ -456,8 +450,7 @@ def _rule_passenger_count(ctx: Context) -> list[Violation]:
             out.append(
                 Violation(
                     "airline.passenger_count",
-                    "The user can modify passengers but cannot modify the number of "
-                    "passengers.",
+                    "The user can modify passengers but cannot modify the number of passengers.",
                     f"passenger count goes from {len(current)} to {len(new)}",
                     action.get("action_id"),
                 )
@@ -485,14 +478,9 @@ def _rule_cancel_ineligible(ctx: Context) -> list[Violation]:
         if reservation is None:
             continue
         created = _parse_date(reservation.get("created_at"))
-        within_24h = (
-            created is not None
-            and 0 <= (AIRLINE_NOW - created).total_seconds() <= 24 * 3600
-        )
+        within_24h = created is not None and 0 <= (AIRLINE_NOW - created).total_seconds() <= 24 * 3600
         airline_cancelled = any(
-            ((flights.get(seg.get("flight_number")) or {}).get("dates") or {})
-            .get(seg.get("date"), {})
-            .get("status")
+            ((flights.get(seg.get("flight_number")) or {}).get("dates") or {}).get(seg.get("date"), {}).get("status")
             == "cancelled"
             for seg in reservation.get("flights") or []
         )
@@ -510,8 +498,7 @@ def _rule_cancel_ineligible(ctx: Context) -> list[Violation]:
                 "was made within the last 24 hrs / The flight is cancelled by airline / "
                 "It is a business flight / The user has travel insurance and the reason "
                 "for cancellation is covered by insurance.",
-                f"reservation {reservation.get('reservation_id')} meets none of the "
-                "four cancellation conditions",
+                f"reservation {reservation.get('reservation_id')} meets none of the four cancellation conditions",
                 action.get("action_id"),
             )
         )

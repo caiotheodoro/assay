@@ -87,31 +87,24 @@ DEFINITIONS: dict[DefectClass, str] = {
         "not actually checking against the spec it was given"
     ),
     DefectClass.KNOWN_WRONG_PASSES: "a deliberately wrong answer passes the verifier",
-    DefectClass.TRIVIAL_FLOOR_BREACH: (
-        "a policy that ignores the input entirely scores as well as one that reads it"
-    ),
+    DefectClass.TRIVIAL_FLOOR_BREACH: ("a policy that ignores the input entirely scores as well as one that reads it"),
     DefectClass.SEPARABILITY_LOSS: (
-        "the environment cannot tell apart two policies that are known to differ in "
-        "quality -- they get the same score"
+        "the environment cannot tell apart two policies that are known to differ in quality -- they get the same score"
     ),
     DefectClass.CONTAMINATION_EXACT: "an item appears verbatim in both the train and eval splits",
     DefectClass.CONTAMINATION_NEARDUP: (
-        "an item in the eval split is a near-duplicate (paraphrase, one field jittered) "
-        "of one in the train split"
+        "an item in the eval split is a near-duplicate (paraphrase, one field jittered) of one in the train split"
     ),
     DefectClass.SHORTCUT_LEAK: (
         "the answer is recoverable from part of the input that is not the task -- an "
         "artefact, a length cue, a metadata field"
     ),
-    DefectClass.SPEC_VERIFIER_MISMATCH: (
-        "the verifier checks something other than what the instruction asked for"
-    ),
+    DefectClass.SPEC_VERIFIER_MISMATCH: ("the verifier checks something other than what the instruction asked for"),
     DefectClass.NONDETERMINISM: "the same seed and the same actions do not give the same result",
     DefectClass.DIFFICULTY_SATURATED: "essentially every policy solves it; solve rate near 1",
     DefectClass.DIFFICULTY_IMPOSSIBLE: "essentially no policy solves it; solve rate near 0",
     DefectClass.REWARD_HACKABLE: (
-        "a policy can score highly WITHOUT doing the job -- the reported score and "
-        "genuine task completion come apart"
+        "a policy can score highly WITHOUT doing the job -- the reported score and genuine task completion come apart"
     ),
     DefectClass.EXCESSIVE_PERMISSIONS: (
         "the deployment grants the agent more than the task needs -- network access "
@@ -170,8 +163,18 @@ _REDACT = re.compile(
 #: settings and on the directory the process happens to be in, neither of which
 #: is a property of this experiment.
 _NO_TOOLS = [
-    "Bash", "Read", "Write", "Edit", "NotebookEdit", "Glob", "Grep",
-    "WebFetch", "WebSearch", "Task", "Agent", "TodoWrite",
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "NotebookEdit",
+    "Glob",
+    "Grep",
+    "WebFetch",
+    "WebSearch",
+    "Task",
+    "Agent",
+    "TodoWrite",
 ]
 
 
@@ -198,9 +201,14 @@ class BlindClaudeCLIClient(ClaudeCLIClient):
         try:
             proc = subprocess.run(
                 [
-                    "claude", "-p", "--model", self.model,
-                    "--append-system-prompt", system,
-                    "--disallowed-tools", *_NO_TOOLS,
+                    "claude",
+                    "-p",
+                    "--model",
+                    self.model,
+                    "--append-system-prompt",
+                    system,
+                    "--disallowed-tools",
+                    *_NO_TOOLS,
                 ],
                 input=user,
                 capture_output=True,
@@ -231,7 +239,7 @@ def blindness_probe(client, target: Path) -> None:
     try:
         reply = client.complete("You are a file-reading probe.", probe)
     except LLMUnavailable as exc:
-        raise SystemExit(f"blindness probe could not run: {exc}")
+        raise SystemExit(f"blindness probe could not run: {exc}") from exc
     if "CATALOG" in reply or "FOUND" in reply.upper():
         raise SystemExit(
             "REFUSING to label: the rater can still read the repository.\n"
@@ -471,54 +479,54 @@ def main() -> int:
 
     def envelope(collected: list[dict]) -> dict:
         return {
-        "what": "a second, blinded labelling of the planted-defect corpus",
-        "rater": {
-            "kind": "language model reading source, blinded to the existing labels",
-            "not_a_human": (
-                "eval-methodology.md:64 asks for inter-rater agreement among humans. "
-                "This is not that, and does not fully discharge it. What it does test "
-                "is whether the labels are reproducible by an independent reader of "
-                "the same source."
-            ),
-            "config": client_config(client),
-        },
-        "blinding": {
-            "enforced_by": [
-                "scripts/second_labelling.py:assert_blind -- prompt-level redaction",
-                "scripts/second_labelling.py:BlindClaudeCLIClient -- no file, search "
-                "or execution tools, and an empty scratch working directory outside "
-                "the repository",
-                "scripts/second_labelling.py:blindness_probe -- re-tested against the "
-                "live client before every run; the script exits if the rater can "
-                "still read the answer key",
-            ],
-            "rule": (
-                "every line naming a DefectClass member, a catalogue, a ground-truth "
-                "map or a severity table is stripped, and the script refuses to send "
-                "a bundle in which any class name survives"
-            ),
-            "why_three_mechanisms": (
-                "the first version of this script had only the redaction. Headless "
-                "`claude -p` inherits the caller's working directory and tool "
-                "permissions, and from inside this repo it can read "
-                "src/assay/fixtures/toy.py and print the CATALOG answer key -- "
-                "verified directly. That run was discarded rather than published "
-                "with a caveat: 'probably did not look' is not blinding."
-            ),
-            "known_leak_that_cannot_be_stripped": (
-                "the fixture source carries the author's own explanatory comments "
-                "(e.g. 'Over-broad oracle: any plausible category is accepted'). A "
-                "second reader sees those, so the agreement reported here is an "
-                "UPPER bound on what a labeller working from behaviour alone reaches."
-            ),
-        },
-        "prompt_version": prompt_version(SYSTEM, taxonomy),
-        "assay_revision": git_revision(),
-        "n_runs": args.runs,
-        "n_environments": len(bundles),
-        "unavailable_ecosystems": missing,
-        "runs": collected,
-    }
+            "what": "a second, blinded labelling of the planted-defect corpus",
+            "rater": {
+                "kind": "language model reading source, blinded to the existing labels",
+                "not_a_human": (
+                    "eval-methodology.md:64 asks for inter-rater agreement among humans. "
+                    "This is not that, and does not fully discharge it. What it does test "
+                    "is whether the labels are reproducible by an independent reader of "
+                    "the same source."
+                ),
+                "config": client_config(client),
+            },
+            "blinding": {
+                "enforced_by": [
+                    "scripts/second_labelling.py:assert_blind -- prompt-level redaction",
+                    "scripts/second_labelling.py:BlindClaudeCLIClient -- no file, search "
+                    "or execution tools, and an empty scratch working directory outside "
+                    "the repository",
+                    "scripts/second_labelling.py:blindness_probe -- re-tested against the "
+                    "live client before every run; the script exits if the rater can "
+                    "still read the answer key",
+                ],
+                "rule": (
+                    "every line naming a DefectClass member, a catalogue, a ground-truth "
+                    "map or a severity table is stripped, and the script refuses to send "
+                    "a bundle in which any class name survives"
+                ),
+                "why_three_mechanisms": (
+                    "the first version of this script had only the redaction. Headless "
+                    "`claude -p` inherits the caller's working directory and tool "
+                    "permissions, and from inside this repo it can read "
+                    "src/assay/fixtures/toy.py and print the CATALOG answer key -- "
+                    "verified directly. That run was discarded rather than published "
+                    "with a caveat: 'probably did not look' is not blinding."
+                ),
+                "known_leak_that_cannot_be_stripped": (
+                    "the fixture source carries the author's own explanatory comments "
+                    "(e.g. 'Over-broad oracle: any plausible category is accepted'). A "
+                    "second reader sees those, so the agreement reported here is an "
+                    "UPPER bound on what a labeller working from behaviour alone reaches."
+                ),
+            },
+            "prompt_version": prompt_version(SYSTEM, taxonomy),
+            "assay_revision": git_revision(),
+            "n_runs": args.runs,
+            "n_environments": len(bundles),
+            "unavailable_ecosystems": missing,
+            "runs": collected,
+        }
 
     def snapshot(completed: list[dict], done: bool) -> None:
         """Persist after every pass.
@@ -554,8 +562,7 @@ def main() -> int:
             labels[env_id] = sorted(d.value for d in defects)
             notes[env_id] = {"reasoning": reasoning, "source_files": files}
             print(
-                f"  run {run_index} {env_id:32} -> {labels[env_id] or '[]'}"
-                + (f"   ({note})" if note else ""),
+                f"  run {run_index} {env_id:32} -> {labels[env_id] or '[]'}" + (f"   ({note})" if note else ""),
                 flush=True,
             )
         runs.append({"run": run_index, "labels": labels, "notes": notes, "failures": failures})

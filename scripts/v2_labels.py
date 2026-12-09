@@ -17,16 +17,17 @@ import random
 import sys
 import tarfile
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from _harness import commit_for_path, read_json, read_jsonl, sha256_file, write_json  # noqa: E402
+
 from assay.agreement import Cell, cohen_kappa  # noqa: E402
 from assay.types import DefectClass  # noqa: E402
-
-from _harness import commit_for_path, read_json, read_jsonl, sha256_file, write_json  # noqa: E402
 
 LABELS = {"PRESENT", "ABSENT", "UNDETERMINABLE"}
 DETERMINATE = {"PRESENT", "ABSENT"}
@@ -103,7 +104,7 @@ def validate_label_file(path: Path, envs: list[str] | None = None) -> dict[str, 
             problems.append(f"extra {len(extra)} cells, first {extra[:5]}")
     if problems:
         raise ValueError(f"{path}: " + "; ".join(problems))
-    return {"path": str(path), "rows": len(rows), "envs": sorted({r['env'] for r in rows}), "valid": True}
+    return {"path": str(path), "rows": len(rows), "envs": sorted({r["env"] for r in rows}), "valid": True}
 
 
 def rows_by_rater(a_path: Path, b_path: Path) -> tuple[dict[tuple[str, str], dict], dict[tuple[str, str], dict]]:
@@ -112,16 +113,21 @@ def rows_by_rater(a_path: Path, b_path: Path) -> tuple[dict[tuple[str, str], dic
         for i, row in enumerate(rows, 1):
             validate_label_row(row, i)
         return {(r["env"], r["class"]): r for r in rows}
+
     return keyed(a_path), keyed(b_path)
 
 
-def _grid(a: dict[tuple[str, str], dict], b: dict[tuple[str, str], dict]) -> tuple[list[str], list[tuple[str, str, str | None, str | None]]]:
+def _grid(
+    a: dict[tuple[str, str], dict], b: dict[tuple[str, str], dict]
+) -> tuple[list[str], list[tuple[str, str, str | None, str | None]]]:
     keys = sorted(set(a) & set(b))
     envs = sorted({k[0] for k in keys})
     return envs, [(e, c, a[(e, c)]["label"], b[(e, c)]["label"]) for e, c in keys]
 
 
-def _alpha_units(grid: list[tuple[str, str, str | None, str | None]], missing_as_none: bool = True) -> list[list[str | None]]:
+def _alpha_units(
+    grid: list[tuple[str, str, str | None, str | None]], missing_as_none: bool = True
+) -> list[list[str | None]]:
     units = []
     for _, _, av, bv in grid:
         if missing_as_none:
@@ -151,11 +157,13 @@ def _percentile(values: list[float], q: float) -> float:
 def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, seed: int = SEED) -> dict[str, Any]:
     a, b = rows_by_rater(a_path, b_path)
     envs, grid = _grid(a, b)
-    alpha_units = _alpha_units(grid, missing_as_none=True)
-    alpha3_units = _alpha_units(grid, missing_as_none=False)
-    det = _determinate_cells(grid)
+    _alpha_units(grid, missing_as_none=True)
+    _alpha_units(grid, missing_as_none=False)
+    _determinate_cells(grid)
 
-    def compute(sub_grid: list[tuple[str, str, str | None, str | None]]) -> tuple[float | None, float | None, float | None]:
+    def compute(
+        sub_grid: list[tuple[str, str, str | None, str | None]],
+    ) -> tuple[float | None, float | None, float | None]:
         return (
             krippendorff_alpha_nominal(_alpha_units(sub_grid, True)),
             krippendorff_alpha_nominal(_alpha_units(sub_grid, False)),
@@ -182,7 +190,12 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
     for cls in CLASSES:
         sub = [r for r in grid if r[1] == cls]
         ca, ca3, ck = compute(sub)
-        per_class[cls] = {"alpha": _round(ca), "alpha_three_category": _round(ca3), "kappa": _round(ck), "n_environments": len({r[0] for r in sub})}
+        per_class[cls] = {
+            "alpha": _round(ca),
+            "alpha_three_category": _round(ca3),
+            "kappa": _round(ck),
+            "n_environments": len({r[0] for r in sub}),
+        }
 
     confusion = Counter()
     for _, _, av, bv in grid:
@@ -192,10 +205,14 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
         "n_cells": len(grid),
         "overall": {
             "alpha": _round(alpha),
-            "alpha_ci95": [_round(_percentile(boot_a, 0.025)), _round(_percentile(boot_a, 0.975))] if boot_a else [None, None],
+            "alpha_ci95": [_round(_percentile(boot_a, 0.025)), _round(_percentile(boot_a, 0.975))]
+            if boot_a
+            else [None, None],
             "alpha_three_category": _round(alpha3),
             "kappa": _round(kappa),
-            "kappa_ci95": [_round(_percentile(boot_k, 0.025)), _round(_percentile(boot_k, 0.975))] if boot_k else [None, None],
+            "kappa_ci95": [_round(_percentile(boot_k, 0.025)), _round(_percentile(boot_k, 0.975))]
+            if boot_k
+            else [None, None],
         },
         "per_class": per_class,
         "undeterminable_rate": {
@@ -206,7 +223,9 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
         "resamples": resamples,
         "seed": seed,
         "registered_threshold": REGISTERED_THRESHOLD,
-        "synthetic_or_real": "whatever input files were supplied; this field is intentionally not evidence of human labelling",
+        "synthetic_or_real": (
+            "whatever input files were supplied; this field is intentionally not evidence of human labelling"
+        ),
     }
 
 
@@ -285,7 +304,10 @@ def cmd_agreement(args: argparse.Namespace) -> int:
 def cmd_packet(args: argparse.Namespace) -> int:
     source = Path(args.source_dir)
     result = build_packet(source, Path(args.out))
-    write_json(args.manifest, {"packets": {args.env: result["sha256"]}, "seed": 20261210, "synthetic_fixture": bool(args.synthetic)})
+    write_json(
+        args.manifest,
+        {"packets": {args.env: result["sha256"]}, "seed": 20261210, "synthetic_fixture": bool(args.synthetic)},
+    )
     print(result["sha256"])
     return 0
 
@@ -301,7 +323,10 @@ def cmd_freeze(args: argparse.Namespace) -> int:
         "adjudicated_sha256": sha256_file(adjudicated),
         "commit": commit,
         "commit_recorded_at_runtime": commit is not None,
-        "note": "a file written by this command is not evidence that human labelling happened; provenance is in the raw/adjudication records",
+        "note": (
+            "a file written by this command is not evidence that human labelling happened; "
+            "provenance is in the raw/adjudication records"
+        ),
     }
     write_json(args.out, artifact)
     print(args.out)

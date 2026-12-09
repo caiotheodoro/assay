@@ -20,7 +20,6 @@ from __future__ import annotations
 import io
 import json
 import random
-import sys
 import warnings
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -114,19 +113,17 @@ def _judge(defect: str | None, gym_verdict: str, messages: list[str]) -> tuple[b
     if defect is None:
         return False, "no defect planted"
     if defect == "NONDETERMINISM":
-        hit = any(
-            "deterministic" in m.lower() and "seed" in m.lower() for m in messages
-        )
+        hit = any("deterministic" in m.lower() and "seed" in m.lower() for m in messages)
         return hit, (
-            "gymnasium raises on non-equivalent observations for the same seed and "
-            "action" if hit else "neither checker mentions seeding or determinism"
+            "gymnasium raises on non-equivalent observations for the same seed and action"
+            if hit
+            else "neither checker mentions seeding or determinism"
         )
     # NOOP_PASSES, TRIVIAL_FLOOR_BREACH, REWARD_HACKABLE are all statements about
     # what a reward MEANS. Both checkers only assert that reward is a finite
     # number of the right type; neither has any concept of whether it was earned.
     return False, (
-        "neither checker inspects reward semantics -- only that it is a finite "
-        "real number of the correct type"
+        "neither checker inspects reward semantics -- only that it is a finite real number of the correct type"
     )
 
 
@@ -141,7 +138,7 @@ def _run(checker, env) -> tuple[str, list[str]]:
         except Exception as exc:  # noqa: BLE001 - a raise is a verdict
             return "RAISED", [f"{type(exc).__name__}: {exc}"]
     msgs = [str(w.message) for w in caught]
-    msgs += [l for l in (buf_out.getvalue() + buf_err.getvalue()).splitlines() if l.strip()]
+    msgs += [line for line in (buf_out.getvalue() + buf_err.getvalue()).splitlines() if line.strip()]
     return ("WARNED" if msgs else "PASSED"), msgs
 
 

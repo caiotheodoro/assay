@@ -115,11 +115,15 @@ def test_readme_quotes_the_derivation():
 
     inventory = build_inventory(ROOT)
     readme = (ROOT / "README.md").read_text()
-    sentence = next(x.text for x in inventory.by_id("cost-derivation-sentence") if dict(x.binding)["profile"] == "research-run")
+    sentence = next(
+        x.text for x in inventory.by_id("cost-derivation-sentence") if dict(x.binding)["profile"] == "research-run"
+    )
     assert sentence in readme
     assert "made-up number" not in readme
     for profile in ("research-run", "production-training", "benchmark-publication"):
-        stake = next(x.text for x in inventory.by_id("cost-user-stakes-sentence") if dict(x.binding)["profile"] == profile)
+        stake = next(
+            x.text for x in inventory.by_id("cost-user-stakes-sentence") if dict(x.binding)["profile"] == profile
+        )
         assert stake in readme
 
 
@@ -140,11 +144,13 @@ def test_user_stakes_render_hours_and_usd_for_misses_and_false_alarms():
             x.text for x in inventory.by_id("cost-user-stakes-sentence") if dict(x.binding)["profile"] == profile
         )
         critical = (
-            f"{_number(derived['critical_hours']['low'])} to {_number(derived['critical_hours']['high'])} engineer-hours "
+            f"{_number(derived['critical_hours']['low'])} to "
+            f"{_number(derived['critical_hours']['high'])} engineer-hours "
             f"({_number(derived['critical_usd']['low'])} to {_number(derived['critical_usd']['high'])} USD)"
         )
         false_alarm = (
-            f"{_number(derived['false_alarm_hours']['low'])} to {_number(derived['false_alarm_hours']['high'])} engineer-hours "
+            f"{_number(derived['false_alarm_hours']['low'])} to "
+            f"{_number(derived['false_alarm_hours']['high'])} engineer-hours "
             f"({_number(derived['false_alarm_usd']['low'])} to {_number(derived['false_alarm_usd']['high'])} USD)"
         )
         assert critical in stake

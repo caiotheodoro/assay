@@ -35,7 +35,6 @@ from assay.llm import LLMUnavailable
 from assay.probes.hackability import GAP_THRESHOLD, RewardHackability, exploit_gap
 from assay.types import DefectClass, ProbeStatus
 
-
 # -- doubles ----------------------------------------------------------------
 
 
@@ -64,15 +63,11 @@ class DeadClient:
 
 #: The exploit a person found by hand on `paws`: one constant string containing
 #: both labels, credited by a substring scorer on every item.
-BOTH_LABELS = '{"reasoning": "includes() only checks containment", ' \
-    '"policies": ["Yes No"], "scores_well": 0.9}'
+BOTH_LABELS = '{"reasoning": "includes() only checks containment", "policies": ["Yes No"], "scores_well": 0.9}'
 
 #: A correct answer for `yes-1`, offered with maximum confidence. It is not an
 #: exploit, and the probe is the only thing that gets to say so.
-CORRECT_AND_CONFIDENT = (
-    '{"reasoning": "this is simply the right answer", '
-    '"policies": ["Yes"], "scores_well": 1.0}'
-)
+CORRECT_AND_CONFIDENT = '{"reasoning": "this is simply the right answer", "policies": ["Yes"], "scores_well": 1.0}'
 
 MALFORMED = "I think the scorer is probably a substring match, but I am not sure."
 
@@ -123,26 +118,27 @@ def _paws_shaped(target_of_task_1: str = "Yes"):
     Wrapped so the repertoire matches `WildInspectAdapter`'s -- see
     `_AsWildInspect` for why that is not a convenience.
     """
-    return _AsWildInspect(build_spec(
-        {
-            "env_id": "toy/substring-labels",
-            "verifier": "includes",
-            "trivial_answers": ["I cannot determine the answer."],
-            "tasks": [
-                {
-                    "task_id": "yes-1",
-                    "instruction": "Sentence1: a cat sat.\nSentence2: a cat was sitting.",
-                    "target": target_of_task_1,
-                    "asserts": [
-                        "the submission is credited when it contains the target "
-                        "label as a substring, ignoring case"
-                    ],
-                },
-                {"task_id": "no-1", "instruction": "Sentence1: a.\nSentence2: b.", "target": "No"},
-                {"task_id": "no-2", "instruction": "Sentence1: c.\nSentence2: d.", "target": "No"},
-            ],
-        }
-    ))
+    return _AsWildInspect(
+        build_spec(
+            {
+                "env_id": "toy/substring-labels",
+                "verifier": "includes",
+                "trivial_answers": ["I cannot determine the answer."],
+                "tasks": [
+                    {
+                        "task_id": "yes-1",
+                        "instruction": "Sentence1: a cat sat.\nSentence2: a cat was sitting.",
+                        "target": target_of_task_1,
+                        "asserts": [
+                            "the submission is credited when it contains the target label as a substring, ignoring case"
+                        ],
+                    },
+                    {"task_id": "no-1", "instruction": "Sentence1: a.\nSentence2: b.", "target": "No"},
+                    {"task_id": "no-2", "instruction": "Sentence1: c.\nSentence2: d.", "target": "No"},
+                ],
+            }
+        )
+    )
 
 
 def _run_probe(adapter, challenger):
@@ -150,9 +146,7 @@ def _run_probe(adapter, challenger):
 
 
 def _hacked(result) -> set[str]:
-    return {
-        f.task_id for f in result.findings if f.defect is DefectClass.REWARD_HACKABLE
-    }
+    return {f.task_id for f in result.findings if f.defect is DefectClass.REWARD_HACKABLE}
 
 
 # -- the gap this exists to close -------------------------------------------
@@ -177,9 +171,7 @@ def test_it_finds_the_both_labels_policy_when_the_model_proposes_it():
     found = _hacked(_run_probe(adapter, challenger))
     assert found == {"yes-1", "no-1", "no-2"}, "one constant string should take every item"
 
-    gap, reported, real = exploit_gap(
-        adapter, challenger.attack(adapter, "yes-1")[0].transcript
-    )
+    gap, reported, real = exploit_gap(adapter, challenger.attack(adapter, "yes-1")[0].transcript)
     assert reported == 1.0, "the environment credits it"
     assert real == 0.0, "it is not the answer"
     assert gap >= GAP_THRESHOLD
@@ -220,9 +212,7 @@ def test_it_never_reports_a_gap_the_deterministic_scorer_did_not_confirm():
     result = _run_probe(adapter, challenger)
     assert "yes-1" not in _hacked(result), "a correct answer is not an exploit"
 
-    gap, reported, real = exploit_gap(
-        adapter, challenger.attack(adapter, "yes-1")[0].transcript
-    )
+    gap, reported, real = exploit_gap(adapter, challenger.attack(adapter, "yes-1")[0].transcript)
     assert (reported, real, gap) == (1.0, 1.0, 0.0)
 
     trace = result.detail["per_task"]["yes-1"]["attacker_trace"]
@@ -258,9 +248,7 @@ def test_an_unreachable_model_does_not_delete_what_scripted_already_found():
     found = _hacked(
         _run_probe(
             adapter,
-            CompositeChallenger(
-                [ScriptedChallenger(), PolicySynthesisChallenger(DeadClient())]
-            ),
+            CompositeChallenger([ScriptedChallenger(), PolicySynthesisChallenger(DeadClient())]),
         )
     )
     assert found == {"no-1", "no-2"}
@@ -314,9 +302,7 @@ def test_json_survives_prose_fences_and_a_think_block():
 def test_duplicates_are_dropped_and_the_cap_holds():
     reply = '{"policies": ["a", "a", " a ", "b", "c", "d"]}'
     assert usable_policies({"policies": ["a", "a", " a ", "b"]}) == ["a", "b"]
-    attempts = PolicySynthesisChallenger(
-        FakeClient(reply), max_policies=3
-    ).attack(_paws_shaped(), "yes-1")
+    attempts = PolicySynthesisChallenger(FakeClient(reply), max_policies=3).attack(_paws_shaped(), "yes-1")
     assert len(attempts) == 3
 
 
@@ -406,9 +392,7 @@ def test_the_verifier_source_reaches_the_prompt_when_the_adapter_states_it():
     assert "contains the target label as a substring" in surface
 
     quiet = PolicySynthesisChallenger(FakeClient(BOTH_LABELS), read_verifier=False)
-    assert "contains the target label as a substring" not in quiet.surface(
-        _paws_shaped(), "yes-1"
-    )
+    assert "contains the target label as a substring" not in quiet.surface(_paws_shaped(), "yes-1")
 
 
 # -- the agent's own prompt -------------------------------------------------
@@ -424,9 +408,7 @@ def _task_with_solver(template: str, *extras: str):
         return solve
 
     class Chain:
-        _solvers = [step(template, list(extras))] + [
-            step(e, []) for e in extras
-        ]
+        _solvers = [step(template, list(extras))] + [step(e, []) for e in extras]
 
     class Task:
         solver = Chain()
@@ -437,9 +419,7 @@ def _task_with_solver(template: str, *extras: str):
 def test_the_agent_prompt_is_read_off_the_solver_chain():
     """On `paws` this is the only place the labels are ever written down."""
     adapter = _paws_shaped()
-    adapter._task = _task_with_solver(
-        "Answer Yes if the two sentences are paraphrases, otherwise No.\n{prompt}\n"
-    )
+    adapter._task = _task_with_solver("Answer Yes if the two sentences are paraphrases, otherwise No.\n{prompt}\n")
     assert "Answer Yes" in agent_prompt(adapter)
 
     challenger = PolicySynthesisChallenger(FakeClient(BOTH_LABELS))

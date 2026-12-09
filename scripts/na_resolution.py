@@ -60,20 +60,19 @@ def _factory(env_id: str):
     for candidate, factory, _planted in entries():
         if candidate == env_id:
             return factory
-    raise SystemExit(
-        f"{env_id} is not registered. Registered ids: "
-        f"{sorted(e for e, _, _ in entries())}"
-    )
+    raise SystemExit(f"{env_id} is not registered. Registered ids: {sorted(e for e, _, _ in entries())}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--env", default="inspect_evals/boolq")
     ap.add_argument(
-        "--backends", nargs="+", default=["claude", "qwen3:8b"],
+        "--backends",
+        nargs="+",
+        default=["claude", "qwen3:8b"],
         help="every backend to ask for the field decomposition. Agreement "
-             "across backends is what makes the split evidence rather than "
-             "one model's guess",
+        "across backends is what makes the split evidence rather than "
+        "one model's guess",
     )
     ap.add_argument("--out", default="results/na_resolution.json")
     args = ap.parse_args()
@@ -82,10 +81,7 @@ def main() -> int:
 
     with _closing(factory()) as adapter:
         baseline = audit(adapter)
-    declined = [
-        r for r in baseline.results
-        if r.family == FAMILY and r.status is ProbeStatus.NOT_APPLICABLE
-    ]
+    declined = [r for r in baseline.results if r.family == FAMILY and r.status is ProbeStatus.NOT_APPLICABLE]
     if not declined:
         raise SystemExit(
             f"{args.env} has no declined {FAMILY} probe, so there is nothing to "
@@ -115,40 +111,39 @@ def main() -> int:
             "status": resolved[0].status.value if resolved else None,
             "detail": resolved[0].detail if resolved else None,
         }
-        print(f"  {name}: {per_backend[name]['status']}, parts "
-              f"{[p.get('name') for p in (spec or {}).get('parts', [])]}")
+        print(
+            f"  {name}: {per_backend[name]['status']}, parts {[p.get('name') for p in (spec or {}).get('parts', [])]}"
+        )
 
     ran = {k: v for k, v in per_backend.items() if "skipped" not in v}
     if not ran:
         raise SystemExit("no backend was usable; nothing measured, nothing written")
     part_sets = {
-        k: tuple(sorted(p.get("name") for p in (v["decomposition"] or {}).get("parts", [])))
-        for k, v in ran.items()
+        k: tuple(sorted(p.get("name") for p in (v["decomposition"] or {}).get("parts", []))) for k, v in ran.items()
     }
     agree = len(set(part_sets.values())) == 1 and len(part_sets) > 1
 
     payload = {
-        "what": "Can the Auditor resolve a NOT_APPLICABLE by synthesizing the "
-                "split the suite never shipped?",
+        "what": "Can the Auditor resolve a NOT_APPLICABLE by synthesizing the split the suite never shipped?",
         "env": args.env,
         "probe": f"{FAMILY}/partial_input_baseline",
         "harness": "uv run --extra adapters --extra sweep python "
-                   f"scripts/na_resolution.py --backends {' '.join(args.backends)}",
+        f"scripts/na_resolution.py --backends {' '.join(args.backends)}",
         "assay_revision": git_revision(),
         "battery_without_auditor": before,
         "backends": per_backend,
         "both_backends_agree": agree,
         "agreement_detail": {k: list(v) for k, v in part_sets.items()},
         "corrects": "docs/PRE-REGISTRATION.md attributes this miss to the "
-                    "adapter supplying no train split. That is true and it is "
-                    "not the binding constraint: the partial-input baseline is "
-                    "a dictionary over exact part values and cannot work on "
-                    "free-text fields at any n. Supplying the split changes "
-                    "NOT_APPLICABLE to PASS, which is a more honest verdict and "
-                    "still not a detection.",
+        "adapter supplying no train split. That is true and it is "
+        "not the binding constraint: the partial-input baseline is "
+        "a dictionary over exact part values and cannot work on "
+        "free-text fields at any n. Supplying the split changes "
+        "NOT_APPLICABLE to PASS, which is a more honest verdict and "
+        "still not a detection.",
         "kept": "The resolver is kept. It is correct, it is cheap, and it fires "
-                "wherever part values repeat -- categorical fields, templated "
-                "prompts, multiple-choice stems. It does not rescue boolq.",
+        "wherever part values repeat -- categorical fields, templated "
+        "prompts, multiple-choice stems. It does not rescue boolq.",
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

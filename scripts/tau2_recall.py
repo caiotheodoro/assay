@@ -27,10 +27,10 @@ wrong, and either way the reader should see it.
 from __future__ import annotations
 
 import json
-from math import comb
 import sys
 import time
 from collections import Counter, defaultdict
+from math import comb
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -62,9 +62,7 @@ def flagged(report: AuditReport) -> dict[str, list[dict]]:
         for finding in result.findings:
             if finding.task_id is None:
                 continue
-            out[finding.task_id].append(
-                {"probe": result.probe, "defect": finding.defect.value}
-            )
+            out[finding.task_id].append({"probe": result.probe, "defect": finding.defect.value})
     return dict(out)
 
 
@@ -96,10 +94,9 @@ def significance(cm: dict[str, int]) -> dict:
     """
     tp, fp, fn, tn = cm["tp"], cm["fp"], cm["fn"], cm["tn"]
     n_tasks, n_pos, n_flagged = tp + fp + fn + tn, tp + fn, tp + fp
-    p = sum(
-        comb(n_pos, i) * comb(n_tasks - n_pos, n_flagged - i)
-        for i in range(tp, min(n_pos, n_flagged) + 1)
-    ) / comb(n_tasks, n_flagged)
+    p = sum(comb(n_pos, i) * comb(n_tasks - n_pos, n_flagged - i) for i in range(tp, min(n_pos, n_flagged) + 1)) / comb(
+        n_tasks, n_flagged
+    )
     return {
         "n_tasks": n_tasks,
         "n_positives": n_pos,
@@ -133,12 +130,8 @@ def reject_probe_errors(report: AuditReport, stage: str) -> None:
     """
     errors = report.by_status(ProbeStatus.ERROR)
     if errors:
-        detail = "; ".join(
-            f"{result.probe}: {result.reason}" for result in errors
-        )
-        raise RuntimeError(
-            f"{stage}: probe ERROR invalidates recall measurement ({detail})"
-        )
+        detail = "; ".join(f"{result.probe}: {result.reason}" for result in errors)
+        raise RuntimeError(f"{stage}: probe ERROR invalidates recall measurement ({detail})")
 
 
 def per_category(labels: dict, predicted: set[str], key: str, names) -> dict:
@@ -224,21 +217,15 @@ def run_domain(domain: str) -> dict:
         "confusion_excluding_advisory_probe": cm_strict,
         "rates_excluding_advisory_probe": rates(cm_strict),
         "recall_by_category": per_category(labels, predicted, "category", CATEGORIES),
-        "recall_by_category_excluding_advisory_probe": per_category(
-            labels, strict, "category", CATEGORIES
-        ),
-        "recall_by_mechanical_category": per_category(
-            labels, predicted, "mechanical", MECHANICAL_CATEGORIES
-        ),
+        "recall_by_category_excluding_advisory_probe": per_category(labels, strict, "category", CATEGORIES),
+        "recall_by_mechanical_category": per_category(labels, predicted, "mechanical", MECHANICAL_CATEGORIES),
         "by_probe": {k: dict(v) for k, v in sorted(by_probe.items())},
         "each_probe_alone": per_probe_alone,
         "policy_rule_fires": {
             rule: {"n_violations": n, "tasks": sorted(rule_tasks[rule], key=int)}
             for rule, n in sorted(rule_fires.items())
         },
-        "false_positives": sorted(
-            (tid for tid in predicted if not labels[tid].defective), key=int
-        ),
+        "false_positives": sorted((tid for tid in predicted if not labels[tid].defective), key=int),
         "false_negatives": sorted(
             (tid for tid, lab in labels.items() if lab.defective and tid not in predicted),
             key=int,
@@ -290,8 +277,7 @@ def run_control(domain: str, labels: dict, predicted_pre: set[str]) -> dict:
 def main() -> int:
     if not available():
         print(
-            "tau2 snapshots are not in the cache. Run:\n"
-            "    uv run --extra tau2 python scripts/tau2_fetch.py",
+            "tau2 snapshots are not in the cache. Run:\n    uv run --extra tau2 python scripts/tau2_fetch.py",
             file=sys.stderr,
         )
         return 2
@@ -307,9 +293,7 @@ def main() -> int:
     merged_cat: dict[str, dict] = {}
     for row in domains:
         for name, stats in row["recall_by_category"].items():
-            acc = merged_cat.setdefault(
-                name, {"n_positives": 0, "n_detected": 0, "missed": []}
-            )
+            acc = merged_cat.setdefault(name, {"n_positives": 0, "n_detected": 0, "missed": []})
             acc["n_positives"] += stats["n_positives"]
             acc["n_detected"] += stats["n_detected"]
             acc["missed"] += [f"{row['domain']}/{t}" for t in stats["missed"]]
@@ -334,8 +318,7 @@ def main() -> int:
             "difficulty band -- needs a solve-rate estimate, which needs a model",
             "reward hackability -- needs a completion signal independent of tau2's own "
             "scorer, which tau2 does not expose",
-            "contamination and shortcut leakage -- tau2 ships one split and no item "
-            "parts",
+            "contamination and shortcut leakage -- tau2 ships one split and no item parts",
         ],
         "trivial_floor": trivial_floor(combined),
         "combined": {
@@ -371,10 +354,7 @@ def main() -> int:
     print()
     print(f"{'category':<26} {'positives':>9} {'detected':>9} {'recall':>7}")
     for name, stats in sorted(merged_cat.items(), key=lambda kv: -kv[1]["n_positives"]):
-        print(
-            f"{name:<26} {stats['n_positives']:>9} {stats['n_detected']:>9} "
-            f"{stats['recall']:>7}"
-        )
+        print(f"{name:<26} {stats['n_positives']:>9} {stats['n_detected']:>9} {stats['recall']:>7}")
     print()
     print(f"combined              {combined}  {rates(combined)}")
     print(f"combined, no advisory {combined_strict}  {rates(combined_strict)}")

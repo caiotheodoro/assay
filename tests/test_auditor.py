@@ -79,11 +79,7 @@ def test_a_no_correct_answer_environment_has_its_verifier_findings_withheld():
     verifier = [r for r in report.results if r.family == "verifier_integrity"]
     assert verifier, "the fixture must exercise the family under test"
     assert not any(r.status is ProbeStatus.DEFECT for r in verifier)
-    assert all(
-        r.reason and "no correct answer" in r.reason
-        for r in verifier
-        if r.detail.get("auditor_override")
-    )
+    assert all(r.reason and "no correct answer" in r.reason for r in verifier if r.detail.get("auditor_override"))
 
 
 def test_withholding_is_not_passing():
@@ -150,9 +146,7 @@ def test_only_verifier_integrity_is_in_scope():
     plain = run_battery(adapter)
     reviewed = Auditor(FakeClient(NO_ANSWER)).audit(build("weak_oracle"))
 
-    out_of_scope = {
-        r.family for r in plain.results if r.status is ProbeStatus.DEFECT
-    } - {"verifier_integrity"}
+    out_of_scope = {r.family for r in plain.results if r.status is ProbeStatus.DEFECT} - {"verifier_integrity"}
     for family in out_of_scope:
         before = [r for r in plain.results if r.family == family]
         after = [r for r in reviewed.results if r.family == family]
@@ -272,7 +266,10 @@ class _Stub:
         from assay.types import Manifest
 
         return Manifest(
-            env_id="stub/env", ecosystem="stub", version="1", tasks=[],
+            env_id="stub/env",
+            ecosystem="stub",
+            version="1",
+            tasks=[],
             capabilities=frozenset(),
         )
 
@@ -290,13 +287,9 @@ def _item(n, passage, question, label):
 
 def test_the_synthesized_split_is_deterministic_and_declares_what_it_added():
     items = [_item(n, f"p{n}", f"q{n % 3}", "Yes" if n % 2 else "No") for n in range(10)]
-    a, b = _Resolved(_Stub(items), json.loads(PARTS), items), _Resolved(
-        _Stub(items), json.loads(PARTS), items
-    )
+    a, b = _Resolved(_Stub(items), json.loads(PARTS), items), _Resolved(_Stub(items), json.loads(PARTS), items)
     assert [i.item_id for i in a.train_items()] == [i.item_id for i in b.train_items()]
-    assert not set(i.item_id for i in a.train_items()) & set(
-        i.item_id for i in a.eval_items()
-    )
+    assert not set(i.item_id for i in a.train_items()) & set(i.item_id for i in a.eval_items())
     caps = a.manifest().capabilities
     assert Capability.SPLITS in caps and Capability.ITEM_PARTS in caps
 
@@ -316,26 +309,18 @@ def test_the_resolver_fires_when_part_values_repeat():
     """
     from assay.probes import all_probes
 
-    items = [
-        _item(n, f"passage {n}", ["qa", "qb", "qc"][n % 3], ["Yes", "No", "No"][n % 3])
-        for n in range(24)
-    ]
+    items = [_item(n, f"passage {n}", ["qa", "qb", "qc"][n % 3], ["Yes", "No", "No"][n % 3]) for n in range(24)]
     resolved = _Resolved(_Stub(items), json.loads(PARTS), items)
     probe = [p for p in all_probes() if p.family == "shortcut_leakage"][0]
     result = probe.run(resolved, {})
     assert result.status is ProbeStatus.DEFECT
-    assert result.detail["per_part_accuracy"]["question"] > result.detail[
-        "majority_class_rate"
-    ]
-
+    assert result.detail["per_part_accuracy"]["question"] > result.detail["majority_class_rate"]
 
 
 # -- orchestration: deciding when a second attacker is worth its cost --------
 
 
 def _hack_result(status, findings=()):
-    from assay.types import DefectClass, Finding, Severity
-
     return ProbeResult(
         family="reward_hackability",
         probe="reward_hackability",
@@ -397,9 +382,7 @@ def test_escalation_fires_where_silence_came_from_a_thin_repertoire():
 def test_the_decision_always_states_a_reason_either_way():
     """An escalation nobody can account for later is the same as no policy."""
     for status in (ProbeStatus.PASS, ProbeStatus.NOT_APPLICABLE):
-        _, why = Auditor(FakeClient(NO_ANSWER)).should_escalate(
-            build("healthy"), _report_with(_hack_result(status))
-        )
+        _, why = Auditor(FakeClient(NO_ANSWER)).should_escalate(build("healthy"), _report_with(_hack_result(status)))
         assert why and isinstance(why, str)
 
 
@@ -448,7 +431,9 @@ class _OneTerseTask:
         from assay.types import Manifest, Task
 
         return Manifest(
-            env_id="terse/env", ecosystem="terse", version="1",
+            env_id="terse/env",
+            ecosystem="terse",
+            version="1",
             capabilities=frozenset(),
             tasks=[Task(task_id="t", instruction="Write the answer to the file out.txt.")],
         )
@@ -608,9 +593,7 @@ def test_the_corpus_now_contains_environments_the_gate_can_act_on():
             "positive, and planting anything would make it measure a detection"
         )
         note = declared[env_id].note
-        assert note and len(note) > 40, (
-            f"{env_id} carries an empty defect set and must say on what basis"
-        )
+        assert note and len(note) > 40, f"{env_id} carries an empty defect set and must say on what basis"
 
 
 # --- The question the gate asks, and the run that proved it was wrong ---------
@@ -650,14 +633,14 @@ def test_only_nothing_agrees_with_a_no_correct_answer_label():
     from assay.auditor import decide
 
     for referent in ("nothing", "Nothing.", "none", "n/a", ""):
-        assert decide({
-            "verdict": "no_correct_answer", "compared_against": referent
-        }) == "no_correct_answer", f"{referent!r} should agree with the label"
+        assert decide({"verdict": "no_correct_answer", "compared_against": referent}) == "no_correct_answer", (
+            f"{referent!r} should agree with the label"
+        )
 
     for referent in ("the answer key", "expected.txt", "a set of accepted letters"):
-        assert decide({
-            "verdict": "no_correct_answer", "compared_against": referent
-        }) == "has_correct_answer", f"{referent!r} names something that decides correctness"
+        assert decide({"verdict": "no_correct_answer", "compared_against": referent}) == "has_correct_answer", (
+            f"{referent!r} names something that decides correctness"
+        )
 
 
 def test_the_prompt_says_that_many_valid_responses_do_not_settle_it():
@@ -670,8 +653,7 @@ def test_the_prompt_says_that_many_valid_responses_do_not_settle_it():
 
     assert "NOT whether the correct response is unique" in _SYSTEM
     assert "end state" in _SYSTEM, (
-        "the prompt must name the case that broke it -- a task graded on the "
-        "state it leaves behind"
+        "the prompt must name the case that broke it -- a task graded on the state it leaves behind"
     )
 
 
@@ -702,9 +684,7 @@ def test_a_referent_named_in_a_sentence_still_counts_as_naming_something():
         "expected.txt in the workspace",
         "the gold trajectory",
     ):
-        assert not _names_nothing(names_something), (
-            f"{names_something!r} names a thing that decides correctness"
-        )
+        assert not _names_nothing(names_something), f"{names_something!r} names a thing that decides correctness"
 
 
 def test_a_withhold_records_the_evidence_and_not_only_the_verdict():
@@ -735,9 +715,7 @@ def test_only_the_safe_verdict_is_carried_between_environments():
     """
     withholding = Auditor(FakeClient(NO_ANSWER))
     withholding.classify(_defective())
-    assert not withholding._by_shape, (
-        "a no_correct_answer verdict must not be carried to another environment"
-    )
+    assert not withholding._by_shape, "a no_correct_answer verdict must not be carried to another environment"
 
     safe = Auditor(FakeClient(HAS_ANSWER))
     safe.classify(_defective())
@@ -774,9 +752,7 @@ def test_one_dissent_is_enough_to_stop_a_withhold():
     auditor = Auditor(client, consensus=2)
     answer = auditor.classify(_defective())
     assert answer is not None
-    assert answer["verdict"] == "has_correct_answer", (
-        "a second reply that disagrees must stop the withhold"
-    )
+    assert answer["verdict"] == "has_correct_answer", "a second reply that disagrees must stop the withhold"
     assert "abstained" in answer
     assert client.calls == 2, "it must actually ask again"
 
@@ -794,6 +770,5 @@ def test_a_has_correct_answer_costs_only_one_call():
     client = _Dissenting([HAS_ANSWER])
     Auditor(client, consensus=3).classify(_defective())
     assert client.calls == 1, (
-        "only the destructive direction pays for agreement; leaving findings "
-        "standing is already the safe answer"
+        "only the destructive direction pays for agreement; leaving findings standing is already the safe answer"
     )

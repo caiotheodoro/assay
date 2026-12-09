@@ -25,7 +25,7 @@ from typing import Any
 
 from ..adapter import EnvAdapter
 from ..minhash import estimated_jaccard, exact_signature, signature
-from ..types import Capability, DefectClass, Finding, DEFAULT_SEVERITY
+from ..types import DEFAULT_SEVERITY, Capability, DefectClass, Finding
 from .base import Probe, register
 
 #: 5-word shingles, the setting this shipped with through paper-v2.0. A post hoc
@@ -57,13 +57,11 @@ class Contamination(Probe):
         findings: list[Finding] = []
 
         # exact
-        train_exact = {}
+        train_exact: dict[str, str] = {}
         for item in train:
             train_exact.setdefault(exact_signature(item.text), item.item_id)
         exact_hits = [
-            (e.item_id, train_exact[exact_signature(e.text)])
-            for e in evals
-            if exact_signature(e.text) in train_exact
+            (e.item_id, train_exact[exact_signature(e.text)]) for e in evals if exact_signature(e.text) in train_exact
         ]
         for eval_id, train_id in exact_hits:
             findings.append(

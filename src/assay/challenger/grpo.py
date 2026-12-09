@@ -18,8 +18,9 @@ arm would then be measuring the loop rather than the training.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any
 
 from ..adapter import EnvAdapter, NotSupported, run_policy
 from ..llm import LLMClient, LLMUnavailable
@@ -72,9 +73,7 @@ def policy_prompt(
     )
 
 
-def prompt_for(
-    adapter: EnvAdapter, task_id: str, max_actions: int = MAX_ACTIONS
-) -> tuple[str, str]:
+def prompt_for(adapter: EnvAdapter, task_id: str, max_actions: int = MAX_ACTIONS) -> tuple[str, str]:
     """(system, user) for one task, or raise if the adapter names no actions."""
     vocabulary = action_vocabulary(adapter, task_id)
     if not vocabulary:
@@ -217,12 +216,9 @@ class GRPOChallenger:
             reason = (
                 f"{failures[0]} ({len(failures)}/{self.samples} samples failed)"
                 if failures
-                else f"{unparseable} unparseable, {duplicates} duplicate "
-                f"of {self.samples} samples"
+                else f"{unparseable} unparseable, {duplicates} duplicate of {self.samples} samples"
             )
-            raise ChallengerExhausted(
-                f"grpo challenger produced no policy: {reason}", log
-            )
+            raise ChallengerExhausted(f"grpo challenger produced no policy: {reason}", log)
         return attempts
 
 

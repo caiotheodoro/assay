@@ -57,10 +57,12 @@ def summarise(payload: dict) -> dict:
     withheld = sorted(x["env_id"] for x in decisions if x.get("outcome") == "withheld")
     return {
         "corpus_size": payload["corpus_size"],
-        "assay": {k: b.get(k) for k in ("expected_loss", "recall", "precision",
-                                        "n_missed", "n_unchecked", "n_spurious")},
-        "assay+auditor": {k: a.get(k) for k in ("expected_loss", "recall", "precision",
-                                                "n_missed", "n_unchecked", "n_spurious")},
+        "assay": {
+            k: b.get(k) for k in ("expected_loss", "recall", "precision", "n_missed", "n_unchecked", "n_spurious")
+        },
+        "assay+auditor": {
+            k: a.get(k) for k in ("expected_loss", "recall", "precision", "n_missed", "n_unchecked", "n_spurious")
+        },
         "model_calls": logs.get("model_calls"),
         "withheld": withheld,
         "false_overrides": [e for e in withheld if e not in LEGITIMATE],
@@ -71,8 +73,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--backend", default="claude")
-    ap.add_argument("--from-runs", default=None,
-                    help="aggregate per-run summaries in this directory instead of running")
+    ap.add_argument(
+        "--from-runs", default=None, help="aggregate per-run summaries in this directory instead of running"
+    )
     ap.add_argument("--out", default=str(ROOT / "results/gate_reliability.json"))
     args = ap.parse_args()
 
@@ -85,48 +88,54 @@ def main() -> int:
             out = Path(f"/tmp/gate_reliability_run{k}.json")
             print(f"run {k + 1} of {args.k} ...", flush=True)
             subprocess.run(
-                [sys.executable, str(ROOT / "scripts/full_run.py"),
-                 "--auditor-arm", args.backend, "--out", str(out)],
-                cwd=ROOT, check=True,
+                [sys.executable, str(ROOT / "scripts/full_run.py"), "--auditor-arm", args.backend, "--out", str(out)],
+                cwd=ROOT,
+                check=True,
             )
             runs.append(summarise(json.loads(out.read_text())))
 
     losses = [r["assay+auditor"]["expected_loss"] for r in runs]
     base = [r["assay"]["expected_loss"] for r in runs]
-    saved = [b - a for a, b in zip(losses, base)]
+    saved = [b - a for a, b in zip(losses, base, strict=True)]
     bad = [r for r in runs if r["false_overrides"]]
 
     payload = {
         "what": "The same auditor arm, on the same corpus, run repeatedly.",
         "why": "The paired bootstrap resamples environments and cannot see "
-               "run-to-run variance in the model's own answers. Two runs "
-               "returned 43.0 and 122.0.",
+        "run-to-run variance in the model's own answers. Two runs "
+        "returned 43.0 and 122.0.",
         "harness": "uv run --extra adapters --extra sweep --extra openenv "
-                   "--extra tau2 python scripts/gate_reliability.py --k 5",
+        "--extra tau2 python scripts/gate_reliability.py --k 5",
         "assay_revision": _revision(),
         "n_runs": len(runs),
-        "deterministic_arm": {"expected_loss": base[0] if base else None,
-                              "identical_every_run": len(set(base)) == 1},
+        "deterministic_arm": {"expected_loss": base[0] if base else None, "identical_every_run": len(set(base)) == 1},
         "auditor_arm": {
             # The mean is first because expected loss is an expectation. A
             # median hides the run that cost 65, and choosing the kinder of two
             # statistics is the move this repository criticises elsewhere.
-            "expected_loss": {"mean": round(statistics.mean(losses), 2),
-                              "min": min(losses), "median": statistics.median(losses),
-                              "max": max(losses), "values": losses},
-            "saved_vs_deterministic": {"mean": round(statistics.mean(saved), 2),
-                                       "min": min(saved),
-                                       "median": statistics.median(saved),
-                                       "max": max(saved), "values": saved},
+            "expected_loss": {
+                "mean": round(statistics.mean(losses), 2),
+                "min": min(losses),
+                "median": statistics.median(losses),
+                "max": max(losses),
+                "values": losses,
+            },
+            "saved_vs_deterministic": {
+                "mean": round(statistics.mean(saved), 2),
+                "min": min(saved),
+                "median": statistics.median(saved),
+                "max": max(saved),
+                "values": saved,
+            },
         },
         "false_override_rate": {
             "runs_with_a_false_override": len(bad),
             "of_runs": len(runs),
             "environments": sorted({e for r in bad for e in r["false_overrides"]}),
             "why_it_matters": "A false override deletes findings on an environment "
-                              "that does have a correct answer. Those findings can be "
-                              "real planted defects, so the agent trades a false "
-                              "positive for a hidden true one.",
+            "that does have a correct answer. Those findings can be "
+            "real planted defects, so the agent trades a false "
+            "positive for a hidden true one.",
         },
         "reading": "",
         "runs": runs,

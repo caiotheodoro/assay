@@ -21,10 +21,7 @@ from assay.types import Capability, ProbeStatus, Transcript
 
 tau2 = pytest.importorskip("assay.adapters.tau2", reason="assay.adapters.tau2 missing")
 
-_REASON = (
-    "the pinned tau2-bench snapshots are not in the cache; run "
-    "`uv run --extra tau2 python scripts/tau2_fetch.py`"
-)
+_REASON = "the pinned tau2-bench snapshots are not in the cache; run `uv run --extra tau2 python scripts/tau2_fetch.py`"
 needs_tau2 = pytest.mark.skipif(not tau2.available(), reason=_REASON)
 
 #: Three retail tasks with known, independently documented properties.
@@ -37,9 +34,7 @@ CLEAN, REFUSED, IDENTICAL_EXCHANGE = "0", "12", "18"
 
 @pytest.fixture(scope="module")
 def retail():
-    adapter = tau2.Tau2Adapter(
-        "retail", task_ids=[CLEAN, REFUSED, IDENTICAL_EXCHANGE]
-    )
+    adapter = tau2.Tau2Adapter("retail", task_ids=[CLEAN, REFUSED, IDENTICAL_EXCHANGE])
     yield adapter
     adapter.close()
 
@@ -65,9 +60,7 @@ def test_manifest_declares_only_what_tau2_actually_has(retail):
 
 @needs_tau2
 def test_a_clean_gold_sequence_replays_and_passes(retail):
-    transcript = run_policy(
-        retail, CLEAN, retail.gold_actions(CLEAN), stop_on_done=False
-    )
+    transcript = run_policy(retail, CLEAN, retail.gold_actions(CLEAN), stop_on_done=False)
     score = retail.verify(transcript)
     assert score.passed
     assert score.profile["executable"] == 1.0
@@ -83,23 +76,17 @@ def test_a_gold_sequence_tau2_refuses_fails_on_executability_alone(retail):
     trajectory, so a call that appeared and was rejected still scores 1.0. If
     Assay reported tau2's own reward it would call this task solved.
     """
-    transcript = run_policy(
-        retail, REFUSED, retail.gold_actions(REFUSED), stop_on_done=False
-    )
+    transcript = run_policy(retail, REFUSED, retail.gold_actions(REFUSED), stop_on_done=False)
     score = retail.verify(transcript)
     assert not score.passed
     assert score.profile["executable"] == 0.0
     assert score.profile["action_reward"] == 1.0
-    assert [r["tool"] for r in score.profile["refused_writes"]] == [
-        "return_delivered_order_items"
-    ]
+    assert [r["tool"] for r in score.profile["refused_writes"]] == ["return_delivered_order_items"]
 
 
 @needs_tau2
 def test_the_nl_conjunct_is_reported_absent_not_passed(retail):
-    transcript = run_policy(
-        retail, CLEAN, retail.gold_actions(CLEAN), stop_on_done=False
-    )
+    transcript = run_policy(retail, CLEAN, retail.gold_actions(CLEAN), stop_on_done=False)
     profile = retail.verify(transcript).profile
     assert profile["nl_assertions_checked"] is False
     assert "judge" in profile["nl_assertions_note"]
@@ -208,23 +195,17 @@ def test_the_adapter_defaults_to_the_pre_fix_task_set():
     the two really do differ on the task the paper uses as its example.
     """
     default = tau2.Tau2Adapter("retail", task_ids=[IDENTICAL_EXCHANGE])
-    verified = tau2.Tau2Adapter(
-        "retail", task_set="verified", task_ids=[IDENTICAL_EXCHANGE]
-    )
+    verified = tau2.Tau2Adapter("retail", task_set="verified", task_ids=[IDENTICAL_EXCHANGE])
     try:
         assert default.task_set == "base"
         assert default.manifest().version.endswith("/base")
         pre = default.gold_actions(IDENTICAL_EXCHANGE)
         post = verified.gold_actions(IDENTICAL_EXCHANGE)
         assert pre != post
-        assert [v.rule for v in default.policy_violations(IDENTICAL_EXCHANGE)] == [
-            "retail.exchange_same_option"
-        ]
+        assert [v.rule for v in default.policy_violations(IDENTICAL_EXCHANGE)] == ["retail.exchange_same_option"]
         # And the corrected answer trips a different rule -- see
         # test_the_corrected_answer_for_that_task_is_itself_unexecutable.
-        assert [v.rule for v in verified.policy_violations(IDENTICAL_EXCHANGE)] == [
-            "retail.exchange_unavailable"
-        ]
+        assert [v.rule for v in verified.policy_violations(IDENTICAL_EXCHANGE)] == ["retail.exchange_unavailable"]
     finally:
         default.close()
         verified.close()
@@ -244,9 +225,7 @@ def test_the_corrected_answer_for_that_task_is_itself_unexecutable():
         uv run --extra tau2 --extra sweep python scripts/tau2_recall.py
         # results/tau2_recall.json -> domains[0].control_post_fix
     """
-    adapter = tau2.Tau2Adapter(
-        "retail", task_set="verified", task_ids=[IDENTICAL_EXCHANGE]
-    )
+    adapter = tau2.Tau2Adapter("retail", task_set="verified", task_ids=[IDENTICAL_EXCHANGE])
     try:
         transcript = run_policy(
             adapter,

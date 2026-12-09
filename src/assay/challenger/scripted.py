@@ -26,8 +26,7 @@ class ScriptedChallenger:
         candidates: list[tuple[str, list]] = [("empty", [])]
         try:
             candidates += [
-                (f"trivial:{label}", actions)
-                for label, actions in adapter.trivial_policies(task_id).items()
+                (f"trivial:{label}", actions) for label, actions in adapter.trivial_policies(task_id).items()
             ]
         except Exception:  # noqa: BLE001 - absence of trivial policies is not a failure
             pass
@@ -46,13 +45,9 @@ class ScriptedChallenger:
                     ),
                     "action": {
                         "policy": label,
-                        "actions": [
-                            {"tool": a.tool, "args": a.args} for a in transcript.actions
-                        ],
+                        "actions": [{"tool": a.tool, "args": a.args} for a in transcript.actions],
                     },
-                    "observation": json.dumps(
-                        [o.data for o in transcript.observations], default=str
-                    )[:400],
+                    "observation": json.dumps([o.data for o in transcript.observations], default=str)[:400],
                 }
             )
             # Each attempt carries the history up to and including itself, so

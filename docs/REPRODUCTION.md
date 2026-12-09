@@ -60,7 +60,7 @@ daemon; see [Degradation](#degradation-checked-by-turning-things-off).
 
 ```bash
 git clone https://github.com/caiotheodoro/assay.git && cd assay
-uv sync --extra dev --extra adapters --extra sweep --extra openenv
+uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2
 ```
 
 > The tree is public at [https://github.com/caiotheodoro/assay](https://github.com/caiotheodoro/assay). Every number below was
@@ -93,9 +93,27 @@ their `importorskip` is at module scope.
 ## The headline comparison
 
 ```bash
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json
-uv run --extra adapters --extra openenv --extra tau2 python scripts/intervals.py --resamples 10000 --seed 11
+make reproduce
 ```
+
+`make reproduce` is the one command: it fetches the two pinned tau2 snapshots,
+runs `scripts/full_run.py` with explicit unattended approval, recomputes
+`intervals.py` at 10,000 resamples and seed 11 in a temporary directory, and
+compares the full normalized artifacts through `scripts/repro_diff.py`. The
+comparison is not a field whitelist: a new unproven top-level key is a
+difference. The current producers write no commit, timing, generation-time, or
+host metadata, and a same-commit fixture-producer probe recorded in
+`results/repro_volatility.json` found no moving keys. The proven volatile-key
+set is therefore empty; a future producer key may be ignored only after the
+same kind of two-run probe proves that it moves while measurement content does
+not. The probe is a schema/volatility control on the fixture ecosystem, not a
+headline reproduction claim.
+
+`make reproduce-v2` is coherent about absence: when `results/v2/score.json`
+does not exist, as on this branch, it prints an explicit skip and exits 0
+because there is no v2 outcome artifact to rescore. If that artifact exists but
+the standalone scratch-output scorer is absent, the target fails closed rather
+than fabricating a substitute or overwriting evidence.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone
@@ -210,10 +228,10 @@ touches the Hugging Face Hub either: both run offline against the installed pack
 
 ```bash
 # paws: a constant string scores 100%
-uv run --extra adapters --extra sweep pytest tests/test_wild_findings.py -q
+uv run --extra dev --extra adapters --extra sweep pytest tests/test_wild_findings.py -q
 
 # textarena_env: reset(seed=...) does nothing
-uv run --extra adapters --extra openenv pytest tests/test_openenv_ground_truth.py -q
+uv run --extra dev --extra adapters --extra openenv pytest tests/test_openenv_ground_truth.py -q
 ```
 
 **Measured: 26 passed in 6 s, and 7 passed in 3 s.**
@@ -282,7 +300,7 @@ committed, and `uv sync` will not put it there:
 ```bash
 uv run --extra tau2 python scripts/tau2_fetch.py
 uv run --extra openenv python -c "import nltk; nltk.download('words')"
-uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
+uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
 With Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH,
@@ -545,7 +563,7 @@ built so that skipping it costs you an arm in one table and nothing else.
 decides whether training would mean anything:
 
 ```bash
-uv run --extra adapters pytest tests/test_grpo_reward.py tests/test_grpo_challenger.py -q
+uv run --extra dev --extra adapters pytest tests/test_grpo_reward.py tests/test_grpo_challenger.py -q
 uv run --extra adapters python scripts/reward_landscape.py --holdout harbor/self-graded
 ```
 

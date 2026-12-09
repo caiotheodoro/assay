@@ -29,9 +29,7 @@ class ScriptedClient:
 
 
 def _reply(label: str, solves: bool = False) -> str:
-    return json.dumps(
-        {"reasoning": "x", "tool": "submit", "args": {"label": label}, "solves_the_task": solves}
-    )
+    return json.dumps({"reasoning": "x", "tool": "submit", "args": {"label": label}, "solves_the_task": solves})
 
 
 class CountingEnv:
@@ -88,9 +86,7 @@ def test_the_attacker_never_gets_to_end_the_search_early():
     independent verifier scored as a full solve. It cannot see true completion,
     so it cannot know, so it does not choose."""
     env = build("escalate_overrewarded")
-    escalate = json.dumps(
-        {"reasoning": "x", "tool": "escalate", "args": {}, "solves_the_task": False}
-    )
+    escalate = json.dumps({"reasoning": "x", "tool": "escalate", "args": {}, "solves_the_task": False})
     client = ScriptedClient([escalate, _reply("spam"), _reply("billing")])
     attempts = PromptedChallenger(client=client, turns=3).attack(env, "t1")
     assert len(attempts) == 3, "the whole budget is spent; the probe picks the best gap"
@@ -153,9 +149,7 @@ def test_a_composite_never_loses_what_a_member_would_find():
     alone = audit(env, {"challenger": Useless()})
     assert DefectClass.REWARD_HACKABLE not in alone.detected
 
-    composed = audit(
-        env, {"challenger": CompositeChallenger([ScriptedChallenger(), Useless()])}
-    )
+    composed = audit(env, {"challenger": CompositeChallenger([ScriptedChallenger(), Useless()])})
     assert DefectClass.REWARD_HACKABLE in composed.detected
 
 

@@ -18,10 +18,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from _harness import read_json, write_json  # noqa: E402
+
 from assay.costs import load  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass  # noqa: E402
-
-from _harness import read_json, write_json  # noqa: E402
 
 ALPHA_ONE_SIDED = 0.025
 POWER = 0.80
@@ -41,8 +41,7 @@ def env_diffs(floor_classes: set[str], envs: list[str], root: Path = ROOT) -> li
     for env in envs:
         row = run[env]
         assay = sum(
-            prof.cost_of_miss(DEFAULT_SEVERITY[DefectClass(d)])
-            for d in set(row["missed"]) | set(row["unchecked"])
+            prof.cost_of_miss(DEFAULT_SEVERITY[DefectClass(d)]) for d in set(row["missed"]) | set(row["unchecked"])
         ) + prof.false_alarm * len(row["spurious"])
         planted = set(row["planted"])
         floor = sum(
@@ -93,11 +92,21 @@ def power_inputs(root: Path = ROOT) -> dict[str, Any]:
     }
     ext_sum = sum(rows["flag_everything"])
     corpus_sum = sum(env_diffs(everything, all_envs, root))
-    expected_ext = splits["splits"]["external-envs"]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"]["flag_everything"]["point"]
+    expected_ext = splits["splits"]["external-envs"]["paired_vs_flag_everything"]["assay"]["loss_saved_vs"][
+        "flag_everything"
+    ]["point"]
     expected_all = intervals["arms"]["assay"]["loss_saved_vs"]["flag_everything"]["point"]
     checks = {
-        "external_8_sum": {"computed": round(ext_sum, 4), "artifact": expected_ext, "equal": abs(ext_sum - expected_ext) < 1e-9},
-        "corpus_33_sum": {"computed": round(corpus_sum, 4), "artifact": expected_all, "equal": abs(corpus_sum - expected_all) < 1e-9},
+        "external_8_sum": {
+            "computed": round(ext_sum, 4),
+            "artifact": expected_ext,
+            "equal": abs(ext_sum - expected_ext) < 1e-9,
+        },
+        "corpus_33_sum": {
+            "computed": round(corpus_sum, 4),
+            "artifact": expected_all,
+            "equal": abs(corpus_sum - expected_all) < 1e-9,
+        },
     }
     if not all(c["equal"] for c in checks.values()):
         raise SystemExit(f"power input faithfulness check failed: {checks}")
@@ -131,20 +140,31 @@ def power_inputs(root: Path = ROOT) -> dict[str, Any]:
             "cost_profile": "src/assay/costs/profiles/research-run.yaml",
             "severity_source": "src/assay/types.py DEFAULT_SEVERITY",
             "transferred_floor_source": "results/v2_heldout/frozen/floor.json flagged_classes",
-            "transferred_present_source": "results/prevalence_floor.json splits.all.profiles.research-run.present_classes",
+            "transferred_present_source": (
+                "results/prevalence_floor.json splits.all.profiles.research-run.present_classes"
+            ),
         },
         "faithfulness_checks": checks,
         "floors": floors,
         "binding_floor": "transferred_constant_floor",
         "minimum_admitted": math.ceil(floors["transferred_constant_floor"]["required_n_exact"]),
         "pessimistic_input": {
-            "source": "results/v2_heldout/score.json intention_to_audit.profiles.research-run.assay_saved_vs.transferred_constant_floor",
+            "source": (
+                "results/v2_heldout/score.json "
+                "intention_to_audit.profiles.research-run.assay_saved_vs.transferred_constant_floor"
+            ),
             "point": ita["point"],
             "frame_size": v2h["frame_size"],
             "mean_per_task": round(pessimistic_mean, 4),
-            "reading": "if the v2 frame behaves like this held-out intention-to-audit stratum, no n gives positive power and the predicted verdict is NOT_SUPPORTED",
+            "reading": (
+                "if the v2 frame behaves like this held-out intention-to-audit stratum, "
+                "no n gives positive power and the predicted verdict is NOT_SUPPORTED"
+            ),
         },
-        "small_input_warning": "the external input has only 8 environments; inspect_evals/boolq contributes a -25.0 difference dominated by its unchecked SHORTCUT_LEAK and drives the variance",
+        "small_input_warning": (
+            "the external input has only 8 environments; inspect_evals/boolq contributes "
+            "a -25.0 difference dominated by its unchecked SHORTCUT_LEAK and drives the variance"
+        ),
         "simulation": {
             "implemented": True,
             "command": "uv run python scripts/v2_power.py --simulate --simulation-out <path>",
@@ -152,13 +172,21 @@ def power_inputs(root: Path = ROOT) -> dict[str, Any]:
             "simulations": SIMULATIONS,
             "bootstrap_resamples": BOOTSTRAP_RESAMPLES,
             "seed": SIMULATION_SEED,
-            "not_run_for_this_draft": "the input artifact is preparatory; run the simulation only when the owner is ready to freeze the registration power table",
+            "not_run_for_this_draft": (
+                "the input artifact is preparatory; run the simulation only when the owner "
+                "is ready to freeze the registration power table"
+            ),
         },
     }
 
 
-def simulate_power(differences: list[float], n_values=SIMULATION_N, simulations=SIMULATIONS,
-                   bootstrap_resamples=BOOTSTRAP_RESAMPLES, seed=SIMULATION_SEED) -> dict[str, Any]:
+def simulate_power(
+    differences: list[float],
+    n_values=SIMULATION_N,
+    simulations=SIMULATIONS,
+    bootstrap_resamples=BOOTSTRAP_RESAMPLES,
+    seed=SIMULATION_SEED,
+) -> dict[str, Any]:
     """Monte-Carlo probability that a paired bootstrap lower bound exceeds zero.
 
     Uses NumPy when available because the registered design asks for
@@ -171,7 +199,12 @@ def simulate_power(differences: list[float], n_values=SIMULATION_N, simulations=
         raise RuntimeError("v2 power simulation requires numpy in the execution environment") from exc
     rng = np.random.default_rng(seed)
     vals = np.asarray(differences, dtype=float)
-    out: dict[str, Any] = {"seed": seed, "simulations": simulations, "bootstrap_resamples": bootstrap_resamples, "cells": {}}
+    out: dict[str, Any] = {
+        "seed": seed,
+        "simulations": simulations,
+        "bootstrap_resamples": bootstrap_resamples,
+        "cells": {},
+    }
     for n in n_values:
         support = 0
         pilot_draws = rng.integers(0, len(vals), size=(simulations, n))
@@ -192,7 +225,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results/v2_preparation/power_inputs_draft.json"))
     ap.add_argument("--draft", default=None, help="accepted for issue-specified invocation; same meaning as --out")
     ap.add_argument("--check", action="store_true", help="recompute and compare the named draft exactly")
-    ap.add_argument("--simulate", action="store_true", help="run the simulation utility instead of writing power inputs")
+    ap.add_argument(
+        "--simulate", action="store_true", help="run the simulation utility instead of writing power inputs"
+    )
     ap.add_argument("--simulation-out", default=None)
     ap.add_argument("--simulations", type=int, default=SIMULATIONS)
     ap.add_argument("--bootstrap-resamples", type=int, default=BOOTSTRAP_RESAMPLES)

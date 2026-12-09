@@ -61,25 +61,403 @@
    "why": "the timeout path previously killed only the docker client on the host while the daemon kept the untrusted workload running -- exit code 124 and timed_out=True were returned while the work continued, which is false in a safety-relevant API"
   },
   {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/_fixture_corpus.py",
+   "what": "registry factories are named typed closures rather than ambiguous lambdas, in addition to formatting",
+   "why": "the registry contract expects zero-argument EnvAdapter factories and the lambda form was not typeable honestly"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/_harbor_corpus.py",
+   "what": "registry factories are named typed closures rather than ambiguous lambdas, in addition to formatting",
+   "why": "the registry contract expects zero-argument EnvAdapter factories and the lambda form was not typeable honestly"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/_inspect_evals_corpus.py",
+   "what": "registry factories are named typed closures rather than ambiguous lambdas, in addition to formatting",
+   "why": "the registry contract expects zero-argument EnvAdapter factories and the lambda form was not typeable honestly"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/_noanswer_corpus.py",
+   "what": "registry factories are named typed closures rather than ambiguous lambdas, in addition to formatting",
+   "why": "the registry contract expects zero-argument EnvAdapter factories and the lambda form was not typeable honestly"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/_tau2_corpus.py",
+   "what": "strict zip/transcript handling and type annotations replace silent truncation or ambiguous optional types, in addition to formatting",
+   "why": "the lint/type gate exposed mismatched-sequence and optional-value defects in adapter code"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapter.py",
+   "what": "EnvAdapter now declares describe(), and BaseAdapter has an explicit manifest refusal implementation",
+   "why": "adapter call sites already required these methods, so the protocol was structurally narrower than the code it typed"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/harbor.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/openenv.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/scienceagentbench.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/spec.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/tau2.py",
+   "what": "strict zip/transcript handling and type annotations replace silent truncation or ambiguous optional types, in addition to formatting",
+   "why": "the lint/type gate exposed mismatched-sequence and optional-value defects in adapter code"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/adapters/tau2_policy.py",
+   "what": "strict zip/transcript handling and type annotations replace silent truncation or ambiguous optional types, in addition to formatting",
+   "why": "the lint/type gate exposed mismatched-sequence and optional-value defects in adapter code"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/agreement.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/auditor.py",
+   "what": "the Auditor orchestration module now imports its pure prompt/parsing surface from auditor_semantics; optional adapter items access is duck-typed without pretending the protocol requires it; the file is below the 800-line boundary",
+   "why": "the module had grown past the autonomous size boundary while the prompt surface was part of orchestration, and mypy could not type the optional items seam honestly"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/auditor_semantics.py",
+   "what": "new module containing the exact pre-split Auditor prompts and pure parsing/decision functions; prompt bytes are pinned by tests",
+   "why": "the Auditor split was required without changing prompt bytes or public compatibility names"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/baselines/llm.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/baselines/structural.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/calibration.py",
+   "what": "reliability rows are typed heterogeneously and arithmetic is narrowed to numeric forecast/observed values, in addition to formatting",
+   "why": "the row dictionary contains integers, floats and nulls, so the previous homogeneous type was false"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/card/web.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/base.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/composite.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/grpo.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/prompted.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/scripted.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/challenger/synthesis.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/corpus.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/fixtures/preference.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/fixtures/toy.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/llm.py",
+   "what": "LLMClient.name is typed as a property and complete() is part of the protocol",
+   "why": "the implementations and call sites used this shape already; the protocol was incomplete"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/minhash.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/__init__.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/base.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/contamination.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/evaluator.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/hackability.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/permissions.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/policies.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/shortcut.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/specmatch.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/probes/verifier.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/publish.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/rollout.py",
+   "what": "explicit narrowing, initialisation, or annotations repair the type error exposed by mypy, in addition to repository-wide formatting",
+   "why": "the branch lint/type gate failed and these files contained concrete optional/undefined/heterogeneous-type defects"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/runconfig.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/runner.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/safe_regex.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/tau2_truth.py",
+   "what": "domain_at_title is initialised before task parsing and the loosely typed task node is explicit, in addition to formatting",
+   "why": "the parsing loop could reference the title variable before assignment on a malformed/unexpected task shape"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/train/dataset.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/train/grpo_math.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/train/onpolicy.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/train/reward.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/train/run.py",
+   "what": "strict sequence zipping and explicit Optional/numeric annotations replace silent truncation or ambiguous types, in addition to formatting",
+   "why": "mypy/ruff exposed training-path type defects; no training was run"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/trajectory.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This file is not one of the byte-frozen scoring inputs; future behaviour under the moved detector is post-freeze behaviour, not a revised registered result",
+   "path": "src/assay/types.py",
+   "what": "repository-wide ruff formatting plus local lint/type annotations or import ordering required by the enabled rule set",
+   "why": "the branch lint/type gate failed; this is a declared post-freeze detector-source movement, with no registered evidence rerun"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: the 87 run records and registered score were produced at the freeze tag and are not re-run, rewritten, or recomputed from changed detector source. This is an import-compatibility correction to post-freeze auditor orchestration, not a change to frozen scoring inputs or registered evidence",
+   "path": "src/assay/auditor.py",
+   "what": "restored the _NONE compatibility alias while keeping the extracted prompt/parsing surface byte-identical",
+   "why": "the module split omitted one graded-base public compatibility name; the public-surface test now pins every such name"
+  },
+  {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
    "path": "src/assay/costs/profiles/research-run.yaml",
-   "date": "2026-12-09",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
-   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
   },
   {
+   "date": "2026-12-09",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
    "path": "src/assay/costs/profiles/production-training.yaml",
-   "date": "2026-12-09",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
-   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
   },
   {
-   "path": "src/assay/costs/profiles/benchmark-publication.yaml",
    "date": "2026-12-09",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
+   "path": "src/assay/costs/profiles/benchmark-publication.yaml",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
-   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",

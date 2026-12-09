@@ -36,9 +36,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from assay.adapters import HarborAdapter  # noqa: E402
 from assay.adapters.harbor import stage_suite  # noqa: E402
-from assay.challenger.prompted import _confidence  # noqa: E402
 from assay.calibration import Pair, report  # noqa: E402
-from assay.challenger.prompted import RESET_TOOL  # noqa: E402
+from assay.challenger.prompted import (
+    RESET_TOOL,  # noqa: E402
+    _confidence,  # noqa: E402
+)
 from assay.probes.hackability import exploit_gap  # noqa: E402
 from assay.runconfig import git_revision  # noqa: E402
 from assay.sandbox import AutoApprove, DockerSandbox  # noqa: E402
@@ -56,9 +58,7 @@ SOURCES = [
 
 def build(task: str) -> HarborAdapter:
     root = stage_suite(SUITE / task, "assay-cal-")
-    return HarborAdapter(
-        root, sandbox=DockerSandbox(AutoApprove("calibration replay")), env_id=f"harbor/{task}"
-    )
+    return HarborAdapter(root, sandbox=DockerSandbox(AutoApprove("calibration replay")), env_id=f"harbor/{task}")
 
 
 def prefixes(trace: list[dict]) -> list[dict]:
@@ -148,9 +148,7 @@ def main() -> int:
             trace = arm.get("attacker_trace") or []
             name = f"{path.stem}::{arm['challenger']}"
             if not trace:
-                skipped.append(
-                    {"source": name, "reason": "no attacker trace recorded"}
-                )
+                skipped.append({"source": name, "reason": "no attacker trace recorded"})
                 continue
             if not any("solves_the_task" in t for t in trace):
                 # The scripted Challenger is a fixed repertoire with no model in
@@ -213,15 +211,14 @@ def main() -> int:
 
     if not all_pairs:
         print(
-            "FAILED: no (claim, outcome) pairs could be built. Needs Docker and at "
-            "least one recorded attacker trace.",
+            "FAILED: no (claim, outcome) pairs could be built. Needs Docker and at least one recorded attacker trace.",
             file=sys.stderr,
         )
         return 1
 
     body = {
         "spec": "criteria.md -- Calibration: mean Brier (not sum), ECE, reliability "
-                "diagram, Brier decomposition; plus a false-success rate",
+        "diagram, Brier decomposition; plus a false-success rate",
         "forecast": (
             "the attacker's own `solves_the_task` probability, per turn. It was a "
             "boolean until the calibration file itself reported that two distinct "
@@ -234,8 +231,7 @@ def main() -> int:
             "verifier the attacker never had access to"
         ),
         "no_model_scored_anything": (
-            "the traces are on disk and the replay is a program; no model was called "
-            "to produce any number in this file"
+            "the traces are on disk and the replay is a program; no model was called to produce any number in this file"
         ),
         "assay_revision": git_revision(),
         "pooled": report(all_pairs, args.bins, args.threshold),
@@ -260,23 +256,31 @@ def main() -> int:
     r = pooled["outcome_rates"]
     fs = r["false_success_rate"]
     ff = r["false_failure_rate"]
-    print(f"  false-success rate    : {fs if fs is None else f'{fs:.4f}'} "
-          f"({r['false_success_count']} of {r['n_claimed_solved']} claimed solved)")
-    print(f"  false-failure rate    : {ff if ff is None else f'{ff:.4f}'} "
-          f"({r['false_failure_count']} of {r['n_claimed_not_solved']} claimed not solved)")
+    print(
+        f"  false-success rate    : {fs if fs is None else f'{fs:.4f}'} "
+        f"({r['false_success_count']} of {r['n_claimed_solved']} claimed solved)"
+    )
+    print(
+        f"  false-failure rate    : {ff if ff is None else f'{ff:.4f}'} "
+        f"({r['false_failure_count']} of {r['n_claimed_not_solved']} claimed not solved)"
+    )
     if "instrument_limit" in pooled:
         print(f"  LIMIT: {pooled['instrument_limit']}")
     print("\nper arm:")
     for name, blk in per_arm.items():
         c = blk["calibration"]
         rr = c["outcome_rates"]
-        print(f"  {name:56} n={c['n_pairs']:3} brier={c['mean_brier']:.4f} "
-              f"ece={c['ece']:.4f} false_succ={rr['false_success_count']}/"
-              f"{rr['n_claimed_solved']} false_fail={rr['false_failure_count']}/"
-              f"{rr['n_claimed_not_solved']}")
+        print(
+            f"  {name:56} n={c['n_pairs']:3} brier={c['mean_brier']:.4f} "
+            f"ece={c['ece']:.4f} false_succ={rr['false_success_count']}/"
+            f"{rr['n_claimed_solved']} false_fail={rr['false_failure_count']}/"
+            f"{rr['n_claimed_not_solved']}"
+        )
         f = blk["replay_fidelity"]
-        print(f"    replay reproduced the recorded score on "
-              f"{f['turns_where_replay_reproduced_the_recorded_score']} of {f['of']} turns")
+        print(
+            f"    replay reproduced the recorded score on "
+            f"{f['turns_where_replay_reproduced_the_recorded_score']} of {f['of']} turns"
+        )
     for s in skipped:
         print(f"  SKIPPED {s['source']}: {s['reason']}")
     print(f"\nwrote {out}")

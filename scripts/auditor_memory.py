@@ -37,6 +37,7 @@ from assay.corpus import scored_entries  # noqa: E402
 def _revision() -> dict:
     def git(*a: str) -> str:
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
 
 
@@ -90,13 +91,12 @@ def main() -> int:
     identical = without["verdicts"] == with_memory["verdicts"]
     payload = {
         "what": "What Auditor.shape()'s memory saves across environments that pose "
-                "the same question, and what it costs now that only the safe verdict "
-                "is cached and withholding needs two replies to agree.",
+        "the same question, and what it costs now that only the safe verdict "
+        "is cached and withholding needs two replies to agree.",
         "why": "The previous version of this file had no harness field and no script "
-               "that emitted it, which is docs/RETRACTIONS.md entry 20's failure. Its "
-               "figures also predate two changes that both cost calls.",
-        "harness": f"uv run --extra adapters python scripts/auditor_memory.py "
-                   f"--backend {args.backend}",
+        "that emitted it, which is docs/RETRACTIONS.md entry 20's failure. Its "
+        "figures also predate two changes that both cost calls.",
+        "harness": f"uv run --extra adapters python scripts/auditor_memory.py --backend {args.backend}",
         "assay_revision": _revision(),
         "backend": client.name,
         "consensus": Auditor(client).consensus,

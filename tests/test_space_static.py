@@ -93,8 +93,11 @@ def _reachable_imports() -> dict[str, set[str]]:
         for node in _top_level_imports(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    (walk(alias.name) if alias.name.startswith("assay")
-                     else foreign.setdefault(alias.name.split(".")[0], set()).add(name))
+                    (
+                        walk(alias.name)
+                        if alias.name.startswith("assay")
+                        else foreign.setdefault(alias.name.split(".")[0], set()).add(name)
+                    )
                 continue
             if node.level:  # a relative import
                 base = package
@@ -177,12 +180,25 @@ def test_a_task_id_cannot_inject_html_through_the_browser_build():
     is why there is one renderer and why this test exists next to the one in
     `test_space_app.py` rather than instead of it.
     """
-    out = json.loads(browser.audit(json.dumps({
-        "env_id": "you/eval",
-        "verifier": "includes",
-        "tasks": [{"task_id": PAYLOAD, "instruction": "Answer Yes or No",
-                   "target": "Yes", "gold": "Yes", "known_wrong": "No"}],
-    })))
+    out = json.loads(
+        browser.audit(
+            json.dumps(
+                {
+                    "env_id": "you/eval",
+                    "verifier": "includes",
+                    "tasks": [
+                        {
+                            "task_id": PAYLOAD,
+                            "instruction": "Answer Yes or No",
+                            "target": "Yes",
+                            "gold": "Yes",
+                            "known_wrong": "No",
+                        }
+                    ],
+                }
+            )
+        )
+    )
     assert "<img src=x" not in out["html"], "a submitted task id reached the page as live HTML"
     assert "&lt;img src=x" in out["html"], "the id should still be shown, escaped"
 
@@ -194,10 +210,17 @@ def test_the_regex_verifier_is_refused_rather_than_run_unguarded():
     submitted pattern can hang the process, and the page it would hang is the
     one whose whole premise is "paste an environment you did not write".
     """
-    out = json.loads(browser.audit(json.dumps({
-        "env_id": "you/eval", "verifier": "regex",
-        "tasks": [{"task_id": "q1", "instruction": "i", "target": "^Yes$"}],
-    })))
+    out = json.loads(
+        browser.audit(
+            json.dumps(
+                {
+                    "env_id": "you/eval",
+                    "verifier": "regex",
+                    "tasks": [{"task_id": "q1", "instruction": "i", "target": "^Yes$"}],
+                }
+            )
+        )
+    )
     assert "assay-error" in out["html"]
     assert "subprocess" in out["html"], "the refusal has to say why, or it reads as a bug"
     assert out["json"] == "", "a refused submission has no probe output to sign"
@@ -224,12 +247,21 @@ def test_the_two_front_doors_render_the_same_card():
     mock-up of what it produces.
     """
     gradio_app = pytest.importorskip("app", reason="needs gradio installed")
-    spec = json.dumps({
-        "env_id": "you/eval",
-        "verifier": "includes",
-        "tasks": [{"task_id": "q1", "instruction": "Answer Yes or No", "target": "Yes",
-                   "gold": "Yes", "known_wrong": "No"}],
-    })
+    spec = json.dumps(
+        {
+            "env_id": "you/eval",
+            "verifier": "includes",
+            "tasks": [
+                {
+                    "task_id": "q1",
+                    "instruction": "Answer Yes or No",
+                    "target": "Yes",
+                    "gold": "Yes",
+                    "known_wrong": "No",
+                }
+            ],
+        }
+    )
     assert json.loads(browser.audit(spec))["html"] == gradio_app.run_audit(spec)[0]
 
 

@@ -30,6 +30,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from full_run import run_assay, run_auditor_arm  # noqa: E402
+
 from assay.corpus import (  # noqa: E402
     scored_entries,
     scored_ground_truth,
@@ -37,7 +39,6 @@ from assay.corpus import (  # noqa: E402
 )
 from assay.costs import load  # noqa: E402
 from assay.runconfig import git_revision  # noqa: E402
-from full_run import run_assay, run_auditor_arm  # noqa: E402
 
 #: What each gate input reads, in the artifact's own words.
 GATE_INPUTS = {
@@ -67,6 +68,7 @@ def _reading(gate_input: str, arm_row: dict, base_row: dict) -> str:
     the condition it was written for and none of them fire otherwise.
     """
     delta = arm_row["expected_loss"] - base_row["expected_loss"]
+
     # n_missed alone stopped being comparable across arms when the scorer gained
     # a third state: a planted defect the gate withheld, or one whose probe
     # declined, lands in n_unchecked instead. Comparing only n_missed let the
@@ -104,21 +106,25 @@ def _reading(gate_input: str, arm_row: dict, base_row: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "--backend", default="qwen3:8b",
+        "--backend",
+        default="qwen3:8b",
         help="an ollama tag (e.g. qwen3:8b), or 'claude' for the CLI client",
     )
     ap.add_argument(
-        "--gate-input", choices=["both", "instructions", "describe"], default="both",
+        "--gate-input",
+        choices=["both", "instructions", "describe"],
+        default="both",
         help="what the semantic gate may read. 'describe' restores the pre-fix "
-             "input and re-measures the regression it caused",
+        "input and re-measures the regression it caused",
     )
     ap.add_argument("--out", default="results/auditor_arm.json")
     ap.add_argument("--profile", default="research-run")
     ap.add_argument(
-        "--allow-reduced", action="store_true",
+        "--allow-reduced",
+        action="store_true",
         help="report from a corpus missing a provider. Off by default for the "
-             "same reason as in full_run.py: the environments that go missing "
-             "are the ones Assay does worst on",
+        "same reason as in full_run.py: the environments that go missing "
+        "are the ones Assay does worst on",
     )
     args = ap.parse_args()
 
@@ -167,12 +173,12 @@ def main() -> int:
 
     payload = {
         "what": "The same battery, read by the Auditor before the verdict is "
-                "recorded, on the same corpus as the headline.",
+        "recorded, on the same corpus as the headline.",
         "why": "A cold judge wrote: 'the agent is off in every number the "
-               "submission leads with.' That is fair, and this is the row that "
-               "answers it. It is not the headline -- the shipped default has "
-               "no model in it -- but the comparison is a measurement rather "
-               "than an argument.",
+        "submission leads with.' That is fair, and this is the row that "
+        "answers it. It is not the headline -- the shipped default has "
+        "no model in it -- but the comparison is a measurement rather "
+        "than an argument.",
         "harness": (
             "uv run --extra adapters --extra openenv --extra tau2 python "
             f"scripts/auditor_arm.py --backend {args.backend} "
@@ -186,13 +192,13 @@ def main() -> int:
         },
         "deterministic_arm": base_row,
         "honesty": "This arm does not demonstrate the agent helping. It "
-                   "demonstrates that it stopped hurting, and that the corpus "
-                   "cannot show the other thing: inspect_evals/personality_BFI "
-                   "is the environment the gate exists for and is deliberately "
-                   "excluded, because an environment the tool is wrong about "
-                   "does not belong in the set used to measure the tool. The "
-                   "evidence that it helps is results/semantic_gate.json, "
-                   "measured off-corpus.",
+        "demonstrates that it stopped hurting, and that the corpus "
+        "cannot show the other thing: inspect_evals/personality_BFI "
+        "is the environment the gate exists for and is deliberately "
+        "excluded, because an environment the tool is wrong about "
+        "does not belong in the set used to measure the tool. The "
+        "evidence that it helps is results/semantic_gate.json, "
+        "measured off-corpus.",
         "model_calls": calls,
     }
     if "describe" in measured:
@@ -205,10 +211,8 @@ def main() -> int:
     out.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"\nwrote {out}")
     for name, block in measured.items():
-        print(f"  {name}: expected_loss {block['result']['expected_loss']}, "
-              f"n_missed {block['result']['n_missed']}")
-    print(f"  deterministic: expected_loss {base_row['expected_loss']}, "
-          f"n_missed {base_row['n_missed']}")
+        print(f"  {name}: expected_loss {block['result']['expected_loss']}, n_missed {block['result']['n_missed']}")
+    print(f"  deterministic: expected_loss {base_row['expected_loss']}, n_missed {base_row['n_missed']}")
     return 0
 
 

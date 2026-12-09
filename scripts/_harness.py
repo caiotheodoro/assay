@@ -60,8 +60,7 @@ def git(*args: str, cwd: str | Path = ROOT, check: bool = True) -> str:
         ["git", *args],
         cwd=Path(cwd),
         text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=False,
     )
     if check and proc.returncode:
@@ -72,7 +71,10 @@ def git(*args: str, cwd: str | Path = ROOT, check: bool = True) -> str:
 def is_ancestor(ancestor: str, descendant: str, cwd: str | Path = ROOT) -> bool:
     proc = subprocess.run(
         ["git", "merge-base", "--is-ancestor", ancestor, descendant],
-        cwd=Path(cwd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+        cwd=Path(cwd),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
     )
     return proc.returncode == 0
 

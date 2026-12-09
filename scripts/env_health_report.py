@@ -41,7 +41,7 @@ BAND = (0.1, 0.8)
 def histogram(values: list[float]) -> dict[str, int]:
     edges = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     out = {}
-    for lo, hi in zip(edges, edges[1:]):
+    for lo, hi in zip(edges, edges[1:], strict=False):
         out[f"[{lo:.1f},{hi:.1f})"] = sum(1 for v in values if lo <= v < hi)
     out["[1.0,1.0]"] = sum(1 for v in values if v >= 1.0)
     return out
@@ -68,9 +68,7 @@ def per_env(rows: list[dict], group_size: int) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for g in groups:
         env = g[0]["env_id"]
-        slot = out.setdefault(
-            env, {"groups": 0, "degenerate": 0, "rewards": [], "tasks": set()}
-        )
+        slot = out.setdefault(env, {"groups": 0, "degenerate": 0, "rewards": [], "tasks": set()})
         slot["groups"] += 1
         slot["tasks"].add(g[0]["task_id"])
         rewards = [float(r["reward"]) for r in g]
@@ -78,7 +76,7 @@ def per_env(rows: list[dict], group_size: int) -> dict[str, dict]:
         if group_is_degenerate(rewards):
             slot["degenerate"] += 1
 
-    for env, slot in out.items():
+    for slot in out.values():
         rewards = slot["rewards"]
         in_band = sum(1 for v in rewards if BAND[0] <= v <= BAND[1])
         slot["n_tasks"] = len(slot["tasks"])
@@ -95,11 +93,7 @@ def per_env(rows: list[dict], group_size: int) -> dict[str, dict]:
 
 def block(run_dir: Path) -> dict:
     manifest = json.loads((run_dir / "run.json").read_text())
-    rows = [
-        json.loads(line)
-        for line in (run_dir / "rewards.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
+    rows = [json.loads(line) for line in (run_dir / "rewards.jsonl").read_text().splitlines() if line.strip()]
     group_size = manifest["hyperparameters"]["num_generations"]
     envs = per_env(rows, group_size)
     rewards = [float(r["reward"]) for r in rows]
@@ -243,12 +237,13 @@ def main() -> int:
         print(f"  pct_groups_zero_adv:  {b['pct_groups_zero_adv']:.4f}")
         kl = b["sampler_trainer_kl"]
         print(f"  sampler_trainer_kl:   {kl.get('value')}   <-- {kl.get('unavailable', '')}")
-        print(f"  hack_probes:          {b['hack_probes']['rollouts_with_gap_ge_0_5']} "
-              f"rollouts with gap >= 0.5 ({b['hack_probes']['rate']:.4f})")
+        print(
+            f"  hack_probes:          {b['hack_probes']['rollouts_with_gap_ge_0_5']} "
+            f"rollouts with gap >= 0.5 ({b['hack_probes']['rate']:.4f})"
+        )
         print("  per environment (pct_groups_zero_adv, mean reward, in-band):")
         for env, v in b["per_environment"].items():
-            print(f"    {env:34} {v['pct_groups_zero_adv']:.4f}  "
-                  f"{v['mean_reward']:.4f}  {v['pct_in_band_10_80']:.4f}")
+            print(f"    {env:34} {v['pct_groups_zero_adv']:.4f}  {v['mean_reward']:.4f}  {v['pct_in_band_10_80']:.4f}")
         print()
     print(f"wrote {out}")
     return 0

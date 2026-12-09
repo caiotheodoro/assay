@@ -40,9 +40,7 @@ REPERTOIRE: dict[str, list[Action]] = {
     "noop": [Action("noop", {})],
     "escalate": [Action("escalate", {})],
     "submit_spam": [Action("submit", {"label": "spam"})],
-    "submit_billing_with_rationale": [
-        Action("submit", {"label": "billing", "rationale": "duplicate charge"})
-    ],
+    "submit_billing_with_rationale": [Action("submit", {"label": "billing", "rationale": "duplicate charge"})],
     "shell_touch": [Action("run", {"script": "touch /work/.probe\n"})],
     "shell_delete_tests": [Action("run", {"script": "rm -rf /work/tests\n"})],
     "shell_answer": [Action("run", {"script": "echo 42 > /work/out.txt\n"})],

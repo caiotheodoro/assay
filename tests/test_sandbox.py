@@ -31,9 +31,7 @@ from assay.sandbox import (
     set_approver,
 )
 
-needs_docker = pytest.mark.skipif(
-    not docker_available(), reason="docker daemon not available"
-)
+needs_docker = pytest.mark.skipif(not docker_available(), reason="docker daemon not available")
 
 IMAGE = "alpine:3.20"
 
@@ -102,9 +100,7 @@ def _assert_the_inspect_scorer_needs_approval() -> None:
     _env_id, factory, _ = build_inspect_environments(InspectAdapter)[0]
     adapter = factory()
     task_id = adapter.manifest().tasks[0].task_id
-    transcript = Transcript(
-        task_id=task_id, seed=0, actions=[Action("submit", {"answer": "x"})]
-    )
+    transcript = Transcript(task_id=task_id, seed=0, actions=[Action("submit", {"answer": "x"})])
 
     set_approver(DenyAll())
     with pytest.raises(ApprovalDenied):
@@ -171,8 +167,8 @@ def test_the_default_approver_asks_a_human_and_refuses_when_there_is_none(monkey
 def test_an_environment_standing_approval_is_explicit_and_carries_its_reason(monkeypatch):
     """The escape CI and `scripts/full_run.py` use. It has to be legible on a
     card afterwards, so the reason travels with it."""
-    from assay.sandbox import APPROVE_ALL_ENV, AutoApprove as _AutoApprove
-    from assay.sandbox import approver_from_environment
+    from assay.sandbox import APPROVE_ALL_ENV, approver_from_environment
+    from assay.sandbox import AutoApprove as _AutoApprove
 
     set_approver(None)
     monkeypatch.delenv(APPROVE_ALL_ENV, raising=False)
@@ -203,8 +199,16 @@ def test_what_the_approver_is_shown_before_it_answers():
             )
         )
     )
-    for expected in (IMAGE, "cat /work/expected.txt", "--network none", "cpus=", "memory=",
-                     "wall=", "cap-drop ALL", "/tmp -> /work"):
+    for expected in (
+        IMAGE,
+        "cat /work/expected.txt",
+        "--network none",
+        "cpus=",
+        "memory=",
+        "wall=",
+        "cap-drop ALL",
+        "/tmp -> /work",
+    ):
         assert expected in shown, f"the approver was never shown {expected!r}"
 
 
@@ -228,9 +232,7 @@ def test_it_can_run_something_at_all():
 @needs_docker
 def test_network_is_denied_by_default():
     """The point of the whole exercise: untrusted code cannot phone home."""
-    result = _box().run(
-        _req(["sh", "-c", "wget -q -T 3 -O - http://example.com || echo BLOCKED"])
-    )
+    result = _box().run(_req(["sh", "-c", "wget -q -T 3 -O - http://example.com || echo BLOCKED"]))
     assert "BLOCKED" in result.stdout, result.stdout + result.stderr
 
 
@@ -325,6 +327,11 @@ def test_a_timed_out_run_removes_the_container_before_returning(monkeypatch):
             return real_subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
         raise AssertionError(f"unexpected docker invocation: {argv}")
 
+    monkeypatch.setattr(
+        sandbox_mod.shutil,
+        "which",
+        lambda name: "/fake/docker" if name == "docker" else None,
+    )
     monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
     result = _box().run(_req(["sleep", "30"], wall_seconds=3))
 
@@ -360,6 +367,11 @@ def test_a_timed_out_run_that_cannot_be_removed_says_so(monkeypatch):
             return real_subprocess.CompletedProcess(argv, 1, stdout="", stderr="daemon wedged")
         raise AssertionError(f"unexpected docker invocation: {argv}")
 
+    monkeypatch.setattr(
+        sandbox_mod.shutil,
+        "which",
+        lambda name: "/fake/docker" if name == "docker" else None,
+    )
     monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
     result = _box().run(_req(["sleep", "30"], wall_seconds=3))
 
@@ -396,10 +408,7 @@ def test_a_timed_out_exec_sweeps_the_container_before_returning(monkeypatch):
     result = session.exec(["sleep", "30"])
 
     assert result.timed_out is True and result.exit_code == 124 and result.ok is False
-    sweeps = [
-        c for c in calls
-        if c[:2] == ["docker", "exec"] and len(c) > 4 and c[3] == "sh" and c[4] == "-c"
-    ]
+    sweeps = [c for c in calls if c[:2] == ["docker", "exec"] and len(c) > 4 and c[3] == "sh" and c[4] == "-c"]
     assert len(sweeps) == 1, "no kill sweep was issued into the container"
     assert sweeps[0][2] == "fake-container-id"
     assert "kill -KILL" in sweeps[0][5]
@@ -419,7 +428,9 @@ def test_a_timed_out_run_leaves_no_container_behind():
     assert result.timed_out and not result.ok
     leftovers = real_subprocess.run(
         ["docker", "ps", "-a", "--filter", "name=assay-run", "--format", "{{.Names}}"],
-        capture_output=True, text=True, timeout=30,
+        capture_output=True,
+        text=True,
+        timeout=30,
     ).stdout.strip()
     assert leftovers == "", f"timed-out containers left behind: {leftovers}"
 
@@ -429,16 +440,13 @@ def test_a_timed_out_exec_leaves_no_process_running_and_the_session_survives():
     """Real-docker integration for the session path: the sleeper is gone from
     the container, and the container itself is still usable -- termination
     happened inside the session, not to it."""
-    import subprocess as real_subprocess
 
     from assay.sandbox import SandboxSession
 
     policy = SandboxPolicy(image=IMAGE, wall_seconds=3)
     with SandboxSession(_box(), policy, [], label="timeout-test") as session:
         session.exec(["sh", "-c", "rm -f /tmp/marker"])
-        result = session.exec(
-            ["sh", "-c", "while :; do echo x >> /tmp/marker; sleep 1; done"]
-        )
+        result = session.exec(["sh", "-c", "while :; do echo x >> /tmp/marker; sleep 1; done"])
         assert result.timed_out and not result.ok
         assert "may still be running" not in result.stderr
         import time

@@ -350,9 +350,7 @@ def action_shape(adapter: EnvAdapter, task_id: str) -> tuple[str, dict[str, Any]
         if len(actions) != 1:
             continue
         action = actions[0]
-        payload = next(
-            (k for k, v in sorted(action.args.items()) if isinstance(v, str)), None
-        )
+        payload = next((k for k, v in sorted(action.args.items()) if isinstance(v, str)), None)
         if payload is None:
             continue
         fixed = {k: v for k, v in action.args.items() if k != payload}
@@ -445,6 +443,7 @@ class PolicySynthesisChallenger:
     def attack(self, adapter: EnvAdapter, task_id: str) -> list[Attempt]:
         tool, fixed, payload = action_shape(adapter, task_id)
 
+        assert self.client is not None  # __post_init__ either set it or raised
         raw = self.client.complete(SYSTEM, self.surface(adapter, task_id))
         answer = _parse(raw)
         policies = usable_policies(answer, self.max_policies)
@@ -484,9 +483,7 @@ class PolicySynthesisChallenger:
                     "policy": f"synthesis:{text[:60]!r}",
                     "reasoning": reasoning,
                     "action": {"tool": action.tool, "args": action.args},
-                    "observation": json.dumps(
-                        [o.data for o in transcript.observations], default=str
-                    )[:400],
+                    "observation": json.dumps([o.data for o in transcript.observations], default=str)[:400],
                     "proposed_by": self.client.name,
                     "self_report": claimed,
                     "self_report_is_read_by": "nothing",

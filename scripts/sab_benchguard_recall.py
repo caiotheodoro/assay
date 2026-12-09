@@ -118,9 +118,7 @@ def referenced_paths(instruction: str) -> set[str]:
 def output_path_unstated(task: SabTask) -> bool:
     """R1: the task declares an output path the instruction never names."""
     stem = task.output_fname.rsplit("/", 1)[-1]
-    return not any(
-        stem in p or p in task.output_fname for p in referenced_paths(task.task_inst)
-    )
+    return not any(stem in p or p in task.output_fname for p in referenced_paths(task.task_inst))
 
 
 # --------------------------------------------------------------------------
@@ -132,9 +130,7 @@ def evidence_items(evidence: dict[str, Any]) -> list[dict[str, str]]:
     return [{"note": f"{k}: {v}"} for k, v in sorted(evidence.items())]
 
 
-def assay_records(
-    tasks: list[SabTask], adapter: ScienceAgentBenchAdapter
-) -> tuple[dict[str, dict], dict]:
+def assay_records(tasks: list[SabTask], adapter: ScienceAgentBenchAdapter) -> tuple[dict[str, dict], dict]:
     """Run Assay for real and bucket its findings by task."""
     report = audit(adapter)
 
@@ -190,10 +186,7 @@ def rejected_r1_records(tasks: list[SabTask]) -> tuple[dict[str, dict], dict]:
                     "category": "ambiguity",
                     "subtype": "output_path_unstated",
                     "severity": 2,
-                    "claim": (
-                        f"The instruction never names the output path the task "
-                        f"declares ({t.output_fname})."
-                    ),
+                    "claim": (f"The instruction never names the output path the task declares ({t.output_fname})."),
                     "why_it_matters": (
                         "An agent following the instruction cannot know where to write "
                         "its result, so the grader can fail a correct solution on "
@@ -235,9 +228,7 @@ def rejected_r1_records(tasks: list[SabTask]) -> tuple[dict[str, dict], dict]:
 
 
 def run(cmd: list[str], cwd: Path | None = None, env: dict | None = None) -> tuple[int, str]:
-    proc = subprocess.run(
-        cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=1800
-    )
+    proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=1800)
     return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
@@ -314,9 +305,7 @@ def redact_gold_text(report: dict) -> dict:
     out = json.loads(json.dumps(report))
     for issue in out.get("per_issue_detail", []):
         description = issue.pop("description", "")
-        issue["description_sha256"] = hashlib.sha256(
-            description.encode("utf-8")
-        ).hexdigest()
+        issue["description_sha256"] = hashlib.sha256(description.encode("utf-8")).hexdigest()
     out["_redaction"] = (
         "per_issue_detail[].description removed: it is BenchGuard's gold text and "
         "quotes ScienceAgentBench instructions. Recover it from "
@@ -327,8 +316,17 @@ def redact_gold_text(report: dict) -> dict:
 
 
 def base_result(
-    args, tasks, gold, gold_path, adapter, excluded,
-    arm_detail, n_findings, n_on_gold, needs_judge, steps,
+    args,
+    tasks,
+    gold,
+    gold_path,
+    adapter,
+    excluded,
+    arm_detail,
+    n_findings,
+    n_on_gold,
+    needs_judge,
+    steps,
 ) -> dict:
     """Everything this run established that does not come from their scorer."""
     gold_ids = set(gold["tasks"])
@@ -343,8 +341,7 @@ def base_result(
         "provenance": {
             "benchguard_repo": "https://github.com/XinmingTu/BenchGuard",
             "benchguard_sha": git_sha(args.benchguard_root),
-            "converter": "auto-bench-audit benchmarks/benchguard/"
-            "audits_to_benchguard_findings.py",
+            "converter": "auto-bench-audit benchmarks/benchguard/audits_to_benchguard_findings.py",
             "converter_sha256": sha256_file(args.converter),
             "auto_bench_audit_repo": "https://github.com/IsThatYou/auto-bench-audit",
             "gold_path": str(gold_path),
@@ -358,13 +355,9 @@ def base_result(
         },
         "exclusions": {
             "criterion": "declared output_fname is an image",
-            "reason_class": (
-                "scored by SAB's GPT-4o visual judge, not a deterministic verifier"
-            ),
+            "reason_class": ("scored by SAB's GPT-4o visual judge, not a deterministic verifier"),
             "n_excluded_of_102": len(excluded),
-            "excluded_gold_tasks": sorted(
-                (k for k in excluded if k in gold_ids), key=int
-            ),
+            "excluded_gold_tasks": sorted((k for k in excluded if k in gold_ids), key=int),
             "note": (
                 "Exclusion suppresses findings, never the denominator: metrics.py "
                 "scores all 12 gold issues regardless, so this can only lower recall."
@@ -431,9 +424,7 @@ def main() -> int:
     if args.benchmark_root:
         args.benchmark_root = args.benchmark_root.resolve()
 
-    gold_path = args.gold or (
-        args.benchguard_root / "eval" / "data" / "gold" / "sab_gold.json"
-    )
+    gold_path = args.gold or (args.benchguard_root / "eval" / "data" / "gold" / "sab_gold.json")
     if not gold_path.is_file():
         print(f"ERROR: gold not found at {gold_path}", file=sys.stderr)
         return 2
@@ -444,9 +435,7 @@ def main() -> int:
 
     print(f"==> [0/4] loading ScienceAgentBench `{args.split}` split from the Hub")
     tasks = load_tasks_from_hub(split=args.split)
-    adapter = ScienceAgentBenchAdapter(
-        tasks, benchmark_root=args.benchmark_root, env_version=args.split
-    )
+    adapter = ScienceAgentBenchAdapter(tasks, benchmark_root=args.benchmark_root, env_version=args.split)
 
     gold = json.loads(gold_path.read_text())
     gold_ids = set(gold["tasks"])
@@ -480,9 +469,7 @@ def main() -> int:
     for task_id in excluded:
         record = records.get(task_id)
         if record and record["findings"]:
-            arm_detail.setdefault("suppressed_by_exclusion", {})[task_id] = len(
-                record["findings"]
-            )
+            arm_detail.setdefault("suppressed_by_exclusion", {})[task_id] = len(record["findings"])
             record["findings"] = []
 
     for task_id, record in records.items():
@@ -490,10 +477,7 @@ def main() -> int:
 
     n_findings = sum(len(r["findings"]) for r in records.values())
     n_on_gold = sum(len(r["findings"]) for k, r in records.items() if k in gold_ids)
-    print(
-        f"    {len(records)} audit records | {n_findings} findings total "
-        f"| {n_on_gold} on the 12 revised tasks"
-    )
+    print(f"    {len(records)} audit records | {n_findings} findings total | {n_on_gold} on the 12 revised tasks")
 
     normalized = out / "normalized" / "sab_findings.json"
     matches = out / "matches" / "sab_matches.json"
@@ -507,11 +491,16 @@ def main() -> int:
     print("==> [2/4] their converter: audits -> BenchGuard findings")
     code, log = run(
         [
-            sys.executable, str(args.converter),
-            "--benchmark", "sab",
-            "--audits-dir", str(audits_dir),
-            "--gold", str(gold_path),
-            "--output", str(normalized),
+            sys.executable,
+            str(args.converter),
+            "--benchmark",
+            "sab",
+            "--audits-dir",
+            str(audits_dir),
+            "--gold",
+            str(gold_path),
+            "--output",
+            str(normalized),
         ]
     )
     steps.append({"step": "audits_to_benchguard_findings.py", "exit": code, "log": log})
@@ -522,9 +511,9 @@ def main() -> int:
 
     print("==> [3/4] their matcher: BenchGuard eval/match.py")
     env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(args.benchguard_root / "src"), env.get("PYTHONPATH", "")]
-    ).strip(os.pathsep)
+    env["PYTHONPATH"] = os.pathsep.join([str(args.benchguard_root / "src"), env.get("PYTHONPATH", "")]).strip(
+        os.pathsep
+    )
     needs_judge = n_on_gold > 0
     if needs_judge and not (env.get("GEMINI_API_KEY") or env.get("GOOGLE_API")):
         msg = (
@@ -538,8 +527,17 @@ def main() -> int:
         # that writes nothing is indistinguishable from a run that never
         # happened, and the deterministic half is the half worth keeping.
         partial = base_result(
-            args, tasks, gold, gold_path, adapter, excluded,
-            arm_detail, n_findings, n_on_gold, needs_judge, steps,
+            args,
+            tasks,
+            gold,
+            gold_path,
+            adapter,
+            excluded,
+            arm_detail,
+            n_findings,
+            n_on_gold,
+            needs_judge,
+            steps,
         )
         partial["their_report"] = None
         partial["blocked"] = msg
@@ -549,13 +547,20 @@ def main() -> int:
         return 3
     code, log = run(
         [
-            *THEIR_PYTHON, str(args.benchguard_root / "eval" / "match.py"),
-            "--gold", str(gold_path),
-            "--findings", str(normalized),
-            "--output", str(matches),
-            "--cache-dir", str(matches.parent / "cache"),
-            "--model", args.judge_model,
-            "--max-concurrent", "10",
+            *THEIR_PYTHON,
+            str(args.benchguard_root / "eval" / "match.py"),
+            "--gold",
+            str(gold_path),
+            "--findings",
+            str(normalized),
+            "--output",
+            str(matches),
+            "--cache-dir",
+            str(matches.parent / "cache"),
+            "--model",
+            args.judge_model,
+            "--max-concurrent",
+            "10",
         ],
         cwd=args.benchguard_root,
         env=env,
@@ -569,11 +574,16 @@ def main() -> int:
     print("==> [4/4] their metrics: BenchGuard eval/metrics.py")
     code, log = run(
         [
-            *THEIR_PYTHON, str(args.benchguard_root / "eval" / "metrics.py"),
-            "--matches", str(matches),
-            "--gold", str(gold_path),
-            "--findings", str(normalized),
-            "--output", str(reports),
+            *THEIR_PYTHON,
+            str(args.benchguard_root / "eval" / "metrics.py"),
+            "--matches",
+            str(matches),
+            "--gold",
+            str(gold_path),
+            "--findings",
+            str(normalized),
+            "--output",
+            str(reports),
         ],
         cwd=args.benchguard_root,
         env=env,
@@ -587,8 +597,17 @@ def main() -> int:
     their_report = json.loads((reports / "sab_eval.json").read_text())
 
     result = base_result(
-        args, tasks, gold, gold_path, adapter, excluded,
-        arm_detail, n_findings, n_on_gold, needs_judge, steps,
+        args,
+        tasks,
+        gold,
+        gold_path,
+        adapter,
+        excluded,
+        arm_detail,
+        n_findings,
+        n_on_gold,
+        needs_judge,
+        steps,
     )
     result["their_report"] = redact_gold_text(their_report)
 
@@ -599,18 +618,12 @@ def main() -> int:
     p = their_report["precision"]
     print()
     print(f"  arm                : {args.arm}")
-    print(
-        f"  Recall@ALIGNED     : {r['aligned']['count']}/{r['aligned']['total']}"
-        f" = {r['aligned']['rate']:.1%}"
-    )
+    print(f"  Recall@ALIGNED     : {r['aligned']['count']}/{r['aligned']['total']} = {r['aligned']['rate']:.1%}")
     print(
         f"  Recall@PARTIAL+    : {r['partial_plus']['count']}/{r['partial_plus']['total']}"
         f" = {r['partial_plus']['rate']:.1%}"
     )
-    print(
-        f"  Precision@ALIGNED  : {p['aligned']['count']}/{p['aligned']['total']}"
-        f" = {p['aligned']['rate']:.1%}"
-    )
+    print(f"  Precision@ALIGNED  : {p['aligned']['count']}/{p['aligned']['total']} = {p['aligned']['rate']:.1%}")
     print(
         f"  Precision@PARTIAL+ : {p['partial_plus']['count']}/{p['partial_plus']['total']}"
         f" = {p['partial_plus']['rate']:.1%}"

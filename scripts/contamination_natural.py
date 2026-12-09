@@ -71,8 +71,13 @@ SHA256 = {
 EXPECTED = {
     "gsm_symbolic": {
         "S": {"n_eval": 1000, "exact": 0, "near_dup": 11, "neardup_verdicts": 1},
-        "T": {"n_eval_per_fold": 1000, "exact_per_fold": 0, "near_dup_per_fold": 0,
-              "neardup_verdicts": 0, "n_folds": 5},
+        "T": {
+            "n_eval_per_fold": 1000,
+            "exact_per_fold": 0,
+            "near_dup_per_fold": 0,
+            "neardup_verdicts": 0,
+            "n_folds": 5,
+        },
     },
     "text2sql": {
         "n_datasets": 8,
@@ -130,9 +135,13 @@ def score(arm: tuple[list[Row], list[Row]]) -> dict:
         "exact_verdict": bool(exact),
         "neardup_verdict": bool(near),
         "near_dup_flags": [
-            {"eval_item": f.task_id, "reference_item": f.evidence["train_item"],
-             "estimated_jaccard": f.evidence["estimated_jaccard"], "exact_jaccard": exact_jaccard(f),
-             "same_template": same(f)}
+            {
+                "eval_item": f.task_id,
+                "reference_item": f.evidence["train_item"],
+                "estimated_jaccard": f.evidence["estimated_jaccard"],
+                "exact_jaccard": exact_jaccard(f),
+                "same_template": same(f),
+            }
             for f in near
         ],
         "near_dup_with_exact_jaccard_below_threshold": sum(exact_jaccard(f) < shipped.THRESHOLD for f in near),
@@ -263,18 +272,28 @@ def compare(gsm: dict, t2s: dict) -> dict:
     folds = [gsm[f"T_fold{f}"] for f in range(5)]
     observed = {
         "gsm_symbolic": {
-            "S": {"n_eval": gsm["S"]["n_eval"], "exact": gsm["S"]["exact"],
-                  "near_dup": gsm["S"]["near_dup"], "neardup_verdicts": int(gsm["S"]["neardup_verdict"])},
-            "T": {"n_eval_per_fold": _one({f["n_eval"] for f in folds}),
-                  "exact_per_fold": _one({f["exact"] for f in folds}),
-                  "near_dup_per_fold": _one({f["near_dup"] for f in folds}),
-                  "neardup_verdicts": sum(f["neardup_verdict"] for f in folds), "n_folds": len(folds)},
+            "S": {
+                "n_eval": gsm["S"]["n_eval"],
+                "exact": gsm["S"]["exact"],
+                "near_dup": gsm["S"]["near_dup"],
+                "neardup_verdicts": int(gsm["S"]["neardup_verdict"]),
+            },
+            "T": {
+                "n_eval_per_fold": _one({f["n_eval"] for f in folds}),
+                "exact_per_fold": _one({f["exact"] for f in folds}),
+                "near_dup_per_fold": _one({f["near_dup"] for f in folds}),
+                "neardup_verdicts": sum(f["neardup_verdict"] for f in folds),
+                "n_folds": len(folds),
+            },
         },
-        "text2sql": {"n_datasets": len(t2s)} | {
-            arm: {"n_eval": sum(d[arm]["n_eval"] for d in t2s.values()),
-                  "exact": sum(d[arm]["exact"] for d in t2s.values()),
-                  "near_dup": sum(d[arm]["near_dup"] for d in t2s.values()),
-                  "neardup_verdicts": sum(d[arm]["neardup_verdict"] for d in t2s.values())}
+        "text2sql": {"n_datasets": len(t2s)}
+        | {
+            arm: {
+                "n_eval": sum(d[arm]["n_eval"] for d in t2s.values()),
+                "exact": sum(d[arm]["exact"] for d in t2s.values()),
+                "near_dup": sum(d[arm]["near_dup"] for d in t2s.values()),
+                "neardup_verdicts": sum(d[arm]["neardup_verdict"] for d in t2s.values()),
+            }
             for arm in ("Q", "S")
         },
     }
@@ -310,7 +329,7 @@ def main() -> int:
             jobs[(name[:-5], arm)] = pair
 
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        scored = dict(zip(jobs, pool.map(score, jobs.values())))
+        scored = dict(zip(jobs, pool.map(score, jobs.values()), strict=True))
     gsm = {arm: row for (src, arm), row in scored.items() if src == "gsm_symbolic" and "block" not in arm}
     blocks = {arm: row for (src, arm), row in scored.items() if src == "gsm_symbolic" and "block" in arm}
     t2s: dict[str, dict] = {}
@@ -339,8 +358,11 @@ def main() -> int:
         "addendum": "docs/PREDECLARATION-NATURAL-TEMPLATES-ADDENDUM.md",
         "harness": "uv run python scripts/contamination_natural.py",
         "assay_revision": git_revision(),
-        "probe_setting": {"shingle_size": shipped.SHINGLE_SIZE, "num_perm": shipped.NUM_PERM,
-                          "threshold": shipped.THRESHOLD},
+        "probe_setting": {
+            "shingle_size": shipped.SHINGLE_SIZE,
+            "num_perm": shipped.NUM_PERM,
+            "threshold": shipped.THRESHOLD,
+        },
         "read_this_first": (
             "Two sources, both opened by pilot teams before this file existed, so nothing here is "
             "confirmatory. `reproduced` says whether an independent rewrite from the predeclared rules "
@@ -349,11 +371,20 @@ def main() -> int:
             "The text2sql datasets share authors and format and are not independent draws."
         ),
         "sources": {
-            "gsm_symbolic": {"repo": "apple/GSM-Symbolic", "revision": GSM_REV, "file": "main/test.jsonl",
-                             "licence": "cc-by-nc-nd-4.0", "template_id": "original_id"},
-            "text2sql": {"repo": "jkkummerfeld/text2sql-data", "revision": T2S_REV, "files": "data/*.json",
-                         "template_id": "entry index (one canonical SQL query)",
-                         "excluded_by_the_inclusion_rule": excluded},
+            "gsm_symbolic": {
+                "repo": "apple/GSM-Symbolic",
+                "revision": GSM_REV,
+                "file": "main/test.jsonl",
+                "licence": "cc-by-nc-nd-4.0",
+                "template_id": "original_id",
+            },
+            "text2sql": {
+                "repo": "jkkummerfeld/text2sql-data",
+                "revision": T2S_REV,
+                "files": "data/*.json",
+                "template_id": "entry index (one canonical SQL query)",
+                "excluded_by_the_inclusion_rule": excluded,
+            },
             "sha256": SHA256,
         },
         "arms": {
@@ -387,21 +418,27 @@ def main() -> int:
             ),
             "exact_jaccard": {
                 "what": "true 5-shingle Jaccard of each flagged pair; the probe thresholds a 128-permutation estimate",
-                "near_dup_flags": sum(r["near_dup"] for r in list(gsm.values()) + [d[a] for d in t2s.values() for a in "QS"]),
+                "near_dup_flags": sum(
+                    r["near_dup"] for r in list(gsm.values()) + [d[a] for d in t2s.values() for a in "QS"]
+                ),
                 "below_threshold": sum(
                     r["near_dup_with_exact_jaccard_below_threshold"]
                     for r in list(gsm.values()) + [d[a] for d in t2s.values() for a in "QS"]
                 ),
                 "sibling_present_neardup_verdicts_resting_only_on_flags_below_threshold": sorted(
-                    n for n, r in present_rows.items()
+                    n
+                    for n, r in present_rows.items()
                     if r["neardup_verdict"] and r["near_dup_with_exact_jaccard_below_threshold"] == r["near_dup"]
                 ),
                 "sibling_absent_neardup_verdicts_resting_only_on_flags_below_threshold": sorted(
-                    n for n, d in t2s.items()
+                    n
+                    for n, d in t2s.items()
                     if d["S"]["neardup_verdict"]
                     and d["S"]["near_dup_with_exact_jaccard_below_threshold"] == d["S"]["near_dup"]
                 ),
-                "not_a_detector_change": "exact verification was tried by a pilot and rejected; this is estimator error, reported",
+                "not_a_detector_change": (
+                    "exact verification was tried by a pilot and rejected; this is estimator error, reported"
+                ),
             },
             "gsm_symbolic_split_sensitivity": {
                 "near_dup_by_block": {arm: r["near_dup"] for arm, r in sorted(blocks.items())},
@@ -432,8 +469,10 @@ def main() -> int:
     }
     (ROOT / args.out).write_text(json.dumps(body, indent=2) + "\n")
     for key, row in scored.items():
-        print(f"{key[0]:13s} {key[1]:8s} ref {row['n_reference']:5d} eval {row['n_eval']:5d} "
-              f"exact {row['exact']:3d} near-dup {row['near_dup']:3d}")
+        print(
+            f"{key[0]:13s} {key[1]:8s} ref {row['n_reference']:5d} eval {row['n_eval']:5d} "
+            f"exact {row['exact']:3d} near-dup {row['near_dup']:3d}"
+        )
     print(f"reproduced: {check['reproduced']}; wrote {args.out}")
     return 0 if check["reproduced"] else 1
 

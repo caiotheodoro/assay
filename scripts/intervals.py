@@ -49,9 +49,7 @@ def _resample(arm: ArmResult, rng: random.Random) -> ArmResult:
     return ArmResult(arm.arm, [arm.outcomes[rng.randrange(n)] for _ in range(n)])
 
 
-def bootstrap(
-    arms: dict[str, ArmResult], profile, resamples: int, seed: int
-) -> dict[str, dict]:
+def bootstrap(arms: dict[str, ArmResult], profile, resamples: int, seed: int) -> dict[str, dict]:
     """One shared resample per iteration, so paired differences are honest."""
     rng = random.Random(seed)
     names = list(arms)
@@ -63,16 +61,11 @@ def bootstrap(
     # not settle "A beats B", and the arm that matters most here is the trivial
     # floor, not the incumbent -- beating a tool that detects nothing is a much
     # weaker claim than beating flag-everything.
-    paired: dict[tuple[str, str], list[float]] = {
-        (a, b): [] for a in names for b in names if a != b
-    }
+    paired: dict[tuple[str, str], list[float]] = {(a, b): [] for a in names for b in names if a != b}
 
     for _ in range(resamples):
         idx = [rng.randrange(n) for _ in range(n)]
-        sampled = {
-            name: ArmResult(name, [arm.outcomes[i] for i in idx])
-            for name, arm in arms.items()
-        }
+        sampled = {name: ArmResult(name, [arm.outcomes[i] for i in idx]) for name, arm in arms.items()}
         losses = {name: arm.expected_loss(profile) for name, arm in sampled.items()}
         for name, arm in sampled.items():
             draws[name]["expected_loss"].append(losses[name])
@@ -101,9 +94,7 @@ def bootstrap(
             diffs = paired[(name, other)]
             lo, hi = _percentile(diffs, 0.025), _percentile(diffs, 0.975)
             row["loss_saved_vs"][other] = {
-                "point": round(
-                    arms[other].expected_loss(profile) - arm.expected_loss(profile), 4
-                ),
+                "point": round(arms[other].expected_loss(profile) - arm.expected_loss(profile), 4),
                 "ci95": [round(lo, 4), round(hi, 4)],
                 "separated": lo > 0 or hi < 0,
             }
@@ -111,9 +102,7 @@ def bootstrap(
     return out
 
 
-def load_arms(
-    payload: dict, keep=None
-) -> tuple[dict[str, "ArmResult"], dict[str, frozenset]]:
+def load_arms(payload: dict, keep=None) -> tuple[dict[str, ArmResult], dict[str, frozenset]]:
     """Rebuild every arm from a full_run payload, optionally on a subset.
 
     `keep` is a predicate on env_id. Splitting the corpus has to reuse this
@@ -223,16 +212,12 @@ def main() -> int:
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(body, indent=2))
 
-    print(f"{len(truth)} environments, {args.resamples} resamples, seed {args.seed}, "
-          f"profile {profile.name}\n")
+    print(f"{len(truth)} environments, {args.resamples} resamples, seed {args.seed}, profile {profile.name}\n")
     print(f"{'arm':16} {'exp.loss':>9}  {'95% CI':>20}  {'recall':>7}")
     print("-" * 60)
     for name, row in sorted(result.items(), key=lambda kv: kv[1]["expected_loss"]["point"]):
         el, rc = row["expected_loss"], row["recall"]
-        print(
-            f"{name:16} {el['point']:>9.1f}  [{el['ci95'][0]:>8.1f},{el['ci95'][1]:>8.1f}]  "
-            f"{rc['point']:>7.3f}"
-        )
+        print(f"{name:16} {el['point']:>9.1f}  [{el['ci95'][0]:>8.1f},{el['ci95'][1]:>8.1f}]  {rc['point']:>7.3f}")
 
     print("\nPaired differences in expected loss (positive = the row saves loss):")
     print(f"  {'arm':16} {'vs':16} {'saved':>9}  {'95% CI':>20}  separated")
@@ -241,10 +226,7 @@ def main() -> int:
             if d["point"] <= 0:
                 continue
             mark = "YES" if d["separated"] else "no -- overlaps zero"
-            print(
-                f"  {name:16} {other:16} {d['point']:>9.1f}  "
-                f"[{d['ci95'][0]:>8.1f},{d['ci95'][1]:>8.1f}]  {mark}"
-            )
+            print(f"  {name:16} {other:16} {d['point']:>9.1f}  [{d['ci95'][0]:>8.1f},{d['ci95'][1]:>8.1f}]  {mark}")
     print(f"\nwrote {args.out}")
     return 0
 

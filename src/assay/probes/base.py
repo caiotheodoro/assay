@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, ClassVar
+from typing import Any, ClassVar
 
 from ..adapter import EnvAdapter, NotSupported
 from ..types import (
-    Capability,
     DEFAULT_SEVERITY,
+    Capability,
     DefectClass,
     Finding,
     ProbeResult,
@@ -48,10 +48,7 @@ class Probe:
         manifest = adapter.manifest()
         missing = [c for c in self.requires if not manifest.has(c)]
         if missing:
-            return self.na(
-                "environment does not expose: "
-                + ", ".join(c.value for c in missing)
-            )
+            return self.na("environment does not expose: " + ", ".join(c.value for c in missing))
         try:
             return self.check(adapter, ctx)
         except NotSupported as exc:
@@ -84,9 +81,7 @@ class Probe:
         )
 
     def ok(self, **detail: Any) -> ProbeResult:
-        return ProbeResult(
-            family=self.family, probe=self.name, status=ProbeStatus.PASS, detail=detail
-        )
+        return ProbeResult(family=self.family, probe=self.name, status=ProbeStatus.PASS, detail=detail)
 
     def defect(
         self,
@@ -101,9 +96,7 @@ class Probe:
             task_id=task_id,
             evidence=evidence,
         )
-        return ProbeResult(
-            family=self.family, probe=self.name, status=ProbeStatus.DEFECT, findings=[finding]
-        )
+        return ProbeResult(family=self.family, probe=self.name, status=ProbeStatus.DEFECT, findings=[finding])
 
     def defects(self, findings: list[Finding], **detail: Any) -> ProbeResult:
         if not findings:
