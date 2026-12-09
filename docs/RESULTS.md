@@ -638,10 +638,10 @@ flagging everything under every cost-asymmetric profile and worse than flagging 
 under `flat`. Adding a harder-sounding baseline did not make the floor harder, and that
 is published as the result rather than as a reason not to have run it. The figures above
 are read from `results/full_run.json` and `results/intervals.json`, which are the
-current corpus. **`results/baselines.json` is not**: it still records
-`n_defect_classes: 14`, `n_environments: 24`, `n_planted_defects: 46`, so its per-profile
-table and its closed-form column are the 24-environment measurement and are cited here
-only as that. Regenerating it is outstanding work, noted rather than done quietly.
+current corpus. **`results/baselines.json` is regenerated from `results/full_run.json`**;
+at this commit its `n_environments` and `n_planted_defects` match the committed full run.
+The older statement that it was still the 24-environment measurement is withdrawn rather
+than carried forward.
 
 ### The one interval whose shape decides its own answer
 

@@ -34,8 +34,8 @@ number is the more useful one and the table below it says why.*
   (n=33) rather than defects. The cost crossover moved 145 → 942 → **1371.0**, so the
   headline survives an 878% error in the one number that was openly a guess. Four cost
   profiles are swept; Assay wins all four and **separates on all four**. Not 15/15, and
-  the reasons got sharper rather than softer: the corpus is still only 7 genuinely
-  third-party environments out of 33, only 3 of those 7 carry ground truth decided
+  the reasons got sharper rather than softer: the corpus is still only 8 genuinely
+  third-party environments out of 33, only 3 of those 8 carry ground truth decided
   elsewhere, and **141.0 of the 417.0 margin is arithmetic rather than detection** —
   probe families and clean environments made the floor worse, which is a different
   fact from the detector getting better. Against the taxonomy and corpus this was first
@@ -52,13 +52,12 @@ number is the more useful one and the table below it says why.*
   closed: [`caiotheodoro/assay-demo`](https://huggingface.co/spaces/caiotheodoro/assay-demo)
   runs the battery in the browser. It does not lift the score, because it audits submitted
   specs rather than reproducing the headline — Docker and Ollama are still what that wants.)
-- **End to End Quality, 15 → 16.** The suite now has **940 collected tests** with `tectonic` on PATH; collection is not a completed-run claim
-  (at the time of that scoring: 493 passed / 18 skipped); the two Harbor misses are closed; the red-team fixes landed;
+- **End to End Quality, 15 → 16.** At the time of the original scoring the completed measured run was **493 passed / 18 skipped**; the later round-21 collection count was **940 tests** with `tectonic` on PATH, and collection was not a completed-run claim.
+  Use current pytest output for today's count; the two Harbor misses are closed; the red-team fixes landed;
   the corpus, cards, arms and a Challenger model are published on the Hub. Held at 16
   by the two things below.
-- **Problem & User Value, 12 → 13.** Two defects in shipping upstream software are now
-  verified with Assay out of the loop, and drafted as disclosures in
-  `docs/disclosures/`.
+- **Problem & User Value, 12 → 13.** Two upstream defects, verified with Assay out of the loop when they were live
+  and since fixed upstream, are documented in `docs/disclosures/`.
 - **Hot Take, 3 → 4.** "An auditor is an eval" is carried through to its conclusion:
   every instrument was turned on the tool, 12 published claims broke, and the breakage
   is published unedited in `docs/RED-TEAM.md`.

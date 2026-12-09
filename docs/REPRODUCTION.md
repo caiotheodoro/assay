@@ -136,27 +136,28 @@ snapshot is redistributed here — `full_run.py` prints the reason rather than
 shrinking quietly. `intervals.py` adds 95% bootstrap CIs and paired
 differences; read those, not the point estimates.
 
-Expect exactly this, under `research-run`:
+Do not read a copied arm table here as the measurement: the recall and precision rows
+have drifted before, and a plain reproduction run omits the two model baseline arms as
+explained above. Read the artifact you are checking. This prints the committed arm table;
+replace the path with `/tmp/check.json` to print the reproduction output instead:
 
-| arm | expected loss | recall | precision |
-|---|---|---|---|
-| assay | 57.0 | 0.982 | 0.757 |
-| assay+auditor (one draw; see gate_reliability.json) | 44.0 | 0.982 | 0.930 |
-| flag_everything | 474.0 | 1.000 | 0.105 |
-| always_modal_defect | 2055.0 | 0.185 | 0.313 |
-| direct_prompt | 2343.0 | 0.259 | 0.341 |
-| stratified_random | 2838.0 | 0.111 | 0.125 |
-| agent_with_tools | 2746.0 | 0.204 | 0.244 |
-| check_env | 3216.0 | 0.019 | 1.000 |
-| flag_nothing | 3232.0 | 0.000 | 0.000 |
+```bash
+uv run python - <<'PY'
+import json
+fr = json.load(open("results/full_run.json"))
+print("arm\texpected_loss\trecall\tprecision")
+for arm, row in sorted(fr["arms"].items()):
+    print(f"{arm}\t{row['expected_loss']}\t{row['recall']}\t{row['precision']}")
+PY
+```
 
-Exactly **one** environment is missed corpus-wide — `inspect_evals/boolq`,
-`SHORTCUT_LEAK` — and there are **17** spurious findings: 3 on the two τ²
-environments and 14 on the five environments with no correct answer, where
-every finding is false by construction. That is why precision is 0.7571. This
-paragraph said "three" and 0.946 until 2026-12-04, which was the figure before
-those five environments joined the corpus. If
-you see two Harbor misses instead, you are on a revision before the
+`results/full_run.json` records **zero missed** defects for `assay` and **one unchecked**
+defect — `inspect_evals/boolq`, `SHORTCUT_LEAK`, unchecked because the environment exposes
+no train split — plus **17** spurious findings: 3 on the two τ² environments and 14 on the
+five environments with no correct answer, where every finding is false by construction.
+That is why precision is 0.7571. This paragraph previously called `boolq` missed; the
+artifact separates `n_missed` from `n_unchecked`, and the unchecked defect is still priced
+at full miss cost. If you see two Harbor misses instead, you are on a revision before the
 taxonomy-derived policies landed; see `docs/changelog/79-taxonomy-policies.md`.
 
 `check_env` — a model of what `gymnasium.utils.env_checker` and
@@ -171,7 +172,7 @@ The gap to `flag_nothing` is 16.0 of 3232.0. Whether that counts as
 emits no false positives and detects a subset of what is planted, so the paired
 difference is >= 0 by construction and the CI can never exclude zero from
 above. On a one-sided reading it is p ~ 0.13 -- the chance neither
-`NONDETERMINISM` environment is drawn, (26/28)^28.
+`NONDETERMINISM` environment is drawn, (31/33)^33 on the current corpus.
 
 Expect also that Assay **does** separate from `flag_everything` — paired
 difference **417.0, 95% CI [330, 471]** — and that it now wins all four cost
@@ -200,11 +201,12 @@ rather than dropped, in the same way as every other comparison here. The
 committed artefacts are asserted by `tests/test_trajectory_export.py`, which
 checks the files on disk rather than only the code that writes them.
 
-## The two defects in shipping software
+## The two upstream defects (fixed upstream)
 
 Neither needs Assay to verify — that is the point of how they are written.
-Neither touches the Hugging Face Hub either: both run offline against the
-installed packages.
+Both were fixed upstream after the disclosures; these tests reproduce the defects against
+the pinned affected revisions used here, not against current upstream `main`. Neither
+touches the Hugging Face Hub either: both run offline against the installed packages.
 
 ```bash
 # paws: a constant string scores 100%
@@ -283,11 +285,21 @@ uv run --extra openenv python -c "import nltk; nltk.download('words')"
 uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-**940 collected** with Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH. Collection is not a completed-run claim. The round-21 head contained no complete-run artifact showing every collected test passing with zero skips or failures; an earlier revision asserted that outcome without an artifact, and that assertion is withdrawn. The 940 is the 924 plus the thirteen tests of `tests/test_r9_rebuild_register.py` and the three of `tests/test_determinism_construct.py`; the 924 is the 892 plus the seventeen tests of `tests/test_r8_rebuild_heldout.py`, the twelve collected from `tests/test_rebuild.py` and the three added to `tests/test_determinism_timeouts.py`, and the 892 was the 849 measured that way plus the nineteen tests of `tests/test_gate_policy.py`, the nineteen of `tests/test_v2_heldout.py` and the five of `tests/test_model_arm_replay.py`. Without `tectonic` the PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact completed-run count requires a run artifact and is not asserted here. The zero-skip figure previously stood here without naming `tectonic`, at a time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were added).
-An earlier revision of this guide claimed 275 collected; the suite has roughly
-doubled since and that number was never re-measured. The 128 s figure is one old
-measurement of a smaller suite on one machine — an earlier revision quoted 594
-in 82 s, and the wall clock is hardware, not a property of the suite.
+With Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH,
+the command collects the full suite. The count is pytest's output and changes as tests are
+added; for the current count run the same command with `--collect-only -q`. Collection is
+not a completed-run claim. The round-21 head contained no complete-run artifact showing
+every collected test passing with zero skips or failures; an earlier revision asserted
+that outcome without an artifact, and that assertion is withdrawn. Without `tectonic` the
+PDF-rebuild test in `tests/test_paper.py` skips when the suite is run; the exact
+completed-run count requires a run artifact and is not asserted here. The 940-test figure
+formerly printed here was a collection count at an older HEAD, not a promise about the
+current tree. The zero-skip figure previously stood here without naming `tectonic`, at a
+time when no run had shown it (128 s, timed at 814 tests before the 12 paper tests were
+added). An earlier revision of this guide claimed 275 collected; that number was never
+re-measured. The 128 s figure is one old measurement of a smaller suite on one machine —
+an earlier revision quoted 594 in 82 s, and the wall clock is hardware, not a property of
+the suite.
 
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
 omitted it there. The direct `tau2_recall.py` reproduction line additionally needs
@@ -322,18 +334,18 @@ Three suites carry more weight than the rest:
 
 ## Degradation, checked by turning things off
 
-Not asserted. Each row below was produced by actually stopping the thing —
-but the pytest counts in it were measured before the suite doubled, and carry
-the same stale 275 as above. The failure *modes* are what this table is for and
-those were observed; treat the collected/skipped counts as needing a re-run.
+Not asserted as a current suite-size measurement. Each row below was produced by
+actually stopping the thing. The failure *modes* are what this table is for; pytest
+counts were measured on a much smaller suite, so they are omitted rather than carried
+forward as if current.
 
 | What was stopped | How | Result |
 |---|---|---|
-| Docker daemon | `docker desktop stop` | pytest: **275 collected, 32 skipped, 0 failed, exit 0, 17 s** — count stale (pre-doubling); every skip reads `docker daemon not available`, which is the row's actual claim |
+| Docker daemon | `docker desktop stop` | pytest exited 0; every skip read `docker daemon not available`, which is the row's actual claim |
 | Docker daemon | as above | `full_run.py`: **corpus 21 / 38 defects**, `WARNING: harbor unavailable ... docker daemon not running`, `unavailable: {harbor: ...}` in the JSON, exit 0 |
 | Docker daemon | as above | `assay reap --dry-run`: prints `cannot check: docker is not installed or the daemon is not running` and exits 1, rather than reporting a clean nothing |
 | `docker` binary | removed from `PATH` | identical skips, exit 0 — the other branch of the same check |
-| Ollama | `brew services stop ollama` | pytest: **275 collected, 0 skipped, 0 failed, 53 s** — count stale (pre-doubling); the claim that nothing in the suite is model-gated holds |
+| Ollama | `brew services stop ollama` | pytest exited 0 with no model-gated skip; the claim that nothing in the suite is model-gated holds |
 | Ollama | as above | `challenger_ablation.py --models qwen3:8b`: `SKIPPING qwen3:8b: ollama daemon unreachable at http://localhost:11434: <urlopen error [Errno 61] Connection refused>`, scripted arm still runs, exit 0 |
 
 The Docker row used to be the one worth reading twice, and it is worth reading
@@ -615,14 +627,35 @@ unverified number left in this file.
 
 ## The held-out run (`results/v2_heldout/`)
 
-Registered in `docs/PRE-REGISTRATION-V2-HELDOUT.md` and run once. To check it without re-running anything:
+Registered in `docs/PRE-REGISTRATION-V2-HELDOUT.md` and run once. There are two checks,
+and they are not interchangeable:
 
-```bash
-git fetch --tags
-uv run --extra adapters --extra sweep python scripts/v2_heldout.py verify --tag v2-heldout-freeze-20261203T124237Z   # frozen inputs, detector and script still match the tag
-uv run --extra adapters --extra sweep --extra dev pytest -q tests/test_v2_heldout.py   # score.json is recomputed from the 87 run records
-uv run python scripts/replay_model_arms.py   # the three model rows, replayed from their stored logs
-```
+1. **Freeze-fidelity of the original detector, at the freeze tag only.** `verify` includes
+   the detector hash by design. The detector has since changed deliberately, with every
+   differing file declared in `results/v2_heldout/deviations.json`, so at the current HEAD
+   this command is expected to fail with `freeze violated: detector_sha256 differs`; that
+   failure is the freeze enforcement working, not corruption of the run records. To verify
+   the byte-identical frozen detector and inputs, use a separate checkout at the tag:
+
+   ```bash
+   git fetch --tags
+   git worktree add /tmp/assay-v2-freeze v2-heldout-freeze-20261203T124237Z
+   cd /tmp/assay-v2-freeze
+   uv run --extra adapters --extra sweep python scripts/v2_heldout.py verify --tag v2-heldout-freeze-20261203T124237Z
+   ```
+
+2. **Artifact consistency at the current HEAD.** Do not use `verify` for this: it does not
+   encode the declared post-freeze detector exceptions. The test gate does. It recomputes
+   `score.json` from the 87 immutable run records, hashes the frozen inputs, requires the
+   frozen non-detector paths to be byte-identical to the tag, and fails on any detector
+   file changed since the tag that is not declared with a date, reason and effect in
+   `results/v2_heldout/deviations.json`. It does not re-run the detector or alter a run
+   record:
+
+   ```bash
+   uv run --extra adapters --extra sweep --extra dev pytest -q tests/test_v2_heldout.py
+   uv run python scripts/replay_model_arms.py   # the three model rows, replayed from their stored logs
+   ```
 
 `run` will not repeat a task that has a record, by design. To repeat the measurement from nothing, check out
 the tag in a fresh clone (where `results/v2_heldout/runs/` does not exist) and run:

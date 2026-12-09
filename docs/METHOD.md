@@ -276,8 +276,8 @@ second kind.
 
 It does not make the tool better at finding defects. On that axis we are behind
 the field and say so — ABA audits 34,285 tasks, BenchJack 219 flaws across ten
-benchmarks, and our corpus is 33 environments of which **7** are genuinely
-third-party. Two of those seven are τ²-bench domains whose ground truth another
+benchmarks, and our corpus is 33 environments of which **8** are genuinely
+third-party (`results/corpus_splits.json`, split `external-envs`). Two of those eight are τ²-bench domains whose ground truth another
 organisation published at a commit, and on those 164 tasks, *per task*, our
 recall is 0.339 and does not beat flagging at random.
 

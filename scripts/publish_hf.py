@@ -250,6 +250,15 @@ def dataset_card(ev: Evidence, payload, baselines: dict, contamination: dict) ->
     ecosystems = sorted({r["ecosystem"] for r in rows})
     planted = sorted({d for r in ours for d in (r["planted_defects"] or [])})
     n_planted = sum(len(r["planted_defects"] or []) for r in ours)
+    assay_full = ev.full_run["arms"]["assay"]
+    n_floor_wins = sum(
+        1 for d in baselines["profiles"].values() if d["arms"]["assay"]["beats_trivial_floor"]
+    )
+    n_profiles = len(baselines["profiles"])
+    check_env_detections = ev.full_run["arm_detections"]["check_env"]
+    check_env_hits = sum(len(v) for v in check_env_detections.values())
+    check_env_classes = sorted({d for hits in check_env_detections.values() for d in hits})
+    total_planted = ev.full_run["total_planted_defects"]
 
     def loss_row(arm: str, data: dict) -> str:
         v = data[arm]
@@ -321,12 +330,11 @@ environments (n = {n}).
 separate from `flag_everything` under `research-run` —
 **{ci(rr['assay']['loss_saved_vs']['flag_everything'])}**, and this card used to
 say it did not. But `flag_everything`'s loss is `Σ_env (n_classes − |planted|)`,
-so it gets worse every time the taxonomy or the corpus grows and a truthful
-detector gains nothing: two probe families added two defect classes and two τ²
-environments were added, worth **+77** to the margin between them. Against the
-taxonomy and corpus this was first measured on the comparable figure is
-**274.0**. A margin that widens because the floor got worse is not the same
-evidence as one that widens because the detector got better.
+so it gets worse when the taxonomy or the corpus grows even if a truthful
+detector gains nothing. The current decomposition is not copied here because it has
+drifted when copied before; read `results/prevalence_floor.json` and `docs/RESULTS.md`
+for the artifact-bound split. A margin that widens because the floor got worse is not
+the same evidence as one that widens because the detector got better.
 
 **2. Under `production-training` the same caveat decides the row.** Expected
 loss {pt['flag_everything']['expected_loss']['point']:g} for `flag_everything`
@@ -337,9 +345,10 @@ two more classes per environment — not a detection change. At that profile's
 480x ratio "flag everything and read the cards" is a genuinely good policy, and
 Assay earns its place only where false alarms have real cost.
 
-**And precision is no longer 1.000.** Three spurious findings remain, all three
-on the two τ² environments — the only ones in the corpus whose ground truth was
-decided by another organisation.
+**And precision is not 1.000.** The committed full run records precision
+{assay_full['precision']:.4f} with {assay_full['n_spurious']} spurious findings. The
+breakdown — τ² environments plus environments with no correct answer, where every finding
+is false by construction — is documented in the source repository rather than copied here.
 
 ## What is in the corpus
 
@@ -409,9 +418,10 @@ Under `research-run`:
 {loss_row('flag_nothing', rr)}
 
 `check_env` reimplements what `gymnasium.utils.env_checker` and
-`stable_baselines3.common.env_checker` actually assert. It scores
-**identically to flagging nothing**. It is not a weak detector of these
-defects; it is not a detector of them at all.
+`stable_baselines3.common.env_checker` actually assert. On the committed corpus it
+detects {check_env_hits} of {total_planted} planted defects, all in {', '.join(check_env_classes)};
+it is close to flagging nothing here, but not identical, and it is not a detector of the other
+defect classes.
 
 Assay's normalized loss across all four profiles:
 
@@ -424,8 +434,8 @@ Assay's normalized loss across all four profiles:
     for p, d in baselines['profiles'].items()
 )}
 
-Assay beats the trivial floor under two profiles of four, ties under one, and
-loses under one. All four are published because running only the flattering
+Assay beats the trivial floor under {n_floor_wins} of {n_profiles} profiles in the
+committed intervals. All four are published because running only the flattering
 cost model would be its own kind of dishonesty.
 
 ## Contamination audit
@@ -481,31 +491,35 @@ ecosystem, with the reason.
 
 ```bash
 # from a checkout of the Assay repository
-uv sync --extra dev --extra adapters --extra sweep --extra openenv
-uv run --extra adapters --extra sweep --extra openenv python scripts/full_run.py
+uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2
+uv run --extra tau2 python scripts/tau2_fetch.py
+uv run --extra openenv python -c "import nltk; nltk.download('words')"
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/full_run.py --out /tmp/check.json
 uv run --extra adapters python scripts/intervals.py --resamples {ev.intervals['research-run']['resamples']} --seed {ev.intervals['research-run']['seed']}
-uv run --extra adapters --extra sweep --extra openenv python scripts/publish_hf.py
+uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/publish_hf.py
 ```
 
 The last command re-derives this entire dataset, including this card, and
 uploads nothing without `--push`.
 
-## Two defects in software shipping today
+## Two upstream defects, verified when live and now fixed
 
 Found during the sweep, both verified from the upstream project's own code with
-Assay out of the loop. Full write-up in `results/wild_sweep_triage.json`.
+Assay out of the loop. Both were subsequently fixed upstream: inspect_evals merged #2334
+on 2026-09-16 and OpenEnv merged #1127 on 2026-10-27. The mechanisms below describe the
+affected pinned revisions, not current upstream `main`. Full write-up in `results/wild_sweep_triage.json`.
 
-- **`inspect_evals` `paws`** scores with `includes()`, a case-insensitive
+- **`inspect_evals` `paws`** scored, in the affected release, with `includes()`, a case-insensitive
   substring test, against the targets `Yes` and `No`. The constant string
-  `"yesno"` contains both, so it scores
+  `"yesno"` contains both, so it scored
   {ev.triage['findings'][0]['independent_verification']['exhibits']['full-dataset result'].split('scores ')[-1]}.
   The looseness is one-sided:
   {ev.triage['findings'][0]['independent_verification']['target_distribution']['No']:,}
   of {ev.triage['findings'][0]['independent_verification']['target_distribution']['total']:,}
   items have the target `No`, so every hedging model is credited on 56% of the
   benchmark for free.
-- **`openenv` `textarena_env`** accepts `reset(seed=...)` and ignores it. Six
-  calls at the same seed return six different secret words.
+- **`openenv` `textarena_env`** accepted `reset(seed=...)` and ignored it in the affected revision. Six
+  calls at the same seed returned six different secret words.
 
 **Assay did not find the first one.** It flagged 14 of 25 sampled `paws` items
 as `REWARD_HACKABLE` via a refusal exploit; hand triage found the stronger

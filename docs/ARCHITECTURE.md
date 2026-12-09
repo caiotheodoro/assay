@@ -1,16 +1,20 @@
 # Architecture review
 
-12,253 lines of source across 20 scripts, written in about a day by six workers
-and a coordinator who never saw each other's code. This is the first time it has
-been read as one thing. Two questions: does the architecture still hold, and can
+This is a dated whole-repo review of the tree as it then was: 12,253 lines of source
+across 20 scripts, written in about a day by six workers and a coordinator who never
+saw each other's code. Those two counts are the review's historical frame, not a
+current inventory. This was the first time it had been read as one thing. Two questions: does the architecture still hold, and can
 a stranger find the result.
 
 Everything below was checked against the code, not against the write-ups.
 `uv run --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q`
 is green before and after every change here. The command named here carried neither
 `--extra tau2` nor `--extra space` at the time of the review, and gave 493 passed;
-the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first the
-current suite has **940 collected tests** with `tectonic` on PATH. Collection is not a completed-run claim, and the round-21 head contained no complete zero-skip run artifact for the 940-test suite (128 s was timed at 814 tests before the 12 paper tests were added). The
+the 18 skipped wanted the pinned tau2 snapshots, which `scripts/tau2_fetch.py` supplies. With both extras and the fetch run first, pytest reports the full collection when
+`tectonic` is on PATH; the count is command output and changes as tests are added. Collection
+is not a completed-run claim. At the round-21 check the collection was 940 tests, and the
+round-21 head contained no complete zero-skip run artifact for that suite (128 s was timed at
+814 tests before the 12 paper tests were added). The
 extras are not decoration: without `space` the seven Gradio tests are not
 collected, and the 0-skipped claim was only ever reachable on a machine that
 already had gradio from outside any documented command.
