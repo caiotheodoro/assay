@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from assay import heldout  # noqa: E402
-from assay.costs import load  # noqa: E402
+from assay.costs import all_profiles, load  # noqa: E402
 from assay.metrics import ArmResult, Outcome  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass  # noqa: E402
 
@@ -95,6 +95,79 @@ def registration_deposit_before_run(repo: Path, registration_commit: str, first_
 
 def label_freeze_before_probe(repo: Path, label_commit: str, first_probe_commit: str) -> bool:
     return label_commit != first_probe_commit and is_ancestor(label_commit, first_probe_commit, cwd=repo)
+
+
+def commits_touching_path(repo: Path, path: str) -> list[str]:
+    """Commits touching `path`, oldest first; empty when the path never appeared."""
+    out = git("log", "--format=%H", "--reverse", "--", path, cwd=repo, check=False)
+    return [line for line in out.splitlines() if line]
+
+
+def commits_adding_path(repo: Path, path: str) -> list[str]:
+    """Commits that added `path`, oldest first.
+
+    The list is kept rather than collapsed to one commit because deletion and
+    re-addition is itself provenance a registration reviewer should see.
+    """
+    out = git("log", "--diff-filter=A", "--format=%H", "--reverse", "--", path, cwd=repo, check=False)
+    return [line for line in out.splitlines() if line]
+
+
+def mapping_freeze_ordering(
+    repo: Path,
+    mapping_path: str = "results/v2/frozen/auditor_mapping.json",
+    output_path: str = "results/v2/auditor_runs",
+) -> dict[str, Any]:
+    """Prove mapping-freeze-before-comparator-output from git ancestry.
+
+    Absence of comparator output is reported as its own state, never as a pass:
+    in this pre-outcome branch the guard is vacuous, and calling it satisfied
+    would manufacture evidence.  Equality also cannot prove order, so a mapping
+    and the first output added in one commit fail the strict guard.
+    """
+    additions = commits_adding_path(repo, mapping_path)
+    mapping_commits = commits_touching_path(repo, mapping_path)
+    outputs = commits_touching_path(repo, output_path)
+    mapping_commit = additions[0] if additions else None
+    output_commit = outputs[0] if outputs else None
+
+    def output_is_after_mapping(commit: str) -> bool:
+        return bool(
+            mapping_commit
+            and commit != mapping_commit
+            and is_ancestor(mapping_commit, commit, cwd=repo)
+        )
+
+    outputs_not_after_mapping = [commit for commit in outputs if not output_is_after_mapping(commit)]
+    addition_precedes_output = bool(outputs and mapping_commit and not outputs_not_after_mapping)
+    post_output_mapping_commits = [
+        commit
+        for commit in mapping_commits
+        if any(output != commit and is_ancestor(output, commit, cwd=repo) for output in outputs)
+    ]
+    if output_commit is None:
+        status = "NO_COMPARATOR_OUTPUT"
+    elif mapping_commit is None:
+        status = "MISSING_MAPPING_FREEZE"
+    elif addition_precedes_output and not post_output_mapping_commits:
+        status = "PASS"
+    else:
+        status = "FAIL"
+    return {
+        "mapping_path": mapping_path,
+        "comparator_output_path": output_path,
+        "mapping_addition_commits": additions,
+        "mapping_touch_commits": mapping_commits,
+        "first_mapping_addition_commit": mapping_commit,
+        "first_comparator_output_commit": output_commit,
+        "comparator_output_commits": outputs,
+        "outputs_not_after_mapping": outputs_not_after_mapping,
+        "addition_precedes_output": addition_precedes_output,
+        "post_output_mapping_commits": post_output_mapping_commits,
+        "status": status,
+        "mapping_frozen_before_comparator_output": status == "PASS",
+        "guard_is_vacuous_until_comparator_output_exists": status == "NO_COMPARATOR_OUTPUT",
+    }
 
 
 def one_run_record_guard(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
@@ -232,52 +305,367 @@ def score_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED, min_a
 
 
 def validate_mapping(mapping: dict[str, Any]) -> list[str]:
-    """Bidirectional mapping validation; null is allowed only with a reason."""
+    """Structural bidirectional mapping validation.
+
+    This function validates the cells that are represented; it deliberately
+    does **not** treat an empty comparator taxonomy as a structural error.  An
+    unenumerated taxonomy is an incompleteness fact for `validate_mapping_report`,
+    because inventing placeholder categories would make a draft look exhaustive.
+    """
     errors: list[str] = []
     classes = {c.value for c in DefectClass}
+    if not isinstance(mapping, dict):
+        return ["mapping root is not an object"]
     c2a = mapping.get("comparator_to_assay")
     a2c = mapping.get("assay_to_comparator")
+    pins = mapping.get("pins")
+    sev = mapping.get("severity_rules")
     if not isinstance(c2a, dict):
         errors.append("missing comparator_to_assay")
+        c2a = {}
     if not isinstance(a2c, dict):
         errors.append("missing assay_to_comparator")
-    if isinstance(c2a, dict):
-        for tool, entries in c2a.items():
-            if not isinstance(entries, dict) or not entries:
-                errors.append(f"{tool}: no comparator taxonomy entries")
+        a2c = {}
+    if not isinstance(pins, dict) or not pins:
+        errors.append("missing pins")
+        pins = {}
+    if not isinstance(sev, dict) or not sev:
+        errors.append("missing severity_rules")
+        sev = {}
+
+    tools = sorted(str(t) for t in c2a)
+    for tool, entries in c2a.items():
+        if not isinstance(entries, dict):
+            errors.append(f"{tool}: comparator taxonomy entries are not an object")
+            continue
+        for category, row in entries.items():
+            if not isinstance(row, dict):
+                errors.append(f"{tool}/{category}: row is not an object")
                 continue
-            for category, row in entries.items():
-                if not isinstance(row, dict):
-                    errors.append(f"{tool}/{category}: row is not an object")
-                    continue
-                mapped = row.get("assay_classes", "missing")
-                reason = row.get("reason")
-                if mapped in (None, []) and not reason:
-                    errors.append(f"{tool}/{category}: null/empty mapping lacks a reason")
-                if mapped not in (None, []):
+            if "assay_classes" not in row:
+                errors.append(f"{tool}/{category}: missing assay_classes key")
+                continue
+            mapped = row.get("assay_classes")
+            reason = row.get("reason")
+            null_or_empty = mapped is None or mapped == []
+            if null_or_empty and not reason:
+                errors.append(f"{tool}/{category}: null/empty mapping lacks a reason")
+            elif not reason:
+                errors.append(f"{tool}/{category}: mapping lacks a reason")
+            if mapped is not None:
+                if not isinstance(mapped, list) or not all(isinstance(x, str) for x in mapped):
+                    errors.append(f"{tool}/{category}: assay_classes is not a list of class names or null")
+                else:
                     unknown = sorted(set(mapped) - classes)
                     if unknown:
                         errors.append(f"{tool}/{category}: unknown Assay classes {unknown}")
+
+    missing_classes = sorted(classes - set(a2c))
+    if missing_classes:
+        errors.append(f"assay_to_comparator missing classes {missing_classes}")
+    reverse_tools: set[str] = set()
+    for cls, row in a2c.items():
+        if cls not in classes:
+            errors.append(f"unknown Assay class key {cls}")
+        if not isinstance(row, dict) or not row:
+            errors.append(f"{cls}: no comparator direction entries")
+            continue
+        reverse_tools.update(str(t) for t in row)
+        for tool in tools:
+            if tool not in row:
+                errors.append(f"{cls}/{tool}: missing reverse-direction cell")
+        for tool, entry in row.items():
+            if str(tool) not in tools:
+                errors.append(f"{cls}/{tool}: reverse direction names no comparator_to_assay tool")
+            if not isinstance(entry, dict) or "categories" not in entry:
+                errors.append(f"{cls}/{tool}: reverse cell is not an object with a categories key")
+                continue
+            cats = entry.get("categories")
+            reason = entry.get("reason")
+            if cats is not None and (not isinstance(cats, list) or not all(isinstance(x, str) for x in cats)):
+                errors.append(f"{cls}/{tool}: categories is not a list of category names or null")
+            if cats in (None, []) and not reason:
+                errors.append(f"{cls}/{tool}: null comparator mapping lacks a reason")
+            elif not reason:
+                errors.append(f"{cls}/{tool}: reverse mapping lacks a reason")
+    for tool in sorted(reverse_tools - set(tools)):
+        errors.append(f"{tool}: reverse-direction tool has no comparator_to_assay entry")
+
+    # The two directions are one mapping, not two independent opinions.  Draft
+    # placeholder cells are skipped here because they are explicitly not mapping
+    # assertions; `validate_mapping_report` counts them as incompleteness.
+    for tool, entries in c2a.items():
+        if not isinstance(entries, dict):
+            continue
+        for category, row in entries.items():
+            if not isinstance(row, dict):
+                continue
+            mapped = row.get("assay_classes")
+            if not isinstance(mapped, list):
+                continue
+            for cls in mapped:
+                if cls not in classes:
+                    continue
+                reverse = a2c.get(cls, {}).get(tool) if isinstance(a2c.get(cls), dict) else None
+                if isinstance(reverse, dict) and reverse.get("draft_placeholder") is True:
+                    continue
+                cats = reverse.get("categories") if isinstance(reverse, dict) else None
+                if not isinstance(cats, list) or category not in cats:
+                    errors.append(f"{tool}/{category}: forward maps to {cls} but the reverse cell omits the category")
+    for cls, row in a2c.items():
+        if cls not in classes or not isinstance(row, dict):
+            continue
+        for tool, entry in row.items():
+            if str(tool) not in tools or not isinstance(entry, dict) or entry.get("draft_placeholder") is True:
+                continue
+            cats = entry.get("categories")
+            if not isinstance(cats, list):
+                continue
+            for category in cats:
+                forward = c2a.get(tool, {}).get(category) if isinstance(c2a.get(tool), dict) else None
+                mapped = forward.get("assay_classes") if isinstance(forward, dict) else None
+                if not isinstance(mapped, list) or cls not in mapped:
+                    errors.append(f"{cls}/{tool}: reverse maps to {category} but the forward cell does not map back")
+
+    for tool in tools:
+        pin = pins.get(tool)
+        if not isinstance(pin, dict):
+            errors.append(f"{tool}: missing pin row")
+        elif not pin.get("commit") and not pin.get("reason"):
+            errors.append(f"{tool}: blank pin lacks a reason")
+        if not sev.get(tool):
+            errors.append(f"{tool}: missing severity rule")
+    for tool in sorted(set(pins) - set(tools)):
+        errors.append(f"{tool}: pin names no comparator_to_assay tool")
+    for tool in sorted(set(sev) - set(tools)):
+        errors.append(f"{tool}: severity rule names no comparator_to_assay tool")
+    return errors
+
+
+def validate_mapping_report(mapping: dict[str, Any]) -> dict[str, Any]:
+    """Validate structure and separately report draft completeness.
+
+    The validator cannot enumerate external comparator repositories.  It can
+    only require the artifact to declare whether that enumeration is complete,
+    and require owner pins to be present.  This keeps an incomplete draft
+    machine-readable without making the validator claim external work it did
+    not do.
+    """
+    errors = validate_mapping(mapping)
+    c2a = mapping.get("comparator_to_assay") if isinstance(mapping, dict) else {}
+    pins = mapping.get("pins") if isinstance(mapping, dict) else {}
+    completeness = mapping.get("completeness") if isinstance(mapping, dict) else {}
+    declarations = completeness.get("taxonomy_enumeration") if isinstance(completeness, dict) else {}
+    if not isinstance(c2a, dict):
+        c2a = {}
+    if not isinstance(pins, dict):
+        pins = {}
+    if not isinstance(declarations, dict):
+        declarations = {}
+
+    blocking: list[str] = []
+    taxonomy: dict[str, Any] = {}
+    pin_commits_present: dict[str, bool] = {}
+    reverse_placeholders: dict[str, int] = {tool: 0 for tool in c2a}
+    a2c = mapping.get("assay_to_comparator") if isinstance(mapping, dict) else {}
     if isinstance(a2c, dict):
-        missing_classes = sorted(classes - set(a2c))
-        if missing_classes:
-            errors.append(f"assay_to_comparator missing classes {missing_classes}")
-        for cls, row in (a2c or {}).items():
-            if cls not in classes:
-                errors.append(f"unknown Assay class key {cls}")
-            if not isinstance(row, dict) or not row:
-                errors.append(f"{cls}: no comparator direction entries")
+        for row in a2c.values():
+            if not isinstance(row, dict):
                 continue
             for tool, entry in row.items():
-                if entry in (None, [], {}) and not (isinstance(entry, dict) and entry.get("reason")):
-                    errors.append(f"{cls}/{tool}: null comparator mapping lacks a reason")
-    sev = mapping.get("severity_rules")
-    if not isinstance(sev, dict) or not sev:
-        errors.append("missing severity_rules")
-    pins = mapping.get("pins")
-    if not isinstance(pins, dict) or not pins:
-        errors.append("missing pins")
-    return errors
+                if tool in reverse_placeholders and isinstance(entry, dict) and entry.get("draft_placeholder") is True:
+                    reverse_placeholders[tool] += 1
+    for tool in sorted(c2a):
+        pin = pins.get(tool) if isinstance(pins.get(tool), dict) else {}
+        has_commit = bool(pin.get("commit"))
+        pin_commits_present[tool] = has_commit
+        if not has_commit:
+            blocking.append(f"{tool}: owner-pinned comparator commit is absent")
+        declaration = declarations.get(tool)
+        declared_complete = isinstance(declaration, dict) and declaration.get("complete") is True
+        if not declared_complete:
+            blocking.append(f"{tool}: pinned comparator taxonomy enumeration is not declared complete")
+        if reverse_placeholders[tool]:
+            blocking.append(f"{tool}: {reverse_placeholders[tool]} reverse-direction draft placeholder cells remain")
+        entries = c2a.get(tool)
+        taxonomy[tool] = {
+            "represented_categories": len(entries) if isinstance(entries, dict) else 0,
+            "declared_complete": declared_complete,
+            "reverse_direction_placeholder_cells": reverse_placeholders[tool],
+            "declaration": declaration if isinstance(declaration, dict) else None,
+        }
+
+    if errors:
+        status = "structurally_invalid"
+    elif blocking:
+        status = "incomplete_draft" if isinstance(mapping, dict) and mapping.get("draft") else "incomplete_mapping"
+    else:
+        status = "complete_candidate"
+    return {
+        "structurally_valid": not errors,
+        "structural_errors": errors,
+        "status": status,
+        "draft": bool(isinstance(mapping, dict) and mapping.get("draft")),
+        "ready_to_freeze": not errors and not blocking,
+        "blocking_reasons": blocking,
+        "pin_commits_present": pin_commits_present,
+        "taxonomy_enumeration": taxonomy,
+        "validator_scope": "structural validation plus artifact-declared completeness; external comparator source trees are not enumerated by this command",
+    }
+
+
+def comparator_output_to_assay_classes(
+    mapping: dict[str, Any], tool: str, categories: Iterable[str]
+) -> frozenset[DefectClass]:
+    """Map raw comparator categories into Assay classes through the frozen table.
+
+    An unmapped output category is an error, never silently dropped.  A category
+    explicitly mapped to null contributes nothing because the table says it is
+    outside Assay's taxonomy; that is different from forgetting it.
+    """
+    rows = mapping.get("comparator_to_assay", {}).get(tool, {})
+    out: set[DefectClass] = set()
+    for category in sorted(set(categories)):
+        if category not in rows:
+            raise ValueError(f"{tool}/{category}: comparator output category absent from the mapping")
+        mapped = rows[category].get("assay_classes")
+        if mapped:
+            out.update(DefectClass(x) for x in mapped)
+    return frozenset(out)
+
+
+def assay_truth_to_comparator_categories(
+    truth: dict[str, frozenset[DefectClass]], mapping: dict[str, Any], tool: str
+) -> dict[str, frozenset[str]]:
+    """Map adjudicated Assay-vocabulary truth into a comparator's taxonomy."""
+    a2c = mapping.get("assay_to_comparator", {})
+    out: dict[str, frozenset[str]] = {}
+    for env, classes in truth.items():
+        categories: set[str] = set()
+        for cls in sorted(classes, key=lambda x: x.value):
+            row = a2c.get(cls.value, {}).get(tool)
+            if not isinstance(row, dict) or "categories" not in row:
+                raise ValueError(f"{cls.value}/{tool}: missing reverse mapping cell")
+            if row.get("draft_placeholder") is True:
+                raise ValueError(f"{cls.value}/{tool}: draft placeholder is not a frozen reverse mapping")
+            categories.update(row.get("categories") or [])
+        out[env] = frozenset(categories)
+    return out
+
+
+def comparator_category_metrics(
+    truth: dict[str, Iterable[str]],
+    detected: dict[str, Iterable[str]],
+    categories: Iterable[str] | None = None,
+) -> dict[str, Any]:
+    """Per-category and micro recall/precision for any comparator vocabulary.
+
+    Rates with an empty denominator are null, not zero: zero would claim the
+    tool was tested on cases that never existed or that it emitted a finding it
+    never emitted.
+    """
+    envs = sorted(truth)
+    truth_sets = {e: set(truth.get(e, ())) for e in envs}
+    detected_sets = {e: set(detected.get(e, ())) for e in envs}
+    cats = sorted(
+        set(categories or ())
+        | set().union(*(truth_sets.values() or [set()]))
+        | set().union(*(detected_sets.values() or [set()]))
+    )
+    per: dict[str, Any] = {}
+    totals = {"caught": 0, "missed": 0, "spurious": 0}
+    for cat in cats:
+        caught = sum(1 for e in envs if cat in truth_sets[e] and cat in detected_sets[e])
+        missed = sum(1 for e in envs if cat in truth_sets[e] and cat not in detected_sets[e])
+        spurious = sum(1 for e in envs if cat not in truth_sets[e] and cat in detected_sets[e])
+        support = caught + missed
+        flagged = caught + spurious
+        totals["caught"] += caught
+        totals["missed"] += missed
+        totals["spurious"] += spurious
+        per[cat] = {
+            "support_environments": support,
+            "flagged_environments": flagged,
+            "caught": caught,
+            "missed": missed,
+            "spurious": spurious,
+            "recall": None if support == 0 else round(caught / support, 4),
+            "precision": None if flagged == 0 else round(caught / flagged, 4),
+        }
+    micro_support = totals["caught"] + totals["missed"]
+    micro_flagged = totals["caught"] + totals["spurious"]
+    zero_support_flagged = sorted(
+        cat for cat, row in per.items() if row["support_environments"] == 0 and row["flagged_environments"] > 0
+    )
+    return {
+        "per_category": per,
+        "micro": {
+            **totals,
+            "recall": None if micro_support == 0 else round(totals["caught"] / micro_support, 4),
+            "precision": None if micro_flagged == 0 else round(totals["caught"] / micro_flagged, 4),
+        },
+        "flagged_task_rate": (
+            round(sum(1 for e in envs if detected_sets[e]) / len(envs), 4) if envs else None
+        ),
+        "zero_support_flagged_categories": zero_support_flagged,
+        "denominator_policy": "environment incidence; empty recall/precision denominators are null, and flagged zero-support categories count as spurious in this vocabulary",
+        "missing_output_environments": sorted(e for e in envs if e not in detected),
+        "extra_output_environments": sorted(e for e in detected if e not in truth_sets),
+    }
+
+
+def comparator_outcomes_from_tool_outputs(
+    truth: dict[str, frozenset[DefectClass]],
+    mapping: dict[str, Any],
+    tool: str,
+    outputs: dict[str, Iterable[str]],
+) -> ArmResult:
+    """Build an Assay-vocabulary arm only by passing raw output through the mapping."""
+    return ArmResult(
+        tool,
+        [
+            Outcome(env, truth[env], comparator_output_to_assay_classes(mapping, tool, outputs.get(env, ())))
+            for env in sorted(truth)
+        ],
+    )
+
+
+def assay_vocabulary_profile_rows(arms: dict[str, ArmResult]) -> dict[str, Any]:
+    """Per-tool expected-loss rows in Assay's vocabulary under all cost profiles."""
+    profiles = all_profiles()
+    return {
+        arm_name: {profile_name: arm.profile_row(profile) for profile_name, profile in sorted(profiles.items())}
+        for arm_name, arm in sorted(arms.items())
+    }
+
+
+def flat_profile_theorem_rows(arms: dict[str, ArmResult]) -> dict[str, Any]:
+    """Theorem check: under flat costs expected loss is exactly raw error count."""
+    flat = load("flat")
+    rows = {
+        name: {"flat_expected_loss": arm.expected_loss(flat), "error_count": arm.error_count}
+        for name, arm in sorted(arms.items())
+    }
+    return {
+        "loss_equals_error_count": all(
+            row["flat_expected_loss"] == row["error_count"] for row in rows.values()
+        ),
+        "per_arm": rows,
+    }
+
+
+def comparator_pin_checks(mapping: dict[str, Any], tool_specs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Compare recorded output commits with the mapping pins without inventing either."""
+    rows: dict[str, Any] = {}
+    for tool, spec in sorted(tool_specs.items()):
+        frozen = mapping.get("pins", {}).get(tool, {}).get("commit")
+        observed = spec.get("commit")
+        rows[tool] = {
+            "frozen_pin": frozen,
+            "recorded_output_commit": observed,
+            "matches": frozen is not None and observed is not None and frozen == observed,
+        }
+    return rows
 
 
 def env_error_count(outcome: Outcome) -> int:
@@ -291,11 +679,19 @@ def pricing_vs_counting(arms: dict[str, ArmResult]) -> list[dict[str, Any]]:
     if not arms:
         return rows
     first = next(iter(arms.values()))
+    if len({len(arm.outcomes) for arm in arms.values()}) != 1:
+        raise ValueError("pricing_vs_counting requires arms over the same environments")
     for i, outcome in enumerate(first.outcomes):
         per = {}
         for name, arm in arms.items():
             o = arm.outcomes[i]
-            per[name] = (float(env_error_count(o)), float(ArmResult(name, [o]).expected_loss(rr)))
+            if o.env_id != outcome.env_id:
+                raise ValueError("pricing_vs_counting requires aligned environment order")
+            count = float(env_error_count(o))
+            flat_loss = float(ArmResult(name, [o]).expected_loss(flat))
+            if flat_loss != count:
+                raise ValueError(f"flat-profile theorem violated for {name} on {outcome.env_id}")
+            per[name] = (count, float(ArmResult(name, [o]).expected_loss(rr)))
         by_count = min(per, key=lambda k: (per[k][0], k))
         by_price = min(per, key=lambda k: (per[k][1], k))
         if per[by_count][0] < per[by_price][0] and per[by_price][1] < per[by_count][1]:
@@ -344,15 +740,67 @@ def comparator_outcomes_from_flags(truth: dict[str, frozenset[DefectClass]], fla
     return ArmResult(arm, [Outcome(env, truth[env], _classes(flags.get(env, []))) for env in sorted(truth)])
 
 
+def comparator_tool_specs(comp: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Read the explicit synthetic comparator-output schema.
+
+    Raw comparator output belongs under `tools.<tool>.comparator_categories`.
+    The schema has no shortcut for writing Assay classes into a comparator arm:
+    crossing vocabularies without the frozen mapping is exactly the leakage this
+    harness exists to prevent.
+    """
+    tools = comp.get("tools")
+    if not isinstance(tools, dict) or not tools:
+        raise ValueError("comparator_flags.json requires a non-empty tools object")
+    specs: dict[str, dict[str, Any]] = {}
+    for tool, spec in tools.items():
+        if not isinstance(spec, dict):
+            raise ValueError(f"{tool}: comparator tool row is not an object")
+        outputs = spec.get("comparator_categories")
+        if not isinstance(outputs, dict):
+            raise ValueError(f"{tool}: missing comparator_categories output object")
+        for env, categories in outputs.items():
+            if not isinstance(categories, list) or not all(isinstance(x, str) for x in categories):
+                raise ValueError(f"{tool}/{env}: comparator categories must be a list of strings")
+        specs[str(tool)] = {**spec, "comparator_categories": outputs}
+    return specs
+
+
 def h2h_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED) -> dict[str, Any]:
     """Toy comparator scoring primitive, explicitly not a comparator outcome."""
     data = load_synthetic_fixture(fixture)
     truth = {t: data["truth"][t] for t in sorted(data["admission"].get("admitted", []))}
     comp = read_json(fixture / "comparator_flags.json")
+    mapping_path = fixture / "auditor_mapping.json"
+    if not mapping_path.exists():
+        raise ValueError("synthetic h2h requires auditor_mapping.json; no vocabulary crossing is allowed without it")
+    mapping = read_json(mapping_path)
+    mapping_report = validate_mapping_report(mapping)
+    if mapping_report["structural_errors"]:
+        raise ValueError("synthetic auditor mapping is structurally invalid: " + "; ".join(mapping_report["structural_errors"]))
+    if not mapping_report["ready_to_freeze"]:
+        raise ValueError("synthetic auditor mapping is incomplete: " + "; ".join(mapping_report["blocking_reasons"]))
+
     profile = load("research-run")
     arms = {"assay": comparator_outcomes_from_flags(truth, comp.get("assay", {}), "assay")}
-    for tool in sorted(k for k in comp if k != "assay"):
-        arms[tool] = comparator_outcomes_from_flags(truth, comp[tool], tool)
+    specs = comparator_tool_specs(comp)
+    pin_checks = comparator_pin_checks(mapping, specs)
+    pin_errors = sorted(tool for tool, row in pin_checks.items() if not row["matches"])
+    if pin_errors:
+        raise ValueError("comparator output commits do not match mapping pins: " + ", ".join(pin_errors))
+    comparator_taxonomy: dict[str, Any] = {}
+    for tool, spec in sorted(specs.items()):
+        outputs = spec["comparator_categories"]
+        extra_outputs = sorted(set(outputs) - set(truth))
+        if extra_outputs:
+            raise ValueError(f"{tool}: comparator output names environments outside the admitted set: {extra_outputs}")
+        arms[tool] = comparator_outcomes_from_tool_outputs(truth, mapping, tool, outputs)
+        comparator_truth = assay_truth_to_comparator_categories(truth, mapping, tool)
+        comparator_taxonomy[tool] = comparator_category_metrics(
+            comparator_truth,
+            outputs,
+            categories=mapping.get("comparator_to_assay", {}).get(tool, {}),
+        )
+
     rows = {}
     pvalues = {}
     for tool in sorted(k for k in arms if k != "assay"):
@@ -363,7 +811,12 @@ def h2h_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED) -> dict
         "synthetic_fixture": True,
         "post_hoc": True,
         "not_a_comparator_measurement": True,
+        "input_schema": "assay flags plus tools.<tool>.comparator_categories crossed only through auditor_mapping.json",
         "assay_saved_vs": rows,
+        "assay_vocabulary_rows": assay_vocabulary_profile_rows(arms),
+        "comparator_taxonomy": comparator_taxonomy,
+        "comparator_pin_checks": pin_checks,
+        "flat_profile_theorem": flat_profile_theorem_rows(arms),
         "paired_z_pvalues": pvalues,
         "holm_adjusted_pvalues": holm_adjust_pvalues(pvalues),
         "pricing_vs_counting": pricing_vs_counting(arms),
@@ -381,6 +834,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
             "registered_v2_inputs_present": FROZEN.exists() and (ROOT / PROTOCOL).exists(),
             "registration_tags": git("tag", "-l", "v2-prereg-*", cwd=ROOT, check=False).splitlines(),
             "detector_tags": git("tag", "-l", "v2-detector-freeze-*", cwd=ROOT, check=False).splitlines(),
+            "mapping_freeze_ordering": mapping_freeze_ordering(ROOT),
             "status": "pre-outcome harness only; no real v2 registration exists at this commit",
         }
     print(json.dumps(result, indent=1, sort_keys=True))
@@ -419,11 +873,12 @@ def cmd_h2h(args: argparse.Namespace) -> int:
 
 
 def cmd_validate_mapping(args: argparse.Namespace) -> int:
-    errors = validate_mapping(read_json(args.mapping))
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
+    report = validate_mapping_report(read_json(args.mapping))
+    print(json.dumps(report, indent=1, sort_keys=True))
+    if report["structural_errors"]:
         return 1
-    print("mapping validates")
+    if not report["ready_to_freeze"]:
+        return 2
     return 0
 
 
@@ -467,7 +922,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=SEED)
     p.set_defaults(func=cmd_h2h)
 
-    p = sub.add_parser("validate-mapping")
+    p = sub.add_parser(
+        "validate-mapping",
+        epilog="exit 0: complete candidate; exit 1: structural invalidity; exit 2: structurally valid but incomplete",
+    )
     p.add_argument("mapping")
     p.set_defaults(func=cmd_validate_mapping)
 
@@ -478,7 +936,11 @@ def main(argv: list[str] | None = None) -> int:
         p.set_defaults(func=cmd_refuse, command_name=name)
 
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except Refused as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
