@@ -290,7 +290,13 @@ measurement of a smaller suite on one machine — an earlier revision quoted 594
 in 82 s, and the wall clock is hardware, not a property of the suite.
 
 **`--extra tau2` is load-bearing on the test line too**, and this guide previously
-omitted it there. Without the snapshots `tests/test_tau2_adapter.py` skips (18 skips,
+omitted it there. The direct `tau2_recall.py` reproduction line additionally needs
+`--extra sab`: tau2's evaluator imports pandas through `tau2.data_model.simulation`,
+while this repository cannot add pandas to the `tau2` extra because `pyproject.toml`
+and `uv.lock` are themselves frozen inputs to the held-out rebuild manifests. The
+`sab` extra already carries the locked pandas dependency, so the exact recall command
+is `uv run --extra tau2 --extra sab python scripts/tau2_recall.py`. Without the
+snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
 verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 940 after the third held-out run's positive-control registration and determinism-construct tests, twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the rebuild and determinism tests of the second held-out run were added), and dropping `--extra tau2` from it gives 7 failures. The
 fresh-tree timing that used to sit here (87 s) is dropped rather than carried

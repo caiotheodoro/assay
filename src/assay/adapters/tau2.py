@@ -95,7 +95,7 @@ def _tau2_modules() -> dict[str, Any]:
     except ImportError as exc:  # pragma: no cover - depends on the local env
         raise Tau2DataMissing(
             f"tau2 is present but not importable ({exc}). Install its runtime "
-            "dependencies:\n    uv sync --extra tau2"
+            "dependencies, including pandas:\n    uv sync --extra tau2 --extra sab"
         ) from exc
     return {
         "AssistantMessage": AssistantMessage,

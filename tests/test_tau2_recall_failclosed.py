@@ -39,3 +39,16 @@ def test_clean_or_declined_probes_do_not_block_the_measurement():
         ),
     )
     tau2_recall.reject_probe_errors(ok, "test audit")
+
+
+def test_recall_command_carries_the_locked_pandas_extra():
+    script_text = SCRIPT.read_text()
+    assert "uv run --extra tau2 --extra sab python scripts/tau2_recall.py" in script_text
+    assert "uv run --extra tau2 python scripts/tau2_recall.py" not in script_text
+
+    root = Path(__file__).resolve().parents[1]
+    reproduction = (root / "docs" / "REPRODUCTION.md").read_text()
+    assert "uv run --extra tau2 --extra sab python scripts/tau2_recall.py" in reproduction
+
+    adapter = (root / "src" / "assay" / "adapters" / "tau2.py").read_text()
+    assert "uv sync --extra tau2 --extra sab" in adapter
