@@ -77,6 +77,27 @@ def test_a_forked_worker_is_not_rendered_as_docker_or_in_process():
     assert "**in-process**" not in card
 
 
+def test_approval_details_are_deduplicated_by_exact_detail_not_task_name():
+    """Two postures for one task are two consent objects on the card."""
+    report = audit(build("healthy"))
+    for cap in (1, 1048576):
+        report.approvals.append(
+            {
+                "approver": "PromptApprover",
+                "interactive": True,
+                "reason": "test",
+                "granted": True,
+                "contained": False,
+                "containment": "forked-worker",
+                "what": "score the same task",
+                "detail": [f"exact-config execution.sample_input_cap = {cap}"],
+            }
+        )
+    card = to_markdown(report)
+    assert "exact-config execution.sample_input_cap = 1" in card
+    assert "exact-config execution.sample_input_cap = 1048576" in card
+
+
 def test_html_is_self_contained_and_theme_aware():
     html = to_html(audit(build("weak_oracle")))
     assert "prefers-color-scheme" in html

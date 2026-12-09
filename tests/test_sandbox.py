@@ -12,6 +12,7 @@ to do with Docker -- the in-process approval in front of third-party
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -287,6 +288,297 @@ def test_scoped_scorer_approval_does_not_transfer_between_real_adapter_wall_cloc
     finally:
         short.close()
         long.close()
+
+
+def _real_adapter_task():
+    pytest.importorskip("inspect_ai")
+    from inspect_ai import Task as InspectTask
+    from inspect_ai.dataset import MemoryDataset, Sample
+    from inspect_ai.scorer import CORRECT, Score, Target, accuracy, scorer
+    from inspect_ai.solver import TaskState
+
+    @scorer(metrics=[accuracy()])
+    def trivial():
+        async def score(state: TaskState, target: Target) -> Score:
+            return Score(value=CORRECT)
+
+        return score
+
+    return InspectTask(
+        dataset=MemoryDataset([Sample(input="0123456789", target="a", id="q1")]),
+        scorer=trivial(),
+    )
+
+
+def _adapter_transcript(answer: str = "a"):
+    from assay.types import Action, Transcript
+
+    return Transcript(task_id="q1", seed=0, actions=[Action("submit", {"answer": answer})])
+
+
+def test_scoring_request_enumerates_the_effective_scorer_worker_configuration():
+    """The approval object carries the whole enumerated configuration class,
+    with constructor-supplied and fixed worker values represented as typed data."""
+    from assay.adapters import InspectAdapter
+    from assay.sandbox import describe
+
+    adapter = InspectAdapter(
+        _real_adapter_task(),
+        env_id="config/enumerated",
+        pass_threshold=0.5,
+        scorer_wall_seconds=2.5,
+        scorer_input_cap=1024,
+        scorer_output_cap=2048,
+        sample_input_cap=128,
+        approver=AutoApprove("configuration enumeration test"),
+    )
+    try:
+        request = adapter.scoring_request()
+        config = request.configuration
+        assert config is not None
+        execution = config.execution
+        assert (execution.sample_input_cap, execution.scorer_input_cap) == (128, 1024)
+        assert (execution.answer_cap, execution.target_cap) == (512, 512)
+        assert execution.scorer_output_cap == 2048
+        assert execution.pass_threshold == 0.5
+        assert execution.wall_seconds == 2.5
+        assert execution.memory_bytes == 1024**3
+        assert execution.cpu_time_limit_seconds is None
+        assert execution.open_file_limit is None
+        assert execution.pids_limit is None
+        assert config.protocol.pickle_transport is False
+        assert config.protocol.crash_fails_closed is True
+        assert config.protocol.hang_fails_closed_at_wall_clock is True
+        assert config.protocol.response_flood_capped is True
+        assert config.posture.same_user is True
+        assert config.posture.same_filesystem is True
+        assert config.posture.same_network is True
+        assert config.posture.user_namespace is False
+        assert config.posture.capability_drop is False
+        assert config.posture.cgroup_resource_controller is False
+        detail = "\n".join(describe(request))
+        for needle in (
+            "exact-config type = assay.sandbox.ForkedScorerConfig",
+            "exact-config execution.sample_input_cap = 128",
+            "exact-config execution.scorer_input_cap = 1024",
+            "exact-config execution.pass_threshold = 0.5 (0x1.0000000000000p-1)",
+            "exact-config posture.environment_secret_erasure = False",
+            "exact-config posture.procfs_environment_exposure = True",
+        ):
+            assert needle in detail
+    finally:
+        adapter.close()
+
+
+def test_invalid_scorer_worker_configuration_is_rejected_before_approval():
+    """Fail-closed posture begins at construction: incoherent caps/clocks are
+    never shown as though they were meaningful protections."""
+    from assay.adapters import InspectAdapter
+
+    for kwargs in (
+        {"sample_input_cap": True},
+        {"sample_input_cap": 0},
+        {"scorer_input_cap": 0},
+        {"scorer_output_cap": -1},
+        {"scorer_wall_seconds": float("nan")},
+        {"scorer_wall_seconds": 0.0},
+        {"pass_threshold": float("inf")},
+    ):
+        with pytest.raises(ValueError):
+            InspectAdapter(_real_adapter_task(), env_id="bad/config", **kwargs)
+
+
+def test_scoped_scorer_approval_does_not_transfer_between_sample_input_caps_in_either_direction():
+    """The round-81 executable consent-transfer probe, both ways.
+
+    cap=1 rejects the ten-byte sample before scorer code runs; cap=1048576
+    executes it. Neither approval may be reused for the other posture.
+    """
+    from assay.adapters import InspectAdapter
+    from assay.contained import WorkerInputTooLarge
+
+    # Small cap first: approval is granted, input rejection occurs, and the
+    # large-cap adapter must ask again rather than executing under that consent.
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    small = InspectAdapter(
+        _real_adapter_task(), env_id="same/task", sample_input_cap=1, approver=approver
+    )
+    large = InspectAdapter(
+        _real_adapter_task(), env_id="same/task", sample_input_cap=1048576, approver=approver
+    )
+    try:
+        with pytest.raises(WorkerInputTooLarge):
+            small.verify(_adapter_transcript())
+        assert len(asked) == 1
+        with pytest.raises(ApprovalDenied):
+            large.verify(_adapter_transcript())
+        assert len(asked) == 2, "cap=1 consent silently authorised cap=1048576 scorer execution"
+    finally:
+        small.close()
+        large.close()
+
+    # Large cap first: the scorer really executes there, and the restrictive
+    # small-cap posture still has to be approved as its own request.
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    large = InspectAdapter(
+        _real_adapter_task(), env_id="same/task", sample_input_cap=1048576, approver=approver
+    )
+    small = InspectAdapter(
+        _real_adapter_task(), env_id="same/task", sample_input_cap=1, approver=approver
+    )
+    try:
+        assert large.verify(_adapter_transcript()).passed is True
+        assert len(asked) == 1
+        with pytest.raises(ApprovalDenied):
+            small.verify(_adapter_transcript())
+        assert len(asked) == 2, "cap=1048576 consent silently authorised the cap=1 posture"
+    finally:
+        large.close()
+        small.close()
+
+
+def test_scorer_configuration_mutation_after_approval_does_not_execute():
+    """Consent does not travel through time within one adapter either."""
+    from assay.adapters import InspectAdapter
+
+    approver = PromptApprover(reader=lambda prompt: "a")
+    adapter = InspectAdapter(
+        _real_adapter_task(), env_id="same/task", sample_input_cap=1, approver=approver
+    )
+    try:
+        adapter.authorise_scoring()
+        adapter._sample_input_cap = 1048576
+        with pytest.raises(ApprovalDenied, match="changed after approval"):
+            adapter.verify(_adapter_transcript())
+    finally:
+        adapter.close()
+
+
+def test_scoped_scorer_approval_does_not_transfer_across_other_real_adapter_postures(monkeypatch):
+    """Real adapters re-ask when byte, timeout, scoring or environment posture changes."""
+    from assay.adapters import InspectAdapter
+
+    def check(first_kwargs, second_kwargs, label):
+        answers = iter(["a", "n"])
+        asked = []
+        approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+        first = InspectAdapter(_real_adapter_task(), env_id="same/task", approver=approver, **first_kwargs)
+        second = InspectAdapter(_real_adapter_task(), env_id="same/task", approver=approver, **second_kwargs)
+        try:
+            first.authorise_scoring()
+            assert len(asked) == 1, label
+            with pytest.raises(ApprovalDenied):
+                second.authorise_scoring()
+            assert len(asked) == 2, f"{label} inherited an approval for a different posture"
+        finally:
+            first.close()
+            second.close()
+
+    check({"scorer_input_cap": 1024}, {"scorer_input_cap": 2048}, "scorer input cap")
+    check({"scorer_output_cap": 1024}, {"scorer_output_cap": 2048}, "scorer output cap")
+    check({"pass_threshold": 1.0}, {"pass_threshold": 0.0}, "pass threshold")
+
+    # The wild subclass's answer protocol is scoring-behavior configuration,
+    # not presentation detail: raw and multiple-choice consent cannot transfer.
+    from assay.sweep import MULTIPLE_CHOICE, RAW, WildInspectAdapter
+
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    raw = WildInspectAdapter(_real_adapter_task(), protocol=RAW, env_id="same/task", approver=approver)
+    multiple_choice = WildInspectAdapter(
+        _real_adapter_task(), protocol=MULTIPLE_CHOICE, env_id="same/task", approver=approver
+    )
+    try:
+        raw.authorise_scoring()
+        assert len(asked) == 1
+        with pytest.raises(ApprovalDenied):
+            multiple_choice.authorise_scoring()
+        assert len(asked) == 2, "raw answer-protocol consent transferred to multiple-choice scoring"
+    finally:
+        raw.close()
+        multiple_choice.close()
+
+    monkeypatch.setenv("PATH", "/tmp/assay-path-one")
+    first_kwargs = {}
+    answers = iter(["a", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    first = InspectAdapter(_real_adapter_task(), env_id="same/task", approver=approver, **first_kwargs)
+    monkeypatch.setenv("PATH", "/tmp/assay-path-two")
+    second = InspectAdapter(_real_adapter_task(), env_id="same/task", approver=approver)
+    try:
+        first.authorise_scoring()
+        assert len(asked) == 1
+        with pytest.raises(ApprovalDenied):
+            second.authorise_scoring()
+        assert len(asked) == 2, "the worker PATH environment posture inherited approval"
+    finally:
+        first.close()
+        second.close()
+
+
+def test_direct_api_scope_canonicalises_typed_configuration_and_refuses_unrepresentable_values():
+    """The API scope is typed exact data, not a prose approximation.
+
+    A one-field difference in the typed dataclass is a different scope in both
+    directions. An object with no exact representation is refused without a
+    prompt rather than being stringified or silently omitted.
+    """
+    from assay.adapters import InspectAdapter
+    from assay.sandbox import describe
+
+    base_adapter = InspectAdapter(_real_adapter_task(), env_id="scope/config", approver=AutoApprove("shape"))
+    base = base_adapter.scoring_worker_config()
+    base_adapter.close()
+    common = dict(
+        what="score the same task",
+        why_not_sandboxed="closure",
+        callables=["same.scorer"],
+        execution="forked-worker",
+    )
+    first = InProcessRequest(configuration=base, **common)
+    changed_cap = InProcessRequest(
+        configuration=replace(base, execution=replace(base.execution, sample_input_cap=base.execution.sample_input_cap + 1)),
+        **common,
+    )
+    changed_threshold = InProcessRequest(
+        configuration=replace(base, execution=replace(base.execution, pass_threshold=0.0)),
+        **common,
+    )
+
+    answers = iter(["a", "n", "n"])
+    asked = []
+    approver = PromptApprover(reader=lambda prompt: (asked.append(prompt), next(answers))[1])
+    assert approver(first) is True
+    assert approver(first) is True
+    assert len(asked) == 1
+    assert approver(changed_cap) is False
+    assert approver(changed_threshold) is False
+    assert len(asked) == 3
+
+    detail = "\n".join(describe(first))
+    assert f"exact-config execution.sample_input_cap = {base.execution.sample_input_cap}" in detail
+    assert "exact-config posture.procfs_environment_exposure = True" in detail
+    assert "exact-config execution.pass_threshold = 1.0 (0x1.0000000000000p+0)" in detail
+
+    bad = InProcessRequest(configuration=object(), **common)
+    bad_float = InProcessRequest(
+        configuration=replace(
+            base,
+            execution=replace(base.execution, wall_seconds=float("nan")),
+        ),
+        **common,
+    )
+    def forbidden_reader(prompt):
+        raise AssertionError("an unrepresentable request reached a human prompt")
+
+    assert PromptApprover(reader=forbidden_reader)(bad) is False
+    assert PromptApprover(reader=forbidden_reader)(bad_float) is False
 
 
 def test_docker_scoped_approval_includes_tmpfs_and_the_whole_policy():

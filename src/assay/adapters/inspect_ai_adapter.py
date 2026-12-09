@@ -22,9 +22,11 @@ states that boundary in full.
 Scoring asks `current_approver()` once per adapter with an `InProcessRequest`
 (the historical request type) whose execution is `forked-worker`. The request
 names the scorers, says why they are not in a container, states both the
-controls and the residual exposure; the answer is recorded and reaches the
-Environment Card. Refused, nothing is scored. Human standing answers are scoped
-to these scorer callables rather than becoming approval for unrelated work.
+controls and the residual exposure, and carries a typed exact representation of
+the effective scorer/worker configuration; the answer is recorded and reaches
+the Environment Card. Refused, nothing is scored. Human standing answers are
+scoped to the whole request and that typed configuration rather than becoming
+approval for unrelated work or a different protection posture.
 A subclass that overrides `_score_with` does not bypass the boundary: the
 override is wrapped at class creation, even when the subclass also overrides
 `verify`, and the original callable is invoked only in the child.
@@ -39,13 +41,18 @@ from __future__ import annotations
 
 import asyncio
 import math
+import os
 import weakref
 from collections import Counter
 from typing import Any
 
 from ..contained import (
+    DEFAULT_CHILD_PATH,
     DEFAULT_FILE_BYTES,
     DEFAULT_MEMORY_BYTES,
+    FD_FALLBACK_SCAN_LIMIT,
+    FRAME_FORMAT,
+    NICE_INCREMENT,
     ContainedWorker,
     WorkerError,
     WorkerInputTooLarge,
@@ -57,7 +64,11 @@ from ..adapter import BaseAdapter, NotSupported
 from ..sandbox import (
     ApprovalDenied,
     Approver,
+    ForkedScorerConfig,
     InProcessRequest,
+    ScoringExecutionConfig,
+    WorkerPostureConfig,
+    WorkerProtocolConfig,
     approver_record,
     current_approver,
     describe,
@@ -106,6 +117,7 @@ MAX_SAMPLE_INPUT_BYTES = 256 * 1024
 _MAX_VALUE_CHARS = 2048
 _MAX_VALUE_ITEMS = 64
 _MAX_VALUE_DEPTH = 8
+_MAX_VALUE_NODES = 512
 
 
 def _short(text: Any, limit: int = 500) -> str:
@@ -123,7 +135,7 @@ def _jsonable(value: Any, *, depth: int = 0, budget: list[int] | None = None) ->
     original value inside the child before the rendering happens.
     """
     if budget is None:
-        budget = [512]
+        budget = [_MAX_VALUE_NODES]
     if budget[0] <= 0:
         return "…[value node cap reached]"
     budget[0] -= 1
@@ -152,6 +164,49 @@ def _jsonable(value: Any, *, depth: int = 0, budget: list[int] | None = None) ->
             items.append(f"…[{len(value) - _MAX_VALUE_ITEMS} items omitted]")
         return items
     return _short(repr(value), _MAX_VALUE_CHARS)
+
+
+def _callable_identity(fn: Any, *, label: str) -> tuple[str, str]:
+    """Module/qualname identity for an executable configuration hook.
+
+    The hook itself remains code, not a numeric setting, but the identity is
+    still consent-relevant. If it cannot even be identified without lossy
+    `repr()`, the adapter fails before approval rather than omitting it.
+    """
+    module = getattr(fn, "__module__", None)
+    qualname = getattr(fn, "__qualname__", None)
+    if type(module) is not str or type(qualname) is not str:
+        raise ValueError(f"{label} has no exact module/qualname identity")
+    return module, qualname
+
+
+def _validate_scoring_knobs(
+    *,
+    scorer_wall_seconds: float,
+    scorer_input_cap: int,
+    scorer_output_cap: int,
+    sample_input_cap: int,
+    pass_threshold: float,
+    worker_child_path: str,
+) -> None:
+    """Reject a scoring posture that cannot mean what approval says it means."""
+    for name, value in (
+        ("scorer_input_cap", scorer_input_cap),
+        ("scorer_output_cap", scorer_output_cap),
+        ("sample_input_cap", sample_input_cap),
+    ):
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{name} must be a positive int, got {value!r}")
+    for name, value in (
+        ("scorer_wall_seconds", scorer_wall_seconds),
+        ("pass_threshold", pass_threshold),
+    ):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"{name} must be finite, got {value!r}")
+    if float(scorer_wall_seconds) <= 0:
+        raise ValueError(f"scorer_wall_seconds must be positive, got {scorer_wall_seconds!r}")
+    if type(worker_child_path) is not str:
+        raise ValueError(f"worker child PATH must be a string, got {worker_child_path!r}")
 
 
 class InspectAdapter(BaseAdapter):
@@ -205,18 +260,37 @@ class InspectAdapter(BaseAdapter):
         #: 25-item probe battery that prompted per call would be answered by
         #: holding down a key.
         self._scoring_approved: bool | None = None
+        self._approved_scoring_config: ForkedScorerConfig | None = None
         self._approvals: list[dict[str, Any]] = []
         self._task = task
         self._samples = list(task.dataset)
         self._by_id = {str(s.id or i): s for i, s in enumerate(self._samples)}
         self._train = list(train_dataset) if train_dataset is not None else None
         self._env_id = env_id or getattr(task, "name", None) or "inspect_ai/task"
-        self._pass_threshold = pass_threshold
+        # Validate at construction, before approval or task use. These values
+        # are part of the exact consent object; a bool masquerading as an int,
+        # a zero/negative cap, or a non-finite timeout/threshold cannot be
+        # represented as a meaningful protection posture and is refused here.
+        initial_child_path = os.environ.get("PATH", DEFAULT_CHILD_PATH)
+        _validate_scoring_knobs(
+            scorer_wall_seconds=scorer_wall_seconds,
+            scorer_input_cap=scorer_input_cap,
+            scorer_output_cap=scorer_output_cap,
+            sample_input_cap=sample_input_cap,
+            pass_threshold=pass_threshold,
+            worker_child_path=initial_child_path,
+        )
+
+        self._pass_threshold = float(pass_threshold)
         self._current: str | None = None
-        self._scorer_wall_seconds = scorer_wall_seconds
+        self._scorer_wall_seconds = float(scorer_wall_seconds)
         self._scorer_input_cap = scorer_input_cap
         self._scorer_output_cap = scorer_output_cap
         self._sample_input_cap = sample_input_cap
+        # Capture the exact PATH posture the worker will receive. The child
+        # clears every other environment lookup; PATH is the one deliberately
+        # preserved value and therefore belongs in the consent object.
+        self._worker_child_path = initial_child_path
         self._worker: ContainedWorker | None = None
         self._worker_finalizer: weakref.finalize | None = None
         self._worker_fatal: str | None = None
@@ -271,6 +345,147 @@ class InspectAdapter(BaseAdapter):
     def approval_log(self) -> list[dict[str, Any]]:
         return list(self._approvals)
 
+    def scoring_worker_config(self) -> ForkedScorerConfig:
+        """The complete typed execution posture consent covers.
+
+        This is the enumeration of the scorer/worker configuration surface:
+        input visibility and byte caps, wall-clock and resource limits, the one
+        deliberately preserved environment value, process/filesystem/network
+        posture, output rendering bounds, scoring threshold, and fail-closed
+        semantics. Fixed implementation constants are represented alongside
+        constructor-supplied values because both are effective posture. Keeping
+        them typed prevents prose drift and makes any future change alter the
+        approval scope instead of hiding behind an unchanged sentence.
+        """
+        _validate_scoring_knobs(
+            scorer_wall_seconds=self._scorer_wall_seconds,
+            scorer_input_cap=self._scorer_input_cap,
+            scorer_output_cap=self._scorer_output_cap,
+            sample_input_cap=self._sample_input_cap,
+            pass_threshold=self._pass_threshold,
+            worker_child_path=self._worker_child_path,
+        )
+        answer_target_cap = self._scorer_input_cap // 2
+        originals = getattr(type(self), "_assay_original_score_with", ())
+        if originals:
+            override_module, override_qualname = _callable_identity(
+                originals[0], label="scoring override"
+            )
+        else:
+            override_module = override_qualname = None
+
+        protocol = getattr(self, "protocol", None)
+        if protocol is None:
+            protocol_type = protocol_name = protocol_render = protocol_prepare = None
+            protocol_grants = None
+        else:
+            # WildInspectAdapter's answer protocol is a scoring-behavior
+            # configuration: RAW and MULTIPLE_CHOICE must never share consent.
+            # Its callables are identified exactly by module/qualname rather
+            # than reduced to a display string; malformed custom objects fail
+            # before approval instead of being partially represented.
+            protocol_type = (type(protocol).__module__, type(protocol).__qualname__)
+            protocol_name = getattr(protocol, "name", None)
+            if type(protocol_name) is not str:
+                raise ValueError("answer protocol has no exact string name")
+            render = getattr(protocol, "render", None)
+            if not callable(render):
+                raise ValueError("answer protocol has no callable render hook")
+            protocol_render = _callable_identity(render, label="answer protocol render")
+            prepare = getattr(protocol, "prepare", None)
+            if prepare is not None and not callable(prepare):
+                raise ValueError("answer protocol prepare hook is neither callable nor None")
+            protocol_prepare = (
+                None if prepare is None else _callable_identity(prepare, label="answer protocol prepare")
+            )
+            grants = getattr(protocol, "grants", None)
+            if grants is None:
+                raise ValueError("answer protocol has no exact grants set")
+            protocol_grants = tuple(sorted(grants))
+            if any(type(item) is not str for item in protocol_grants):
+                raise ValueError("answer protocol grants are not exact strings")
+
+        return ForkedScorerConfig(
+            execution=ScoringExecutionConfig(
+                sample_input_cap=self._sample_input_cap,
+                scorer_input_cap=self._scorer_input_cap,
+                answer_cap=answer_target_cap,
+                target_cap=answer_target_cap,
+                scorer_output_cap=self._scorer_output_cap,
+                pass_threshold=self._pass_threshold,
+                wall_seconds=self._scorer_wall_seconds,
+                memory_bytes=DEFAULT_MEMORY_BYTES,
+                file_bytes=DEFAULT_FILE_BYTES,
+                cpu_time_limit_seconds=None,
+                open_file_limit=None,
+                pids_limit=None,
+                nice_increment=NICE_INCREMENT,
+            ),
+            protocol=WorkerProtocolConfig(
+                frame_format=FRAME_FORMAT,
+                pickle_transport=False,
+                json_object_response_required=True,
+                finite_rewards_required=True,
+                reject_oversized_input=True,
+                reject_oversized_output=True,
+                reject_malformed_output=True,
+                crash_fails_closed=True,
+                worker_exit_fails_closed=True,
+                hang_fails_closed_at_wall_clock=True,
+                request_flood_capped=True,
+                response_flood_capped=True,
+                kill_on_timeout=True,
+                kill_on_protocol_error=True,
+                refuse_after_boundary_failure=True,
+                unknown_operation_rejected=True,
+                fresh_worker_per_call=True,
+                subclass_overrides_contained=True,
+                subclass_override_present=bool(originals),
+                adapter_class_module=type(self).__module__,
+                adapter_class_qualname=type(self).__qualname__,
+                score_override_module=override_module,
+                score_override_qualname=override_qualname,
+                answer_protocol_type=protocol_type,
+                answer_protocol_name=protocol_name,
+                answer_protocol_render=protocol_render,
+                answer_protocol_prepare=protocol_prepare,
+                answer_protocol_grants=protocol_grants,
+                allowed_operations=("score", "score_override"),
+                profile_value_max_chars=_MAX_VALUE_CHARS,
+                profile_value_max_items=_MAX_VALUE_ITEMS,
+                profile_value_max_depth=_MAX_VALUE_DEPTH,
+                profile_value_node_budget=_MAX_VALUE_NODES,
+            ),
+            posture=WorkerPostureConfig(
+                forked_worker=True,
+                child_session=True,
+                process_group_sigkill=True,
+                ordinary_subprocess_group_cleanup=True,
+                new_session_escape_possible=True,
+                stdio_detached=True,
+                inherited_fds_closed=True,
+                fd_fallback_scan_limit=FD_FALLBACK_SCAN_LIMIT,
+                environment_lookup_cleared=True,
+                preserved_environment_keys=("PATH",),
+                child_path=self._worker_child_path,
+                environment_secret_erasure=False,
+                procfs_environment_exposure=True,
+                fork_memory_copy=True,
+                task_construction_inside_boundary=False,
+                same_user=True,
+                same_filesystem=True,
+                same_network=True,
+                user_namespace=False,
+                mount_namespace=False,
+                network_namespace=False,
+                pid_namespace=False,
+                seccomp_filter=False,
+                capability_drop=False,
+                cgroup_resource_controller=False,
+                working_directory_isolated=False,
+            ),
+        )
+
     def scoring_request(self) -> InProcessRequest:
         """Exactly what the approver is asked to allow, spelled out."""
         return InProcessRequest(
@@ -290,6 +505,9 @@ class InspectAdapter(BaseAdapter):
             protections=[
                 f"wall clock {self._scorer_wall_seconds:g}s per scoring call",
                 f"request cap {self._scorer_input_cap} bytes",
+                f"answer cap {self._scorer_input_cap // 2} bytes",
+                f"target cap {self._scorer_input_cap // 2} bytes",
+                f"sample input cap {self._sample_input_cap} bytes before scorer execution",
                 f"response cap {self._scorer_output_cap} bytes",
                 "responses are JSON, never pickle",
                 "inherited stdout/stderr/stdin closed",
@@ -298,6 +516,7 @@ class InspectAdapter(BaseAdapter):
                 "child process group is SIGKILLed when the scoring call ends",
                 "each worker is single-use, so scorer state cannot carry across calls",
             ],
+            configuration=self.scoring_worker_config(),
             risk=(
                 "the worker is still the same user with the same filesystem and "
                 "network access. Clearing child os.environ is hygiene only, not a "
@@ -317,6 +536,11 @@ class InspectAdapter(BaseAdapter):
         person down until they say yes.
         """
         if self._scoring_approved:
+            if self.scoring_worker_config() != self._approved_scoring_config:
+                raise ApprovalDenied(
+                    "the scorer worker configuration changed after approval; "
+                    "the changed posture was not executed"
+                )
             return
         request = self.scoring_request()
         if self._scoring_approved is None:
@@ -333,11 +557,28 @@ class InspectAdapter(BaseAdapter):
                 }
             )
             self._scoring_approved = granted
+            self._approved_scoring_config = request.configuration if granted else None
         if not self._scoring_approved:
             raise ApprovalDenied(
                 f"running {self._env_id}'s scorer in a forked worker was not "
                 "approved; nothing was scored. The worker is only partially "
                 "contained -- pass `--yes` or set ASSAY_APPROVE_ALL if you accept that"
+            )
+
+    def _require_approved_scoring_posture(self) -> None:
+        """Approve, then prove the posture being executed is the posture approved.
+
+        Python privacy is a convention, so a caller can technically mutate the
+        cap attributes after answering the prompt. That mutation must not make
+        consent travel through time: every scoring call re-reads the effective
+        typed configuration and refuses if it differs from the approved object.
+        """
+        self.authorise_scoring()
+        current = self.scoring_worker_config()
+        if current != self._approved_scoring_config:
+            raise ApprovalDenied(
+                "the scorer worker configuration changed after approval; "
+                "the changed posture was not executed"
             )
 
     # -- forked scorer worker ----------------------------------------------
@@ -360,6 +601,9 @@ class InspectAdapter(BaseAdapter):
             input_cap=self._scorer_input_cap,
             output_cap=self._scorer_output_cap,
             wall_seconds=self._scorer_wall_seconds,
+            memory_bytes=DEFAULT_MEMORY_BYTES,
+            file_bytes=DEFAULT_FILE_BYTES,
+            child_path=self._worker_child_path,
         )
         self._worker = worker
         # The worker does not reference the adapter in the parent, so this
@@ -536,7 +780,7 @@ class InspectAdapter(BaseAdapter):
 
     def _score_override_with(self, sample, answer: str, target_text: str) -> Score:
         """Contain a subclass `_score_with` without changing the subclass file."""
-        self.authorise_scoring()
+        self._require_approved_scoring_posture()
         self._check_scoring_inputs(sample, answer, target_text)
         result = self._call_scoring_worker(
             {
@@ -558,7 +802,7 @@ class InspectAdapter(BaseAdapter):
         return Score(passed=passed, reward=float(reward), profile=profile)
 
     def _score_with(self, sample, answer: str, target_text: str) -> Score:
-        self.authorise_scoring()
+        self._require_approved_scoring_posture()
         self._check_scoring_inputs(sample, answer, target_text)
         result = self._call_scoring_worker(
             {

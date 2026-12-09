@@ -15,8 +15,9 @@ The boundary that is real:
 * the child is a separate session/process group, so a timeout can SIGKILL the
   scorer and anything it spawned underneath it;
 * inherited stdout/stderr/stdin are redirected, `os.environ` lookups are
-  cleared as hygiene, inherited unrelated file descriptors are closed, and
-  file-size/address-space rlimits are applied.
+  cleared as hygiene except that the exact worker `PATH` is preserved,
+  inherited unrelated file descriptors are closed, and file-size/address-space
+  rlimits are applied.
 
 The boundary that is not real:
 
@@ -51,6 +52,10 @@ from typing import Any, Callable
 FRAME = struct.Struct("!I")
 DEFAULT_MEMORY_BYTES = 1024**3
 DEFAULT_FILE_BYTES = 16 * 1024**2
+DEFAULT_CHILD_PATH = "/usr/bin:/bin"
+FD_FALLBACK_SCAN_LIMIT = 256
+NICE_INCREMENT = 10
+FRAME_FORMAT = "length-prefixed-json-uint32be"
 
 
 class WorkerError(RuntimeError):
@@ -152,7 +157,7 @@ def _close_inherited_fds(keep: set[int]) -> None:
     try:
         fds = [int(name) for name in os.listdir("/proc/self/fd") if name.isdigit()]
     except (FileNotFoundError, PermissionError):
-        fds = list(range(256))
+        fds = list(range(FD_FALLBACK_SCAN_LIMIT))
     for fd in fds:
         if fd in keep or fd in (0, 1, 2):
             continue
@@ -162,7 +167,13 @@ def _close_inherited_fds(keep: set[int]) -> None:
             pass
 
 
-def _harden_child(control_read: int, control_write: int, memory_bytes: int | None, file_bytes: int) -> None:
+def _harden_child(
+    control_read: int,
+    control_write: int,
+    memory_bytes: int | None,
+    file_bytes: int,
+    child_path: str,
+) -> None:
     """Reduce what the forked scorer inherits. Never raises by design."""
     try:
         os.setsid()
@@ -185,9 +196,8 @@ def _harden_child(control_read: int, control_write: int, memory_bytes: int | Non
     # accidental `os.environ` read. It is not secrecy and must never be presented
     # as a protection: procfs can expose exec-time and parent environment bytes,
     # and fork copies memory already materialised into Python objects.
-    path = os.environ.get("PATH", "/usr/bin:/bin")
     os.environ.clear()
-    os.environ["PATH"] = path
+    os.environ["PATH"] = child_path
 
     if memory_bytes is not None:
         try:
@@ -199,7 +209,7 @@ def _harden_child(control_read: int, control_write: int, memory_bytes: int | Non
     except (OSError, ValueError):
         pass
     try:
-        os.nice(10)
+        os.nice(NICE_INCREMENT)
     except OSError:
         pass
     _close_inherited_fds({control_read, control_write})
@@ -241,9 +251,12 @@ class ContainedWorker:
         wall_seconds: float = 5.0,
         memory_bytes: int | None = DEFAULT_MEMORY_BYTES,
         file_bytes: int = DEFAULT_FILE_BYTES,
+        child_path: str | None = None,
     ) -> "ContainedWorker":
         if not hasattr(os, "fork"):
             raise WorkerError("the forked scorer worker requires os.fork")
+        if child_path is None:
+            child_path = os.environ.get("PATH", DEFAULT_CHILD_PATH)
         request_read, request_write = os.pipe()
         response_read, response_write = os.pipe()
         pid = os.fork()
@@ -251,7 +264,7 @@ class ContainedWorker:
             try:
                 os.close(request_write)
                 os.close(response_read)
-                _harden_child(request_read, response_write, memory_bytes, file_bytes)
+                _harden_child(request_read, response_write, memory_bytes, file_bytes, child_path)
                 child_main(request_read, response_write)
             except BaseException:
                 # The child must never return into the caller's stack. Its one

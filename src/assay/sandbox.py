@@ -41,7 +41,10 @@ image. The inspect_ai adapter now runs those closures in a forked worker rather
 than in the auditor's interpreter, with JSON byte caps and a wall clock, but the
 worker is still the same user on the same filesystem and network. That residual
 hole goes through the same gate and is named on the card rather than going
-unmentioned.
+unmentioned. Keyboard consent is scoped to a type-preserving canonical form of
+the effective worker configuration as well as the prose shown; a value that
+cannot be represented exactly refuses closed instead of disappearing from the
+scope.
 
 What a wall-clock timeout means here, exactly. A timeout used to be only a
 timeout-shaped result: `subprocess.run` killed the `docker` *client* on the
@@ -66,12 +69,13 @@ exit 124, `ok` False, on every path.
 
 from __future__ import annotations
 
+import math
 import os
 import shutil
 import subprocess
 import sys
 import uuid
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any, Callable, ClassVar, Protocol, TextIO
 
@@ -127,6 +131,209 @@ class ExecRequest:
     workdir: str = "/work"
 
 
+class ApprovalScopeError(TypeError):
+    """A request contains a value that cannot be represented exactly.
+
+    Standing approval is consent to a precise execution posture. If that
+    posture cannot be canonicalised without loss, the safe answer is refusal,
+    not a broader key made by stringifying or omitting the awkward value.
+    """
+
+
+@dataclass(frozen=True)
+class ScoringExecutionConfig:
+    """Typed scorer/worker limits whose values change scoring exposure.
+
+    These are numeric or boolean execution controls, not prose. They are kept
+    separate from the human-readable `protections` list so consent is scoped by
+    the exact values rather than by whether two sentences happen to match.
+    """
+
+    sample_input_cap: int
+    scorer_input_cap: int
+    answer_cap: int
+    target_cap: int
+    scorer_output_cap: int
+    pass_threshold: float
+    wall_seconds: float
+    memory_bytes: int | None
+    file_bytes: int
+    cpu_time_limit_seconds: int | None
+    open_file_limit: int | None
+    pids_limit: int | None
+    nice_increment: int
+
+
+@dataclass(frozen=True)
+class WorkerProtocolConfig:
+    """Typed transport, rendering and failure semantics of a forked worker."""
+
+    frame_format: str
+    pickle_transport: bool
+    json_object_response_required: bool
+    finite_rewards_required: bool
+    reject_oversized_input: bool
+    reject_oversized_output: bool
+    reject_malformed_output: bool
+    crash_fails_closed: bool
+    worker_exit_fails_closed: bool
+    hang_fails_closed_at_wall_clock: bool
+    request_flood_capped: bool
+    response_flood_capped: bool
+    kill_on_timeout: bool
+    kill_on_protocol_error: bool
+    refuse_after_boundary_failure: bool
+    unknown_operation_rejected: bool
+    fresh_worker_per_call: bool
+    subclass_overrides_contained: bool
+    subclass_override_present: bool
+    adapter_class_module: str
+    adapter_class_qualname: str
+    score_override_module: str | None
+    score_override_qualname: str | None
+    answer_protocol_type: tuple[str, str] | None
+    answer_protocol_name: str | None
+    answer_protocol_render: tuple[str, str] | None
+    answer_protocol_prepare: tuple[str, str] | None
+    answer_protocol_grants: tuple[str, ...] | None
+    allowed_operations: tuple[str, ...]
+    profile_value_max_chars: int
+    profile_value_max_items: int
+    profile_value_max_depth: int
+    profile_value_node_budget: int
+
+
+@dataclass(frozen=True)
+class WorkerPostureConfig:
+    """Typed process/environment/filesystem posture of a forked worker.
+
+    `True` is not always a protection here: several fields explicitly record
+    residual exposure. The point is that the posture is exact and in scope.
+    """
+
+    forked_worker: bool
+    child_session: bool
+    process_group_sigkill: bool
+    ordinary_subprocess_group_cleanup: bool
+    new_session_escape_possible: bool
+    stdio_detached: bool
+    inherited_fds_closed: bool
+    fd_fallback_scan_limit: int
+    environment_lookup_cleared: bool
+    preserved_environment_keys: tuple[str, ...]
+    child_path: str
+    environment_secret_erasure: bool
+    procfs_environment_exposure: bool
+    fork_memory_copy: bool
+    task_construction_inside_boundary: bool
+    same_user: bool
+    same_filesystem: bool
+    same_network: bool
+    user_namespace: bool
+    mount_namespace: bool
+    network_namespace: bool
+    pid_namespace: bool
+    seccomp_filter: bool
+    capability_drop: bool
+    cgroup_resource_controller: bool
+    working_directory_isolated: bool
+
+
+@dataclass(frozen=True)
+class ForkedScorerConfig:
+    """The complete typed configuration consent covers for scorer execution."""
+
+    execution: ScoringExecutionConfig
+    protocol: WorkerProtocolConfig
+    posture: WorkerPostureConfig
+
+
+def canonical_shape(value: Any, *, path: str = "value") -> Any:
+    """A hashable, type-preserving, lossless shape for approval scoping.
+
+    Only values with an exact representation are accepted. In particular an
+    arbitrary object is never reduced to `str()` or `repr()`: either its type
+    is one of the exact shapes below, or approval scope construction fails.
+    Floats are encoded with `.hex()` because decimal formatting can lose the
+    distinction between adjacent values, and non-finite floats are refused
+    rather than being given a pretend canonical identity.
+    """
+    if value is None:
+        return ("none",)
+    if type(value) is bool:
+        return ("bool", value)
+    if type(value) is int:
+        return ("int", value)
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise ApprovalScopeError(f"{path} is a non-finite float and has no exact approval shape")
+        return ("float", value.hex())
+    if type(value) is str:
+        return ("str", value)
+    if isinstance(value, Path):
+        return ("path", type(value).__module__, type(value).__qualname__, str(value))
+    if is_dataclass(value) and not isinstance(value, type):
+        return (
+            "dataclass",
+            type(value).__module__,
+            type(value).__qualname__,
+            tuple(
+                (item.name, canonical_shape(getattr(value, item.name), path=f"{path}.{item.name}"))
+                for item in fields(value)
+            ),
+        )
+    if type(value) is tuple:
+        return ("tuple", tuple(canonical_shape(v, path=f"{path}[{i}]") for i, v in enumerate(value)))
+    if type(value) is list:
+        return ("list", tuple(canonical_shape(v, path=f"{path}[{i}]") for i, v in enumerate(value)))
+    if type(value) is dict:
+        entries = [
+            (canonical_shape(k, path=f"{path}.key"), canonical_shape(v, path=f"{path}[{k!r}]"))
+            for k, v in value.items()
+        ]
+        return ("dict", tuple(sorted(entries, key=repr)))
+    raise ApprovalScopeError(
+        f"{path} has type {type(value).__module__}.{type(value).__qualname__}, "
+        "which cannot be represented exactly in an approval scope"
+    )
+
+
+def _exact_literal(value: Any) -> str:
+    """Operator-readable exact literal for the primitive config values."""
+    if type(value) is float:
+        return f"{value!r} ({value.hex()})"
+    if type(value) is tuple:
+        return "(" + ", ".join(_exact_literal(v) for v in value) + ("," if len(value) == 1 else "") + ")"
+    return repr(value)
+
+
+def exact_config_lines(config: Any, *, prefix: str = "") -> list[str]:
+    """Flatten a typed dataclass configuration into exact operator-visible fields."""
+    if not (is_dataclass(config) and not isinstance(config, type)):
+        raise ApprovalScopeError("the effective configuration is not a typed dataclass")
+    lines: list[str] = []
+    if not prefix:
+        lines.append(
+            "  exact-config type = "
+            f"{type(config).__module__}.{type(config).__qualname__}"
+        )
+    for item in fields(config):
+        value = getattr(config, item.name)
+        name = f"{prefix}{item.name}"
+        if is_dataclass(value) and not isinstance(value, type):
+            lines.append(
+                f"  exact-config {name}.type = "
+                f"{type(value).__module__}.{type(value).__qualname__}"
+            )
+            lines.extend(exact_config_lines(value, prefix=f"{name}."))
+        else:
+            # Validate before display. A value that cannot enter the scope also
+            # cannot be honestly shown as part of the scope.
+            canonical_shape(value, path=name)
+            lines.append(f"  exact-config {name} = {_exact_literal(value)}")
+    return lines
+
+
 @dataclass(frozen=True)
 class InProcessRequest:
     """Third-party Python that Docker is not containing.
@@ -148,12 +355,20 @@ class InProcessRequest:
     #: `in-process` or `forked-worker`.
     execution: str = "in-process"
     #: Controls that genuinely exist, stated separately from those that do not.
+    #: This prose is still shown and still scoped, but it is not the canonical
+    #: machine representation of numeric or boolean execution posture.
     protections: list[str] = field(default_factory=list)
     #: What saying yes exposes.
     risk: str = (
         "this code runs with the auditor's filesystem, environment variables and "
         "network access; none of the Docker containment applies to it"
     )
+
+    #: The exact typed effective configuration, when the execution mechanism
+    #: has one. It is canonicalised field-by-field into the approval scope and
+    #: displayed to the operator. Unsupported values make scope construction
+    #: fail closed rather than being stringified or omitted.
+    configuration: object | None = None
 
 
 @dataclass(frozen=True)
@@ -187,6 +402,8 @@ def describe(request: "ExecRequest | InProcessRequest") -> list[str]:
         ]
         if request.protections:
             lines.append(f"  limits       {'; '.join(request.protections)}")
+        if request.configuration is not None:
+            lines.extend(exact_config_lines(request.configuration))
         if request.callables:
             lines.append(f"  code         {', '.join(request.callables)}")
         return lines
@@ -243,26 +460,40 @@ def approval_scope(request: "ExecRequest | InProcessRequest") -> tuple[Any, ...]
     if isinstance(request, InProcessRequest):
         # Every field on the request is consent-relevant here: the scorer/task
         # identity and callable set are not separable from the wall clock, byte
-        # caps, cleanup posture, or the residual risk the operator was shown.
-        # A shorter key would let one keyboard `a` silently authorise a weaker
-        # worker than the one described at the prompt.
+        # caps, input-visibility limits, cleanup posture, scoring threshold,
+        # failure semantics, or the residual risk the operator was shown. The
+        # shape is derived from the dataclass rather than a hand-written field
+        # list, and typed nested configurations are canonicalised recursively.
+        # A value without an exact representation raises instead of silently
+        # widening consent.
         shape = []
         for item in fields(InProcessRequest):
             value = getattr(request, item.name)
-            shape.append((item.name, tuple(value) if isinstance(value, list) else value))
+            shape.append((item.name, canonical_shape(value, path=f"InProcessRequest.{item.name}")))
         return ("python", tuple(shape))
     p = request.policy
     # Likewise, take the policy shape from the dataclass itself rather than
     # remembering a hand-written list of security-relevant fields. `tmpfs` is
     # a filesystem posture, and omitting it (or any future policy field) would
-    # make approval broader than the request the human actually saw.
-    policy_shape = tuple((item.name, getattr(p, item.name)) for item in fields(SandboxPolicy))
+    # make approval broader than the request the human actually saw. Type tags
+    # keep, for example, boolean true distinct from integer one.
+    policy_shape = tuple(
+        (item.name, canonical_shape(getattr(p, item.name), path=f"SandboxPolicy.{item.name}"))
+        for item in fields(SandboxPolicy)
+    )
     return (
         "docker",
         policy_shape,
-        tuple(request.command),
-        request.workdir,
-        tuple((str(m.source), m.target, m.read_only) for m in request.mounts),
+        canonical_shape(request.command, path="ExecRequest.command"),
+        canonical_shape(request.workdir, path="ExecRequest.workdir"),
+        tuple(
+            (
+                canonical_shape(m.source, path="Mount.source"),
+                canonical_shape(m.target, path="Mount.target"),
+                canonical_shape(m.read_only, path="Mount.read_only"),
+            )
+            for m in request.mounts
+        ),
     )
 
 
@@ -363,13 +594,20 @@ class PromptApprover:
             return False
 
     def __call__(self, request: "ExecRequest | InProcessRequest") -> bool:
-        scope = approval_scope(request)
+        out = self.stream or sys.stderr
+        try:
+            scope = approval_scope(request)
+            detail = describe(request)
+        except ApprovalScopeError as exc:
+            print("", file=out)
+            print("assay refused untrusted third-party code without asking:", file=out)
+            print(f"  exact approval scope unavailable: {exc}", file=out, flush=True)
+            return False
         if scope in self.standing_scopes:
             return True
-        out = self.stream or sys.stderr
         print("", file=out)
         print("assay is about to run untrusted third-party code:", file=out)
-        for line in describe(request):
+        for line in detail:
             print(line, file=out)
         if not self.can_ask():
             print(f"  {NO_TERMINAL}", file=out, flush=True)

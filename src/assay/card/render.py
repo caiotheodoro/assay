@@ -130,13 +130,15 @@ def _approval_section(report: AuditReport) -> list[str]:
         )
     lines.append("")
 
-    seen: list[str] = []
+    seen: set[tuple[str, tuple[str, ...]]] = set()
     for a in approvals:
-        if a["what"] in seen:
+        detail = tuple(str(line) for line in (a.get("detail") or []))
+        key = (str(a["what"]), detail)
+        if key in seen:
             continue
-        seen.append(a["what"])
+        seen.add(key)
         lines += ["What the approver was shown:", "", "```"]
-        lines += list(a.get("detail") or [])
+        lines += list(detail)
         lines += ["```", ""]
     return lines
 
