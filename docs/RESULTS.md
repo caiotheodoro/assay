@@ -564,9 +564,14 @@ with environments nobody here wrote is the first thing worth doing next — care
 
 ---
 
-## The headline survives a 1042% error in one made-up number
+## The headline survives a 1042% error in one scenario constant
 
-Every expected-loss figure is denominated in "engineer-hours-equivalent". Nothing derives the missed-CRITICAL anchor. It is a considered guess, and every number above scales linearly with it.
+Every expected-loss figure is denominated in "engineer-hours-equivalent". The exact shipped missed-CRITICAL anchor remains a scenario input rather than a measurement. `results/cost_derivation.json` now derives component ranges for the named users, and the research-run negative check is explicit:
+
+Canonical cost derivation (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs the researcher 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD), and the shipped 120.0 is outside that range.
+
+Those low–high ranges come from stated assumption ends, not sampling intervals, and the assumed inputs remain assumptions. What no artifact measures is an organisation's own exchange rate; the expected-loss figures are affine in the shipped anchor.
+
 Canonical cost sensitivity (`results/cost_sensitivity.json`): the shipped CRITICAL cost is 120.0, the `assay` crossover against `flag_everything` is 1371.0, and the headline survives a 1042% error in that cost.
 
 So: sweep it. `uv run --extra adapters python scripts/cost_sensitivity.py`, holding

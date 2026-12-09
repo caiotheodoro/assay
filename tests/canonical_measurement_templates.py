@@ -506,7 +506,8 @@ def build_inventory(root: Path) -> RenderedInventory:
             f"this user {_number(derived['critical_hours']['low'])} to {_number(derived['critical_hours']['high'])} "
             f"engineer-hours ({_number(derived['critical_usd']['low'])} to {_number(derived['critical_usd']['high'])} USD); "
             f"a false alarm costs {_number(derived['false_alarm_hours']['low'])} to "
-            f"{_number(derived['false_alarm_hours']['high'])} engineer-hours.",
+            f"{_number(derived['false_alarm_hours']['high'])} engineer-hours "
+            f"({_number(derived['false_alarm_usd']['low'])} to {_number(derived['false_alarm_usd']['high'])} USD).",
             "results/cost_derivation.json",
             profile=profile_name,
         )

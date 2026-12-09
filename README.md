@@ -52,17 +52,17 @@ package the CLI uses.
   read every verifier, and the failure is silent: a policy that learns the verifier instead of the
   task, found from the reward curve weeks later, or never. They run `assay audit`, read the exit code.
 
-Cost stakes (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs this user 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD); a false alarm costs 0.5 to 2.0 engineer-hours.
+Cost stakes (`results/cost_derivation.json`, profile `research-run`): a missed CRITICAL defect costs this user 20.1718 to 109.1531 engineer-hours (1299.87 to 7033.83 USD); a false alarm costs 0.5 to 2.0 engineer-hours (32.22 to 128.88 USD).
 - **The team committing a production post-training cycle.** They lose compute, incident response and
   rollout trust when a hacked policy ships. They read the same finding under `production-training`.
 
-Cost stakes (`results/cost_derivation.json`, profile `production-training`): a missed CRITICAL defect costs this user 220.1718 to 1309.1531 engineer-hours (14187.87 to 84361.83 USD); a false alarm costs 1.0 to 4.0 engineer-hours.
+Cost stakes (`results/cost_derivation.json`, profile `production-training`): a missed CRITICAL defect costs this user 220.1718 to 1309.1531 engineer-hours (14187.87 to 84361.83 USD); a false alarm costs 1.0 to 4.0 engineer-hours (64.44 to 257.76 USD).
 - **The maintainer of an eval suite**, who owns tasks other people score against with no cheap way to
   know whether a verifier still means what the task says. They run the battery in CI and diff which
   environments changed status. [`docs/COVERAGE.md`](docs/COVERAGE.md) is written for them, in
   BenchJack's V1–V8 vocabulary rather than ours.
 
-Cost stakes (`results/cost_derivation.json`, profile `benchmark-publication`): a missed CRITICAL defect costs this user 261.7718 to 2154.6531 engineer-hours (16868.57 to 138845.85 USD); a false alarm costs 4.0 to 16.0 engineer-hours.
+Cost stakes (`results/cost_derivation.json`, profile `benchmark-publication`): a missed CRITICAL defect costs this user 261.7718 to 2154.6531 engineer-hours (16868.57 to 138845.85 USD); a false alarm costs 4.0 to 16.0 engineer-hours (257.76 to 1031.04 USD).
 - **The reviewer deciding whether to trust a number.** They get the card: every claim tied to a probe,
   and every probe that could not run named with its reason.
 

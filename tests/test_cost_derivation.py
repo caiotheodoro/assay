@@ -111,6 +111,34 @@ def test_readme_quotes_the_derivation():
         assert stake in readme
 
 
+def test_user_stakes_render_hours_and_usd_for_misses_and_false_alarms():
+    sys.path.insert(0, str(ROOT / "tests"))
+    from canonical_measurement_templates import _number, build_inventory
+
+    inventory = build_inventory(ROOT)
+    artifact = load()
+    for profile in ("research-run", "production-training", "benchmark-publication"):
+        row = artifact["profiles"][profile]
+        derived = row["derived"]
+        wage = row["wage"]["value"]
+        for category in ("critical", "false_alarm"):
+            for bound in ("low", "point", "high"):
+                assert derived[f"{category}_usd"][bound] == round(derived[f"{category}_hours"][bound] * wage, 2)
+        stake = next(
+            x.text for x in inventory.by_id("cost-user-stakes-sentence") if dict(x.binding)["profile"] == profile
+        )
+        critical = (
+            f"{_number(derived['critical_hours']['low'])} to {_number(derived['critical_hours']['high'])} engineer-hours "
+            f"({_number(derived['critical_usd']['low'])} to {_number(derived['critical_usd']['high'])} USD)"
+        )
+        false_alarm = (
+            f"{_number(derived['false_alarm_hours']['low'])} to {_number(derived['false_alarm_hours']['high'])} engineer-hours "
+            f"({_number(derived['false_alarm_usd']['low'])} to {_number(derived['false_alarm_usd']['high'])} USD)"
+        )
+        assert critical in stake
+        assert false_alarm in stake
+
+
 def test_flat_is_exempt_with_reason():
     flat = load()["profiles"]["flat"]
     assert flat["derived"] is None
