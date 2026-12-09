@@ -48,7 +48,7 @@ Executable regression/breakout evidence is in `tests/test_contained_scorer.py`:
 oversized inputs are rejected before the scorer runs, oversized outputs are
 rejected, ordinary child `os.environ` lookups are cleared, child memory writes
 do not mutate the parent, and scorer state does not carry into the next scoring
-call. Four tests are deliberately negative evidence: a synthetic object already
+call. Three tests are deliberately negative evidence: a synthetic object already
 present in parent Python memory is visible to the forked scorer, exec-time and
 parent environment bytes remain recoverable through procfs despite environment
 lookup scrubbing, and a same-user filesystem write still succeeds.
