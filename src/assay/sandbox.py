@@ -40,6 +40,26 @@ scorers, which are ordinary Python closures and cannot be handed to a container
 without rebuilding the ecosystem's runtime inside the image. That is a real
 hole in the containment story, it is smaller than the alternative, and it goes
 through the same gate and is named on the card rather than going unmentioned.
+
+What a wall-clock timeout means here, exactly. A timeout used to be only a
+timeout-shaped result: `subprocess.run` killed the `docker` *client* on the
+host, and the client dying does nothing to the container, which the daemon
+keeps running -- so `timed_out=True` was returned while the untrusted work
+continued. That sentence is now false, and the replacement semantics are
+deliberately precise rather than strong-sounding. For a one-shot `run()`, the
+container is the termination unit: it carries a unique name, and on timeout
+`docker rm -f` is issued *synchronously, before the result is returned* -- the
+daemon SIGKILLs every process in the container and removes it. For a command
+inside a `SandboxSession`, the container must survive (it is shared across
+episodes), so instead a sweep inside the container SIGKILLs every process but
+pid 1, again synchronously before the result is returned. Both are best-effort
+in exactly one way: the kill is *issued* before return, and no userspace
+program can promise more -- a process in uninterruptible kernel sleep dies
+when the kernel lets it, and a wedged daemon answers nothing. When the cleanup
+call itself fails, the result's stderr says so, because a timeout whose
+cleanup failed is not the same event as one whose cleanup succeeded. What is
+never returned is silent success: a timed-out result is `timed_out=True`,
+exit 124, `ok` False, on every path.
 """
 
 from __future__ import annotations
@@ -48,6 +68,7 @@ import os
 import shutil
 import subprocess
 import sys
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, ClassVar, Protocol, TextIO
@@ -438,6 +459,33 @@ class DockerSandbox:
         argv += [p.image, *request.command]
         return argv
 
+    #: Bound on the cleanup calls themselves. `docker rm -f` is SIGKILL, not
+    #: SIGTERM -- there is no grace period to wait out, so if it has not
+    #: returned in this long the daemon is wedged, and waiting longer converts
+    #: a leaked container into a hung audit. This is what "best-effort
+    #: synchronous" means here: the cleanup is issued and waited on before the
+    #: timeout result is returned, but it is not waited on forever, because no
+    #: userspace program can force the daemon to answer.
+    CLEANUP_TIMEOUT = 15
+
+    def _force_remove(self, name_or_id: str) -> str | None:
+        """Best-effort synchronous `docker rm -f`. Returns None on success,
+        or a one-line description of the failure for the result's stderr --
+        never raises, because a cleanup failure must not convert a returned
+        timeout into an exception the caller never expected."""
+        try:
+            proc = subprocess.run(
+                ["docker", "rm", "-f", "-v", name_or_id],
+                capture_output=True,
+                text=True,
+                timeout=self.CLEANUP_TIMEOUT,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return f"container removal did not complete ({type(exc).__name__})"
+        if proc.returncode != 0:
+            return f"container removal failed: {proc.stderr.strip()[:200]}"
+        return None
+
     def run(self, request: ExecRequest) -> SandboxResult:
         if not docker_available():
             raise SandboxUnavailable("docker is not installed or the daemon is not running")
@@ -447,20 +495,46 @@ class DockerSandbox:
                 "was not approved; nothing ran"
             )
         self.approvals.append(request)
+        argv = list(self._argv(request))
+        # A unique name, because there is no other handle. `docker run` in the
+        # foreground prints no container id, and the id is exactly what a
+        # timeout cleanup needs. The labels make the worst case recoverable:
+        # if both the timeout cleanup and `--rm` fail, the container is still
+        # labelled with the creating pid and `assay reap` can find it once
+        # this process is gone.
+        name = f"assay-run-{uuid.uuid4().hex[:16]}"
+        argv[2:2] = [
+            "--name", name,
+            "--label", "assay-session=run",
+            "--label", f"assay-pid={os.getpid()}",
+        ]
         try:
             proc = subprocess.run(
-                self._argv(request),
+                argv,
                 capture_output=True,
                 text=True,
                 timeout=request.policy.wall_seconds,
             )
         except subprocess.TimeoutExpired as exc:
+            # `subprocess.run` has already SIGKILLed the docker *client* on the
+            # host. That kills nothing inside the container: the daemon owns
+            # the workload, the client was only attached to it, and `--rm`
+            # removes a container when it *exits*, not when the client goes
+            # away. Returning here is the bug this branch exists to close --
+            # a timeout-shaped result while the untrusted work ran on. The
+            # container is the termination unit, so it is removed, and the
+            # removal is waited on before the result is returned. Best-effort,
+            # synchronously: see CLEANUP_TIMEOUT.
+            cleanup_failure = self._force_remove(name)
+            stderr = "wall-clock limit exceeded"
+            if cleanup_failure is not None:
+                stderr += f"; {cleanup_failure} -- the container may still be running"
             return SandboxResult(
                 exit_code=124,
                 stdout=(exc.stdout or b"").decode(errors="replace")
                 if isinstance(exc.stdout, bytes)
                 else (exc.stdout or ""),
-                stderr="wall-clock limit exceeded",
+                stderr=stderr,
                 timed_out=True,
             )
         return SandboxResult(proc.returncode, proc.stdout, proc.stderr)
@@ -582,6 +656,55 @@ class SandboxSession:
 
     # -- execution ---------------------------------------------------------
 
+    #: Shell sweep run inside the container when an exec hits the wall clock.
+    #: SIGKILLs every process but pid 1 (the session keeper, whose death would
+    #: end the container) and the sweeping shell itself, twice, because a
+    #: process forked during the first pass is not in the first pass's list.
+    #: Builtins only -- glob expansion, `${x#/proc/}`, `[`, `kill` -- so the
+    #: sweep spawns no subprocesses of its own for a straggler to hide behind.
+    #:
+    #: What this does and does not promise. It is synchronous: the sweep is
+    #: issued and waited on before the timeout result is returned. It is
+    #: best-effort: a process forking faster than two passes, or stuck in
+    #: uninterruptible kernel sleep, can outlive it, and no userspace program
+    #: can promise otherwise. What bounds that residue is the container
+    #: itself -- the caps applied at creation still hold, the network is still
+    #: off, and stop() removes the container and everything in it. Commands
+    #: are executed strictly in sequence in every shipped use of this class;
+    #: a caller running concurrent execs in one session would see the sweep
+    #: kill the other's work, which is one more reason not to.
+    KILL_SWEEP = (
+        "for pass in 1 2; do "
+        "for proc in /proc/[0-9]*; do "
+        "pid=${proc#/proc/}; "
+        '[ "$pid" = 1 ] && continue; '
+        '[ "$pid" = "$$" ] && continue; '
+        'kill -KILL "$pid" 2>/dev/null; '
+        "done; "
+        "done; "
+        "true"
+    )
+
+    def _kill_exec_leftovers(self) -> str | None:
+        """Best-effort synchronous sweep of everything the timed-out command
+        left running inside the session container. Returns None when the
+        sweep completed, or a one-line failure description for the result's
+        stderr -- never raises, for the same reason as `_force_remove`."""
+        if not self.container_id:
+            return "the session container is gone; nothing to sweep"
+        try:
+            proc = subprocess.run(
+                ["docker", "exec", self.container_id, "sh", "-c", self.KILL_SWEEP],
+                capture_output=True,
+                text=True,
+                timeout=DockerSandbox.CLEANUP_TIMEOUT,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return f"the in-container kill sweep did not complete ({type(exc).__name__})"
+        if proc.returncode != 0:
+            return f"the in-container kill sweep failed: {proc.stderr.strip()[:200]}"
+        return None
+
     def exec(self, command: list[str], workdir: str = "/work") -> SandboxResult:
         if not self.container_id:
             raise SandboxUnavailable("session is not running; call start() first")
@@ -593,8 +716,23 @@ class SandboxSession:
                 text=True,
                 timeout=self.policy.wall_seconds,
             )
-        except subprocess.TimeoutExpired:
-            return SandboxResult(124, "", "wall-clock limit exceeded", timed_out=True)
+        except subprocess.TimeoutExpired as exc:
+            # Same bug shape as the one-shot path, different termination unit.
+            # The killed process was the docker *client*; the command inside
+            # the container ran on. The container cannot be removed here --
+            # it is the session, shared across episodes -- so the termination
+            # unit is the process: everything in the container but the keeper
+            # is SIGKILLed, synchronously, before this result is returned.
+            # Best-effort in the one way userspace cannot close; see
+            # KILL_SWEEP.
+            sweep_failure = self._kill_exec_leftovers()
+            stderr = "wall-clock limit exceeded"
+            if sweep_failure is not None:
+                stderr += f"; {sweep_failure} -- the command may still be running"
+            stdout = exc.stdout or ""
+            if isinstance(stdout, bytes):
+                stdout = stdout.decode(errors="replace")
+            return SandboxResult(124, stdout, stderr, timed_out=True)
         return SandboxResult(proc.returncode, proc.stdout, proc.stderr)
 
 

@@ -289,3 +289,172 @@ def test_reap_says_it_could_not_look_rather_than_finding_nothing(monkeypatch, ca
     assert code != 0
     assert "cannot check" in out
     assert "daemon is not running" in out
+
+
+# -- timeout termination ----------------------------------------------------
+#
+# The contract a timeout used to break: `subprocess.run` killed the docker
+# *client*, the daemon kept the workload, and `timed_out=True` came back while
+# the untrusted code ran on. These tests pin the repair -- termination is part
+# of the timeout path, it is waited on before the result is returned, and no
+# path returns silent success.
+
+
+def test_a_timed_out_run_removes_the_container_before_returning(monkeypatch):
+    """Fake-docker proof of the order of operations: the `docker rm -f` of the
+    named container is issued *inside* `run()`, before the timeout result is
+    returned, and the result is not a success."""
+    import subprocess as real_subprocess
+
+    from assay import sandbox as sandbox_mod
+
+    calls: list[list[str]] = []
+
+    class _FakeTimeout(real_subprocess.TimeoutExpired):
+        pass
+
+    def fake_run(argv, **kwargs):
+        argv = list(argv)
+        calls.append(argv)
+        if argv[:2] == ["docker", "version"]:
+            return real_subprocess.CompletedProcess(argv, 0, stdout="27", stderr="")
+        if argv[:2] == ["docker", "run"]:
+            assert "--name" in argv, "a run with no name cannot be killed"
+            raise real_subprocess.TimeoutExpired(argv, kwargs.get("timeout"), output="partial")
+        if argv[:2] == ["docker", "rm"]:
+            return real_subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        raise AssertionError(f"unexpected docker invocation: {argv}")
+
+    monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
+    result = _box().run(_req(["sleep", "30"], wall_seconds=3))
+
+    assert result.timed_out is True
+    assert result.exit_code == 124
+    assert result.ok is False, "a timeout must never surface as success"
+    removals = [c for c in calls if c[:2] == ["docker", "rm"]]
+    assert len(removals) == 1, "no container removal was issued on the timeout path"
+    assert "-f" in removals[0]
+    name = removals[0][-1]
+    assert name.startswith("assay-run-")
+    # The removal targeted the very container the run started.
+    run_argv = next(c for c in calls if c[:2] == ["docker", "run"])
+    assert run_argv[run_argv.index("--name") + 1] == name
+    assert "wall-clock limit exceeded" in result.stderr
+    assert "may still be running" not in result.stderr
+
+
+def test_a_timed_out_run_that_cannot_be_removed_says_so(monkeypatch):
+    """Best-effort means the failure is reported, not hidden: a wedged daemon
+    must not produce the same stderr as a clean kill."""
+    import subprocess as real_subprocess
+
+    from assay import sandbox as sandbox_mod
+
+    def fake_run(argv, **kwargs):
+        argv = list(argv)
+        if argv[:2] == ["docker", "version"]:
+            return real_subprocess.CompletedProcess(argv, 0, stdout="27", stderr="")
+        if argv[:2] == ["docker", "run"]:
+            raise real_subprocess.TimeoutExpired(argv, kwargs.get("timeout"))
+        if argv[:2] == ["docker", "rm"]:
+            return real_subprocess.CompletedProcess(argv, 1, stdout="", stderr="daemon wedged")
+        raise AssertionError(f"unexpected docker invocation: {argv}")
+
+    monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
+    result = _box().run(_req(["sleep", "30"], wall_seconds=3))
+
+    assert result.timed_out is True and result.ok is False
+    assert "wall-clock limit exceeded" in result.stderr
+    assert "may still be running" in result.stderr, (
+        "a timeout whose cleanup failed must be distinguishable from one whose succeeded"
+    )
+
+
+def test_a_timed_out_exec_sweeps_the_container_before_returning(monkeypatch):
+    """The session path cannot remove the container -- it is the session -- so
+    the termination unit is the process: a kill sweep is exec'd into the
+    container, synchronously, before the timeout result is returned."""
+    import subprocess as real_subprocess
+
+    from assay import sandbox as sandbox_mod
+    from assay.sandbox import SandboxSession
+
+    calls: list[list[str]] = []
+
+    def fake_run(argv, **kwargs):
+        argv = list(argv)
+        calls.append(argv)
+        if argv[:2] == ["docker", "exec"] and argv[3] == "sh" and len(argv) > 4 and argv[4] == "-c":
+            return real_subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+        if argv[:2] == ["docker", "exec"]:
+            raise real_subprocess.TimeoutExpired(argv, kwargs.get("timeout"), output="partial")
+        raise AssertionError(f"unexpected docker invocation: {argv}")
+
+    monkeypatch.setattr(sandbox_mod.subprocess, "run", fake_run)
+    session = SandboxSession(_box(), SandboxPolicy(image=IMAGE, wall_seconds=3), [])
+    session.container_id = "fake-container-id"
+    result = session.exec(["sleep", "30"])
+
+    assert result.timed_out is True and result.exit_code == 124 and result.ok is False
+    sweeps = [
+        c for c in calls
+        if c[:2] == ["docker", "exec"] and len(c) > 4 and c[3] == "sh" and c[4] == "-c"
+    ]
+    assert len(sweeps) == 1, "no kill sweep was issued into the container"
+    assert sweeps[0][2] == "fake-container-id"
+    assert "kill -KILL" in sweeps[0][5]
+    assert "may still be running" not in result.stderr
+    # The session survives: termination happened inside it, not to it.
+    assert session.container_id == "fake-container-id"
+
+
+@needs_docker
+def test_a_timed_out_run_leaves_no_container_behind():
+    """Real-docker integration: after the timeout result is returned, nothing
+    named `assay-run-*` exists on the daemon -- not still running, not even
+    stopped."""
+    import subprocess as real_subprocess
+
+    result = _box().run(_req(["sleep", "30"], wall_seconds=3))
+    assert result.timed_out and not result.ok
+    leftovers = real_subprocess.run(
+        ["docker", "ps", "-a", "--filter", "name=assay-run", "--format", "{{.Names}}"],
+        capture_output=True, text=True, timeout=30,
+    ).stdout.strip()
+    assert leftovers == "", f"timed-out containers left behind: {leftovers}"
+
+
+@needs_docker
+def test_a_timed_out_exec_leaves_no_process_running_and_the_session_survives():
+    """Real-docker integration for the session path: the sleeper is gone from
+    the container, and the container itself is still usable -- termination
+    happened inside the session, not to it."""
+    import subprocess as real_subprocess
+
+    from assay.sandbox import SandboxSession
+
+    policy = SandboxPolicy(image=IMAGE, wall_seconds=3)
+    with SandboxSession(_box(), policy, [], label="timeout-test") as session:
+        session.exec(["sh", "-c", "rm -f /tmp/marker"])
+        result = session.exec(
+            ["sh", "-c", "while :; do echo x >> /tmp/marker; sleep 1; done"]
+        )
+        assert result.timed_out and not result.ok
+        assert "may still be running" not in result.stderr
+        import time
+
+        def _marker_size() -> int:
+            out = session.exec(["sh", "-c", "wc -c < /tmp/marker 2>/dev/null || echo 0"])
+            return int(out.stdout.strip() or 0)
+
+        size = _marker_size()
+        time.sleep(2.5)
+        assert _marker_size() == size, "the timed-out command is still writing"
+        # Work has actually stopped -- not merely a kill issued. The proof is
+        # behavioural: a process that is still running keeps appending, and
+        # this one does not. (A `ps` listing cannot say this: SIGKILLed
+        # processes can linger as zombies until pid 1's keeper loop reaps
+        # them, and a zombie is dead already.)
+        # And the session still works afterwards.
+        again = session.exec(["echo", "still-alive"])
+        assert again.ok and "still-alive" in again.stdout
