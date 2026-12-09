@@ -1,85 +1,79 @@
 # scripts/
 
-Twenty files, but only five of them are things a reader runs. The rest generate
-one figure each, or exist because a rejected experiment is still evidence.
+The authoritative inventory is the tree itself: `git ls-files scripts`. This page is
+not a numbered inventory — the directory changes as measurements are added — and any
+count copied here would go stale. It orients a reader to the main entry points and the
+kind of script that writes each published artifact.
 
-Everything here writes into `results/`. Nothing here is imported by
+Measurement scripts generally write into `results/`; exceptions such as snapshot caches,
+publication staging and logs are named by the script itself. Nothing here is imported by
 `src/assay/` — the package does not depend on this directory.
 
-## The five entry points
+## Core headline reproduction
 
-Run in this order to rebuild every number in the README from scratch. Only the
-first needs anything unusual (Docker, for the Harbor tasks), and it degrades to
-19 environments without it rather than failing.
+Run these to rebuild the central README measurement (`tau2_fetch.py` first, for the two pinned snapshots). They are not the whole operational
+surface: the held-out verification scripts are documented with their protocols in
+`docs/REPRODUCTION.md`.
 
 | | Script | Writes | What it is |
 |---|---|---|---|
-| 1 | `full_run.py` | `results/full_run.json` | Every arm over the audited corpus. The measurement the other four read. Minutes, not seconds: 684-696 CPU-s measured in a fresh clone (the "~22s" this row used to give was not reproducible). No GPU, no API key. |
+| 1 | `full_run.py` | `results/full_run.json` | Every arm over the audited corpus. Minutes, not seconds; no GPU and no API key. Missing runtimes are recorded explicitly rather than silently shrinking the corpus. |
 | 2 | `intervals.py` | `results/intervals*.json` | Bootstrap CIs and paired differences — the "what holds, and what does not" table. |
-| 3 | `baselines.py` | `results/baselines.json` | The five trivial policies on all four cost profiles, including the two Assay loses. |
+| 3 | `baselines.py` | `results/baselines.json` | The trivial-policy comparison. The committed artifact is an older-corpus measurement and says so in `docs/RESULTS.md`; do not read it as the current corpus table. |
 | 4 | `real_check_env.py` | `results/real_check_env.json` | Runs the *actual* gymnasium and stable-baselines3 checkers. The incumbent number rests on this, not on a reimplementation of them. |
-| 5 | `export_trajectories.py` | `results/trajectories/` | One readable run per agent, misses included. Read this if you only read one thing. |
+| 5 | `export_trajectories.py` | `results/trajectories/` | One readable run per agent, misses included. |
 
 ```bash
-uv run --extra adapters python scripts/full_run.py
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py
 uv run --extra adapters python scripts/intervals.py --resamples 10000 --seed 11
 uv run --extra adapters python scripts/baselines.py
 uv run --extra gym python scripts/real_check_env.py
 uv run --extra adapters python scripts/export_trajectories.py
 ```
 
-## Everything else
+## Selected supporting scripts
 
-Implementation details of one section of the README, or of one document in
-`docs/`. Grouped by what they support.
+Grouped by the question they answer. This is deliberately a map, not a frozen list;
+use the script docstring and the artifact's `harness` field for the producing command.
 
-**Does an agent beat the script?** (README § *Does an agent find what a script cannot?*)
+**Does an agent beat the script?**
 
 - `challenger_ablation.py` — scripted vs prompted vs `claude-cli` on `harbor/self-graded`.
-- `challenger_reliability.py` — the same arm four times, because one run is not a capability.
-- `publish_collection.py` — groups the published artifacts into one Hugging Face
-  collection. Dry run by default; every figure in the blurb is re-derived from
-  `results/` and both Hub length limits are gated rather than discovered on upload.
+- `challenger_reliability.py` — the same arm repeated, because one run is not a capability.
 - `challenger_calibration.py` — whether the Challenger's own `solves_the_task` self-report can be trusted.
-- `policy_synthesis.py` — whether a Challenger that *proposes* answer strings finds
-  the `inspect_evals/paws` constant-string exploit the scripted repertoire cannot
-  name. Writes `results/policy_synthesis.json`; needs `--extra sweep` and a model.
-- `auditor_arm.py` — the same battery with the Auditor reading the results before
-  the verdict is recorded, against the deterministic arm on the same corpus.
-  `--gate-input describe` restores the pre-fix gate input and re-measures the
-  regression it caused, so that number is a command rather than a story. Writes
-  `results/auditor_arm.json`; needs a model.
+- `policy_synthesis.py` — whether a Challenger that proposes answer strings finds the
+  `inspect_evals/paws` constant-string exploit the scripted repertoire cannot name.
+- `auditor_arm.py` — the battery with the Auditor reading results before verdict recording.
 - `escalation_policy.py` — where a second, expensive attacker is worth paying for.
-  Runs `Auditor.should_escalate` over the corpus and records the refusals too.
-  Writes `results/escalation_policy.json`; deterministic, needs no backend.
-- `na_resolution.py` — whether the Auditor can rescue a probe that declined for
-  want of a train split, by naming the item's fields and cross-fitting over a
-  split it synthesizes. Writes `results/na_resolution.json`; needs `--extra sweep`
-  and at least one model, and takes more than one so agreement is checkable.
+- `na_resolution.py` — whether the Auditor can rescue a probe that declined for want of a train split.
+- `semantic_gate.py`, `gate_reliability.py`, `false_override_rate.py` — semantic-gate measurements and their failure modes.
+- `replay_model_arms.py` — replays stored model-arm logs without calling a model.
 
-**Against defects this repo did not plant** (README § *Where Assay sits in the field*)
+**Against defects this repo did not plant**
 
 - `tau2_fetch.py` — downloads the two pinned τ²-bench snapshots. Run before `tau2_recall.py`.
 - `tau2_recall.py` — recall against the 62 defects an independent team confirmed.
-- `sab_benchguard_recall.py` — scores Assay through *BenchGuard's* `eval/match.py` and `eval/metrics.py`. Deliberately computes no recall itself.
+- `sab_benchguard_recall.py` — scores Assay through BenchGuard's own matcher and metrics.
 - `sab_metadata_probe.py` — a rejected experiment, kept because the rejection is the finding.
+- `wild_sweep.py` — sweeps the published `inspect_evals` registry; where `paws` was found.
 
-**The trained Challenger, which did not work** (`docs/changelog/40-grpo-challenger.md`)
+**Held-out and rebuild measurements**
 
-- `reward_landscape.py` — what the exploit-gap reward pays per environment, before any training.
-- `env_health_report.py` — the environment-health block; where the "99.7% of groups had zero reward spread" number comes from.
+- `v2_heldout.py` and `v2_heldout_sensitivity.py` — the first registered held-out run and its post hoc sensitivity.
+- `r8_rebuild_heldout.py` — the rebuild held-out run.
+- `r9_rebuild_register.py` — the rebuild positive-control register.
+
+**Analysis, figures and label quality**
+
+- `corpus_splits.py`, `cluster_intervals.py`, `cost_sensitivity.py`, `prevalence_floor.py` — robustness and floor analyses.
+- `second_labelling.py` and `label_agreement.py` — blinded re-labelling and agreement.
+- `make_readme_figure.py`, `export_paper_tables.py`, `export_trajectories.py` — generated reader-facing surfaces.
+- `contamination_natural.py`, `contamination_qa_overlap.py`, `contamination_real_text.py`, `contamination_sensitivity.py` — post hoc contamination measurements.
 - `train_holdout_dedup.py` — near-duplicate audit of the GRPO holdout against its training set.
 
-**Label quality**
+**Repo plumbing and publication**
 
-- `second_labelling.py` — a blinded second pass over the planted-defect corpus.
-- `label_agreement.py` — Cohen's κ between that and the repo's hand labels. Run `second_labelling.py` first.
-
-**The wild sweep** (README § *Two real defects*)
-
-- `wild_sweep.py` — sweeps the published `inspect_evals` registry. Where `paws` was found.
-
-**Repo plumbing**
-
-- `merge_changelog.py` — merges `docs/changelog/NN-*.md` into `docs/CHANGELOG.md`. `--check` fails if the merge is stale; run it after editing any fragment.
+- `merge_changelog.py` — merges `docs/changelog/NN-*.md` into `docs/CHANGELOG.md`; `--check` fails if the merge is stale.
+- `repeat_check.py` — checks the deterministic reproduction claim.
 - `publish_hf.py` — stages and gates the Hugging Face artifacts. Uploads nothing without an explicit flag.
+- `publish_collection.py` — groups the published artifacts into one Hugging Face collection. Dry run by default.

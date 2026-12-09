@@ -44,7 +44,7 @@ No signup, no server, nothing uploaded. Paste a spec or load one of seven plante
 Audit, and the probe battery runs in the tab under WebAssembly CPython, against the same vendored
 package the CLI uses.
 
-**Contents:** [Who this is for](#who-this-is-for) · [The result](#the-result) · [Run it](#run-it) · [Limits](#limits) · [Two real defects](#two-real-defects-in-software-shipping-today) · [The problem](#the-problem) · [Does an agent find what a script cannot?](#does-an-agent-find-what-a-script-cannot) · [The probes](#the-probes) · [Hot take](#hot-take) · [Prior art](#prior-art) · [Start here](#start-here) · [Paper, data and license](#paper-data-and-license)
+**Contents:** [Who this is for](#who-this-is-for) · [The result](#the-result) · [Run it](#run-it) · [Limits](#limits) · [Two real defects](#two-real-defects-verified-upstream-and-now-fixed) · [The problem](#the-problem) · [Does an agent find what a script cannot?](#does-an-agent-find-what-a-script-cannot) · [The probes](#the-probes) · [Hot take](#hot-take) · [Prior art](#prior-art) · [Start here](#start-here) · [Paper, data and license](#paper-data-and-license)
 
 ## Who this is for
 
@@ -331,20 +331,20 @@ once. What stays open is the shape of the problem: a silent auditor is indisting
 environment unless every route to silence is made to say so, and only the routes someone has thought
 of are covered.
 
-## Two real defects, in software shipping today
+## Two real defects, verified upstream and now fixed
 
 Both are filed upstream: [inspect_evals#2331](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2331)
 and [OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102). Both were fixed upstream after this was written: inspect_evals merged [#2334](https://github.com/UKGovernmentBEIS/inspect_evals/pull/2334) on 2026-09-16 and OpenEnv merged [#1127](https://github.com/huggingface/OpenEnv/pull/1127) on 2026-10-27, each closing its issue.
 The corpus measures Assay against defects this repo planted; these two were not, and both were
 verified from the upstream project's own code with Assay out of the loop.
 
-**`inspect_evals` 0.18.0 — `paws` scores a constant string at 100%.** It asks for `Yes` or `No` and
+**`inspect_evals` 0.18.0 — `paws` scored a constant string at 100%.** In that affected release it asks for `Yes` or `No` and
 scores with `includes()`, a case-insensitive substring test, so `"yesno"` contains both labels and
 scores 8000/8000. The looseness is one-sided, which is worse than symmetric: 4464 of 8000 items have
 the target `No`, so every hedging answer is credited on 56% of the benchmark for free.
 
-**`openenv` — `textarena_env` accepts a seed and ignores it.** Six calls to `reset(seed=1234)` return
-six different secret Wordle words. The signature takes `seed`, then calls
+**`openenv` — `textarena_env` accepted a seed and ignored it.** In the affected revision, six calls
+to `reset(seed=1234)` returned six different secret Wordle words. The signature takes `seed`, then calls
 `self._ta_env.reset(num_players=...)` without it. gymnasium 1.3.0 raises on exactly this shape.
 
 Assay found one of the two; a human found the other. It flagged 14 of 25 sampled `paws` items as
@@ -482,8 +482,10 @@ BenchGuard's `match.py`. Stated as an absolute it was false, and
 Nobody QAs the benchmark, including the people building the tool that QAs benchmarks.
 
 The thesis is that the RL environments and eval suites labs buy ship unchecked, and it is right.
-`paws` scores the constant string `"yesno"` at 100% on the current release of `inspect_evals`, and
-OpenEnv's `textarena_env` accepts a seed and throws it away on `main` today.
+`paws` scored the constant string `"yesno"` at 100% in the affected `inspect_evals` release, and
+OpenEnv's `textarena_env` accepted a seed and threw it away in the affected revision. Both defects were
+later fixed upstream; the pinned reproductions here remain evidence about those revisions, not claims
+that current upstream `main` is still broken.
 
 Then we pointed the same hostility at this repository and twelve of its own published claims broke.
 The external recall number was chance (p = 0.486) against a floor the project applies to every
