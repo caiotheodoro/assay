@@ -1,0 +1,41 @@
+uv run --project tools/lint --group dev --locked ruff check .
+All checks passed!
+uv run --project tools/lint --group dev --locked ruff format --check .
+214 files already formatted
+uv run --project tools/lint --group dev --locked mypy
+Success: no issues found in 97 source files
+uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 94%]
+...........................................................              [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/pydantic/_internal/_generate_schema.py:954
+  /home/ubuntu/round86-worktrees/assay-real-exec-evidence/.venv/lib/python3.12/site-packages/pydantic/_internal/_generate_schema.py:954: PydanticDeprecatedSince20: `__get_validators__` is deprecated and will be removed, use `__get_pydantic_core_schema__` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    warnings.warn(
+
+space/app.py:143
+  /home/ubuntu/round86-worktrees/assay-real-exec-evidence/space/app.py:143: UserWarning: The parameters have been moved from the Blocks constructor to the launch() method in Gradio 6.0: css. Please pass these parameters to launch() instead.
+    with gr.Blocks(title="Assay", css=CSS) as demo:
+
+tests/test_decisions_index.py::test_git_archive_export_reproduces_without_git_metadata
+tests/test_decisions_index.py::test_archive_uncached_fragment_fails_closed_instead_of_using_current_time
+tests/test_decisions_index.py::test_missing_cache_file_and_missing_committed_entry_fail_closed
+tests/test_decisions_index.py::test_cache_metadata_and_fragment_mutation_fail_closed
+tests/test_decisions_index.py::test_cache_metadata_and_fragment_mutation_fail_closed
+  /home/ubuntu/round86-worktrees/assay-real-exec-evidence/tests/test_decisions_index.py:151: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    archive.extractall(dest)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

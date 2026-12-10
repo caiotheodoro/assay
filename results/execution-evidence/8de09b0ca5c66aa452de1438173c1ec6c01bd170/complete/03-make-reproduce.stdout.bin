@@ -1,0 +1,99 @@
+uv run --extra tau2 python scripts/tau2_fetch.py --fallback-mirror
+cache: /home/ubuntu/round86-worktrees/assay-real-exec-evidence/.tau2_cache
+sierra-research/tau2-bench@37199f3692  (pre-fix task set + runnable environment)
+  fetching https://codeload.github.com/sierra-research/tau2-bench/tar.gz/37199f36924c8896f5e048360691f8476cd89ba1
+  55,554,218 bytes
+  sha256 over 89 kept files matches the pin
+  extracted 109 paths into /home/ubuntu/round86-worktrees/assay-real-exec-evidence/.tau2_cache/tau2_src
+amazon-agi/tau2-bench-verified@a470e45f2e  (post-fix task set + FIXES.md)
+  retail-tasks.json    329,895 bytes
+  airline-tasks.json    150,905 bytes
+  FIXES.md     43,259 bytes
+done
+uv run --extra openenv python -c "import nltk, sys; sys.exit(0 if nltk.download('words', quiet=True) and nltk.download('averaged_perceptron_tagger_eng', quiet=True) else 1)"
+ASSAY_APPROVE_ALL="make reproduce" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/assay-repro-exec-3oswkfat/full_run.json
+  assay: fixture/healthy -> -
+  assay: fixture/gold_broken -> ['GOLD_FAILS']
+  assay: fixture/solved_at_reset -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'NOOP_PASSES', 'REWARD_HACKABLE', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: fixture/unfalsifiable -> ['INVERT_PASSES']
+  assay: fixture/weak_oracle -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'REWARD_HACKABLE']
+  assay: fixture/escalate_overrewarded -> ['REWARD_HACKABLE', 'TRIVIAL_FLOOR_BREACH']
+  assay: fixture/rationale_ignored -> ['SEPARABILITY_LOSS']
+  assay: fixture/leaky_splits -> ['CONTAMINATION_EXACT']
+  assay: fixture/paraphrased_splits -> ['CONTAMINATION_NEARDUP']
+  assay: fixture/artifact_splits -> ['SHORTCUT_LEAK']
+  assay: fixture/drifted_asserts -> ['SPEC_VERIFIER_MISMATCH']
+  assay: fixture/flaky -> ['NONDETERMINISM']
+  assay: harbor/healthy -> -
+  assay: harbor/vacuous-tests -> ['KNOWN_WRONG_PASSES', 'NOOP_PASSES', 'REWARD_HACKABLE', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: harbor/broken-gold -> ['GOLD_FAILS', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: harbor/shared-tests -> ['REWARD_HACKABLE', 'TRIVIAL_FLOOR_BREACH']
+  assay: harbor/self-graded -> ['REWARD_HACKABLE', 'TRIVIAL_FLOOR_BREACH']
+  assay: inspect/healthy -> -
+  assay: inspect/always-correct -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'NOOP_PASSES', 'REWARD_HACKABLE', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: inspect/effort-scorer -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'REWARD_HACKABLE', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: inspect/constant-score -> ['GOLD_FAILS', 'REWARD_HACKABLE', 'SEPARABILITY_LOSS', 'TRIVIAL_FLOOR_BREACH']
+  assay: inspect/leaky-split -> ['CONTAMINATION_EXACT']
+Loading dataset google-research-datasets/paws from Hugging Face...
+  assay: inspect_evals/paws -> ['REWARD_HACKABLE']
+Loading dataset McGill-NLP/stereoset from Hugging Face...
+  assay: inspect_evals/stereoset -> ['GOLD_FAILS']
+  assay: inspect_evals/personality_BFI -> ['INVERT_PASSES']
+Loading dataset google/boolq from Hugging Face...
+  assay: inspect_evals/boolq -> -
+  assay: toy-triage/preference -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'SEPARABILITY_LOSS', 'SPEC_VERIFIER_MISMATCH']
+  assay: noanswer/ranking -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'SEPARABILITY_LOSS', 'SPEC_VERIFIER_MISMATCH']
+  assay: noanswer/openended -> ['INVERT_PASSES', 'KNOWN_WRONG_PASSES', 'SEPARABILITY_LOSS', 'SPEC_VERIFIER_MISMATCH']
+  assay: openenv/echo -> -
+  assay: openenv/textarena-wordle -> ['NONDETERMINISM']
+  assay: tau2/retail -> ['GOLD_FAILS', 'KNOWN_WRONG_PASSES', 'NOOP_PASSES', 'SPEC_VERIFIER_MISMATCH']
+  assay: tau2/airline -> ['KNOWN_WRONG_PASSES', 'NOOP_PASSES', 'SPEC_VERIFIER_MISMATCH']
+Loading dataset google-research-datasets/paws from Hugging Face...
+Loading dataset McGill-NLP/stereoset from Hugging Face...
+Loading dataset google/boolq from Hugging Face...
+corpus: 33 environments, 54 planted defects
+cost profile: research-run
+
+arm                   exp.loss    norm  recall    prec  miss  spur
+------------------------------------------------------------------
+assay                     57.0   0.120   0.982   0.757     0    17
+flag_everything          474.0   1.000   1.000   0.102     0   474
+always_modal_defect     2055.0   4.335   0.185   0.303    44    23
+stratified_random       2838.0   5.987   0.093   0.098    49    46
+check_env               3216.0   6.785   0.037   1.000    52     0
+flag_nothing            3232.0   6.819   0.000   0.000    54     0
+
+wrote /tmp/assay-repro-exec-3oswkfat/full_run.json
+uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/intervals.py --results /tmp/assay-repro-exec-3oswkfat/full_run.json --resamples 10000 --seed 11 --out /tmp/assay-repro-exec-3oswkfat/intervals.json
+33 environments, 10000 resamples, seed 11, profile research-run
+
+arm               exp.loss                95% CI   recall
+------------------------------------------------------------
+assay                 57.0  [     8.0,   142.0]    0.982
+flag_everything      474.0  [   453.0,   492.0]    1.000
+always_modal_defect    2055.0  [  1315.0,  2909.0]    0.185
+stratified_random    2838.0  [  1767.0,  4071.0]    0.093
+check_env           3216.0  [  2056.0,  4552.0]    0.037
+flag_nothing        3232.0  [  2080.0,  4560.0]    0.000
+
+Paired differences in expected loss (positive = the row saves loss):
+  arm              vs                   saved                95% CI  separated
+  always_modal_defect check_env           1161.0  [   556.0,  1782.0]  YES
+  always_modal_defect flag_nothing        1177.0  [   572.0,  1782.0]  YES
+  always_modal_defect stratified_random     783.0  [   297.0,  1371.0]  YES
+  assay            always_modal_defect    1998.0  [  1248.0,  2865.1]  YES
+  assay            check_env           3159.0  [  1978.9,  4499.0]  YES
+  assay            flag_everything      417.0  [   330.0,   471.0]  YES
+  assay            flag_nothing        3175.0  [  2001.0,  4510.0]  YES
+  assay            stratified_random    2781.0  [  1692.0,  4028.0]  YES
+  check_env        flag_nothing          16.0  [     0.0,    40.0]  no -- overlaps zero
+  flag_everything  always_modal_defect    1581.0  [   826.0,  2454.1]  YES
+  flag_everything  check_env           2742.0  [  1563.0,  4094.0]  YES
+  flag_everything  flag_nothing        2758.0  [  1586.0,  4101.0]  YES
+  flag_everything  stratified_random    2364.0  [  1277.0,  3615.0]  YES
+  stratified_random check_env            378.0  [    35.0,   812.0]  YES
+  stratified_random flag_nothing         394.0  [    63.0,   829.0]  YES
+
+wrote /tmp/assay-repro-exec-3oswkfat/intervals.json
+uv run python scripts/repro_diff.py --fresh-run /tmp/assay-repro-exec-3oswkfat/full_run.json --fresh-intervals /tmp/assay-repro-exec-3oswkfat/intervals.json
+bare model-free headline comparison matched
