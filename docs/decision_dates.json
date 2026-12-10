@@ -397,6 +397,10 @@
     "149-duplicate-intervals-and-cost-unit-interface.md": {
       "date": "2026-12-09",
       "provenance_sha256": "12ea68bea415321d42fdadc2dc865fb374401ff5c1e02267db5633fa57271013"
+    },
+    "150-execution-evidence-harness.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "99ad472a307ac7a9f198197e2afbf59ee769f0d55963057bed92656b26b9459c"
     }
   }
 }

@@ -131,13 +131,17 @@ than fabricating a substitute or overwriting evidence.
 `python scripts/repro_exec.py --out-dir results/execution-evidence/<canonical-sha>`
 runs `make fetch`, `make validate`, `make reproduce` with an explicit harness-created
 temporary directory, and `make reproduce-v2` in that order, continuing after nonzero
-exits because failure is evidence. It writes raw stdout/stderr byte files, a
-machine-readable `manifest.json` with exit codes, timing, resource usage, artifact
-hashes, git revision/dirty state, and a whitelist of platform facts; it does not
-serialize the process environment. `python scripts/repro_exec.py --check <manifest>`
-verifies only evidence integrity. Neither command is itself a validation or
-reproduction pass claim: read the recorded child exit codes and logs. A synthetic
-`--self-test` exercises the mechanism without touching the real corpus.
+exits because failure is evidence. Each real child has a four-hour harness timeout;
+timeout is recorded as child evidence rather than rewritten as success. It writes raw
+stdout/stderr byte files, a machine-readable `manifest.json` with exact argv, exit
+codes, timeout/output-completeness bits, timing, resource usage, artifact hashes, git
+revision/dirty state, and a whitelist of platform facts; it does not serialize the
+process environment. Result-tree snapshots exclude only the active output directory,
+not prior execution evidence. `python scripts/repro_exec.py --check <manifest>`
+verifies only evidence integrity, including exact command argv and raw-log hashes.
+Neither command is itself a validation or reproduction pass claim: read the recorded
+child exit codes and logs. A synthetic `--self-test` exercises the mechanism without
+touching the real corpus.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone

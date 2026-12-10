@@ -194,6 +194,30 @@ def test_real_mode_invokes_canonical_commands_in_order_with_explicit_scratch(tmp
     assert not scratch.exists(), "the harness-owned temporary directory is cleaned up after hashing"
     assert lines[3] == "reproduce-v2"
 
+    mutated = copy_evidence(out_dir, tmp_path / "real-extra-argv")
+    payload = json.loads(mutated.read_text())
+    payload["commands"][0]["argv"].append("unexpected")
+    mutated.write_text(json.dumps(payload))
+    proc = checked_cli(mutated)
+    assert proc.returncode == 1
+    assert "extra or missing argv" in proc.stderr
+
+
+def test_active_output_is_excluded_but_prior_execution_evidence_is_hashed(tmp_path):
+    root = tmp_path / "root"
+    prior = root / "results" / "execution-evidence" / "prior"
+    prior.mkdir(parents=True)
+    (prior / "manifest.json").write_bytes(b"prior evidence")
+    out_dir = root / "results" / "execution-evidence" / "current"
+    writer = py_command("writer", "from pathlib import Path;Path('results/new.bin').write_bytes(b'new')")
+    manifest = repro_exec.run_harness(out_dir, [writer], cwd=root)
+    initial_paths = {row["path"] for row in manifest["initial_artifacts"]["results"]["files"]}
+    after_paths = {row["path"] for row in manifest["commands"][0]["artifacts_after"]["results"]["files"]}
+    assert "execution-evidence/prior/manifest.json" in initial_paths
+    assert "execution-evidence/prior/manifest.json" in after_paths
+    assert "new.bin" in after_paths
+    assert not any(path.startswith("execution-evidence/current/") for path in after_paths)
+
 
 def test_out_dir_refuses_to_overwrite_unrelated_evidence(tmp_path):
     out_dir = tmp_path / "evidence"

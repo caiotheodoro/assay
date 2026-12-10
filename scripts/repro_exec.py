@@ -34,6 +34,8 @@ SCHEMA = "assay-repro-exec-v1"
 REAL_MODE = "real"
 SELF_TEST_MODE = "self-test"
 SYNTHETIC_MODE = "synthetic"
+REAL_COMMAND_TIMEOUT_SECONDS = 4 * 60 * 60
+PROCESS_KILL_GRACE_SECONDS = 2.0
 
 
 class ReproExecError(Exception):
@@ -80,8 +82,13 @@ def update_tree_digest(digest: Any, path: str, file_sha: str, size: int) -> None
     digest.update(b"\n")
 
 
-def hash_tree(base: Path, *, exclude_execution_evidence: bool = False) -> dict[str, Any]:
-    """Hash regular files below one tree in deterministic path order."""
+def hash_tree(base: Path, *, exclude_prefix: str | None = None) -> dict[str, Any]:
+    """Hash regular files below one tree in deterministic path order.
+
+    ``exclude_prefix`` is a single relative directory prefix, not a class of
+    evidence. The harness uses it only for its active output directory so prior
+    execution evidence remains represented in result-tree snapshots.
+    """
 
     if not base.exists():
         return {"present": False, "file_count": 0, "tree_sha256": None, "files": []}
@@ -91,7 +98,7 @@ def hash_tree(base: Path, *, exclude_execution_evidence: bool = False) -> dict[s
         if path.is_symlink() or not path.is_file():
             continue
         relative = path.relative_to(base).as_posix()
-        if exclude_execution_evidence and relative.startswith("execution-evidence/"):
+        if exclude_prefix and relative.startswith(exclude_prefix.rstrip("/") + "/"):
             continue
         file_sha, size = sha256_file(path)
         files.append({"path": relative, "sha256": file_sha, "size_bytes": size})
@@ -102,6 +109,17 @@ def hash_tree(base: Path, *, exclude_execution_evidence: bool = False) -> dict[s
         "tree_sha256": tree_digest.hexdigest(),
         "files": files,
     }
+
+
+def results_exclusion_prefix(cwd: Path, out_dir: Path) -> str | None:
+    """Relative prefix for the active output directory inside ``results``."""
+
+    results = (cwd / "results").resolve()
+    try:
+        relative = out_dir.resolve().relative_to(results)
+    except (OSError, ValueError):
+        return None
+    return relative.as_posix()
 
 
 def command_output_digest(path: Path, data: bytes) -> dict[str, Any]:
@@ -187,12 +205,40 @@ def run_one(spec: CommandSpec, index: int, cwd: Path, out_dir: Path) -> dict[str
         start_new_session=True,
     )
     timed_out = False
+    output_complete = True
     try:
         stdout, stderr = proc.communicate(timeout=spec.timeout_seconds)
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as first_timeout:
         timed_out = True
+        partial_stdout = first_timeout.output or b""
+        partial_stderr = first_timeout.stderr or b""
+
+        def merge_captured(first: bytes, second: bytes) -> bytes:
+            # CPython may report the same pipe prefix in both TimeoutExpired
+            # objects without consuming it. Avoid doubling that prefix while
+            # still concatenating implementations that return only new bytes.
+            return second if second.startswith(first) else first + second
+
         terminate_process(proc)
-        stdout, stderr = proc.communicate()
+        try:
+            rest_stdout, rest_stderr = proc.communicate(timeout=PROCESS_KILL_GRACE_SECONDS)
+            stdout = merge_captured(partial_stdout, rest_stdout)
+            stderr = merge_captured(partial_stderr, rest_stderr)
+        except subprocess.TimeoutExpired as second_timeout:
+            # A descendant outside the process group can keep a pipe open after the
+            # direct child dies. Preserve the bytes already captured and finish
+            # bounded evidence rather than hanging forever on that orphan.
+            stdout = merge_captured(partial_stdout, second_timeout.output or b"")
+            stderr = merge_captured(partial_stderr, second_timeout.stderr or b"")
+            output_complete = False
+            for stream in (proc.stdout, proc.stderr):
+                if stream is not None:
+                    stream.close()
+            try:
+                proc.wait(timeout=PROCESS_KILL_GRACE_SECONDS)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
     ended_monotonic = time.monotonic()
     ended_at = utc_now()
     user_after, system_after, max_rss_after = child_usage()
@@ -206,6 +252,8 @@ def run_one(spec: CommandSpec, index: int, cwd: Path, out_dir: Path) -> dict[str
         "duration_seconds": ended_monotonic - started_monotonic,
         "exit_code": proc.returncode,
         "timed_out": timed_out,
+        "timeout_seconds": spec.timeout_seconds,
+        "output_complete": output_complete,
         "stdout": command_output_digest(stdout_path, stdout),
         "stderr": command_output_digest(stderr_path, stderr),
         "resource_usage": {
@@ -222,10 +270,15 @@ def run_one(spec: CommandSpec, index: int, cwd: Path, out_dir: Path) -> dict[str
 
 def real_commands(scratch_dir: Path) -> list[CommandSpec]:
     return [
-        CommandSpec("make fetch", ("make", "fetch")),
-        CommandSpec("make validate", ("make", "validate")),
-        CommandSpec("make reproduce", ("make", "reproduce", f"TMP={scratch_dir}"), scratch_dir=scratch_dir),
-        CommandSpec("make reproduce-v2", ("make", "reproduce-v2")),
+        CommandSpec("make fetch", ("make", "fetch"), timeout_seconds=REAL_COMMAND_TIMEOUT_SECONDS),
+        CommandSpec("make validate", ("make", "validate"), timeout_seconds=REAL_COMMAND_TIMEOUT_SECONDS),
+        CommandSpec(
+            "make reproduce",
+            ("make", "reproduce", f"TMP={scratch_dir}"),
+            timeout_seconds=REAL_COMMAND_TIMEOUT_SECONDS,
+            scratch_dir=scratch_dir,
+        ),
+        CommandSpec("make reproduce-v2", ("make", "reproduce-v2"), timeout_seconds=REAL_COMMAND_TIMEOUT_SECONDS),
     ]
 
 
@@ -267,11 +320,12 @@ def run_harness(
         raise ReproExecError(f"git revision is unavailable in {cwd}; refusing to collect incomplete evidence")
     prepare_out_dir(out_dir)
 
-    initial_artifacts = hash_tree(cwd / "results", exclude_execution_evidence=True)
+    results_exclusion = results_exclusion_prefix(cwd, out_dir)
+    initial_artifacts = hash_tree(cwd / "results", exclude_prefix=results_exclusion)
     entries: list[dict[str, Any]] = []
     for index, spec in enumerate(commands, start=1):
         entry = run_one(spec, index, cwd, out_dir)
-        artifacts: dict[str, Any] = {"results": hash_tree(cwd / "results", exclude_execution_evidence=True)}
+        artifacts: dict[str, Any] = {"results": hash_tree(cwd / "results", exclude_prefix=results_exclusion)}
         if spec.scratch_dir is not None:
             artifacts["scratch"] = hash_tree(spec.scratch_dir)
         entry["artifacts_after"] = artifacts
@@ -513,6 +567,8 @@ def check_manifest(path: Path) -> list[str]:
             "duration_seconds",
             "exit_code",
             "timed_out",
+            "timeout_seconds",
+            "output_complete",
             "stdout",
             "stderr",
             "resource_usage",
@@ -537,6 +593,11 @@ def check_manifest(path: Path) -> list[str]:
             errors.append(f"{label}: exit code is missing or not an integer")
         if not isinstance(entry.get("timed_out"), bool):
             errors.append(f"{label}: timed_out is missing or not boolean")
+        timeout_seconds = entry.get("timeout_seconds")
+        if timeout_seconds is not None and (not isinstance(timeout_seconds, int | float) or timeout_seconds <= 0):
+            errors.append(f"{label}: timeout_seconds is neither null nor positive")
+        if not isinstance(entry.get("output_complete"), bool):
+            errors.append(f"{label}: output_complete is missing or not boolean")
         if not isinstance(entry.get("duration_seconds"), int | float) or entry["duration_seconds"] < 0:
             errors.append(f"{label}: duration is missing or negative")
         check_resource_usage(entry.get("resource_usage"), label, errors)
@@ -574,11 +635,15 @@ def check_manifest(path: Path) -> list[str]:
                 argv = entry.get("argv") if isinstance(entry, dict) else None
                 if not isinstance(argv, list) or tuple(argv[:2]) != prefix:
                     errors.append(f"real command {index} is out of order or malformed")
-                if not isinstance(entry, dict) or entry.get("name") != expected_names[index - 1]:
-                    errors.append(f"real command {index} name is out of order or malformed")
-                if prefix == ("make", "reproduce"):
+                elif prefix == ("make", "reproduce"):
                     if len(argv) != 3 or not argv[2].startswith("TMP=") or argv[2] == "TMP=":
                         errors.append("real reproduce command lacks an explicit nonempty TMP directory")
+                elif len(argv) != 2:
+                    errors.append(f"real command {index} has extra or missing argv entries")
+                if not isinstance(entry, dict) or entry.get("name") != expected_names[index - 1]:
+                    errors.append(f"real command {index} name is out of order or malformed")
+                if isinstance(entry, dict) and entry.get("timeout_seconds") != REAL_COMMAND_TIMEOUT_SECONDS:
+                    errors.append(f"real command {index} does not record the frozen timeout")
     return errors
 
 
