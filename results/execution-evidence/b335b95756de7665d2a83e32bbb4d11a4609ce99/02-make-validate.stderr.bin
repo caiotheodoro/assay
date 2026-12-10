@@ -1,0 +1,24 @@
+Using CPython 3.12.16 interpreter at: /usr/local/bin/python3.12
+Creating virtual environment at: tools/lint/.venv
+Downloading mypy (12.7MiB)
+Downloading ruff (13.4MiB)
+ Downloaded ruff
+ Downloaded mypy
+Installed 6 packages in 11ms
+Downloading tiktoken (1.1MiB)
+Downloading botocore (13.4MiB)
+Downloading debugpy (3.8MiB)
+Downloading pyarrow (47.8MiB)
+Downloading zstandard (5.3MiB)
+Downloading inspect-ai (33.5MiB)
+Downloading aiohttp (1.7MiB)
+Downloading inspect-evals (20.1MiB)
+ Downloaded tiktoken
+ Downloaded aiohttp
+ Downloaded debugpy
+ Downloaded zstandard
+ Downloaded botocore
+ Downloaded inspect-ai
+ Downloaded pyarrow
+ Downloaded inspect-evals
+Installed 53 packages in 32ms

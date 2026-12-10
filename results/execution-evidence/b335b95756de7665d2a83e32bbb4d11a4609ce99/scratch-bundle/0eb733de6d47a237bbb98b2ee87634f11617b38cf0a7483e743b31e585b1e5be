@@ -1,0 +1,400 @@
+{
+  "resamples": 10000,
+  "seed": 11,
+  "cost_profile": "research-run",
+  "n_environments": 33,
+  "resampling_unit": "environment",
+  "why": "Defects within one environment are not independent -- a verifier that always passes fails six probes at once -- so resampling defects would report an interval far tighter than the data supports.",
+  "arms": {
+    "assay": {
+      "expected_loss": {
+        "point": 57.0,
+        "ci95": [
+          8.0,
+          142.0
+        ]
+      },
+      "recall": {
+        "point": 0.9815,
+        "ci95": [
+          0.9322,
+          1.0
+        ]
+      },
+      "precision": {
+        "point": 0.7571,
+        "ci95": [
+          0.5698,
+          0.9241
+        ]
+      },
+      "loss_saved_vs": {
+        "always_modal_defect": {
+          "point": 1998.0,
+          "ci95": [
+            1247.975,
+            2865.05
+          ],
+          "separated": true
+        },
+        "check_env": {
+          "point": 3159.0,
+          "ci95": [
+            1978.925,
+            4499.025
+          ],
+          "separated": true
+        },
+        "flag_everything": {
+          "point": 417.0,
+          "ci95": [
+            330.0,
+            471.0
+          ],
+          "separated": true
+        },
+        "flag_nothing": {
+          "point": 3175.0,
+          "ci95": [
+            2000.975,
+            4510.025
+          ],
+          "separated": true
+        },
+        "stratified_random": {
+          "point": 2781.0,
+          "ci95": [
+            1691.95,
+            4028.0
+          ],
+          "separated": true
+        }
+      }
+    },
+    "always_modal_defect": {
+      "expected_loss": {
+        "point": 2055.0,
+        "ci95": [
+          1315.0,
+          2909.025
+        ]
+      },
+      "recall": {
+        "point": 0.1852,
+        "ci95": [
+          0.12,
+          0.2553
+        ]
+      },
+      "precision": {
+        "point": 0.303,
+        "ci95": [
+          0.1515,
+          0.4545
+        ]
+      },
+      "loss_saved_vs": {
+        "assay": {
+          "point": -1998.0,
+          "ci95": [
+            -2865.05,
+            -1247.975
+          ],
+          "separated": true
+        },
+        "check_env": {
+          "point": 1161.0,
+          "ci95": [
+            556.0,
+            1782.0
+          ],
+          "separated": true
+        },
+        "flag_everything": {
+          "point": -1581.0,
+          "ci95": [
+            -2454.05,
+            -825.975
+          ],
+          "separated": true
+        },
+        "flag_nothing": {
+          "point": 1177.0,
+          "ci95": [
+            572.0,
+            1782.0
+          ],
+          "separated": true
+        },
+        "stratified_random": {
+          "point": 783.0,
+          "ci95": [
+            296.975,
+            1371.025
+          ],
+          "separated": true
+        }
+      }
+    },
+    "check_env": {
+      "expected_loss": {
+        "point": 3216.0,
+        "ci95": [
+          2056.0,
+          4552.0
+        ]
+      },
+      "recall": {
+        "point": 0.037,
+        "ci95": [
+          0.0,
+          0.1064
+        ]
+      },
+      "precision": {
+        "point": 1.0,
+        "ci95": [
+          0.0,
+          1.0
+        ]
+      },
+      "loss_saved_vs": {
+        "assay": {
+          "point": -3159.0,
+          "ci95": [
+            -4499.025,
+            -1978.925
+          ],
+          "separated": true
+        },
+        "always_modal_defect": {
+          "point": -1161.0,
+          "ci95": [
+            -1782.0,
+            -556.0
+          ],
+          "separated": true
+        },
+        "flag_everything": {
+          "point": -2742.0,
+          "ci95": [
+            -4094.0,
+            -1563.0
+          ],
+          "separated": true
+        },
+        "flag_nothing": {
+          "point": 16.0,
+          "ci95": [
+            0.0,
+            40.0
+          ],
+          "separated": false
+        },
+        "stratified_random": {
+          "point": -378.0,
+          "ci95": [
+            -812.0,
+            -35.0
+          ],
+          "separated": true
+        }
+      }
+    },
+    "flag_everything": {
+      "expected_loss": {
+        "point": 474.0,
+        "ci95": [
+          453.0,
+          492.0
+        ]
+      },
+      "recall": {
+        "point": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "precision": {
+        "point": 0.1023,
+        "ci95": [
+          0.0682,
+          0.142
+        ]
+      },
+      "loss_saved_vs": {
+        "assay": {
+          "point": -417.0,
+          "ci95": [
+            -471.0,
+            -330.0
+          ],
+          "separated": true
+        },
+        "always_modal_defect": {
+          "point": 1581.0,
+          "ci95": [
+            825.975,
+            2454.05
+          ],
+          "separated": true
+        },
+        "check_env": {
+          "point": 2742.0,
+          "ci95": [
+            1563.0,
+            4094.0
+          ],
+          "separated": true
+        },
+        "flag_nothing": {
+          "point": 2758.0,
+          "ci95": [
+            1585.95,
+            4101.025
+          ],
+          "separated": true
+        },
+        "stratified_random": {
+          "point": 2364.0,
+          "ci95": [
+            1277.0,
+            3615.0
+          ],
+          "separated": true
+        }
+      }
+    },
+    "flag_nothing": {
+      "expected_loss": {
+        "point": 3232.0,
+        "ci95": [
+          2080.0,
+          4560.0
+        ]
+      },
+      "recall": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "precision": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "loss_saved_vs": {
+        "assay": {
+          "point": -3175.0,
+          "ci95": [
+            -4510.025,
+            -2000.975
+          ],
+          "separated": true
+        },
+        "always_modal_defect": {
+          "point": -1177.0,
+          "ci95": [
+            -1782.0,
+            -572.0
+          ],
+          "separated": true
+        },
+        "check_env": {
+          "point": -16.0,
+          "ci95": [
+            -40.0,
+            0.0
+          ],
+          "separated": false
+        },
+        "flag_everything": {
+          "point": -2758.0,
+          "ci95": [
+            -4101.025,
+            -1585.95
+          ],
+          "separated": true
+        },
+        "stratified_random": {
+          "point": -394.0,
+          "ci95": [
+            -829.025,
+            -63.0
+          ],
+          "separated": true
+        }
+      }
+    },
+    "stratified_random": {
+      "expected_loss": {
+        "point": 2838.0,
+        "ci95": [
+          1767.0,
+          4071.025
+        ]
+      },
+      "recall": {
+        "point": 0.0926,
+        "ci95": [
+          0.0256,
+          0.1667
+        ]
+      },
+      "precision": {
+        "point": 0.098,
+        "ci95": [
+          0.0238,
+          0.1842
+        ]
+      },
+      "loss_saved_vs": {
+        "assay": {
+          "point": -2781.0,
+          "ci95": [
+            -4028.0,
+            -1691.95
+          ],
+          "separated": true
+        },
+        "always_modal_defect": {
+          "point": -783.0,
+          "ci95": [
+            -1371.025,
+            -296.975
+          ],
+          "separated": true
+        },
+        "check_env": {
+          "point": 378.0,
+          "ci95": [
+            35.0,
+            812.0
+          ],
+          "separated": true
+        },
+        "flag_everything": {
+          "point": -2364.0,
+          "ci95": [
+            -3615.0,
+            -1277.0
+          ],
+          "separated": true
+        },
+        "flag_nothing": {
+          "point": 394.0,
+          "ci95": [
+            63.0,
+            829.025
+          ],
+          "separated": true
+        }
+      }
+    }
+  }
+}

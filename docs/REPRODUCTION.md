@@ -131,18 +131,26 @@ than fabricating a substitute or overwriting evidence.
 `python scripts/repro_exec.py --out-dir results/execution-evidence/<canonical-sha>`
 runs `make fetch`, `make validate`, `make reproduce` with an explicit harness-created
 temporary directory, and `make reproduce-v2` in that order, continuing after nonzero
-exits because failure is evidence. Each real child has a four-hour harness timeout;
-timeout is recorded as child evidence rather than rewritten as success. It writes raw
-stdout/stderr byte files, a machine-readable `manifest.json` with exact argv, exit
-codes, timeout/output-completeness bits, timing, resource usage, artifact hashes, git
-revision/dirty state, and a whitelist of platform facts; it does not serialize the
-process environment. Result-tree snapshots exclude only the active output directory,
-not prior execution evidence. `python scripts/repro_exec.py --check <manifest>`
-verifies only evidence integrity, including exact command argv and raw-log hashes.
-Real mode refuses to collect incomplete evidence when the tree has no readable git
-revision. Neither command is itself a validation or reproduction pass claim: read the
-recorded child exit codes and logs. A synthetic `--self-test` exercises the mechanism
-without touching the real corpus.
+exits because failure is evidence. `--cwd <target-tree>` makes the instrumented harness
+execute in another checkout; the default is the tree containing the script.
+`--observe-cache LABEL=PATH` records before/after file-count, byte-size and content-digest
+summaries for an explicitly supplied controlled cache root. Each real child has a
+four-hour harness timeout; timeout is recorded as child evidence rather than rewritten
+as success. The harness writes raw stdout/stderr byte files and a machine-readable
+`manifest.json` with exact argv, exit codes, timeout/output-completeness bits, timing,
+resource usage, artifact hashes, git revision/dirty state, and a whitelist of platform
+facts; it does not serialize the process environment. Schema v2 also records the harness
+script's content digest, host-wide non-loopback `/proc/net/dev` byte-counter deltas, and
+a content-addressed copy of the reproduction scratch files under `scratch-bundle/`.
+Those network counters include unrelated shared-host traffic and are not process-isolated;
+cache summaries are cache-state evidence, not network-byte proof. Result-tree snapshots
+exclude only the active output directory, not prior execution evidence.
+`python scripts/repro_exec.py --check <manifest>` verifies only evidence integrity,
+including exact command argv, raw-log hashes, and any v2 scratch objects; it accepts the
+historical v1 schema and the v2 schema. Real mode refuses to collect incomplete evidence
+when the target tree has no readable git revision. Neither command is itself a validation
+or reproduction pass claim: read the recorded child exit codes and logs. A synthetic
+`--self-test` exercises the mechanism without touching the real corpus.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone

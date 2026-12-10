@@ -99,6 +99,88 @@ def test_artifact_hashes_are_captured_before_and_after_commands(tmp_path):
     assert by_path["new.bin"]["size_bytes"] == 3
 
 
+def test_scratch_outputs_are_preserved_in_a_content_addressed_bundle(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    payload = b"fresh reproduction bytes\x00\xff"
+    target = str(scratch / "nested")
+    code = f"from pathlib import Path;p=Path({target!r});p.mkdir();(p/'full_run.json').write_bytes({payload!r})"
+    spec = repro_exec.CommandSpec("scratch-writer", (sys.executable, "-c", code), scratch_dir=scratch)
+    out_dir = tmp_path / "evidence"
+    manifest = repro_exec.run_harness(out_dir, [spec], cwd=root)
+    entry = manifest["commands"][0]
+    bundle = entry["scratch_bundle"]
+    assert bundle["format"] == repro_exec.SCRATCH_BUNDLE_FORMAT
+    assert bundle["files"] == [
+        {
+            "path": "nested/full_run.json",
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "size_bytes": len(payload),
+            "object": f"scratch-bundle/{hashlib.sha256(payload).hexdigest()}",
+        }
+    ]
+    assert (out_dir / bundle["files"][0]["object"]).read_bytes() == payload
+    assert entry["artifacts_after"]["scratch"]["files"][0]["sha256"] == hashlib.sha256(payload).hexdigest()
+    assert repro_exec.check_manifest(out_dir / "manifest.json") == []
+
+    copied = copy_evidence(out_dir, tmp_path / "corrupt-scratch")
+    object_name = bundle["files"][0]["object"]
+    corrupted = copied.parent / object_name
+    corrupted.write_bytes(corrupted.read_bytes()[:-1] + b"x")
+    assert repro_exec.check_manifest(copied)
+
+
+def test_cache_observations_and_network_byte_scope_are_schema_checked(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    payload = b"controlled cache bytes"
+    (cache / "wheel.bin").write_bytes(payload)
+    out_dir, manifest = run_synthetic(tmp_path, [py_command("quiet", "pass")])
+    assert manifest["commands"][0]["cache_observations"] == []
+
+    out_dir2 = tmp_path / "evidence-cache"
+    manifest2 = repro_exec.run_harness(
+        out_dir2,
+        [py_command("quiet", "pass")],
+        cwd=root,
+        cache_roots=[("uv-cache", cache)],
+    )
+    observation = manifest2["commands"][0]["cache_observations"][0]
+    assert observation["label"] == "uv-cache"
+    assert observation["before"] == observation["after"]
+    assert observation["after"]["file_count"] == 1
+    assert observation["after"]["regular_file_bytes"] == len(payload)
+    network = manifest2["commands"][0]["network_bytes"]
+    assert isinstance(network["available"], bool)
+    assert "not process-isolated" in network["scope"]
+    assert repro_exec.check_manifest(out_dir2 / "manifest.json") == []
+
+
+def test_proc_net_dev_parser_excludes_loopback(tmp_path):
+    fixture = tmp_path / "net-dev"
+    receive_padding = "0 0 0 0 0 0 0"
+    transmit_padding = "0 0 0 0 0 0 0"
+    fixture.write_text(
+        "Inter-| Receive | Transmit\n"
+        " face |bytes packets errs drop fifo frame compressed multicast|bytes packets errs drop\n"
+        f"    lo: 999 {receive_padding} 888 {transmit_padding}\n"
+        f"  eth0: 100 {receive_padding} 200 {transmit_padding}\n"
+        f"  eth1: 300 {receive_padding} 400 {transmit_padding}\n",
+        encoding="ascii",
+    )
+    assert repro_exec.read_non_loopback_net_bytes(fixture) == (400, 600)
+
+
+def test_committed_v1_execution_evidence_remains_checkable():
+    manifest = ROOT / "results/execution-evidence/8de09b0ca5c66aa452de1438173c1ec6c01bd170/complete/manifest.json"
+    assert json.loads(manifest.read_text())["schema"] == repro_exec.SCHEMA_V1
+    assert repro_exec.check_manifest(manifest) == []
+
+
 def checked_cli(manifest: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--check", str(manifest)],

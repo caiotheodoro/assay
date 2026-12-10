@@ -30,7 +30,16 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = "assay-repro-exec-v1"
+SCHEMA_V1 = "assay-repro-exec-v1"
+SCHEMA = "assay-repro-exec-v2"
+SCRATCH_BUNDLE_FORMAT = "assay-scratch-bundle-v1"
+NETWORK_SCOPE = (
+    "host-wide non-loopback /proc/net/dev byte counters; includes unrelated traffic "
+    "on a shared host and is not process-isolated"
+)
+CACHE_OBSERVATION_BOUNDARY = (
+    "explicitly supplied cache roots only; sizes and content digests are cache-state evidence, not network-byte proof"
+)
 REAL_MODE = "real"
 SELF_TEST_MODE = "self-test"
 SYNTHETIC_MODE = "synthetic"
@@ -109,6 +118,130 @@ def hash_tree(base: Path, *, exclude_prefix: str | None = None) -> dict[str, Any
         "tree_sha256": tree_digest.hexdigest(),
         "files": files,
     }
+
+
+def summarize_tree(base: Path) -> dict[str, Any]:
+    """Summarize a cache or artifact tree without embedding every file entry."""
+
+    snapshot = hash_tree(base)
+    return {
+        "present": snapshot["present"],
+        "file_count": snapshot["file_count"],
+        "regular_file_bytes": sum(item["size_bytes"] for item in snapshot["files"]),
+        "tree_sha256": snapshot["tree_sha256"],
+    }
+
+
+def read_non_loopback_net_bytes(proc_net_dev: Path = Path("/proc/net/dev")) -> tuple[int, int] | None:
+    """Read host-wide non-loopback interface counters when Linux exposes them."""
+
+    try:
+        lines = proc_net_dev.read_text(encoding="ascii").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    rx_total = 0
+    tx_total = 0
+    found = False
+    for line in lines[2:]:
+        if ":" not in line:
+            continue
+        interface, fields_text = line.split(":", 1)
+        if interface.strip() == "lo":
+            continue
+        fields = fields_text.split()
+        if len(fields) < 16:
+            continue
+        try:
+            rx_total += int(fields[0])
+            tx_total += int(fields[8])
+        except ValueError:
+            continue
+        found = True
+    return (rx_total, tx_total) if found else None
+
+
+def network_record(before: tuple[int, int] | None, after: tuple[int, int] | None) -> dict[str, Any]:
+    available = before is not None and after is not None
+    if available:
+        assert before is not None and after is not None
+        before_rx, before_tx = before
+        after_rx, after_tx = after
+        delta_rx = after_rx - before_rx
+        delta_tx = after_tx - before_tx
+    else:
+        before_rx = before_tx = after_rx = after_tx = delta_rx = delta_tx = None
+    return {
+        "available": available,
+        "source": "/proc/net/dev",
+        "scope": NETWORK_SCOPE,
+        "before_rx_bytes": before_rx,
+        "before_tx_bytes": before_tx,
+        "after_rx_bytes": after_rx,
+        "after_tx_bytes": after_tx,
+        "delta_rx_bytes": delta_rx,
+        "delta_tx_bytes": delta_tx,
+    }
+
+
+def parse_cache_observation(value: str) -> tuple[str, Path]:
+    label, separator, raw_path = value.partition("=")
+    if not separator or not label or not raw_path:
+        raise argparse.ArgumentTypeError("cache observations must use LABEL=PATH")
+    return label, Path(raw_path).expanduser().resolve()
+
+
+def harness_facts() -> dict[str, Any]:
+    script = Path(__file__).resolve()
+    script_sha, script_size = sha256_file(script)
+    return {
+        "script_path": str(script),
+        "script_sha256": script_sha,
+        "script_size_bytes": script_size,
+        "schema": SCHEMA,
+        "operational_boundary": (
+            "execution-evidence collection only; no scientific comparison semantics "
+            "are changed or judged by this harness"
+        ),
+        "cache_observation_boundary": CACHE_OBSERVATION_BOUNDARY,
+    }
+
+
+def safe_relative_path(path: str) -> bool:
+    parts = Path(path).parts
+    return bool(path) and not path.startswith("/") and ".." not in parts
+
+
+def copy_scratch_bundle(scratch_dir: Path, snapshot: dict[str, Any], out_dir: Path) -> dict[str, Any]:
+    """Copy scratch files into content-addressed evidence objects before cleanup."""
+
+    root_name = "scratch-bundle"
+    object_root = out_dir / root_name
+    object_root.mkdir(parents=True, exist_ok=True)
+    entries: list[dict[str, Any]] = []
+    for item in snapshot["files"]:
+        relative = item["path"]
+        if not safe_relative_path(relative):
+            raise ReproExecError(f"scratch artifact path is unsafe: {relative!r}")
+        source = scratch_dir / relative
+        if not source.is_file() or source.is_symlink():
+            raise ReproExecError(f"scratch artifact vanished or is not a regular file: {relative!r}")
+        object_relative = f"{root_name}/{item['sha256']}"
+        destination = out_dir / object_relative
+        if destination.exists():
+            actual_sha, actual_size = sha256_file(destination)
+            if actual_sha != item["sha256"] or actual_size != item["size_bytes"]:
+                raise ReproExecError(f"content-addressed scratch object collision or corruption: {object_relative}")
+        else:
+            shutil.copyfile(source, destination)
+        entries.append(
+            {
+                "path": relative,
+                "sha256": item["sha256"],
+                "size_bytes": item["size_bytes"],
+                "object": object_relative,
+            }
+        )
+    return {"format": SCRATCH_BUNDLE_FORMAT, "root": root_name, "files": entries}
 
 
 def results_exclusion_prefix(cwd: Path, out_dir: Path) -> str | None:
@@ -314,6 +447,7 @@ def run_harness(
     cwd: Path = ROOT,
     mode: str = SYNTHETIC_MODE,
     require_git: bool = False,
+    cache_roots: list[tuple[str, Path]] | None = None,
 ) -> dict[str, Any]:
     git_state = capture_git(cwd)
     if require_git and not git_state["available"]:
@@ -322,12 +456,33 @@ def run_harness(
 
     results_exclusion = results_exclusion_prefix(cwd, out_dir)
     initial_artifacts = hash_tree(cwd / "results", exclude_prefix=results_exclusion)
+    cache_state = [
+        {"label": label, "path": str(path), "snapshot": summarize_tree(path)} for label, path in (cache_roots or [])
+    ]
     entries: list[dict[str, Any]] = []
     for index, spec in enumerate(commands, start=1):
+        net_before = read_non_loopback_net_bytes()
         entry = run_one(spec, index, cwd, out_dir)
+        net_after = read_non_loopback_net_bytes()
+        cache_observations: list[dict[str, Any]] = []
+        for cache in cache_state:
+            after = summarize_tree(Path(cache["path"]))
+            cache_observations.append(
+                {
+                    "label": cache["label"],
+                    "path": cache["path"],
+                    "before": cache["snapshot"],
+                    "after": after,
+                }
+            )
+            cache["snapshot"] = after
+        entry["network_bytes"] = network_record(net_before, net_after)
+        entry["cache_observations"] = cache_observations
         artifacts: dict[str, Any] = {"results": hash_tree(cwd / "results", exclude_prefix=results_exclusion)}
+        entry["scratch_bundle"] = None
         if spec.scratch_dir is not None:
             artifacts["scratch"] = hash_tree(spec.scratch_dir)
+            entry["scratch_bundle"] = copy_scratch_bundle(spec.scratch_dir, artifacts["scratch"], out_dir)
         entry["artifacts_after"] = artifacts
         entries.append(entry)
 
@@ -337,6 +492,7 @@ def run_harness(
         "created_at": utc_now(),
         "git": git_state,
         "platform": platform_facts(),
+        "harness": harness_facts(),
         "initial_artifacts": {"results": initial_artifacts},
         "commands": entries,
         "harness_exit_meaning": (
@@ -510,6 +666,167 @@ def check_artifact_snapshot(snapshot: Any, label: str, errors: list[str]) -> Non
         errors.append(f"{label}: artifact tree digest does not match its file entries")
 
 
+def check_tree_summary(record: Any, label: str, errors: list[str]) -> None:
+    expected = {"present", "file_count", "regular_file_bytes", "tree_sha256"}
+    if not isinstance(record, dict) or not check_exact_keys(record, expected, label, errors):
+        errors.append(f"{label}: malformed tree summary")
+        return
+    if not isinstance(record["present"], bool):
+        errors.append(f"{label}: present flag is not boolean")
+        return
+    for key in ("file_count", "regular_file_bytes"):
+        if not isinstance(record[key], int) or record[key] < 0:
+            errors.append(f"{label}: {key} is malformed")
+    if record["present"]:
+        if not valid_hex(record["tree_sha256"]):
+            errors.append(f"{label}: tree digest is malformed")
+    elif record["file_count"] != 0 or record["regular_file_bytes"] != 0 or record["tree_sha256"] is not None:
+        errors.append(f"{label}: absent tree carries files, bytes, or a digest")
+
+
+def check_harness_facts(record: Any, errors: list[str]) -> None:
+    expected = {
+        "script_path",
+        "script_sha256",
+        "script_size_bytes",
+        "schema",
+        "operational_boundary",
+        "cache_observation_boundary",
+    }
+    if not isinstance(record, dict) or not check_exact_keys(record, expected, "harness", errors):
+        errors.append("harness facts are missing or malformed")
+        return
+    if not isinstance(record["script_path"], str) or not record["script_path"]:
+        errors.append("harness script path is missing or malformed")
+    if not valid_hex(record["script_sha256"]):
+        errors.append("harness script sha256 is malformed")
+    if not isinstance(record["script_size_bytes"], int) or record["script_size_bytes"] < 0:
+        errors.append("harness script size is malformed")
+    if record["schema"] != SCHEMA:
+        errors.append("harness schema does not match the v2 manifest schema")
+    for key in ("operational_boundary", "cache_observation_boundary"):
+        if not isinstance(record[key], str) or not record[key]:
+            errors.append(f"harness {key} is missing or malformed")
+
+
+def check_network_bytes(record: Any, label: str, errors: list[str]) -> None:
+    expected = {
+        "available",
+        "source",
+        "scope",
+        "before_rx_bytes",
+        "before_tx_bytes",
+        "after_rx_bytes",
+        "after_tx_bytes",
+        "delta_rx_bytes",
+        "delta_tx_bytes",
+    }
+    if not isinstance(record, dict) or not check_exact_keys(record, expected, f"{label} network bytes", errors):
+        errors.append(f"{label}: network byte record is missing or malformed")
+        return
+    if not isinstance(record["available"], bool):
+        errors.append(f"{label}: network availability is not boolean")
+        return
+    for key in ("source", "scope"):
+        if not isinstance(record[key], str) or not record[key]:
+            errors.append(f"{label}: network {key} is missing or malformed")
+    edge_keys = ("before_rx_bytes", "before_tx_bytes", "after_rx_bytes", "after_tx_bytes")
+    delta_keys = ("delta_rx_bytes", "delta_tx_bytes")
+    if record["available"]:
+        if any(not isinstance(record[key], int) or record[key] < 0 for key in edge_keys):
+            errors.append(f"{label}: available network edge counters are malformed")
+            return
+        if any(not isinstance(record[key], int) for key in delta_keys):
+            errors.append(f"{label}: available network deltas are malformed")
+            return
+        if record["delta_rx_bytes"] != record["after_rx_bytes"] - record["before_rx_bytes"]:
+            errors.append(f"{label}: network receive delta is inconsistent")
+        if record["delta_tx_bytes"] != record["after_tx_bytes"] - record["before_tx_bytes"]:
+            errors.append(f"{label}: network transmit delta is inconsistent")
+    elif any(record[key] is not None for key in edge_keys + delta_keys):
+        errors.append(f"{label}: unavailable network record carries byte counters")
+
+
+def check_cache_observations(record: Any, label: str, errors: list[str]) -> None:
+    if not isinstance(record, list):
+        errors.append(f"{label}: cache observations are missing or not a list")
+        return
+    labels: set[str] = set()
+    for index, item in enumerate(record, start=1):
+        item_label = f"{label} cache observation {index}"
+        if not isinstance(item, dict) or not check_exact_keys(
+            item, {"label", "path", "before", "after"}, item_label, errors
+        ):
+            errors.append(f"{item_label}: malformed cache observation")
+            continue
+        if not isinstance(item["label"], str) or not item["label"] or item["label"] in labels:
+            errors.append(f"{item_label}: missing or duplicate label")
+        else:
+            labels.add(item["label"])
+        if not isinstance(item["path"], str) or not item["path"]:
+            errors.append(f"{item_label}: path is missing or malformed")
+        check_tree_summary(item.get("before"), f"{item_label} before", errors)
+        check_tree_summary(item.get("after"), f"{item_label} after", errors)
+
+
+def check_scratch_bundle(manifest_dir: Path, record: Any, label: str, errors: list[str]) -> None:
+    if record is None:
+        return
+    if not isinstance(record, dict) or not check_exact_keys(
+        record, {"format", "root", "files"}, f"{label} scratch bundle", errors
+    ):
+        errors.append(f"{label}: scratch bundle is malformed")
+        return
+    if record["format"] != SCRATCH_BUNDLE_FORMAT:
+        errors.append(f"{label}: scratch bundle format is unsupported")
+    root = record["root"]
+    if not isinstance(root, str) or not safe_relative_path(root) or Path(root).name != root:
+        errors.append(f"{label}: scratch bundle root is unsafe or malformed")
+        return
+    files = record["files"]
+    if not isinstance(files, list):
+        errors.append(f"{label}: scratch bundle files are not a list")
+        return
+    seen_paths: set[str] = set()
+    seen_objects: set[str] = set()
+    for index, item in enumerate(files, start=1):
+        item_label = f"{label} scratch bundle file {index}"
+        if not isinstance(item, dict) or not check_exact_keys(
+            item, {"path", "sha256", "size_bytes", "object"}, item_label, errors
+        ):
+            errors.append(f"{item_label}: malformed scratch bundle entry")
+            continue
+        original = item["path"]
+        obj = item["object"]
+        if (
+            not isinstance(original, str)
+            or not safe_relative_path(original)
+            or original in seen_paths
+            or not isinstance(obj, str)
+            or not safe_relative_path(obj)
+            or obj in seen_objects
+        ):
+            errors.append(f"{item_label}: unsafe or duplicate path/object")
+            continue
+        seen_paths.add(original)
+        seen_objects.add(obj)
+        if not valid_hex(item["sha256"]) or not isinstance(item["size_bytes"], int) or item["size_bytes"] < 0:
+            errors.append(f"{item_label}: malformed content digest or size")
+            continue
+        if obj != f"{root}/{item['sha256']}":
+            errors.append(f"{item_label}: object path is not the content address")
+            continue
+        object_path = manifest_dir / obj
+        if not object_path.is_file() or object_path.is_symlink():
+            errors.append(f"{item_label}: missing content-addressed object")
+            continue
+        actual_sha, actual_size = sha256_file(object_path)
+        if actual_sha != item["sha256"]:
+            errors.append(f"{item_label}: object sha256 mismatch")
+        if actual_size != item["size_bytes"]:
+            errors.append(f"{item_label}: object size mismatch")
+
+
 def check_manifest(path: Path) -> list[str]:
     errors: list[str] = []
     try:
@@ -522,6 +839,7 @@ def check_manifest(path: Path) -> list[str]:
         return [f"manifest is not complete valid JSON: {exc}"]
     if not isinstance(manifest, dict):
         return ["manifest root is not an object"]
+    schema = manifest.get("schema")
     expected_top_level = {
         "schema",
         "mode",
@@ -532,15 +850,19 @@ def check_manifest(path: Path) -> list[str]:
         "commands",
         "harness_exit_meaning",
     }
+    if schema == SCHEMA:
+        expected_top_level |= {"harness"}
+    elif schema != SCHEMA_V1:
+        errors.append("schema is missing or unsupported")
     check_exact_keys(manifest, expected_top_level, "manifest", errors)
     if parse_timestamp(manifest.get("created_at")) is None:
         errors.append("created_at is missing, naive, or malformed")
     check_git_state(manifest.get("git"), errors)
     check_platform_facts(manifest.get("platform"), errors)
+    if schema == SCHEMA:
+        check_harness_facts(manifest.get("harness"), errors)
     if not isinstance(manifest.get("harness_exit_meaning"), str):
         errors.append("harness exit meaning is missing or malformed")
-    if manifest.get("schema") != SCHEMA:
-        errors.append("schema is missing or unsupported")
     if "environment" in manifest or "env" in manifest:
         errors.append("manifest must not contain a process-environment capture")
     mode = manifest.get("mode")
@@ -574,6 +896,8 @@ def check_manifest(path: Path) -> list[str]:
             "resource_usage",
             "artifacts_after",
         }
+        if schema == SCHEMA:
+            expected_command_keys |= {"network_bytes", "cache_observations", "scratch_bundle"}
         check_exact_keys(entry, expected_command_keys, label, errors)
         if entry.get("index") != expected_index:
             errors.append(f"{label}: index is not consecutive")
@@ -601,6 +925,10 @@ def check_manifest(path: Path) -> list[str]:
         if not isinstance(entry.get("duration_seconds"), int | float) or entry["duration_seconds"] < 0:
             errors.append(f"{label}: duration is missing or negative")
         check_resource_usage(entry.get("resource_usage"), label, errors)
+        if schema == SCHEMA:
+            check_network_bytes(entry.get("network_bytes"), label, errors)
+            check_cache_observations(entry.get("cache_observations"), label, errors)
+            check_scratch_bundle(path.parent, entry.get("scratch_bundle"), label, errors)
         for stream in ("stdout", "stderr"):
             record = entry.get(stream)
             if isinstance(record, dict) and isinstance(record.get("path"), str):
@@ -649,16 +977,20 @@ def check_manifest(path: Path) -> list[str]:
 
 def run_cli(args: argparse.Namespace) -> int:
     out_dir = Path(args.out_dir)
+    cwd = Path(args.cwd).resolve()
+    cache_roots = getattr(args, "cache_roots", [])
     try:
         if args.self_test:
-            manifest = run_harness(out_dir, self_test_commands(), mode=SELF_TEST_MODE)
+            manifest = run_harness(out_dir, self_test_commands(), cwd=cwd, mode=SELF_TEST_MODE, cache_roots=cache_roots)
         else:
             with tempfile.TemporaryDirectory(prefix="assay-repro-exec-") as scratch:
                 manifest = run_harness(
                     out_dir,
                     real_commands(Path(scratch)),
+                    cwd=cwd,
                     mode=REAL_MODE,
                     require_git=True,
+                    cache_roots=cache_roots,
                 )
     except (OSError, ReproExecError) as exc:
         print(f"repro-exec: evidence collection failed before completion: {exc}", file=sys.stderr)
@@ -680,9 +1012,28 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="run synthetic fast commands instead of the real corpus",
     )
+    parser.add_argument(
+        "--cwd",
+        default=str(ROOT),
+        help="repository working tree to execute in (default: the tree containing this script)",
+    )
+    parser.add_argument(
+        "--observe-cache",
+        action="append",
+        default=[],
+        metavar="LABEL=PATH",
+        help="hash and size an explicitly controlled cache root before and after each child command",
+    )
     args = parser.parse_args(argv)
     if bool(args.out_dir) == bool(args.check):
         parser.error("exactly one of --out-dir or --check is required")
+    try:
+        args.cache_roots = [parse_cache_observation(value) for value in args.observe_cache]
+    except argparse.ArgumentTypeError as exc:
+        parser.error(str(exc))
+    labels = [label for label, _path in args.cache_roots]
+    if len(labels) != len(set(labels)):
+        parser.error("cache observation labels must be unique")
     if args.check:
         errors = check_manifest(Path(args.check))
         if errors:
