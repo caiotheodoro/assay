@@ -18,7 +18,7 @@
   "agentic_core": "10 model-free probe families + 1 Challenger (agent found the exploit class; scripted policy now finds it in 3.8s vs 261.7s (results/scripted_floor.json))",
   "self_audit": "12 published claims broke when pointed at itself, 3 real bugs found",
   "deliverables": {
-    "code_and_changelog": "shipped — docs/CHANGELOG.md, 58 fragments",
+    "code_and_changelog": "shipped — docs/CHANGELOG.md",
     "reproduction_guide": "shipped — docs/REPRODUCTION.md, cold-cache timings",
     "trajectories": "shipped — 10 runs, 3 misses, 1 gate refusal",
     "video": "shipped — https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4 , 276.032s = 4:36.03 against the 5:00 cap, h264+aac. The Remotion sources, capture scripts, terminal casts and voice tracks are tracked under video/; only the 24MB render is hosted rather than committed",
