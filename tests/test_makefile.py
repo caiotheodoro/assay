@@ -54,10 +54,13 @@ def test_reproduce_v2_is_coherent_about_absent_future_outcome_and_present_artifa
     assert "results/v2/score.json" in block
     assert "scripts/v2_study.py" not in block
     assert "does not exist on this branch" in block
-    assert "no standalone safe scratch-output scorer" in block
-    assert "fails closed" in block
+    assert "no standalone safe scratch-output scorer" not in block
+    assert "scripts/v2_score.py check" in block
+    assert "--evidence-root results/v2" in block
+    assert "--expected results/v2/score.json" in block
+    assert "--scratch-dir" in block
+    assert "--allow-synthetic" not in block
     assert "exit 0" in block
-    assert "exit 1" in block
     assert not (ROOT / "results/v2/score.json").exists(), "this branch intentionally has no future-v2 outcome artifact"
     proc = subprocess.run(["make", "reproduce-v2"], cwd=ROOT, text=True, capture_output=True)
     assert proc.returncode == 0, proc.stderr

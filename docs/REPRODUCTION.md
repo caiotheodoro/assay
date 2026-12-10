@@ -122,9 +122,15 @@ stochastic-reproduction gate is claimed here.
 
 `make reproduce-v2` is coherent about absence: when `results/v2/score.json`
 does not exist, as on this branch, it prints an explicit skip and exits 0
-because there is no v2 outcome artifact to rescore. If that artifact exists but
-the standalone scratch-output scorer is absent, the target fails closed rather
-than fabricating a substitute or overwriting evidence.
+because there is no v2 outcome artifact to rescore. If that artifact exists,
+the target invokes `scripts/v2_score.py check` with a harness-created scratch
+directory and compares the recomputed bytes with the committed score. The
+scorer never writes inside `results/v2`; in this unregistered tree real-mode
+scoring refuses before owner-registration preconditions exist, malformed or
+out-of-schema evidence fails closed, and no substitute outcome is fabricated.
+The draft interface is exercised only on synthetic fixtures outside the
+evidence tree. It is not registration, labelling, admission, execution, or a
+v2 result.
 
 ## Execution-evidence harness
 

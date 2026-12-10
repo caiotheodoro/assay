@@ -30,7 +30,10 @@ reproduce-v2:
 		echo "The future v2 study has no outcome artifact to rescore, so there is nothing to reproduce."; \
 		exit 0; \
 	else \
-		echo "reproduce-v2 fails closed: results/v2/score.json exists, but this branch has no standalone safe scratch-output scorer."; \
-		echo "Not fabricating a substitute scorer or overwriting evidence."; \
-		exit 1; \
+		tmp=$$(mktemp -d); \
+		trap 'rm -rf "$$tmp"' EXIT; \
+		uv run python scripts/v2_score.py check \
+			--evidence-root results/v2 \
+			--expected results/v2/score.json \
+			--scratch-dir "$$tmp"; \
 	fi

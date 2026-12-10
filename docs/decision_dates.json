@@ -409,6 +409,10 @@
     "152-repro-exec-operational-provenance.md": {
       "date": "2026-12-10",
       "provenance_sha256": "97232e342af8f9037239e81ddd1b8e2941a55b818aab7e569c764e50818c7bd0"
+    },
+    "153-v2-scoring-harness.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "5ec4ae0ed36075783767727d520ec322fe36ee502a4de045637d945afc0439bd"
     }
   }
 }
