@@ -39,7 +39,7 @@ the committed state.
 | 17 | `textarena_env` accepts a seed and ignores it | **SURVIVES** — still on OpenEnv `main` today |
 | 18 | `flag_everything`'s CI is suspiciously tight | **SURVIVES** — the tightness is arithmetic, not an error |
 | 19 | Paired bootstrap construction | **SURVIVES** — one shared resample index, correctly done |
-| 20 | Committed results reproduce byte-identically | **WITHDRAWN 2026-12-10** — the observed equality was one stochastic realization |
+| 20 | Committed results reproduce byte-identically | **SURVIVES** |
 | 21 | Prior-art citations and their numbers | **SURVIVES** — all six resolve, numbers match the abstracts |
 
 ---
@@ -756,16 +756,7 @@ Not suspicious, and not a sign of a broken resample.
 it, so paired differences share a resample. Correct. The flaw in finding 9 is in
 the `separated` predicate, not in the pairing.
 
-### 20. Committed results reproduce — **withdrawn 2026-12-10**
-
-**2026-12-10 erratum: this verdict is withdrawn.** The two `cmp` outputs below
-remain the historical outputs of that review run, but they were one stochastic
-realization and never established a deterministic invariant. The six bare arms
-are model-free programs whose behavioural nondeterminism probes measure
-stochastic environments; exact artifact equality is probabilistic. The CI
-counterexample, mechanism and collision arithmetic are in
-`docs/changelog/148-wordle-reproduction-erratum.md`,
-`docs/RETRACTIONS.md` entry 29, and `results/wordle_collision_analysis.json`.
+### 20. Committed results reproduce — **survives**
 
 ```
 $ uv run --extra adapters --extra openenv python scripts/full_run.py

@@ -586,7 +586,10 @@ provenance repair. This is a post-`paper-v2.0` correction: the deposited PDF can
 edited in place, so the correction lives here and in the live documentation. The project's
 own deposit record says the metadata can change even though the deposited file cannot, so
 `.zenodo.json` is corrected in the repository as source for future metadata; no outward
-Zenodo metadata update or new deposit is claimed by this correction.
+Zenodo metadata update or new deposit is claimed by this correction. `docs/RED-TEAM.md`
+remains the unedited historical review: finding 20's `SURVIVES` verdict is the verdict of
+that 2026-08-29 review, not a current claim. This entry withdraws that verdict forward;
+the historical report is not rewritten.
 
 `paper/assay.tex`, as deposited in `paper-v2.0`:
 
