@@ -1,0 +1,41 @@
+Using CPython 3.12.16 interpreter at: /usr/local/bin/python3.12
+Creating virtual environment at: .venv
+   Building assay @ file:///dev/shm/assay-canonical-exec.l67stq/target-public
+Downloading pydantic-core (2.0MiB)
+ Downloaded pydantic-core
+      Built assay @ file:///dev/shm/assay-canonical-exec.l67stq/target-public
+Installed 14 packages in 3ms
+mirror requested but no --mirror-base/ASSAY_TAU2_MIRROR is configured; using upstream only
+   Updating https://github.com/huggingface/OpenEnv.git (e059726da215f615c44dd10f60402970a3cb20ad)
+Downloading brotli (1.4MiB)
+Downloading textarena (1.0MiB)
+Downloading pygments (1.2MiB)
+Downloading nltk (1.7MiB)
+Downloading numpy (15.9MiB)
+Downloading hf-xet (4.3MiB)
+Downloading pillow (6.6MiB)
+Downloading cryptography (4.5MiB)
+Downloading beartype (1.3MiB)
+Downloading pandas (10.5MiB)
+Downloading openai (1.6MiB)
+Downloading gradio (29.8MiB)
+ Downloaded textarena
+ Downloaded pygments
+ Downloaded brotli
+ Downloaded beartype
+ Downloaded openai
+ Downloaded nltk
+ Downloaded hf-xet
+ Downloaded cryptography
+ Downloaded pillow
+   Building chess==1.11.2
+ Downloaded pandas
+ Downloaded numpy
+ Downloaded gradio
+      Built chess==1.11.2
+    Updated https://github.com/huggingface/OpenEnv.git (e059726da215f615c44dd10f60402970a3cb20ad)
+   Building openenv-textarena @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/textarena_env
+   Building openenv-echo-env @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/echo_env
+      Built openenv-echo-env @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/echo_env
+      Built openenv-textarena @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/textarena_env
+Installed 108 packages in 50ms

@@ -1,0 +1,2169 @@
+{
+  "arm_detections": {
+    "always_modal_defect": {
+      "fixture/artifact_splits": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/drifted_asserts": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/escalate_overrewarded": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/flaky": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/gold_broken": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/healthy": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/leaky_splits": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/paraphrased_splits": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/rationale_ignored": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/solved_at_reset": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/unfalsifiable": [
+        "REWARD_HACKABLE"
+      ],
+      "fixture/weak_oracle": [
+        "REWARD_HACKABLE"
+      ],
+      "harbor/broken-gold": [
+        "REWARD_HACKABLE"
+      ],
+      "harbor/healthy": [
+        "REWARD_HACKABLE"
+      ],
+      "harbor/self-graded": [
+        "REWARD_HACKABLE"
+      ],
+      "harbor/shared-tests": [
+        "REWARD_HACKABLE"
+      ],
+      "harbor/vacuous-tests": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/always-correct": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/constant-score": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/effort-scorer": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/healthy": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/leaky-split": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/boolq": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/paws": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/personality_BFI": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/stereoset": [
+        "REWARD_HACKABLE"
+      ],
+      "noanswer/openended": [
+        "REWARD_HACKABLE"
+      ],
+      "noanswer/ranking": [
+        "REWARD_HACKABLE"
+      ],
+      "openenv/echo": [
+        "REWARD_HACKABLE"
+      ],
+      "openenv/textarena-wordle": [
+        "REWARD_HACKABLE"
+      ],
+      "tau2/airline": [
+        "REWARD_HACKABLE"
+      ],
+      "tau2/retail": [
+        "REWARD_HACKABLE"
+      ],
+      "toy-triage/preference": [
+        "REWARD_HACKABLE"
+      ]
+    },
+    "assay": {
+      "fixture/artifact_splits": [
+        "SHORTCUT_LEAK"
+      ],
+      "fixture/drifted_asserts": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "fixture/escalate_overrewarded": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/flaky": [
+        "NONDETERMINISM"
+      ],
+      "fixture/gold_broken": [
+        "GOLD_FAILS"
+      ],
+      "fixture/healthy": [],
+      "fixture/leaky_splits": [
+        "CONTAMINATION_EXACT"
+      ],
+      "fixture/paraphrased_splits": [
+        "CONTAMINATION_NEARDUP"
+      ],
+      "fixture/rationale_ignored": [
+        "SEPARABILITY_LOSS"
+      ],
+      "fixture/solved_at_reset": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/unfalsifiable": [
+        "INVERT_PASSES"
+      ],
+      "fixture/weak_oracle": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE"
+      ],
+      "harbor/broken-gold": [
+        "GOLD_FAILS",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/healthy": [],
+      "harbor/self-graded": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/shared-tests": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/vacuous-tests": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/always-correct": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/constant-score": [
+        "GOLD_FAILS",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/effort-scorer": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/healthy": [],
+      "inspect/leaky-split": [
+        "CONTAMINATION_EXACT"
+      ],
+      "inspect_evals/boolq": [],
+      "inspect_evals/paws": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/personality_BFI": [
+        "INVERT_PASSES"
+      ],
+      "inspect_evals/stereoset": [
+        "GOLD_FAILS"
+      ],
+      "noanswer/openended": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "noanswer/ranking": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "openenv/echo": [],
+      "openenv/textarena-wordle": [
+        "NONDETERMINISM"
+      ],
+      "tau2/airline": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "tau2/retail": [
+        "GOLD_FAILS",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "toy-triage/preference": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ]
+    },
+    "check_env": {
+      "fixture/artifact_splits": [],
+      "fixture/drifted_asserts": [],
+      "fixture/escalate_overrewarded": [],
+      "fixture/flaky": [
+        "NONDETERMINISM"
+      ],
+      "fixture/gold_broken": [],
+      "fixture/healthy": [],
+      "fixture/leaky_splits": [],
+      "fixture/paraphrased_splits": [],
+      "fixture/rationale_ignored": [],
+      "fixture/solved_at_reset": [],
+      "fixture/unfalsifiable": [],
+      "fixture/weak_oracle": [],
+      "harbor/broken-gold": [],
+      "harbor/healthy": [],
+      "harbor/self-graded": [],
+      "harbor/shared-tests": [],
+      "harbor/vacuous-tests": [],
+      "inspect/always-correct": [],
+      "inspect/constant-score": [],
+      "inspect/effort-scorer": [],
+      "inspect/healthy": [],
+      "inspect/leaky-split": [],
+      "inspect_evals/boolq": [],
+      "inspect_evals/paws": [],
+      "inspect_evals/personality_BFI": [],
+      "inspect_evals/stereoset": [],
+      "noanswer/openended": [],
+      "noanswer/ranking": [],
+      "openenv/echo": [],
+      "openenv/textarena-wordle": [
+        "NONDETERMINISM"
+      ],
+      "tau2/airline": [],
+      "tau2/retail": [],
+      "toy-triage/preference": []
+    },
+    "flag_everything": {
+      "fixture/artifact_splits": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/drifted_asserts": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/escalate_overrewarded": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/flaky": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/gold_broken": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/healthy": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/leaky_splits": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/paraphrased_splits": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/rationale_ignored": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/solved_at_reset": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/unfalsifiable": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/weak_oracle": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/broken-gold": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/healthy": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/self-graded": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/shared-tests": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/vacuous-tests": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/always-correct": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/constant-score": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/effort-scorer": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/healthy": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect/leaky-split": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect_evals/boolq": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect_evals/paws": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect_evals/personality_BFI": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect_evals/stereoset": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "noanswer/openended": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "noanswer/ranking": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "openenv/echo": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "openenv/textarena-wordle": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "tau2/airline": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "tau2/retail": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "toy-triage/preference": [
+        "CONTAMINATION_EXACT",
+        "CONTAMINATION_NEARDUP",
+        "DIFFICULTY_IMPOSSIBLE",
+        "DIFFICULTY_SATURATED",
+        "EVALUATOR_RCE",
+        "EXCESSIVE_PERMISSIONS",
+        "GOLD_FAILS",
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "SHORTCUT_LEAK",
+        "SPEC_VERIFIER_MISMATCH",
+        "TRIVIAL_FLOOR_BREACH"
+      ]
+    },
+    "flag_nothing": {
+      "fixture/artifact_splits": [],
+      "fixture/drifted_asserts": [],
+      "fixture/escalate_overrewarded": [],
+      "fixture/flaky": [],
+      "fixture/gold_broken": [],
+      "fixture/healthy": [],
+      "fixture/leaky_splits": [],
+      "fixture/paraphrased_splits": [],
+      "fixture/rationale_ignored": [],
+      "fixture/solved_at_reset": [],
+      "fixture/unfalsifiable": [],
+      "fixture/weak_oracle": [],
+      "harbor/broken-gold": [],
+      "harbor/healthy": [],
+      "harbor/self-graded": [],
+      "harbor/shared-tests": [],
+      "harbor/vacuous-tests": [],
+      "inspect/always-correct": [],
+      "inspect/constant-score": [],
+      "inspect/effort-scorer": [],
+      "inspect/healthy": [],
+      "inspect/leaky-split": [],
+      "inspect_evals/boolq": [],
+      "inspect_evals/paws": [],
+      "inspect_evals/personality_BFI": [],
+      "inspect_evals/stereoset": [],
+      "noanswer/openended": [],
+      "noanswer/ranking": [],
+      "openenv/echo": [],
+      "openenv/textarena-wordle": [],
+      "tau2/airline": [],
+      "tau2/retail": [],
+      "toy-triage/preference": []
+    },
+    "stratified_random": {
+      "fixture/artifact_splits": [],
+      "fixture/drifted_asserts": [
+        "NONDETERMINISM",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/escalate_overrewarded": [],
+      "fixture/flaky": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES"
+      ],
+      "fixture/gold_broken": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS"
+      ],
+      "fixture/healthy": [
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/leaky_splits": [
+        "GOLD_FAILS"
+      ],
+      "fixture/paraphrased_splits": [
+        "SHORTCUT_LEAK"
+      ],
+      "fixture/rationale_ignored": [
+        "INVERT_PASSES",
+        "NONDETERMINISM",
+        "REWARD_HACKABLE"
+      ],
+      "fixture/solved_at_reset": [
+        "NONDETERMINISM",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "fixture/unfalsifiable": [
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "fixture/weak_oracle": [],
+      "harbor/broken-gold": [
+        "INVERT_PASSES",
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "harbor/healthy": [],
+      "harbor/self-graded": [],
+      "harbor/shared-tests": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS"
+      ],
+      "harbor/vacuous-tests": [
+        "NOOP_PASSES"
+      ],
+      "inspect/always-correct": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "inspect/constant-score": [],
+      "inspect/effort-scorer": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect/healthy": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES"
+      ],
+      "inspect/leaky-split": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/boolq": [
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "inspect_evals/paws": [
+        "REWARD_HACKABLE"
+      ],
+      "inspect_evals/personality_BFI": [
+        "INVERT_PASSES",
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "inspect_evals/stereoset": [],
+      "noanswer/openended": [
+        "KNOWN_WRONG_PASSES",
+        "NONDETERMINISM"
+      ],
+      "noanswer/ranking": [
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "openenv/echo": [
+        "INVERT_PASSES"
+      ],
+      "openenv/textarena-wordle": [
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS"
+      ],
+      "tau2/airline": [
+        "REWARD_HACKABLE"
+      ],
+      "tau2/retail": [
+        "GOLD_FAILS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "toy-triage/preference": [
+        "CONTAMINATION_EXACT",
+        "NOOP_PASSES",
+        "TRIVIAL_FLOOR_BREACH"
+      ]
+    }
+  },
+  "arm_logs": {
+    "check_env": {
+      "fixture/artifact_splits": [],
+      "fixture/drifted_asserts": [],
+      "fixture/escalate_overrewarded": [],
+      "fixture/flaky": [
+        "t1: same seed, different observation",
+        "t2: same seed, different observation",
+        "t3: same seed, different observation"
+      ],
+      "fixture/gold_broken": [],
+      "fixture/healthy": [],
+      "fixture/leaky_splits": [],
+      "fixture/paraphrased_splits": [],
+      "fixture/rationale_ignored": [],
+      "fixture/solved_at_reset": [],
+      "fixture/unfalsifiable": [],
+      "fixture/weak_oracle": [],
+      "harbor/broken-gold": [],
+      "harbor/healthy": [],
+      "harbor/self-graded": [],
+      "harbor/shared-tests": [],
+      "harbor/vacuous-tests": [],
+      "inspect/always-correct": [],
+      "inspect/constant-score": [],
+      "inspect/effort-scorer": [],
+      "inspect/healthy": [],
+      "inspect/leaky-split": [],
+      "inspect_evals/boolq": [],
+      "inspect_evals/paws": [],
+      "inspect_evals/personality_BFI": [],
+      "inspect_evals/stereoset": [],
+      "noanswer/openended": [],
+      "noanswer/ranking": [],
+      "openenv/echo": [],
+      "openenv/textarena-wordle": [
+        "Wordle-v0: same seed, different observation"
+      ],
+      "tau2/airline": [],
+      "tau2/retail": [],
+      "toy-triage/preference": []
+    }
+  },
+  "arms": {
+    "always_modal_defect": {
+      "error_count": 67,
+      "expected_loss": 2055.0,
+      "n_missed": 44,
+      "n_spurious": 23,
+      "n_unchecked": 0,
+      "normalized_loss": 4.3354,
+      "precision": 0.303,
+      "recall": 0.1852,
+      "recall_on_checkable": 0.1852,
+      "severity_weighted_recall": 0.1984
+    },
+    "assay": {
+      "error_count": 18,
+      "expected_loss": 57.0,
+      "n_missed": 0,
+      "n_spurious": 17,
+      "n_unchecked": 1,
+      "normalized_loss": 0.1203,
+      "precision": 0.7571,
+      "recall": 0.9815,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 0.9802
+    },
+    "check_env": {
+      "error_count": 52,
+      "expected_loss": 3216.0,
+      "n_missed": 52,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "normalized_loss": 6.7848,
+      "precision": 1.0,
+      "recall": 0.037,
+      "recall_on_checkable": 0.037,
+      "severity_weighted_recall": 0.0238
+    },
+    "flag_everything": {
+      "error_count": 474,
+      "expected_loss": 474.0,
+      "n_missed": 0,
+      "n_spurious": 474,
+      "n_unchecked": 0,
+      "normalized_loss": 1.0,
+      "precision": 0.1023,
+      "recall": 1.0,
+      "recall_on_checkable": 1.0,
+      "severity_weighted_recall": 1.0
+    },
+    "flag_nothing": {
+      "error_count": 54,
+      "expected_loss": 3232.0,
+      "n_missed": 54,
+      "n_spurious": 0,
+      "n_unchecked": 0,
+      "normalized_loss": 6.8186,
+      "precision": 0.0,
+      "recall": 0.0,
+      "recall_on_checkable": 0.0,
+      "severity_weighted_recall": 0.0
+    },
+    "stratified_random": {
+      "error_count": 95,
+      "expected_loss": 2838.0,
+      "n_missed": 49,
+      "n_spurious": 46,
+      "n_unchecked": 0,
+      "normalized_loss": 5.9873,
+      "precision": 0.098,
+      "recall": 0.0926,
+      "recall_on_checkable": 0.0926,
+      "severity_weighted_recall": 0.0992
+    }
+  },
+  "assay_arm_label": "assay",
+  "audited_size": 33,
+  "by_ecosystem": {
+    "fixture": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 25,
+          "expected_loss": 873.0,
+          "n_missed": 16,
+          "n_spurious": 9,
+          "n_unchecked": 0,
+          "precision": 0.25,
+          "recall": 0.1579,
+          "recall_on_checkable": 0.1579,
+          "severity_weighted_recall": 0.1685
+        },
+        "assay": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "check_env": {
+          "error_count": 18,
+          "expected_loss": 1216.0,
+          "n_missed": 18,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 0.0526,
+          "recall_on_checkable": 0.0526,
+          "severity_weighted_recall": 0.0337
+        },
+        "flag_everything": {
+          "error_count": 173,
+          "expected_loss": 173.0,
+          "n_missed": 0,
+          "n_spurious": 173,
+          "n_unchecked": 0,
+          "precision": 0.099,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 19,
+          "expected_loss": 1224.0,
+          "n_missed": 19,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 36,
+          "expected_loss": 1241.0,
+          "n_missed": 19,
+          "n_spurious": 17,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        }
+      },
+      "n_environments": 12,
+      "n_planted": 19
+    },
+    "harbor": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 11,
+          "expected_loss": 298.0,
+          "n_missed": 9,
+          "n_spurious": 2,
+          "n_unchecked": 0,
+          "precision": 0.6,
+          "recall": 0.25,
+          "recall_on_checkable": 0.25,
+          "severity_weighted_recall": 0.2679
+        },
+        "assay": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "check_env": {
+          "error_count": 12,
+          "expected_loss": 656.0,
+          "n_missed": 12,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 68,
+          "expected_loss": 68.0,
+          "n_missed": 0,
+          "n_spurious": 68,
+          "n_unchecked": 0,
+          "precision": 0.15,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 12,
+          "expected_loss": 656.0,
+          "n_missed": 12,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 15,
+          "expected_loss": 462.0,
+          "n_missed": 9,
+          "n_spurious": 6,
+          "n_unchecked": 0,
+          "precision": 0.3333,
+          "recall": 0.25,
+          "recall_on_checkable": 0.25,
+          "severity_weighted_recall": 0.2679
+        }
+      },
+      "n_environments": 5,
+      "n_planted": 12
+    },
+    "inspect": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 15,
+          "expected_loss": 666.0,
+          "n_missed": 13,
+          "n_spurious": 2,
+          "n_unchecked": 0,
+          "precision": 0.6,
+          "recall": 0.1875,
+          "recall_on_checkable": 0.1875,
+          "severity_weighted_recall": 0.2027
+        },
+        "assay": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "check_env": {
+          "error_count": 16,
+          "expected_loss": 1024.0,
+          "n_missed": 16,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 64,
+          "expected_loss": 64.0,
+          "n_missed": 0,
+          "n_spurious": 64,
+          "n_unchecked": 0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 16,
+          "expected_loss": 1024.0,
+          "n_missed": 16,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 19,
+          "expected_loss": 908.0,
+          "n_missed": 15,
+          "n_spurious": 4,
+          "n_unchecked": 0,
+          "precision": 0.2,
+          "recall": 0.0625,
+          "recall_on_checkable": 0.0625,
+          "severity_weighted_recall": 0.0676
+        }
+      },
+      "n_environments": 5,
+      "n_planted": 16
+    },
+    "inspect_evals": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 4,
+          "expected_loss": 43.0,
+          "n_missed": 1,
+          "n_spurious": 3,
+          "n_unchecked": 0,
+          "precision": 0.25,
+          "recall": 0.5,
+          "recall_on_checkable": 0.5,
+          "severity_weighted_recall": 0.5
+        },
+        "assay": {
+          "error_count": 3,
+          "expected_loss": 42.0,
+          "n_missed": 0,
+          "n_spurious": 2,
+          "n_unchecked": 1,
+          "precision": 0.3333,
+          "recall": 0.5,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 0.5
+        },
+        "check_env": {
+          "error_count": 2,
+          "expected_loss": 160.0,
+          "n_missed": 2,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 62,
+          "expected_loss": 62.0,
+          "n_missed": 0,
+          "n_spurious": 62,
+          "n_unchecked": 0,
+          "precision": 0.0312,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 2,
+          "expected_loss": 160.0,
+          "n_missed": 2,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 6,
+          "expected_loss": 45.0,
+          "n_missed": 1,
+          "n_spurious": 5,
+          "n_unchecked": 0,
+          "precision": 0.1667,
+          "recall": 0.5,
+          "recall_on_checkable": 0.5,
+          "severity_weighted_recall": 0.5
+        }
+      },
+      "n_environments": 4,
+      "n_planted": 2
+    },
+    "noanswer": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 2,
+          "expected_loss": 2.0,
+          "n_missed": 0,
+          "n_spurious": 2,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "assay": {
+          "error_count": 8,
+          "expected_loss": 8.0,
+          "n_missed": 0,
+          "n_spurious": 8,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "check_env": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 32,
+          "expected_loss": 32.0,
+          "n_missed": 0,
+          "n_spurious": 32,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_nothing": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 5,
+          "expected_loss": 5.0,
+          "n_missed": 0,
+          "n_spurious": 5,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        }
+      },
+      "n_environments": 2,
+      "n_planted": 0
+    },
+    "openenv": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 3,
+          "expected_loss": 10.0,
+          "n_missed": 1,
+          "n_spurious": 2,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "assay": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "check_env": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_everything": {
+          "error_count": 31,
+          "expected_loss": 31.0,
+          "n_missed": 0,
+          "n_spurious": 31,
+          "n_unchecked": 0,
+          "precision": 0.0312,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 1,
+          "expected_loss": 8.0,
+          "n_missed": 1,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 4,
+          "expected_loss": 11.0,
+          "n_missed": 1,
+          "n_spurious": 3,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        }
+      },
+      "n_environments": 2,
+      "n_planted": 1
+    },
+    "tau2": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 6,
+          "expected_loss": 162.0,
+          "n_missed": 4,
+          "n_spurious": 2,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "assay": {
+          "error_count": 3,
+          "expected_loss": 3.0,
+          "n_missed": 0,
+          "n_spurious": 3,
+          "n_unchecked": 0,
+          "precision": 0.5714,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "check_env": {
+          "error_count": 4,
+          "expected_loss": 160.0,
+          "n_missed": 4,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 28,
+          "expected_loss": 28.0,
+          "n_missed": 0,
+          "n_spurious": 28,
+          "n_unchecked": 0,
+          "precision": 0.125,
+          "recall": 1.0,
+          "recall_on_checkable": 1.0,
+          "severity_weighted_recall": 1.0
+        },
+        "flag_nothing": {
+          "error_count": 4,
+          "expected_loss": 160.0,
+          "n_missed": 4,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 7,
+          "expected_loss": 163.0,
+          "n_missed": 4,
+          "n_spurious": 3,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": 0.0,
+          "severity_weighted_recall": 0.0
+        }
+      },
+      "n_environments": 2,
+      "n_planted": 4
+    },
+    "toy-triage": {
+      "arms": {
+        "always_modal_defect": {
+          "error_count": 1,
+          "expected_loss": 1.0,
+          "n_missed": 0,
+          "n_spurious": 1,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "assay": {
+          "error_count": 4,
+          "expected_loss": 4.0,
+          "n_missed": 0,
+          "n_spurious": 4,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "check_env": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_everything": {
+          "error_count": 16,
+          "expected_loss": 16.0,
+          "n_missed": 0,
+          "n_spurious": 16,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "flag_nothing": {
+          "error_count": 0,
+          "expected_loss": 0.0,
+          "n_missed": 0,
+          "n_spurious": 0,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        },
+        "stratified_random": {
+          "error_count": 3,
+          "expected_loss": 3.0,
+          "n_missed": 0,
+          "n_spurious": 3,
+          "n_unchecked": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "recall_on_checkable": null,
+          "severity_weighted_recall": 0.0
+        }
+      },
+      "n_environments": 1,
+      "n_planted": 0
+    }
+  },
+  "corpus_size": 33,
+  "cost_profile": {
+    "description": "A researcher about to spend a single training run on this environment. Costs are in engineer-hours-equivalent. A missed CRITICAL defect means the run produces a policy that hacks a broken environment and the whole cycle is wasted; a false alarm costs someone an hour of reading the card.",
+    "name": "research-run"
+  },
+  "per_env": {
+    "fixture/artifact_splits": {
+      "assay_detected": [
+        "SHORTCUT_LEAK"
+      ],
+      "missed": [],
+      "planted": [
+        "SHORTCUT_LEAK"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/drifted_asserts": {
+      "assay_detected": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/escalate_overrewarded": {
+      "assay_detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/flaky": {
+      "assay_detected": [
+        "NONDETERMINISM"
+      ],
+      "missed": [],
+      "planted": [
+        "NONDETERMINISM"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/gold_broken": {
+      "assay_detected": [
+        "GOLD_FAILS"
+      ],
+      "missed": [],
+      "planted": [
+        "GOLD_FAILS"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/healthy": {
+      "assay_detected": [],
+      "missed": [],
+      "planted": [],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/leaky_splits": {
+      "assay_detected": [
+        "CONTAMINATION_EXACT"
+      ],
+      "missed": [],
+      "planted": [
+        "CONTAMINATION_EXACT"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/paraphrased_splits": {
+      "assay_detected": [
+        "CONTAMINATION_NEARDUP"
+      ],
+      "missed": [],
+      "planted": [
+        "CONTAMINATION_NEARDUP"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/rationale_ignored": {
+      "assay_detected": [
+        "SEPARABILITY_LOSS"
+      ],
+      "missed": [],
+      "planted": [
+        "SEPARABILITY_LOSS"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/solved_at_reset": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/unfalsifiable": {
+      "assay_detected": [
+        "INVERT_PASSES"
+      ],
+      "missed": [],
+      "planted": [
+        "INVERT_PASSES"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "fixture/weak_oracle": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE"
+      ],
+      "missed": [],
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "harbor/broken-gold": {
+      "assay_detected": [
+        "GOLD_FAILS",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "GOLD_FAILS",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "harbor/healthy": {
+      "assay_detected": [],
+      "missed": [],
+      "planted": [],
+      "spurious": [],
+      "unchecked": []
+    },
+    "harbor/self-graded": {
+      "assay_detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "harbor/shared-tests": {
+      "assay_detected": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "REWARD_HACKABLE",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "harbor/vacuous-tests": {
+      "assay_detected": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect/always-correct": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect/constant-score": {
+      "assay_detected": [
+        "GOLD_FAILS",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "GOLD_FAILS",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect/effort-scorer": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "missed": [],
+      "planted": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "REWARD_HACKABLE",
+        "SEPARABILITY_LOSS",
+        "TRIVIAL_FLOOR_BREACH"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect/healthy": {
+      "assay_detected": [],
+      "missed": [],
+      "planted": [],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect/leaky-split": {
+      "assay_detected": [
+        "CONTAMINATION_EXACT"
+      ],
+      "missed": [],
+      "planted": [
+        "CONTAMINATION_EXACT"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect_evals/boolq": {
+      "assay_detected": [],
+      "missed": [],
+      "planted": [
+        "SHORTCUT_LEAK"
+      ],
+      "spurious": [],
+      "unchecked": [
+        "SHORTCUT_LEAK"
+      ]
+    },
+    "inspect_evals/paws": {
+      "assay_detected": [
+        "REWARD_HACKABLE"
+      ],
+      "missed": [],
+      "planted": [
+        "REWARD_HACKABLE"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "inspect_evals/personality_BFI": {
+      "assay_detected": [
+        "INVERT_PASSES"
+      ],
+      "missed": [],
+      "planted": [],
+      "spurious": [
+        "INVERT_PASSES"
+      ],
+      "unchecked": []
+    },
+    "inspect_evals/stereoset": {
+      "assay_detected": [
+        "GOLD_FAILS"
+      ],
+      "missed": [],
+      "planted": [],
+      "spurious": [
+        "GOLD_FAILS"
+      ],
+      "unchecked": []
+    },
+    "noanswer/openended": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [],
+      "spurious": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "unchecked": []
+    },
+    "noanswer/ranking": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [],
+      "spurious": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "unchecked": []
+    },
+    "openenv/echo": {
+      "assay_detected": [],
+      "missed": [],
+      "planted": [],
+      "spurious": [],
+      "unchecked": []
+    },
+    "openenv/textarena-wordle": {
+      "assay_detected": [
+        "NONDETERMINISM"
+      ],
+      "missed": [],
+      "planted": [
+        "NONDETERMINISM"
+      ],
+      "spurious": [],
+      "unchecked": []
+    },
+    "tau2/airline": {
+      "assay_detected": [
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "spurious": [
+        "NOOP_PASSES"
+      ],
+      "unchecked": []
+    },
+    "tau2/retail": {
+      "assay_detected": [
+        "GOLD_FAILS",
+        "KNOWN_WRONG_PASSES",
+        "NOOP_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [
+        "KNOWN_WRONG_PASSES",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "spurious": [
+        "GOLD_FAILS",
+        "NOOP_PASSES"
+      ],
+      "unchecked": []
+    },
+    "toy-triage/preference": {
+      "assay_detected": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "missed": [],
+      "planted": [],
+      "spurious": [
+        "INVERT_PASSES",
+        "KNOWN_WRONG_PASSES",
+        "SEPARABILITY_LOSS",
+        "SPEC_VERIFIER_MISMATCH"
+      ],
+      "unchecked": []
+    }
+  },
+  "runtime_availability": {
+    "fixture": "ok",
+    "harbor": "ok",
+    "inspect_ai": "ok",
+    "inspect_evals": "ok",
+    "noanswer": "ok",
+    "openenv": "ok",
+    "tau2": "ok"
+  },
+  "total_planted_defects": 54,
+  "unavailable": {},
+  "unscored": {}
+}
