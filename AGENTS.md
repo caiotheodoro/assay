@@ -37,14 +37,14 @@ to find more defects than the field; it claims to price them.
 | `assay+auditor` | 44.0 |
 
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
-Wins 4 of 4 cost profiles and separates on all 4.
+Wins 4 of 4 cost profiles and separates on all 4. These are committed single-run values, not deterministic constants: the bare arms are model-free programs whose behavioural nondeterminism probes are stochastic measurements, and the bootstrap resamples environments conditional on one realized detection vector rather than detection-collision noise.
 
 Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
 Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The gate decided
 `tau2/airline` had no correct answer in the catastrophic run and deleted two real planted defects with
 the false ones. The paired bootstrap resamples environments and cannot see this.
 Do not quote the agent row as a point estimate. Five
-environments with no correct answer now sit in the corpus, so the deterministic battery
+environments with no correct answer now sit in the corpus, so the model-free battery
 pays 16 false positives where it used to pay 3, and the semantic gate recovers 13 of
 them while leaving the 3 τ² findings standing — the right answer on all 16.
 
@@ -54,8 +54,8 @@ taxonomy or the corpus grows and no detector is involved. The decomposition is p
 analysis in `docs/RESULTS.md`; `docs/PRE-REGISTRATION-TAU2.md` predicted the direction
 before the corpus grew.
 
-**Read the arms in the right order.** Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
-That interval includes zero, so beating the incumbent proves almost nothing. The arm that had to
+**Read the arms in the right order.** These paired values are one committed stochastic realization, not constants of the arm. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
+That interval includes zero, so beating the incumbent proves almost nothing. Its two-reset Wordle fingerprint has an idealized two-draw collision probability of 29/936 on the recorded NLTK data realization (`results/wordle_collision_analysis.json`); the interval does not include that noise. The arm that had to
 be beaten is `flag_everything`, which catches every defect by construction — and for
 most of this project's life, Assay did not beat it. Every headline rests on that
 separation.
@@ -93,13 +93,13 @@ The registered admitted-set saving is the floor's false alarms, not detection. A
 
 ## Where the agent is
 
-10 of the 11 probe families are deterministic programs — every family except reward
-hackability. That is the design, and there are two agents around them, both opt-in.
+10 of the 11 probe families are model-free programs — every family except reward
+hackability. Their measurements can still be stochastic when the environment is. That is the design, and there are two agents around them, both opt-in.
 
 The **Challenger** (`--challenger`) found the reward-hack exploit class
 (`claude-cli`, turn 8, 262s) where a scripted attacker and `qwen3:8b` both missed;
 that class was then written down as a policy, and the scripted Challenger now finds
-the same gap in 3.8s (`results/scripted_floor.json`). Compiling a discovery into a cheap deterministic check is what
+the same gap in 3.8s (`results/scripted_floor.json`). Compiling a discovery into a cheap model-free check is what
 the workflow is for — and it means the agent is not load-bearing here.
 
 The **Auditor** (`--auditor`) is the case where no script can take over. It withholds
@@ -115,7 +115,7 @@ removed rather than carried forward. Read the false-override column: it hides a 
 defect, which is worse than missing one.
 **No model ever scores a probe.** It can only move a
 `verifier_integrity` DEFECT to `NOT_APPLICABLE`, never assert a verdict, and it is
-off by default: the headline numbers above come from deterministic programs. One of those programs,
+off by default: the headline numbers above come from one realization of model-free programs. One of those programs,
 `seed_determinism`, samples: it replays a seeded reset 8 times, and an environment that draws from few
 states can agree 8 times by chance (probability at most 0.0078 when the commonest state has probability 0.5; below 2e-8 on
 `openenv/textarena-wordle`, where three replays agreed 0.0015 of the time until 2026-12-04).
@@ -125,7 +125,7 @@ states can agree 8 times by chance (probability at most 0.0078 when the commones
 ```bash
 make fetch   # pinned tau2 snapshots plus the NLTK corpus; neither is committed
 make validate   # locked lint plus the test suite
-make reproduce   # about 11 CPU-minutes; full corpus, intervals, exact comparison
+make reproduce   # about 11 CPU-minutes; full corpus, intervals, exact diagnostic comparison (not a deterministic invariant)
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # raw form for readers without make; collection count is pytest output, not a completed-run claim
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```

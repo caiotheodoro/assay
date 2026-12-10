@@ -38,7 +38,7 @@ resampled over environments.
 | **assay+auditor**, one draw | 44 | [1, 126] |
 | **assay** | 57 | [8, 142] |
 | flag everything | 474 | [453, 492] |
-| `check_env` (the incumbent) | 3216 | [2056, 4552] |
+| `check_env` (the incumbent, committed realization) | 3216 | [2056, 4552] |
 
 The comparison that decides it is not the incumbent — it is flagging everything, which catches
 every defect by construction. **417 saved, 95% CI
@@ -51,7 +51,8 @@ expected loss is an expectation.
 
 Every figure above is checked against `results/intervals.json` by
 `tests/test_published_claims.py`, which fails the suite when a document and the
-artifact disagree. An earlier revision of this line claimed a script generated this
+artifact disagree. Those intervals resample environments conditional on one realized
+detection vector; they do not include stochastic detection-collision noise. An earlier revision of this line claimed a script generated this
 file. No such script exists; see `docs/RETRACTIONS.md`.
 `uv run --extra adapters --extra openenv python scripts/full_run.py`, then
 `scripts/intervals.py --resamples 10000 --seed 11`.
@@ -83,7 +84,7 @@ the check rather than by reading the file, and left in the open.
 
 ## Hot take
 
-Every probe here is a deterministic program. The only model in the system is the attacker —
+Every probe here is a model-free program. That removes model sampling, not environment stochasticity; exact artifact equality is probabilistic. The only model in the system is the attacker —
 and at an agentic-workflows hackathon that is a real limitation, not a boast: the headline is
 produced with the agent switched off. The agent earned its place by finding the exploit first;
 the script now finds it in two seconds because the discovery was written down.

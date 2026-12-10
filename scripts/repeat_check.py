@@ -1,12 +1,16 @@
 #!/usr/bin/env python
-"""Run the deterministic battery over the corpus twice and diff the two passes.
+"""Run the model-free battery over the corpus twice and diff the two passes.
 
-`docs/REPRODUCTION.md` claims the headline reruns byte-identically, and that
-claim had never been checked by anything that runs. It came up because one
-auditor-arm run reported `openenv/textarena-wordle` with no defects where every
-other run reports NONDETERMINISM, and there was no instrument that could say
-whether the battery was reproducible or not -- only reruns that happened to
-agree.
+`docs/REPRODUCTION.md` used to claim the headline reran byte-identically. That
+claim is retracted: behavioural nondeterminism checks are stochastic
+measurements, so agreement between passes is a probabilistic realization rather
+than proof of determinism. The instrument remains useful as a divergence
+check. It came up because one auditor-arm run reported
+`openenv/textarena-wordle` with no defects where other runs reported
+NONDETERMINISM. The finite-feedback collision mechanism recorded in
+`docs/changelog/148-wordle-reproduction-erratum.md` explains the structural
+baseline's false negative; it does not explain that older auditor-arm
+disagreement, which remains an anomaly rather than a rewritten record.
 
 Two passes in one process, because that is the shape `full_run.py` has when it
 runs more than one arm: the second arm audits every environment again, on a
@@ -90,11 +94,12 @@ def main() -> int:
             )
 
     payload = {
-        "what": "The same deterministic battery over the same corpus, twice in one "
-        "process, compared on detections and on every probe's status.",
-        "why": "docs/REPRODUCTION.md claims the headline reruns identically. Nothing "
-        "that runs had ever checked it, and one auditor-arm run disagreed with "
-        "every other on openenv/textarena-wordle with no mechanism ever found.",
+        "what": "The same model-free battery over the same corpus, twice in one "
+        "process, compared on detections and on every probe's status. Agreement is "
+        "one stochastic realization, not proof of byte-exact determinism.",
+        "why": "docs/REPRODUCTION.md used to claim the headline reran identically. "
+        "That claim is retracted; the instrument remains a divergence check, and one "
+        "auditor-arm run disagreed with every other on openenv/textarena-wordle.",
         "harness": "uv run --extra adapters --extra sweep --extra openenv --extra tau2 python scripts/repeat_check.py",
         "assay_revision": _revision(),
         "corpus_size": len(corpus),

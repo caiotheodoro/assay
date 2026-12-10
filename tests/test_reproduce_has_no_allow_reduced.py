@@ -1,4 +1,4 @@
-"""The documented/CI reproduction lane must be the full corpus, not a reduced one."""
+"""Reproduction lanes must not hide corpus reduction or stochastic failure."""
 
 import re
 from pathlib import Path
@@ -12,12 +12,16 @@ def test_reproduce_has_no_allow_reduced():
         assert "--allow-reduced" not in text, relative
 
 
-def test_the_reduced_reproduction_jobs_were_replaced_not_relabelled():
+def test_the_impossible_exact_stochastic_ci_invariant_is_retired_not_hidden():
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-    assert not re.search(r"^  the-readme-command-works:", workflow, flags=re.M)
+    assert not re.search(r"^  exact-headline-reproduction:", workflow, flags=re.M)
     assert not re.search(r"^  results-are-reproducible:", workflow, flags=re.M)
-    assert re.search(r"^  exact-headline-reproduction:", workflow, flags=re.M)
-    assert "run: make reproduce" in workflow
+    assert "run: make reproduce" not in workflow
+    assert "continue-on-error" not in workflow
+    assert "docs/changelog/148-wordle-reproduction-erratum.md" in workflow
+
+    makefile = (ROOT / "Makefile").read_text()
+    assert "scripts/repro_diff.py" in makefile
 
 
 def test_full_run_still_refuses_a_reduced_corpus_by_default():

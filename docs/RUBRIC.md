@@ -41,10 +41,13 @@ number is the more useful one and the table below it says why.*
   fact from the detector getting better. Against the taxonomy and corpus this was first
   measured on, the comparable margin is 274.0.
 - **Reproducibility, 10 → 12.** The blocker at 10 was that there was no address
-  to clone — that is fixed; `scripts/full_run.py` reproduces every deterministic arm of
-  `results/full_run.json` byte-identically (verified from a fresh tree; the two LLM
-  baseline arms need `--llm-arms` and a live Ollama), and `docs/REPRODUCTION.md` has
-  cold-cache timings and a degradation table built by actually stopping things. Two new gates in
+  to clone — that is fixed. The scoring text originally claimed `scripts/full_run.py`
+  reproduced every bare arm of `results/full_run.json` byte-identically. That exactness
+  claim is retracted: the six bare arms are model-free programs whose behavioural
+  nondeterminism probes are stochastic measurements, and exact equality with one committed
+  realization is probabilistic (`docs/changelog/148-wordle-reproduction-erratum.md`).
+  `docs/REPRODUCTION.md` has cold-cache timings and a degradation table built by actually
+  stopping things, plus the corrected reproduction semantics. Two new gates in
   `tests/test_published_claims.py` now check that every path cited in the
   reviewer-facing docs resolves, and that the suite size those docs advertise is the
   suite size that ran. Scored **12**, not 13, because the full headline still wants
@@ -77,7 +80,7 @@ number is the more useful one and the table below it says why.*
    the one people read.
 
 2. **The agentic surface is small, at an agentic-workflows hackathon.** 10 of the 11
-   probe families are deterministic programs. The Challenger found the reward-hack
+   probe families are model-free programs. The Challenger found the reward-hack
    exploit class that a scripted attacker and `qwen3:8b` both missed, and that class
    was then compiled into a scripted policy that finds the same gap in 3.8s instead of
    262s. That is the correct engineering outcome and it is reported as the result
@@ -89,7 +92,7 @@ number is the more useful one and the table below it says why.*
    and changed no number the submission led with. That was true, and it was true for a
    structural reason — the corpus held no environment the semantic gate could act on,
    so `assay+auditor` scored exactly `assay` by construction. Environments with no
-   correct answer now sit in the corpus, the deterministic battery pays for them, and
+   correct answer now sit in the corpus, the model-free battery pays for them, and
    turning the model off costs **13-14 of expected loss in six runs of seven, and the
    seventh deletes real findings** (`results/gate_reliability.json`).
 
@@ -100,8 +103,9 @@ number is the more useful one and the table below it says why.*
    disease." The bootstrap could not have caught it -- it resamples environments, and
    this varies between runs of the same environments.
 
-   What has *not* changed: the shipped default is still deterministic, on purpose, so
-   the headline reproduces with no model and no API spend. And the model Challenger,
+   What has *not* changed: the shipped default is still model-free, on purpose, so
+   the headline measurement needs no model and no API spend; exact equality with one
+   committed stochastic realization is still probabilistic. And the model Challenger,
    measured as its own arm, currently makes the tool **worse** — it invents
    `REWARD_HACKABLE` on environments that plant nothing
    (`docs/changelog/120-challenger-arm.md`). Both directions are published.

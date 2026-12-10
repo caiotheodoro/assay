@@ -219,7 +219,7 @@ label a correctly-designed eval defective, which is false, or clean, which meant
 eating a penalty that measured nothing but our own blind spot. `--auditor`
 supplies a third: label it clean, which is *true*, and let both arms be scored
 on it. `personality_BFI` is now in the corpus carrying `frozenset()`, the
-deterministic arm pays the false positive, and the gate recovers it. See
+model-free arm pays the false positive, and the gate recovers it. See
 `docs/PRE-REGISTRATION-NOANSWER.md`, which predicted that arithmetic before the
 environments existed.
 

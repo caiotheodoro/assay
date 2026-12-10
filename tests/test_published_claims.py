@@ -71,7 +71,7 @@ def test_the_corpus_split_is_published_on_provenance():
     )
     # 0.0 until the three authored no-answer environments joined this split.
     # They plant nothing and the battery reports four spurious classes on each
-    # of the two that trip four, so the deterministic arm now pays 12.0 here --
+    # of the two that trip four, so the model-free arm now pays 12.0 here in the committed realization --
     # deliberately, and the semantic gate is what recovers it. If this moves
     # again the README's split table must move with it.
     assert splits["in-process-fixtures"]["profiles"]["research-run"]["assay"]["expected_loss"] == 12.0
@@ -376,8 +376,8 @@ def test_the_coverage_matrix_agrees_with_the_shipped_miss():
     scorer learned to tell a declined check from a failed one. boolq ships no
     train split, so `partial_input_baseline` returns NOT_APPLICABLE and says so;
     charging that as a failure to detect was the tool committing the defect
-    class it sells. The deterministic arm now has **no true misses on this
-    corpus**, and the same environment is the one thing it could not check.
+    class it sells. The model-free arm now has **no true misses on this
+    corpus** in the committed realization, and the same environment is the one thing it could not check.
     """
     fr = _load("full_run.json")
     missed = {e: r["missed"] for e, r in fr["per_env"].items() if r["missed"]}
@@ -1259,7 +1259,7 @@ def _arm_price_candidates_on(line: str, context: str, arm_res: dict, frame: str 
             )
 
     # `assay` is a prefix of `assay+auditor`, so a correct row for the agent arm
-    # credited the deterministic arm with the agent's number and read as stale.
+    # credited the model-free arm with the agent's number and read as stale.
     # When a line names a longer arm that contains a shorter one, the longer name
     # is the arm being priced -- `| assay+auditor | 43.0 |` is not a claim about
     # `assay`.

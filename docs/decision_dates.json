@@ -389,6 +389,10 @@
     "147-canonical-provenance-stamps.md": {
       "date": "2026-12-09",
       "provenance_sha256": "52022754ebab8afdae264e609cd6c1c5126e0a96216277ff0a127d407149f717"
+    },
+    "148-wordle-reproduction-erratum.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "6379587e328567cf1ae610edf64b7002c208bf21ea7bf1d754ffce289edfa58e"
     }
   }
 }

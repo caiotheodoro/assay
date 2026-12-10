@@ -65,12 +65,15 @@ def test_reproduce_v2_is_coherent_about_absent_future_outcome_and_present_artifa
     assert "nothing to reproduce" in proc.stdout
 
 
-def test_ci_reproduction_uses_full_corpus_make_targets_without_reduced_escape():
+def test_ci_retires_the_impossible_exact_stochastic_reproduction_invariant():
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert "results-are-reproducible" not in workflow
+    assert not re.search(r"^  exact-headline-reproduction:", workflow, flags=re.M)
     assert "--allow-reduced" not in workflow
-    assert "run: make reproduce" in workflow
-    assert "run: make reproduce-v2" in workflow
+    assert "continue-on-error" not in workflow
+    assert "run: make reproduce" not in workflow
+    assert "run: make reproduce-v2" not in workflow
+    assert "docs/changelog/148-wordle-reproduction-erratum.md" in workflow
     assert "make lint" in workflow
 
 

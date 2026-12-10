@@ -74,6 +74,6 @@ use the script docstring and the artifact's `harness` field for the producing co
 **Repo plumbing and publication**
 
 - `merge_changelog.py` — merges `docs/changelog/NN-*.md` into `docs/CHANGELOG.md`; `--check` fails if the merge is stale.
-- `repeat_check.py` — checks the deterministic reproduction claim.
+- `repeat_check.py` — a two-pass divergence check; agreement is one stochastic realization, not proof of byte-exact reproduction.
 - `publish_hf.py` — stages and gates the Hugging Face artifacts. Uploads nothing without an explicit flag.
 - `publish_collection.py` — groups the published artifacts into one Hugging Face collection. Dry run by default.

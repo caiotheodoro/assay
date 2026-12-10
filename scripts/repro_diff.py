@@ -1,4 +1,10 @@
-"""Compare a fresh headline run with the committed one. Exit 1 on any difference."""
+"""Compare a fresh headline run with one committed realization exactly.
+
+Exit 1 on any difference. A difference is evidence that two stochastic
+realizations diverged or that deterministic content drifted; exact equality is
+probabilistic, so this comparator is a diagnostic rather than a deterministic
+reproduction invariant.
+"""
 
 from __future__ import annotations
 
@@ -21,11 +27,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # runs and commit the resulting manifest.
 VOLATILE = frozenset()
 
-# The bare reproduction command uses no model. These six arms are deterministic
-# given the same pinned inputs, and docs/REPRODUCTION.md limits the exact claim
-# to exactly this set. They are not a projection that hides the rest of a fresh
+# The bare reproduction command uses no model. These six arms are model-free
+# programs, but their behavioural nondeterminism probes are stochastic
+# measurements: exact equality with one committed realization is probabilistic,
+# not a deterministic invariant. This set is a scope definition, not an
+# exactness claim. It is not a projection that hides the rest of a fresh
 # artifact: a fresh bare run must contain exactly these arms.
-DETERMINISTIC_ARMS = (
+BARE_MODEL_FREE_ARMS = (
     "assay",
     "check_env",
     "flag_everything",
@@ -35,11 +43,11 @@ DETERMINISTIC_ARMS = (
 )
 
 # Rows present in the committed historical artifact because it was assembled
-# with optional model arms, but not produced by the bare deterministic command.
+# with optional model arms, but not produced by the bare model-free command.
 # This list is closed for the same reason VOLATILE is closed: an unknown row is
 # compared, not silently discarded.
 OUT_OF_SCOPE_COMMITTED_ARMS = frozenset({"agent_with_tools", "direct_prompt", "assay+auditor"})
-DETERMINISTIC_SET = frozenset(DETERMINISTIC_ARMS)
+BARE_MODEL_FREE_SET = frozenset(BARE_MODEL_FREE_ARMS)
 
 
 def read(path: str | Path) -> Any:
@@ -56,37 +64,37 @@ def strip(o: Any) -> Any:
 
 def _require_exact_arm_names(row: dict[str, Any], *, where: str) -> None:
     names = set(row)
-    if names != DETERMINISTIC_SET:
+    if names != BARE_MODEL_FREE_SET:
         raise KeyError(
-            f"{where} arms differ from the deterministic reproduction set: {sorted(names ^ DETERMINISTIC_SET)}"
+            f"{where} arms differ from the bare model-free reproduction set: {sorted(names ^ BARE_MODEL_FREE_SET)}"
         )
 
 
-def _deterministic_arm_subset(row: dict[str, Any], *, where: str, committed: bool) -> dict[str, Any]:
+def _bare_model_free_arm_subset(row: dict[str, Any], *, where: str, committed: bool) -> dict[str, Any]:
     names = set(row)
-    missing = sorted(DETERMINISTIC_SET - names)
+    missing = sorted(BARE_MODEL_FREE_SET - names)
     if missing:
-        raise KeyError(f"{where} is missing deterministic arms: {missing}")
+        raise KeyError(f"{where} is missing bare model-free arms: {missing}")
     if not committed:
         _require_exact_arm_names(row, where=where)
-    unknown = sorted(names - DETERMINISTIC_SET - OUT_OF_SCOPE_COMMITTED_ARMS)
+    unknown = sorted(names - BARE_MODEL_FREE_SET - OUT_OF_SCOPE_COMMITTED_ARMS)
     if unknown:
         raise KeyError(f"{where} has unclassified non-bare arms: {unknown}")
-    return {arm: row[arm] for arm in DETERMINISTIC_ARMS}
+    return {arm: row[arm] for arm in BARE_MODEL_FREE_ARMS}
 
 
 def normalized_run(run: dict, *, committed: bool) -> dict[str, Any]:
     """The exact bare-run artifact, with only the closed historical model rows removed.
 
     This is deliberately not a whitelist projection of a few fields. Every
-    top-level key and every deterministic nested value survives normalization,
+    top-level key and every bare-run nested value survives normalization,
     so new unproven metadata or an unexpected detection surface is a difference.
     """
 
     out = copy.deepcopy(run)
     where = "committed full_run" if committed else "fresh full_run"
-    out["arms"] = _deterministic_arm_subset(out.get("arms", {}), where=where, committed=committed)
-    out["arm_detections"] = _deterministic_arm_subset(
+    out["arms"] = _bare_model_free_arm_subset(out.get("arms", {}), where=where, committed=committed)
+    out["arm_detections"] = _bare_model_free_arm_subset(
         out.get("arm_detections", {}), where=f"{where} arm_detections", committed=committed
     )
 
@@ -105,30 +113,30 @@ def normalized_run(run: dict, *, committed: bool) -> dict[str, Any]:
     for ecosystem, row in ecosystems.items():
         if not isinstance(row, dict) or not isinstance(row.get("arms"), dict):
             raise KeyError(f"{where} by_ecosystem.{ecosystem}.arms is not an object")
-        row["arms"] = _deterministic_arm_subset(
+        row["arms"] = _bare_model_free_arm_subset(
             row["arms"], where=f"{where} by_ecosystem.{ecosystem}", committed=committed
         )
     return out
 
 
 def normalized_intervals(intervals: dict, *, committed: bool) -> dict[str, Any]:
-    """The exact seeded-interval artifact, limited only to the bare deterministic arms."""
+    """The exact seeded-interval artifact, limited only to the bare model-free arms."""
 
     out = copy.deepcopy(intervals)
     where = "committed intervals" if committed else "fresh intervals"
-    arms = _deterministic_arm_subset(out.get("arms", {}), where=where, committed=committed)
+    arms = _bare_model_free_arm_subset(out.get("arms", {}), where=where, committed=committed)
     for row in arms.values():
         paired = row.get("loss_saved_vs", {})
         if not isinstance(paired, dict):
             raise KeyError(f"{where} loss_saved_vs is not an object")
-        unknown_paired = sorted(set(paired) - DETERMINISTIC_SET - OUT_OF_SCOPE_COMMITTED_ARMS)
+        unknown_paired = sorted(set(paired) - BARE_MODEL_FREE_SET - OUT_OF_SCOPE_COMMITTED_ARMS)
         if unknown_paired:
             raise KeyError(f"{where} loss_saved_vs has unclassified non-bare arms: {unknown_paired}")
-        if not committed and not set(paired) <= DETERMINISTIC_SET:
+        if not committed and not set(paired) <= BARE_MODEL_FREE_SET:
             raise KeyError(
-                f"{where} loss_saved_vs names arms outside the bare run: {sorted(set(paired) - DETERMINISTIC_SET)}"
+                f"{where} loss_saved_vs names arms outside the bare run: {sorted(set(paired) - BARE_MODEL_FREE_SET)}"
             )
-        row["loss_saved_vs"] = {arm: paired[arm] for arm in DETERMINISTIC_ARMS if arm in paired}
+        row["loss_saved_vs"] = {arm: paired[arm] for arm in BARE_MODEL_FREE_ARMS if arm in paired}
     out["arms"] = arms
     return out
 
@@ -199,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     if bad:
         print("\n".join(bad), file=sys.stderr)
     else:
-        print("deterministic headline reproduced")
+        print("bare model-free headline comparison matched")
     return 1 if bad else 0
 
 
