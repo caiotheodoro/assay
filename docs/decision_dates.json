@@ -413,6 +413,10 @@
     "153-v2-scoring-harness.md": {
       "date": "2026-12-10",
       "provenance_sha256": "5ec4ae0ed36075783767727d520ec322fe36ee502a4de045637d945afc0439bd"
+    },
+    "154-v2-scoring-fail-closed-correction.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "56bc3499c9cba6bc2cf0620269a62816a07dd82eb832caff1a94fbb304940dcf"
     }
   }
 }

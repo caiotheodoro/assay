@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -184,9 +185,92 @@ def test_preregistration_real_mode_refuses_even_real_looking_input(tmp_path):
     out = tmp_path / "score.json"
     proc = _cli("score", "--evidence-root", str(fixture), "--out", str(out))
     assert proc.returncode == 2
-    assert "refuses before owner registration" in proc.stderr
+    assert "refuses real-mode input in this prefreeze harness" in proc.stderr
     assert "Traceback" not in proc.stderr
     assert not out.exists()
+
+
+def test_blank_protocol_and_lightweight_prereg_tag_never_admit_real_mode(tmp_path, monkeypatch, capsys):
+    fixture = _fixture(tmp_path / "fixture-source")
+    repo = tmp_path / "forged-registration-repo"
+    canonical = repo / "results/v2"
+    shutil.copytree(fixture, canonical)
+    protocol = repo / "docs/PRE-REGISTRATION-V2.md"
+    protocol.parent.mkdir(parents=True)
+    protocol.write_text("", encoding="utf-8")
+
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", *args], cwd=repo, text=True, capture_output=True, check=True)
+
+    git("init")
+    git("config", "user.email", "synthetic@example.invalid")
+    git("config", "user.name", "Synthetic Test")
+    git("commit", "--allow-empty", "-m", "synthetic empty commit")
+    git("tag", "v2-prereg-arbitrary")
+    assert "v2-prereg-arbitrary" in git("tag", "-l", "v2-prereg-*").stdout
+
+    monkeypatch.setattr(v2_score, "ROOT", repo)
+    monkeypatch.setattr(v2_score, "PROTOCOL", protocol)
+    monkeypatch.setattr(v2_score, "CANONICAL_EVIDENCE", canonical)
+    out = tmp_path / "forged-real-score.json"
+    rc = v2_score.main(["score", "--evidence-root", str(canonical), "--out", str(out)])
+    captured = capsys.readouterr()
+    assert rc == 2
+    assert "owner/signed/deposited registration proof" in captured.err
+    assert "Traceback" not in captured.err
+    assert not out.exists()
+    assert "synthetic_fixture" not in captured.out
+
+
+@pytest.mark.parametrize(
+    ("relative", "match"),
+    [
+        ("extra.json", "unexpected entries in evidence root"),
+        ("frozen/extra.json", "unexpected entries in frozen evidence"),
+    ],
+)
+def test_unexpected_files_outside_runs_fail_closed(tmp_path, relative, match):
+    fixture = _fixture(tmp_path)
+    target = fixture / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("{\n", encoding="utf-8")
+    out = tmp_path / "score.json"
+    proc = _cli("score", "--evidence-root", str(fixture), "--allow-synthetic", "--out", str(out))
+    assert proc.returncode == 2
+    assert match in proc.stderr
+    assert "Traceback" not in proc.stderr
+    assert not out.exists()
+
+
+def test_optional_root_score_artifact_is_layout_output_not_input(tmp_path):
+    fixture = _fixture(tmp_path)
+    scratch_score = tmp_path / "scratch-score.json"
+    made = _cli("score", "--evidence-root", str(fixture), "--allow-synthetic", "--out", str(scratch_score))
+    assert made.returncode == 0, made.stderr
+    shutil.copy2(scratch_score, fixture / "score.json")
+    before = json.loads(scratch_score.read_text())["input_hashes"]
+    assert "score.json" not in before
+    check = _cli(
+        "check",
+        "--evidence-root",
+        str(fixture),
+        "--expected",
+        str(fixture / "score.json"),
+        "--scratch-dir",
+        str(tmp_path / "check-scratch"),
+        "--allow-synthetic",
+    )
+    assert check.returncode == 0, check.stderr
+
+
+def test_absent_runs_directory_is_legitimate_incomplete_evidence(tmp_path):
+    fixture = _fixture(tmp_path)
+    shutil.rmtree(fixture / "runs")
+    score = v2_score.score_evidence(fixture, synthetic_fixture=True, resamples=20)
+    assert score["primary_endpoint"]["verdict"] == "INCOMPLETE"
+    assert score["missing_admitted_run_records"] == ["e1", "e2"]
+    assert score["incomplete_run_records"] == []
+    assert score["input_hashes"]["runs"] == {}
 
 
 def test_admission_carrying_probe_output_is_an_ordering_violation(tmp_path):

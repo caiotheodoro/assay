@@ -5,9 +5,12 @@ strict evidence layout and deterministic recomputation path that a future
 registered scorer can use, while every current proof remains synthetic.  The
 CLI writes caller-selected scratch outputs only: it refuses to write inside
 the evidence root or inside the canonical ``results/v2`` evidence tree.  In
-this unregistered repository, real-mode scoring refuses before reading the
-candidate evidence as an outcome; tests must pass ``--allow-synthetic`` and
-the resulting artifact is marked as a synthetic fixture.
+this unregistered repository, real-mode scoring always refuses before reading
+the candidate evidence as an outcome: this branch has no honest way to verify
+the required owner, signed-tag, and external-deposit registration proof, and
+it does not pretend that a shallow tag-shaped object is one.  Tests must pass
+``--allow-synthetic`` and the resulting artifact is marked as a synthetic
+fixture.
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _harness import git, sha256_file, write_json  # noqa: E402
+from _harness import sha256_file, write_json  # noqa: E402
 
 from assay import heldout  # noqa: E402
 from assay.costs import all_profiles  # noqa: E402
@@ -49,6 +52,8 @@ FLOOR_NAMES = (
     "prevalence_floor_loo",
 )
 CORE_FROZEN_FILES = ("frame.json", "floors.json", "labels.json")
+FROZEN_LAYOUT_FILES = frozenset((*CORE_FROZEN_FILES, "manifest.json"))
+ROOT_LAYOUT_ENTRIES = frozenset(("admission.json", "frozen", "runs", "score.json"))
 FORBIDDEN_ADMISSION_KEYS = {"findings", "probe_results", "probes_passed", "assay_detected", "run_records"}
 
 
@@ -94,24 +99,27 @@ def ensure_safe_output(path: Path, evidence_root: Path) -> Path:
     return out
 
 
-def registration_preconditions_present() -> bool:
-    tags = git("tag", "-l", "v2-prereg-*", cwd=ROOT, check=False).splitlines()
-    return PROTOCOL.exists() and (CANONICAL_EVIDENCE / "frozen").is_dir() and bool(tags)
-
-
 def require_scoring_mode(evidence_root: Path, allow_synthetic: bool) -> bool:
-    """Return whether the output must be marked synthetic, or refuse."""
+    """Return whether the output must be marked synthetic, or refuse.
 
+    This prefreeze branch deliberately has no real-mode admission path.  The
+    repository's v2 design requires owner decisions and predictions, a signed
+    registration tag, and an external deposit whose clock is independent of
+    git history.  No trusted owner key or deposit verifier exists in these
+    bytes, so checking that a ``v2-prereg-*`` tag-shaped object exists would be
+    forgery admission rather than proof.  A future registered integration must
+    implement that proof model through the governance path before real-mode
+    scoring can return ``False`` here.
+    """
+
+    del evidence_root  # real-mode admission never inspects candidate evidence first
     if allow_synthetic:
         return True
-    if not registration_preconditions_present():
-        raise Refused(
-            "v2 scoring refuses before owner registration: missing the registered protocol, "
-            "frozen evidence tree, or signed v2-prereg tag"
-        )
-    if _resolved(evidence_root) != _resolved(CANONICAL_EVIDENCE):
-        raise Refused("real-mode v2 scoring reads only the canonical results/v2 evidence root")
-    return False
+    raise Refused(
+        "v2 scoring refuses real-mode input in this prefreeze harness: owner/signed/deposited "
+        "registration proof is absent and cannot be admitted by this branch; use --allow-synthetic "
+        "only for explicit fixtures"
+    )
 
 
 def canonical_json_bytes(obj: Any) -> bytes:
@@ -264,7 +272,17 @@ def load_evidence(evidence_root: Path) -> dict[str, Any]:
     root = _resolved(evidence_root)
     if not root.is_dir():
         raise InputRefused(f"evidence root is absent or not a directory: {root}")
+    unexpected_root = sorted(entry.name for entry in root.iterdir() if entry.name not in ROOT_LAYOUT_ENTRIES)
+    if unexpected_root:
+        raise InputRefused(f"unexpected entries in evidence root: {unexpected_root}")
+
     frozen = root / "frozen"
+    if not frozen.is_dir():
+        raise InputRefused(f"frozen evidence path is absent or not a directory: {frozen}")
+    unexpected_frozen = sorted(entry.name for entry in frozen.iterdir() if entry.name not in FROZEN_LAYOUT_FILES)
+    if unexpected_frozen:
+        raise InputRefused(f"unexpected entries in frozen evidence: {unexpected_frozen}")
+
     admission_path = root / "admission.json"
     frame_path = frozen / "frame.json"
     floors_path = frozen / "floors.json"

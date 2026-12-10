@@ -125,12 +125,15 @@ does not exist, as on this branch, it prints an explicit skip and exits 0
 because there is no v2 outcome artifact to rescore. If that artifact exists,
 the target invokes `scripts/v2_score.py check` with a harness-created scratch
 directory and compares the recomputed bytes with the committed score. The
-scorer never writes inside `results/v2`; in this unregistered tree real-mode
-scoring refuses before owner-registration preconditions exist, malformed or
-out-of-schema evidence fails closed, and no substitute outcome is fabricated.
-The draft interface is exercised only on synthetic fixtures outside the
-evidence tree. It is not registration, labelling, admission, execution, or a
-v2 result.
+scorer never writes inside `results/v2`; in this unregistered tree the prefreeze
+scorer has no real-mode admission path. The branch contains no trusted owner key
+or external-deposit verifier, so it refuses rather than treating a tag-shaped
+object as owner/signed/deposited registration proof. Unexpected entries in the
+evidence root or `frozen/`, malformed or out-of-schema evidence, and hash-binding
+mutations fail closed, and no substitute outcome is fabricated. The draft
+interface is exercised only on explicitly marked synthetic fixtures outside the
+evidence tree. It is not registration, labelling, admission, execution, or a v2
+result.
 
 ## Execution-evidence harness
 
