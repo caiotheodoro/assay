@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -182,6 +184,10 @@ def test_real_mode_invokes_canonical_commands_in_order_with_explicit_scratch(tmp
         capture_output=True,
         check=False,
     )
+    if not repro_exec.capture_git(ROOT)["available"]:
+        assert proc.returncode == 2
+        assert "git revision is unavailable" in proc.stderr
+        return
     assert proc.returncode == 0, proc.stderr
     lines = invocation_log.read_text().splitlines()
     assert len(lines) == 4
@@ -217,6 +223,15 @@ def test_active_output_is_excluded_but_prior_execution_evidence_is_hashed(tmp_pa
     assert "execution-evidence/prior/manifest.json" in after_paths
     assert "new.bin" in after_paths
     assert not any(path.startswith("execution-evidence/current/") for path in after_paths)
+
+
+def test_real_mode_refuses_to_collect_incomplete_evidence_without_git(tmp_path):
+    root = tmp_path / "archive-like-root"
+    root.mkdir()
+    out_dir = tmp_path / "real-evidence"
+    with pytest.raises(repro_exec.ReproExecError, match="git revision is unavailable"):
+        repro_exec.run_harness(out_dir, [], cwd=root, require_git=True)
+    assert not (out_dir / "manifest.json").exists()
 
 
 def test_out_dir_refuses_to_overwrite_unrelated_evidence(tmp_path):

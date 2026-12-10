@@ -139,9 +139,10 @@ revision/dirty state, and a whitelist of platform facts; it does not serialize t
 process environment. Result-tree snapshots exclude only the active output directory,
 not prior execution evidence. `python scripts/repro_exec.py --check <manifest>`
 verifies only evidence integrity, including exact command argv and raw-log hashes.
-Neither command is itself a validation or reproduction pass claim: read the recorded
-child exit codes and logs. A synthetic `--self-test` exercises the mechanism without
-touching the real corpus.
+Real mode refuses to collect incomplete evidence when the tree has no readable git
+revision. Neither command is itself a validation or reproduction pass claim: read the
+recorded child exit codes and logs. A synthetic `--self-test` exercises the mechanism
+without touching the real corpus.
 
 **Measured after the determinism-probe repair: about 11 CPU-minutes for
 `full_run.py`, and about 1 s for `intervals.py`.** In independent fresh-clone
