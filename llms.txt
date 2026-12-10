@@ -14,6 +14,9 @@ it deleted two real planted defects along with the false ones -- a distribution,
 measured in results/gate_reliability.json. Part of
 the 417.0 is arithmetic and not detection: defect classes and environments were
 added, and flagging everything pays for both while a truthful detector does not.
+The 57.0/417.0 headline values are one committed stochastic realization: exact equality
+with a fresh stochastic-environment probe run is probabilistic, and `check_env` realization
+values are not constants of the arm.
 
 Read in this order: AGENTS.md for orientation, FOR_AGENTS.md for the same claims with a
 citation on each, RED-TEAM.md for what broke when the tool was pointed at itself.

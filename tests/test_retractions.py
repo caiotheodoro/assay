@@ -9,6 +9,7 @@ LIVE = [
     "README.md",
     "AGENTS.md",
     "llms.txt",
+    ".zenodo.json",
     *sorted(str(path.relative_to(ROOT)) for path in (ROOT / "docs").rglob("*.md")),
 ]
 
