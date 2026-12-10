@@ -268,6 +268,34 @@ def test_the_gate_artifact_was_written_from_a_clean_tree_that_still_produces_it(
     )
 
 
+def test_the_gate_artifact_stamp_is_canonical_base_provenance_when_origin_main_exists():
+    """A PR-head stamp can pass the HEAD ancestry test before squash and still vanish after it.
+
+    Archive exports and shallow checkouts cannot compare local canonical refs, so this
+    check skips there. In a full checkout with `origin/main`, the stamp must already be
+    canonical-base provenance: an ancestor of (or equal to) `merge-base HEAD origin/main`.
+    """
+    import subprocess
+
+    stamp = _artifact()["assay_revision"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: origin/main provenance cannot be compared")
+    origin = git("rev-parse", "--verify", "origin/main^{commit}")
+    if origin.returncode != 0:
+        pytest.skip("origin/main is not present locally; canonical-base provenance cannot be compared")
+    base = git("merge-base", "HEAD", "origin/main")
+    assert base.returncode == 0 and base.stdout.strip(), base.stderr
+    canonical_base = base.stdout.strip()
+    assert git("merge-base", "--is-ancestor", stamp["commit"], canonical_base).returncode == 0, (
+        f"stamp {stamp['commit']} is not canonical-base provenance at {canonical_base}; "
+        "regenerate the artifact at an existing canonical commit rather than a disposable PR head"
+    )
+
+
 def test_the_documents_give_the_measured_gate_counts():
     """README, AGENTS and REPRODUCTION each quote the gate; hold them to the artifact."""
     artifact = _artifact()

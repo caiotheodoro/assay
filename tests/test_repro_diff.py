@@ -192,3 +192,30 @@ def test_volatility_probe_provenance_commit_still_covers_the_producer_code():
         "producer code changed after the volatility probe; rerun two same-commit fixture probes "
         "and commit a fresh results/repro_volatility.json"
     )
+
+
+def test_volatility_probe_stamp_is_canonical_base_provenance_when_origin_main_exists():
+    """The volatility cache has the same squash-merge failure mode as the gate artifact.
+
+    Archive exports and shallow checkouts cannot compare local canonical refs, so this
+    check skips there. In a full checkout with `origin/main`, the stamp must already be
+    canonical-base provenance: an ancestor of (or equal to) `merge-base HEAD origin/main`.
+    """
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: origin/main provenance cannot be compared")
+    origin = git("rev-parse", "--verify", "origin/main^{commit}")
+    if origin.returncode != 0:
+        pytest.skip("origin/main is not present locally; canonical-base provenance cannot be compared")
+    base = git("merge-base", "HEAD", "origin/main")
+    assert base.returncode == 0 and base.stdout.strip(), base.stderr
+    canonical_base = base.stdout.strip()
+    assert git("merge-base", "--is-ancestor", commit, canonical_base).returncode == 0, (
+        f"volatility producer stamp {commit} is not canonical-base provenance at {canonical_base}; "
+        "regenerate the probe at an existing canonical commit rather than a disposable PR head"
+    )
