@@ -33,13 +33,13 @@ write-ups were found against are the versions you get.
 Two things the guide used to claim that are not quite true, stated here rather
 than buried:
 
-- **The NLTK `words` corpus is a prerequisite, not a convenience.** TextArena's
+- **The NLTK `words` corpus and `averaged_perceptron_tagger_eng` tagger are prerequisites, not conveniences.** TextArena's
   Wordle draws its secret word from it (3.1 MB, into `$HOME/nltk_data`, once), and
   Assay checks for it rather than downloading it, so that an audit's result does
   not depend on whether the network was up. Without it the `openenv` provider
   reports itself unavailable, the corpus is 31 environments instead of 33, and
   `scripts/full_run.py` refuses to write a reduced headline. Fetch it once:
-  `uv run --extra openenv python -c "import nltk; nltk.download('words')"`. An
+  `uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"`. An
   earlier revision of this guide said blocking that download "changes nothing";
   that is retracted in `docs/RETRACTIONS.md`. The *sandbox* still runs with
   networking disabled, which is the part that matters.
@@ -320,11 +320,11 @@ committed, and `uv sync` will not put it there:
 
 ```bash
 uv run --extra tau2 python scripts/tau2_fetch.py
-uv run --extra openenv python -c "import nltk; nltk.download('words')"
+uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q
 ```
 
-With Docker up, the NLTK corpus fetched, `pdftotext` installed and `tectonic` on PATH,
+With Docker up, the NLTK data fetched, `pdftotext` installed and `tectonic` on PATH,
 the command collects the full suite. The count is pytest's output and changes as tests are
 added; for the current count run the same command with `--collect-only -q`. Collection is
 not a completed-run claim. The round-21 head contained no complete-run artifact showing

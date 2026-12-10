@@ -123,7 +123,7 @@ states can agree 8 times by chance (probability at most 0.0078 when the commones
 ## Verify with no GPU and no API key
 
 ```bash
-make fetch   # pinned tau2 snapshots plus the NLTK corpus; neither is committed
+make fetch   # pinned tau2 snapshots plus the NLTK data; neither is committed
 make validate   # locked lint plus the test suite
 make reproduce   # about 11 CPU-minutes; full corpus, intervals, exact diagnostic comparison (not a deterministic invariant)
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # raw form for readers without make; collection count is pytest output, not a completed-run claim

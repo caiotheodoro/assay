@@ -64,11 +64,11 @@ jobs:
         run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
       - name: Fetch the tau2 snapshots the guide tells you to fetch
         run: uv run python scripts/tau2_fetch.py --tries 4 --initial-delay 5
-      - name: Fetch the NLTK corpus the guide tells you to fetch
-        # Assay checks for it and does not download it, so without this step the
-        # openenv provider is unavailable and every test that needs the full
-        # corpus skips -- on the one job whose point is that nothing skips.
-        run: uv run python -c "import nltk; nltk.download('words')"
+      - name: Fetch the NLTK data the guide tells you to fetch
+        # Assay checks for these inputs and does not download them, so without
+        # this step providers and static Wordle analysis regeneration skip --
+        # on the one job whose point is that nothing skips.
+        run: uv run python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"
       - name: The documented test command
         env:
           ASSAY_APPROVE_ALL: "ci: the documented test command, .github/workflows/ci.yml"

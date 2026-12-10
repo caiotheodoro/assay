@@ -7,7 +7,7 @@ LINT   := uv run --project tools/lint --group dev --locked
 .PHONY: fetch test lint validate reproduce reproduce-v2
 fetch:
 	uv run --extra tau2 python scripts/tau2_fetch.py --fallback-mirror
-	uv run --extra openenv python -c "import nltk, sys; sys.exit(0 if nltk.download('words', quiet=True) else 1)"
+	uv run --extra openenv python -c "import nltk, sys; sys.exit(0 if nltk.download('words', quiet=True) and nltk.download('averaged_perceptron_tagger_eng', quiet=True) else 1)"
 
 test:
 	uv run $(EXTRAS) pytest -q

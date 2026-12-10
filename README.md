@@ -256,7 +256,7 @@ evidence than the detector getting better, and
 
 ```bash
 uv sync --extra dev && uv run pytest -q                          # raw smoke suite, for readers without make
-make fetch                                                      # the two pinned tau2 snapshots plus the NLTK corpus
+make fetch                                                      # the two pinned tau2 snapshots plus the NLTK data
 make validate                                                   # locked lint plus the test suite
 make reproduce                                                  # full corpus and intervals, then an exact diagnostic comparison; equality is probabilistic
 ```

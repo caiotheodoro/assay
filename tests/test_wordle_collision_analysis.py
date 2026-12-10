@@ -6,9 +6,29 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/wordle_collision_analysis.py"
 ARTIFACT = ROOT / "results/wordle_collision_analysis.json"
+
+
+def _require_nltk_wordle_data() -> None:
+    """The regeneration gate declares the two NLTK data inputs it actually uses."""
+    try:
+        import nltk
+    except ImportError:
+        pytest.skip("needs nltk: the Wordle collision analysis provider is unavailable")
+    missing = []
+    for resource in ("corpora/words", "taggers/averaged_perceptron_tagger_eng"):
+        try:
+            nltk.data.find(resource)
+        except LookupError:
+            missing.append(resource.rsplit("/", 1)[-1])
+    if missing:
+        pytest.skip(
+            "needs NLTK data " + ",".join(missing) + ": download it before regenerating the Wordle collision analysis"
+        )
 
 
 def test_wordle_collision_artifact_is_internally_exact():
@@ -47,6 +67,7 @@ def test_wordle_collision_artifact_carries_the_required_caveats():
 
 
 def test_wordle_collision_analysis_regenerates_deterministically(tmp_path):
+    _require_nltk_wordle_data()
     first = tmp_path / "first.json"
     second = tmp_path / "second.json"
     for out in (first, second):
@@ -62,6 +83,7 @@ def test_wordle_collision_analysis_regenerates_deterministically(tmp_path):
 
 
 def test_wordle_collision_analysis_check_gate_passes_the_committed_static_artifact():
+    _require_nltk_wordle_data()
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "--check"],
         cwd=ROOT,
