@@ -109,6 +109,14 @@ def load(path: Path) -> Any:
     return json.loads(path.read_text())
 
 
+def intervals_path(profile: str) -> Path:
+    """Canonical tracked intervals path for one cost profile."""
+
+    if profile == "research-run":
+        return RESULTS / "intervals.json"
+    return RESULTS / f"intervals-{profile}.json"
+
+
 @dataclass
 class Evidence:
     """Everything the cards are rendered from. Loaded once, up front, so a
@@ -126,7 +134,7 @@ class Evidence:
         profiles = ["research-run", "production-training", "benchmark-publication", "flat"]
         return cls(
             full_run=load(RESULTS / "full_run.json"),
-            intervals={p: load(RESULTS / f"intervals-{p}.json") for p in profiles},
+            intervals={p: load(intervals_path(p)) for p in profiles},
             ablation=load(RESULTS / "challenger_ablation.json"),
             landscape=load(RESULTS / RUNS[0] / "reward_landscape.json"),
             runs={r: load(RESULTS / r / "run.json") for r in RUNS},
@@ -971,6 +979,16 @@ def _copy(src: Path, dst: Path) -> None:
     shutil.copy2(src, dst)
 
 
+def stage_research_run_intervals_export(results: Path, out: Path) -> None:
+    """Write the legacy profile-named export copy from canonical bytes.
+
+    The repository tracks only `results/intervals.json`; the profile-specific
+    filename exists only in the staged export for consumers of the old layout.
+    """
+
+    _copy(results / "intervals.json", out / "intervals-research-run.json")
+
+
 def stage_dataset(ev: Evidence, out: Path):
     from assay import publish as pub
 
@@ -986,7 +1004,6 @@ def stage_dataset(ev: Evidence, out: Path):
     (res / "contamination.json").write_text(json.dumps(contamination, indent=2))
     for name in (
         "full_run.json",
-        "intervals-research-run.json",
         "intervals-production-training.json",
         "intervals-benchmark-publication.json",
         "intervals-flat.json",
@@ -994,6 +1011,7 @@ def stage_dataset(ev: Evidence, out: Path):
         "wild_sweep_triage.json",
     ):
         _copy(RESULTS / name, res / name)
+    stage_research_run_intervals_export(RESULTS, res)
     _copy(RESULTS / RUNS[0] / "reward_landscape.json", res / "reward_landscape.json")
 
     (out / "README.md").write_text(dataset_card(ev, payload, baselines, contamination))

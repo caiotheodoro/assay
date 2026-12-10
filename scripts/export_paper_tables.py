@@ -28,6 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 OUT = ROOT / "paper" / "generated"
 
+
+def intervals_path(profile: str) -> Path:
+    """Canonical tracked intervals path for one cost profile."""
+
+    if profile == "research-run":
+        return RESULTS / "intervals.json"
+    return RESULTS / f"intervals-{profile}.json"
+
+
 ARM_MACRO = {
     "assay": "Assay",
     "assay+auditor": "AssayAuditor",
@@ -207,7 +216,7 @@ def macros_from_results() -> None:
     pf_ext = pf["splits"]["external-envs"]["profiles"]
     prof_rows = []
     for p in PROFILES:
-        d = load(f"intervals-{p}.json")
+        d = json.loads(intervals_path(p).read_text())
         a, fe = d["arms"]["assay"], d["arms"]["flag_everything"]
         sv = a["loss_saved_vs"]["flag_everything"]
         pfp = pf_all[p]
