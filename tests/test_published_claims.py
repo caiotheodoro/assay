@@ -2789,10 +2789,17 @@ def _k1_offences(text: str, where: str) -> list[str]:
     for; a line-scoped *figure* test is what keeps "1 of 1" from being an
     ordinary phrase anywhere else. A retired marker on the line retires it --
     the README's own retraction of these numbers has to survive this gate.
+    `docs/CHANGELOG.md` is live only above its historical-slices heading; the
+    record below it is excluded here as the scan design already describes.
     """
     lines = text.splitlines()
     found = []
+    historical_slices = False
     for index, line in enumerate(lines):
+        if where == "docs/CHANGELOG.md" and line.startswith("## Every slice"):
+            historical_slices = True
+        if historical_slices:
+            continue
         low = line.lower()
         if any(marker in low for marker in RETIRED):
             continue
@@ -2802,6 +2809,19 @@ def _k1_offences(text: str, where: str) -> list[str]:
         if _ABOUT_THE_GATE.search(about):
             found.append(f"{where}:{index + 1}: {line.strip()[:100]}")
     return found
+
+
+def test_k1_scan_retires_changelog_slices_without_retiring_the_live_head():
+    text = "\n".join(
+        [
+            "The semantic gate was 1-of-1 in the live head.",
+            "## Every slice — the historical record",
+            "The semantic gate was 1-of-1 in a historical fragment.",
+        ]
+    )
+    offences = _k1_offences(text, "docs/CHANGELOG.md")
+    assert len(offences) == 1
+    assert ":1:" in offences[0]
 
 
 def test_the_retracted_k1_semantic_gate_figures_are_gone_including_from_help():

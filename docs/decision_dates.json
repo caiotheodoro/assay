@@ -401,6 +401,10 @@
     "150-execution-evidence-harness.md": {
       "date": "2026-12-10",
       "provenance_sha256": "7eaf1c058614706bd749d768c6bb9876be49adac6dd90b14ff042a52dcdb3558"
+    },
+    "151-documentation-staleness-correction.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "524f0af4bfe684ba2825ba209b69fc7806821d0b70bcb1a2bcdf8de84927af6e"
     }
   }
 }

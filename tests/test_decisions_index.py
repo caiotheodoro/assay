@@ -90,9 +90,15 @@ def make_fixture_repo(path: Path) -> Path:
     (source / "docs/changelog").mkdir(parents=True)
     shutil.copy2(ROOT / "scripts/decisions_index.py", source / "scripts/decisions_index.py")
 
-    fragment_text = "## Fixture decision\n\n**Decision.** Date provenance must survive shallow clones.\n"
+    fragment_text = (
+        "## Fixture decision\n\n**Decision.** Date provenance must survive shallow clones. "
+        "See `results/present.json`, `results/missing.json`, `results/untracked.json`, "
+        "and `results/pattern-*.json`.\n"
+    )
     fragment = source / "docs/changelog/001-fixture.md"
     fragment.write_text(fragment_text, encoding="utf-8")
+    (source / "results").mkdir()
+    (source / "results/present.json").write_text("{}\n", encoding="utf-8")
     write_cache(
         source / "docs/decision_dates.json",
         {
@@ -150,6 +156,64 @@ git_required = pytest.mark.skipif(
     shutil.which("git") is None,
     reason="git is required for provenance portability tests",
 )
+
+
+def fixture_row(root: Path) -> str:
+    generated = (root / "docs/DECISIONS.md").read_text(encoding="utf-8")
+    return next(line for line in generated.splitlines() if "changelog/001-fixture.md" in line)
+
+
+@git_required
+def test_absent_literal_artifacts_are_marked_but_patterns_are_not(tmp_path):
+    source = make_fixture_repo(tmp_path)
+    row = fixture_row(source)
+    assert "`results/present.json`" in row
+    assert "`results/present.json` (absent)" not in row
+    assert "`results/missing.json` (absent)" in row
+    assert "`results/untracked.json` (absent)" in row
+    assert "`results/pattern-*.json`" in row
+    assert "`results/pattern-*.json` (absent)" not in row
+
+
+@git_required
+def test_staged_uncommitted_artifact_does_not_count_as_present_for_a_reader(tmp_path):
+    source = make_fixture_repo(tmp_path)
+    full = clone_repo(source, tmp_path / "full-staged-artifact")
+    (full / "results/untracked.json").write_text("{}\n", encoding="utf-8")
+    run_git(full, "add", "results/untracked.json")
+
+    proc = run_index(full)
+    assert proc.returncode == 0, proc.stderr
+    assert "`results/untracked.json` (absent)" in fixture_row(full)
+
+    run_git(
+        full,
+        "-c",
+        "user.name=Decision Test",
+        "-c",
+        "user.email=decision-test@example.invalid",
+        "commit",
+        "-qm",
+        "add artifact",
+    )
+    proc = run_index(full)
+    assert proc.returncode == 0, proc.stderr
+    row = fixture_row(full)
+    assert "`results/untracked.json`" in row
+    assert "`results/untracked.json` (absent)" not in row
+
+
+@git_required
+def test_exact_head_artifact_is_reader_visible_even_when_the_worktree_file_is_deleted(tmp_path):
+    source = make_fixture_repo(tmp_path)
+    full = clone_repo(source, tmp_path / "full-deleted-artifact")
+    (full / "results/present.json").unlink()
+
+    proc = run_index(full)
+    assert proc.returncode == 0, proc.stderr
+    row = fixture_row(full)
+    assert "`results/present.json`" in row
+    assert "`results/present.json` (absent)" not in row
 
 
 @git_required

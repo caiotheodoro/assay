@@ -202,7 +202,43 @@ def load_superseded(root: Path) -> dict[str, str]:
     return raw.get("superseded_by", raw)
 
 
-def render(rows: list[dict[str, Any]]) -> str:
+def artifact_exists_for_reader(root: Path, artifact: str) -> bool:
+    """Whether a reader of the committed tree can open the referenced artifact.
+
+    In a git working tree this is exact `HEAD`-tree membership. The index is
+    deliberately not evidence: a staged but uncommitted file cannot be cloned by
+    a reader yet. The same-commit consequence is conservative and intentional —
+    a fragment cannot introduce a reference to a new artifact and have that
+    artifact display as present in the same commit, because generation runs
+    before the commit exists. Land the evidence in an earlier commit, regenerate
+    in a follow-up commit, or accept the `(absent)` marker. Archive exports have no git
+    object database, so their filesystem is the available tree. A literal directory
+    reference is visible when the tree contains anything beneath it.
+    """
+
+    if real_work_tree(root):
+        proc = run_git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", artifact)
+        if proc is None or proc.returncode != 0:
+            raise ProvenanceError(f"cannot inspect HEAD tree for artifact {artifact}")
+        return bool(proc.stdout.splitlines())
+    return (root / artifact).exists()
+
+
+def artifact_display(root: Path, artifact: str) -> str:
+    """Display an artifact reference, failing open only for non-literal references.
+
+    Glob-like references and indexed lookups are not filesystem paths, so they are
+    reproduced unchecked. A literal path that is absent is marked rather than
+    being presented as though a reader can open it.
+    """
+
+    non_literal = any(mark in artifact for mark in "*?[]{}") or "..." in artifact
+    if non_literal or artifact_exists_for_reader(root, artifact):
+        return f"`{artifact}`"
+    return f"`{artifact}` (absent)"
+
+
+def render(root: Path, rows: list[dict[str, Any]]) -> str:
     out = [
         "# Decisions",
         "",
@@ -212,12 +248,18 @@ def render(rows: list[dict[str, Any]]) -> str:
             "Committed dates are bound by `docs/decision_dates.json`; only a new uncommitted fragment "
             "in a real working tree may use the current UTC date."
         ),
+        (
+            "Literal artifact paths absent from the exact `HEAD` tree are marked `(absent)`; "
+            "glob-like and indexed references are reproduced unchecked. A same-commit artifact cannot "
+            "display as present when generated before the commit; use an earlier evidence commit, "
+            "a follow-up regeneration, or accept `(absent)`."
+        ),
         "",
         "| # | Date (UTC) | Decision | Superseded by | Artifacts |",
         "|---|---|---|---|---|",
     ]
     for r in rows:
-        arts = ", ".join(f"`{a}`" for a in r["artifacts"])
+        arts = ", ".join(artifact_display(root, a) for a in r["artifacts"])
         out.append(
             f"| [{r['nn']}](changelog/{r['file']}) | {r['date']} | {r['decision']} | {r['superseded_by']} | {arts} |"
         )
@@ -239,7 +281,7 @@ def generate(root: Path = ROOT, now: datetime | None = None) -> str:
         (row(p, fragment_date(root, p, cache, now), superseded) for p in fragments),
         key=lambda r: (r["nn"], r["file"]),
     )
-    return render(rows)
+    return render(root, rows)
 
 
 def main(argv: list[str] | None = None) -> int:

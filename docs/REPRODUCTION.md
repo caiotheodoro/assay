@@ -373,9 +373,13 @@ This is an explicit consequence of the frozen-manifest constraint, not a claim t
 inspect_evals is part of the tau2 measurement. Without the
 snapshots `tests/test_tau2_adapter.py` skips (18 skips,
 measured); without the extra it *fails*, on `No module named 'loguru'`. Both were
-verified from a fresh tree with no `.venv`: the command above previously gave 828 passed, 0 failed, exit 0 in a smaller suite (the current collection count is 940 after the third held-out run's positive-control registration and determinism-construct tests, twenty-one post hoc analysis tests, nineteen gate-policy tests, nineteen held-out-run tests, five replay tests and the rebuild and determinism tests of the second held-out run were added), and dropping `--extra tau2` from it gives 7 failures. The
-fresh-tree timing that used to sit here (87 s) is dropped rather than carried
-over: the count was re-measured when the suite grew and that number was not.
+verified from a fresh tree with no `.venv`: in a smaller suite, the command above
+previously gave 828 passed, 0 failed, exit 0, and dropping `--extra tau2` from
+it gives 7 failures. That old completed-run count is not a current-suite claim.
+For the collection count at the tree being read, run the same pytest command
+with `--collect-only -q` and use pytest's output. The fresh-tree timing that used
+to sit here (87 s) is dropped rather than carried over: the count was
+re-measured when the suite grew and that number was not.
 
 So "nothing skips when everything is installed and running" is true only once the
 snapshots are on disk and the extra is on the command.
