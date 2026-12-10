@@ -55,9 +55,13 @@ The table below is denominated in the `research-run` profile, with 95% bootstrap
 
 **Every arm is measured on the same 33 environments**, in the same
 `results/full_run.json`, with intervals from the same bootstrap. That was not
-always true — see `docs/RETRACTIONS.md` §3.
+always true — see `docs/RETRACTIONS.md` §3. These rows are one committed
+stochastic realization: the bare arms are model-free programs, but behavioural
+nondeterminism probes measure stochastic environments. The bootstrap resamples
+environments conditional on that realized detection vector and does not include
+detection-collision noise.
 
-The deterministic arm is **worse than it used to be**, and that is the point of
+The model-free arm is **worse than it used to be**, and that is the point of
 the five environments added to the corpus. They have no correct answer, so every
 finding the battery reports on them is a false positive: 17 spurious where there
 were 3, precision 0.757 where it was 0.946.
@@ -85,8 +89,9 @@ one, which is worse than the disease."
 **The bootstrap in this document cannot see that.** It resamples environments,
 and this varies between runs of the same environments. Every interval quoted for
 an agentic arm is therefore narrower than the truth by an amount nothing here
-measures, and the deterministic arm returning the same value seven times out of seven is
-the contrast that makes the gap visible. The failure is not explained; it is
+measures, and the model-free `assay` arm returning the same value seven times out of seven is
+the contrast that makes the gap visible. That seven-run stability is an empirical contrast,
+not a byte-exact determinism guarantee. The failure is not explained; it is
 measured, and `docs/changelog/122-the-gate-asks-the-wrong-question.md` records
 two diagnoses that were tried and did not hold.
 
@@ -161,7 +166,7 @@ two separated paired differences against the strongest non-floor arms.
 
 ### Read the incumbent's row as a property of a model, not of the tool
 
-The incumbent detects **2 of 54 defects — 3.7% recall**, both determinism, at
+The incumbent detects **2 of 54 defects — 3.7% recall in the committed realization**, both determinism, at
 perfect precision. It is silent on the other ten probe families: verifier
 integrity, trivial floor, separability, contamination, shortcut leakage,
 spec/verifier mismatch, difficulty band, reward hackability, sandbox permissions
@@ -174,7 +179,12 @@ a Harbor container at all. `NONDETERMINISM` is the only class it can ever return
 so "2 of 54" is bounded by construction rather than measured. The real checkers
 *were* run, on five purpose-built `gymnasium.Env` shims — 1 of 4 detected,
 `results/real_check_env.json` — and that is the honest incumbent number. One of the
-model's two hits is `fixture/flaky`, planted here.
+model's two committed hits is `fixture/flaky`, planted here. The other is
+`openenv/textarena-wordle`, and that hit is one stochastic realization: the two-reset
+first-`[crane]` fingerprint can collide with idealized exact probability 29/936 on the
+recorded NLTK data realization (`results/wordle_collision_analysis.json`). The artifact
+carries the idealized-model and NLTK-pinning caveats; bootstrap intervals do not include
+that collision noise.
 
 ---
 
@@ -652,8 +662,8 @@ than carried forward.
 
 ### The one interval whose shape decides its own answer
 
-Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
-`check_env` emits no false positives and detects a strict subset of what is planted, so the paired difference is nonnegative in every resample. An interval that can never go negative cannot exclude zero from above, so "not statistically distinguishable" was decided by the shape of the test, not by the data.
+These paired values are one committed stochastic realization, not constants of the arm. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
+Neither the point nor the interval includes detection-collision noise. In that realization `check_env` emits no false positives and detects a strict subset of what is planted, so the paired difference is nonnegative in every resample. An interval that can never go negative cannot exclude zero from above, so "not statistically distinguishable" was decided by the shape of the test, not by the data.
 
 Same caveat on the one-sample intervals. With Assay wrong on exactly 2 of 24 environments
 at the time that was computed, the bootstrap distribution of its loss is a binomial count

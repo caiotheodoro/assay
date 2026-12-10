@@ -64,11 +64,11 @@ jobs:
         run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
       - name: Fetch the tau2 snapshots the guide tells you to fetch
         run: uv run python scripts/tau2_fetch.py --tries 4 --initial-delay 5
-      - name: Fetch the NLTK corpus the guide tells you to fetch
-        # Assay checks for it and does not download it, so without this step the
-        # openenv provider is unavailable and every test that needs the full
-        # corpus skips -- on the one job whose point is that nothing skips.
-        run: uv run python -c "import nltk; nltk.download('words')"
+      - name: Fetch the NLTK data the guide tells you to fetch
+        # Assay checks for these inputs and does not download them, so without
+        # this step providers and static Wordle analysis regeneration skip --
+        # on the one job whose point is that nothing skips.
+        run: uv run python -c "import nltk, sys; sys.exit(0 if nltk.download('words') and nltk.download('averaged_perceptron_tagger_eng') else 1)"
       - name: The documented test command
         env:
           ASSAY_APPROVE_ALL: "ci: the documented test command, .github/workflows/ci.yml"
@@ -85,29 +85,17 @@ jobs:
             echo "::error::a paper gate skipped; the PDF and the registration order must be read here"
             exit 1
           fi
-          if grep -qE "needs --extra (sweep|openenv)|needs --extra tau2: the tau2 provider" /tmp/suite.txt; then
+          if grep -qE "needs --extra (sweep|openenv)|needs --extra tau2: the tau2 provider|needs NLTK data" /tmp/suite.txt; then
             echo "::error::a doc gate skipped for a missing extra the docs claim to install"
             exit 1
           fi
 
-  exact-headline-reproduction:
-    # The committed headline is not a partial matrix job. This target fetches the
-    # pinned tau2 inputs, runs the full corpus, recomputes the seed-11 10,000-
-    # resample intervals, and compares exact detection/provider/interval content.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-      - name: Sync every deterministic provider extra
-        run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
-      - name: Fetch the NLTK corpus
-        run: uv run python -c "import nltk; nltk.download('words')"
-      - name: Reproduce the committed headline exactly
-        run: make reproduce
-      - name: Exercise the coherent v2 reproduction entry point
-        run: make reproduce-v2
+  # exact-headline-reproduction was retired on 2026-12-10. Exact equality of a
+  # fresh stochastic nondeterminism probe with one committed realization is a
+  # probabilistic event, not a deterministic CI invariant. The governance record
+  # is docs/changelog/148-wordle-reproduction-erratum.md. `make reproduce` and
+  # scripts/repro_diff.py remain available as diagnostics; no replacement green
+  # stochastic-reproduction gate is invented here.
 
   the-readme-first-command:
     # `uv sync --extra dev && uv run pytest -q` is the first line under "Run it"

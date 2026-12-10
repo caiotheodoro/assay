@@ -394,6 +394,32 @@
    ]
   },
   {
+   "id": "R29a",
+   "phrase": "deterministic arms reproduce without a GPU or API key",
+   "allowed_context": "retract",
+   "allowed_in": [
+    "docs/RETRACTIONS.md",
+    "docs/RED-TEAM.md",
+    "docs/CHANGELOG.md",
+    "docs/changelog/",
+    "docs/history/",
+    "docs/DECISIONS.md"
+   ]
+  },
+  {
+   "id": "R29b",
+   "phrase": "reproduces **every deterministic arm** byte-identically",
+   "allowed_context": "retract",
+   "allowed_in": [
+    "docs/RETRACTIONS.md",
+    "docs/RED-TEAM.md",
+    "docs/CHANGELOG.md",
+    "docs/changelog/",
+    "docs/history/",
+    "docs/DECISIONS.md"
+   ]
+  },
+  {
    "id": "RT08",
    "phrase": "**signed** Environment Card",
    "allowed_in": [

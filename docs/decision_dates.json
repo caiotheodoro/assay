@@ -385,6 +385,14 @@
     "146-v2-preoutcome-harness.md": {
       "date": "2026-12-09",
       "provenance_sha256": "06d9d82e15947549b8719e0ac39f2ae570c9521cd7175d6dd63c12a2266ae076"
+    },
+    "147-canonical-provenance-stamps.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "52022754ebab8afdae264e609cd6c1c5126e0a96216277ff0a127d407149f717"
+    },
+    "148-wordle-reproduction-erratum.md": {
+      "date": "2026-12-10",
+      "provenance_sha256": "eef13908dc92c96127674e9c5f2d88cd372e58d66a7e59c16ecd775d99e177fa"
     }
   }
 }

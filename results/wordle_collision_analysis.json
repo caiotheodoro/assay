@@ -1,0 +1,138 @@
+{
+  "caveats": [
+    "Python's global Mersenne Twister stream is deterministic conditional on its entropy seed; these are stochastic-design probabilities, not exact measures over all possible initial PRNG states.",
+    "NLTK data are not hash-pinned by uv.lock, so the vocabulary counts are bound to the recorded data digest rather than universal constants.",
+    "Equal fingerprints do not imply equal secret words; same-secret and different-secret/same-feedback collisions are observationally equivalent for this probe.",
+    "Bootstrap intervals in results/intervals.json resample environments conditional on one realized detection vector and do not include this detection-collision noise."
+  ],
+  "collision_probability_all_draws_same_feedback": {
+    "2": {
+      "decimal": 0.030982905982905984,
+      "fraction": "29/936"
+    },
+    "3": {
+      "decimal": 0.001480870378799373,
+      "fraction": "937/632736"
+    },
+    "4": {
+      "decimal": 8.615075443895046e-05,
+      "fraction": "25511/296120448"
+    },
+    "5": {
+      "decimal": 5.48639793826266e-06,
+      "fraction": "84481/15398263296"
+    },
+    "6": {
+      "decimal": 3.668560845211684e-07,
+      "fraction": "2643707/7206387222528"
+    },
+    "7": {
+      "decimal": 2.529977042279092e-08,
+      "fraction": "9480637/374732135571456"
+    },
+    "8": {
+      "decimal": 1.783575960501075e-09,
+      "fraction": "312793991/175374639447441408"
+    }
+  },
+  "filter": {
+    "corpus": "nltk.corpus.words.words('en-basic')",
+    "rule": "pos_tag([word])[0][1] == 'NN' and len(word) == 5, lowercased and deduplicated"
+  },
+  "idealized_model": {
+    "assumption": "independent uniform secret draws from the enumerated finite vocabulary",
+    "exact_eight_draw_collision_decimal": 1.783575960501075e-09,
+    "exact_eight_draw_collision_fraction": "312793991/175374639447441408",
+    "exact_two_draw_collision_decimal": 0.030982905982905984,
+    "exact_two_draw_collision_fraction": "29/936",
+    "finite_vocabulary_floor": "no finite repetition count makes a same-secret collision impossible"
+  },
+  "probe": {
+    "first_guess": "crane",
+    "first_guess_in_target_vocabulary": false,
+    "observation_model": "one first-guess black-box fingerprint controlled by the feedback pattern; the secret is not exposed",
+    "structural_baseline_same_seed_resets": 2
+  },
+  "producer": "scripts/wordle_collision_analysis.py",
+  "schema": "assay.wordle-collision-analysis/v1",
+  "scope": "static finite-vocabulary analysis only; not a corpus run, not a detector measurement, and not a replacement canonical result",
+  "surface": {
+    "game": "openenv/textarena-wordle",
+    "nltk_data_hash_pinning": "absent from uv.lock; the recorded digest identifies this analysis realization only",
+    "nltk_version": "3.10.3",
+    "nltk_words_file": "en-basic",
+    "nltk_words_sha256": "b00de5c6438714a6abaa906ec85f063f63c0606f713cbe8728b21c42664e5fce",
+    "openenv_pinned_revision": "e059726da215f615c44dd10f60402970a3cb20ad",
+    "textarena_version": "0.7.4"
+  },
+  "vocabulary": {
+    "class_sizes": {
+      "GGGXX": 1,
+      "GGXXG": 1,
+      "GGXXX": 1,
+      "GGXXY": 1,
+      "GXGXX": 1,
+      "GXGYX": 1,
+      "GXXXX": 4,
+      "GXXXY": 2,
+      "GXYXG": 1,
+      "GXYXY": 1,
+      "GXYYY": 1,
+      "GYXXG": 1,
+      "GYXXY": 1,
+      "XGGXG": 3,
+      "XGGXX": 2,
+      "XGGYX": 4,
+      "XGXGX": 3,
+      "XGXXG": 1,
+      "XGXXX": 3,
+      "XGXXY": 3,
+      "XGXYX": 1,
+      "XGYXY": 1,
+      "XXGGG": 1,
+      "XXGGX": 1,
+      "XXGXG": 9,
+      "XXGXX": 3,
+      "XXGXY": 1,
+      "XXGYG": 1,
+      "XXXGG": 1,
+      "XXXGX": 4,
+      "XXXGY": 1,
+      "XXXXG": 7,
+      "XXXXX": 12,
+      "XXXXY": 10,
+      "XXXYG": 3,
+      "XXXYX": 3,
+      "XXXYY": 2,
+      "XXYGX": 1,
+      "XXYXG": 6,
+      "XXYXX": 1,
+      "XXYXY": 2,
+      "XXYYG": 1,
+      "XXYYX": 2,
+      "XYGXX": 2,
+      "XYGXY": 1,
+      "XYXGX": 1,
+      "XYXXG": 3,
+      "XYXXX": 9,
+      "XYXXY": 4,
+      "XYXYG": 1,
+      "XYXYX": 1,
+      "XYXYY": 1,
+      "XYYXX": 1,
+      "XYYXY": 3,
+      "XYYYG": 1,
+      "YGXXG": 1,
+      "YGXXX": 2,
+      "YXGXG": 4,
+      "YXXXG": 1,
+      "YXXXX": 6,
+      "YXYXX": 2,
+      "YYXXG": 1,
+      "YYXXY": 1
+    },
+    "distinct_feedback_classes": 63,
+    "feedback_class_count_squared_sum": 754,
+    "unique_target_words": 156
+  }
+}

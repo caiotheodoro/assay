@@ -83,7 +83,7 @@ def test_personality_is_in_the_scored_corpus_and_plants_nothing():
     third -- label it clean, which is *true*, and score both arms on it.
 
     So the environment is now in the corpus carrying `frozenset()`, the
-    deterministic battery pays the false positive, and the semantic gate is what
+    model-free battery pays the false positive, and the semantic gate is what
     recovers it. `docs/PRE-REGISTRATION-NOANSWER.md` predicted that arithmetic
     before the entry existed, and `docs/COVERAGE.md` records the reversal rather
     than deleting the original argument.

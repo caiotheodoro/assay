@@ -98,13 +98,14 @@ auditor, and the cost beliefs where it wins are in
 
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `assay` saves 417.0 over `flag_everything` (95% CI [330.0, 471.0]).
 The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11.
+**These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.
 
 <details>
 <summary><strong>The agent row is a distribution, not a number.</strong> Six runs look alike and the seventh is catastrophic.</summary>
 
 **The agent row is a distribution, not a number, and that is the honest form of it.**
 Five environments in the corpus have no correct answer, so every finding the
-deterministic battery reports on them is a false positive — 17 of them, precision
+model-free battery reports on them is a false positive — 17 of them, precision
 0.757. The semantic gate usually withholds those, but in one run it did not, because it decided `tau2/airline` had no correct answer and deleted two
 real planted defects along with the false ones.
 
@@ -122,13 +123,14 @@ the disease" — and that criterion fired.
 The paired bootstrap cannot see it. It resamples *environments*; the model is asked once
 per environment per run and does not always answer the same. **An interval from one run
 of an agentic arm is narrower than the truth by an unknown amount**, and that is a
-limitation of the method, not of this run. The deterministic arm returned 57.0 every
-single time.
+limitation of the method, not of this run. The model-free arm returned 57.0 every
+single time in that seven-run comparison; that empirical stability is not a byte-exact determinism guarantee.
 
 </details>
 
-Read the arms in the right order. Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
-Beating `check_env` proves almost nothing because that interval includes zero. The arm that had to be beaten is
+Read the arms in the right order. These paired values are one committed stochastic realization, not constants of the arm.
+Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
+Beating `check_env` proves almost nothing because that interval includes zero, and neither the point nor the interval includes the Wordle fingerprint-collision noise described above. The arm that had to be beaten is
 `flag_everything`, which catches every defect by construction, and for most of this project's life
 Assay did not beat it.
 
@@ -150,13 +152,13 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired
    comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing
    measurable — it scored *worse* than the coin, well inside the noise.
-2. **The deterministic arm's precision is 0.7571, not 0.9464.** Seventeen spurious findings across
+2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across
    33 environments: three on the two τ² environments, and fourteen on the five with no correct
    answer, where every finding is a false positive by construction. On six runs of seven the gate
    recovers those and leaves the three τ² findings standing, which is the right answer on all
    seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer.
 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean
-   environment added moves the floor mechanically while the deterministic arm need not move, so self-authored
+   environment added moves the floor mechanically while the model-free arm need not move, so self-authored
    environments carry most of the headline margin. Provenance is declared in the registry before the
    corpus grows, and every expansion is pre-registered first. Three of the five no-answer
    environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting
@@ -254,9 +256,9 @@ evidence than the detector getting better, and
 
 ```bash
 uv sync --extra dev && uv run pytest -q                          # raw smoke suite, for readers without make
-make fetch                                                      # the two pinned tau2 snapshots plus the NLTK corpus
+make fetch                                                      # the two pinned tau2 snapshots plus the NLTK data
 make validate                                                   # locked lint plus the test suite
-make reproduce                                                  # full corpus, intervals, exact comparison; no reduced headline
+make reproduce                                                  # full corpus and intervals, then an exact diagnostic comparison; equality is probabilistic
 ```
 
 Skip the fetch and you get 31 environments, not 33. Neither τ² snapshot is redistributed here, so
@@ -380,7 +382,7 @@ real tools rather than a model of them.
 
 ## Does an agent find what a script cannot?
 
-Ten of the eleven probe families are deterministic programs. The history of the eleventh is the
+Ten of the eleven probe families are model-free programs. Their code does not sample a model, but behavioural probes of stochastic environments still produce stochastic measurements. The history of the eleventh is the
 argument for that design, and it does not flatter the agent.
 
 <details>
@@ -426,7 +428,7 @@ after writing a valid contradicting pair into the evidence field, and reading th
 evidence alone turns 10 of the 12 healthy fixtures into `no_correct_answer`. The script owns
 mechanism and the model owns meaning.
 
-It is off by default, so the headline reproduces with no model and no API spend. The override can
+It is off by default, so the headline measurement needs no model and no API spend; exact reproduction of one committed stochastic realization remains probabilistic. The override can
 only move a scoped DEFECT to `NOT_APPLICABLE`, never to PASS, never into another family, and each
 one prints the model, the referent it named, the text it quoted and the verdict it replaced.
 
@@ -474,7 +476,7 @@ uv run --extra adapters assay audit fixture/unfalsifiable --auditor \
 | Evaluator code execution | Can the verifier be made to run what it is grading? | the agent writes a sentence, not a solution |
 
 Family 9 is the adversarial Challenger, scripted, prompted or GRPO-trained. The rest are
-deterministic programs. No model ever scores a probe: the Challenger only proposes actions, every one
+model-free programs, though not byte-exact deterministic measurements when the environment itself is stochastic. No model ever scores a probe: the Challenger only proposes actions, every one
 is scored by a program, and the ground truth is held by the probe and never shown to the attacker. A
 model can withhold a verdict through the `--auditor` gate. It can never assert one.
 

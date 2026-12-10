@@ -16,9 +16,11 @@ has not been shot.
 submission acquired a second agent, two probe families, an approval gate on the
 shipped path, and a green CI — and the video's central claim ("eight of nine
 probes are deterministic; the one agent got compiled into a script") is now only
-half the story. A judge who watches the current cut and then reads the README
-hits a contradiction, and a contradiction between deliverables costs more than a
-slightly dated video.
+half the story. That wording is itself corrected forward here: the families are
+model-free programs whose environmental measurements can be stochastic, so
+byte-exact reproduction is probabilistic rather than guaranteed. A judge who
+watches the current cut and then reads the README hits a contradiction, and a
+contradiction between deliverables costs more than a slightly dated video.
 
 Five minutes, hard cap. The brief asks for six things: the problem and the
 simple baseline, one realistic execution start to finish, the final comparison,
@@ -95,7 +97,7 @@ removed. Every one has a beat below.
 >
 > The second one is that the agent stopped being decoration, and then showed me
 > why that is dangerous. Five environments in the corpus have no correct answer,
-> so every finding the deterministic battery reports on them is a false
+> so every finding the model-free battery reports on them is a false
 > positive — seventeen where there used to be three. The semantic gate withholds
 > them and leaves the real ones standing, and turning the model off costs about
 > fourteen points. That number was written down before the environments it acts

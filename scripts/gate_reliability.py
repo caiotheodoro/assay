@@ -145,7 +145,7 @@ def main() -> int:
         f"{round(statistics.mean(saved), 2)} -- median {statistics.median(saved)}, range "
         f"{min(saved)} to {max(saved)}. The mean is the number that matters, because "
         f"expected loss is an expectation and {len(bad)} of {len(runs)} runs deleted real "
-        f"findings. The deterministic arm returned the same number every time. A single "
+        f"findings. The model-free arm returned the same number every time. A single "
         f"run of this arm is not a result, and neither is the median of several."
     )
     Path(args.out).write_text(json.dumps(payload, indent=2) + "\n")

@@ -12,7 +12,7 @@ twelve of them: a correction that lands one document downstream of the one peopl
 read is how a broken benchmark stays broken. A repository arguing that unaudited
 numbers are the problem does not get to delete its own.
 
-Twenty-two entries up to `paper-v2.0`. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23). Three more were added after the paper was deposited and are kept under their own heading at the end, because the paper states the count as it stood.
+Twenty-two entries up to `paper-v2.0`. Twelve are the red-team's; the rest were found afterwards by the same method, three of them while collecting this file and the last while writing the paper (2026-11-23). Entries after the deposit are post-paper corrections, kept here because the deposited PDF states the count as it stood and cannot be edited in place.
 
 ---
 
@@ -82,8 +82,9 @@ by `test_the_llm_baseline_arm_survives_an_adapter_that_refuses_verify`.
 > `results/intervals.json` and the sentence directly beneath it. Corrected above
 > from the measured file; the paired differences below were always right.
 
-Live claim: `check_env` scores **3216.0, [2104, 4448], recall 0.037** in
-`README.md`'s headline table, read from `results/intervals.json`.
+Live claim: `check_env` scores **3216.0, [2056.0, 4552.0], recall 0.037** in
+`README.md`'s committed-realization headline table, read from `results/intervals.json`.
+Entry 29 qualifies those as one stochastic realization rather than constants of the arm.
 
 ---
 
@@ -577,3 +578,55 @@ in-sample).
 paraphrase of the training set". `results/contamination_qa_overlap.json` had already measured the
 probe at 2 of 324 and 0 of 274 on reworded questions. Live claim: the probe measures surface text
 overlap.
+
+### 29. "deterministic arms reproduce" byte-identically
+
+Found by the exact-headline reproduction CI job on 2026-12-10, after PR #24's canonical
+provenance repair. This is a post-`paper-v2.0` correction: the deposited PDF cannot be
+edited in place, so the correction lives here and in the live documentation. The project's
+own deposit record says the metadata can change even though the deposited file cannot, so
+`.zenodo.json` is corrected in the repository as source for future metadata; no outward
+Zenodo metadata update or new deposit is claimed by this correction. `docs/RED-TEAM.md`
+remains the unedited historical review: finding 20's `SURVIVES` verdict is the verdict of
+that 2026-08-29 review, not a current claim. This entry withdraws that verdict forward;
+the historical report is not rewritten.
+
+`paper/assay.tex`, as deposited in `paper-v2.0`:
+
+> The code is Apache-2.0; deterministic arms reproduce without a GPU or API key.
+
+`docs/REPRODUCTION.md` carried the stronger operational form:
+
+> reproduces **every deterministic arm** byte-identically
+
+and explained that the six bare arms were the ones the byte-identical claim was about.
+
+The claim was a category error. The six bare arms are model-free programs, but their
+behavioural nondeterminism probes are stochastic measurements of stochastic environments.
+Exact artifact equality is a probabilistic event, not a deterministic invariant. In the CI
+run the full `assay` arm still detected `openenv/textarena-wordle` as `NONDETERMINISM`,
+while the two-reset `check_env` incumbent model missed it. That single changed detection
+moved the committed-realization `check_env` values 3216.0, recall 0.037 and saving 16.0 to
+3224.0, recall 0.0185 and saving 8.0 in the fresh run, with the paired intervals moving
+mechanically downstream.
+
+The mechanism is the pinned OpenEnv seed-drop defect plus a finite black-box fingerprint.
+The wrapper accepts `seed` and does not forward it; Wordle redraws a secret from a finite
+vocabulary; `check_env` resets twice, guesses `[crane]` once, and observes feedback rather
+than the secret. Same-feedback collisions are therefore indistinguishable from repeated
+deterministic output at that probe depth. `results/wordle_collision_analysis.json` carries
+the exact static analysis: under the idealized independent-uniform model on the recorded
+NLTK data realization, the two-draw collision probability is 29/936 = 0.0309829059829.
+That idealized model is not exact over all initial PRNG states, and the NLTK data are not
+hash-pinned by `uv.lock`. Even a perfect finite-vocabulary fingerprint cannot make a
+same-secret collision impossible.
+
+Live claim: `results/full_run.json` and `results/intervals.json` remain the committed
+single-run evidence record, preserved rather than re-rolled or overwritten. Their
+`check_env` values are realization values, not constants of the arm. Bootstrap intervals
+resample environments conditional on that realized detection vector and do not include
+detection-collision noise. The required exact-byte stochastic headline reproduction CI
+invariant was retired as post-hoc truth correction under the owner's explicit autonomous
+decision delegation; the governance record is
+`docs/changelog/148-wordle-reproduction-erratum.md`. No replacement green stochastic
+reproduction gate is claimed.

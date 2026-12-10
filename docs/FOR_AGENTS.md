@@ -10,12 +10,12 @@
   "one_liner": "An agentic auditor that tries to break RL environments and eval suites before you trust their numbers, returning a verdict tied to evidence.",
   "category": "agentic workflows — QA for evals",
   "user": "researcher about to spend GPU on an env they didn't write, or maintainer about to publish one",
-  "incumbent": "gymnasium.utils.env_checker — linter for 'will this crash my trainer', recall 0.04",
-  "result": "assay 57.0 vs flag_everything 474.0, saved 417.0 [330, 471] separated, wins 4/4 cost profiles, separates 4/4; assay+auditor 44.0 on one draw but a mean of 2.4 saved over seven runs, one of which deleted two real defects -- see results/gate_reliability.json",
+  "incumbent": "gymnasium.utils.env_checker — linter for 'will this crash my trainer', committed-realization recall 0.037",
+  "result": "committed-realization values: assay 57.0 vs flag_everything 474.0, saved 417.0 [330, 471] separated, wins 4/4 cost profiles, separates 4/4; assay+auditor 44.0 on one draw but a mean of 2.4 saved over seven runs, one of which deleted two real defects -- see results/gate_reliability.json",
   "margin_that_is_not_detection": "132.0 of the floor's 474.0 is paid on four defect classes planted in no environment; against the floor restricted to the twelve classes that occur the saving is 285.0 (paper/assay.tex, Section 4.2; docs/PRE-REGISTRATION-TAU2.md predicted the earlier steps)",
   "cost_crossover": "1371.0h vs shipped 120h — survives a 1042% error (results/cost_sensitivity.json)",
   "repro": "uv sync --extra dev; uv run --extra tau2 python scripts/tau2_fetch.py; uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q (collection count is pytest output, not a completed-run claim) + ASSAY_APPROVE_ALL=repro uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json (about 11 CPU-minutes; the "22s" this line carried until 2026-12-04 predates the Harbor, OpenEnv and tau2 environments; no GPU, no API key; the env var is the explicit unattended-approval escape, see docs/changelog/98-approval-gate.md)",
-  "agentic_core": "10 deterministic probe families + 1 Challenger (agent found the exploit class; scripted policy now finds it in 3.8s vs 261.7s (results/scripted_floor.json))",
+  "agentic_core": "10 model-free probe families + 1 Challenger (agent found the exploit class; scripted policy now finds it in 3.8s vs 261.7s (results/scripted_floor.json))",
   "self_audit": "12 published claims broke when pointed at itself, 3 real bugs found",
   "deliverables": {
     "code_and_changelog": "shipped — docs/CHANGELOG.md, 58 fragments",
@@ -39,7 +39,7 @@
 ## 10-Second Parse
 
 - **Problem:** Labs buy RL envs/evals as products. Nobody QAs them. Fixes are 93 devs hand-triaging (SWE-bench) or never finding out.
-- **Incumbent ceiling:** `env_checker` catches 1 of 4 planted defects (`results/real_check_env.json`), 2 of 54 on corpus. It checks "will it crash", never "does it measure".
+- **Incumbent ceiling:** `env_checker` catches 1 of 4 planted defects (`results/real_check_env.json`), 2 of 54 on the committed corpus realization. It checks "will it crash", never "does it measure".
 - **Assay:** Point at env → 11 probe families run → `Environment Card` with `VALID / INVALID / UNVERIFIED` + exit code + every claim tied to evidence.
 - **Why the alternatives don't cover it:** static tools read files, dynamic tools run one check; none bundles 11 families under one expected-loss metric with `could-not-run` reported as loudly as defects. Matrix below.
 
@@ -78,9 +78,12 @@ Both are written up in `docs/disclosures/` and both were filed upstream on 2026-
 paws fix in #2334 on 2026-09-16 and OpenEnv merged the seed fix in #1127 on 2026-10-27.
 
 Incumbent `gymnasium`+`stable_baselines3` checkers: `scripts/real_check_env.py` →
-**1 of 4** detected on purpose-built shims. On corpus: `check_env` 3216.0 [2104, 4448]
-vs `flag_nothing` 3232.0 [2128, 4456], saved 16.0 [0, 40] **overlaps zero** — not
-distinguishable from doing nothing.
+**1 of 4** detected on purpose-built shims. On the committed corpus realization:
+`check_env` 3216.0 [2056.0, 4552.0] vs `flag_nothing` 3232.0 [2080.0, 4560.0],
+saved 16.0 [0.0, 40.0] **overlaps zero** — not distinguishable from doing nothing.
+Those are stochastic-realization values, not deterministic constants; the intervals
+resample environments conditional on one detection vector and omit fingerprint-collision
+noise (`results/wordle_collision_analysis.json`).
 
 That last number is the one that matters, and it cuts against the easy story: beating
 the incumbent proves almost nothing here, because the incumbent barely beats doing
@@ -88,7 +91,7 @@ nothing. The arm that had to be beaten is `flag_everything`, which catches every
 by construction. For most of this project's life, Assay did not beat it.
 
 ### 03. Does the agent solve it well?
-**Eleven probe families** (`README.md` § *The probes*) — 10 deterministic programs + 1 Challenger:
+**Eleven probe families** (`README.md` § *The probes*) — 10 model-free program families + 1 Challenger. Model-free is not byte-exact determinism when the measured environment is stochastic:
 
 | Family | Asks | Miss = |
 |---|---|---|
@@ -101,7 +104,7 @@ by construction. For most of this project's life, Assay did not beat it.
 Design choices that matter (rubric: "which choices helped"):
 - **Independent verifier** — Challenger's 1.0 is scored 0.0 by the probe's hidden verifier.
 - **Ask-by-default sandbox** — `current_approver()` (`src/assay/sandbox.py:353`) is the one place that decides, and its default is a prompt showing image, command, mounts, network state and every limit *before* asking (`:249`); with no terminal it refuses rather than assuming a yes. Unattended running is explicit — `assay audit --yes` or `ASSAY_APPROVE_ALL="<reason>"` — and the Environment Card says so. A bare `DockerSandbox()` is still `DenyAll` (`:199`). Containment defaults are `network: bool = False` and `read_only_root: bool = True` (`:89,94`, applied at `:424,434`). Third-party `inspect_ai` scorers run **in-process**, uncontained, and go through the same gate as an `InProcessRequest` (`:108`) rather than going unmentioned. This bullet used to claim deny-by-default while `_harbor_corpus.py` hard-coded `AutoApprove` on the shipped path: `docs/changelog/98-approval-gate.md`.
-- **Deterministic probes, stochastic attacker** — no LLM judge scores anything inside Assay. Only the Challenger is agentic, and its contribution is reported as a **rate (3 of 4)**, not as a capability.
+- **Model-free probes, stochastic attacker** — no LLM judge scores anything inside Assay. Only the Challenger is agentic, and its contribution is reported as a **rate (3 of 4)**, not as a capability. The probes themselves can still measure stochastic environment behaviour, so exact rerun equality is probabilistic.
 
 ### 04. Can another person reproduce it?
 `docs/REPRODUCTION.md` — cold-cache timings, lockfile, a degradation table built by
@@ -109,7 +112,7 @@ actually stopping things, and a cost table. One command per result:
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
-uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
+uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; words is required for openenv/full_run.py, and both inputs are required for no-skip collision-analysis regeneration
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # collection count is pytest output, not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # headline: 33 envs, 54 defects, about 11 CPU-minutes, no GPU/key
 uv run --extra adapters assay audit harbor/self-graded --card card.html   # one env, card + exit code; asks before it runs anything, add --yes to skip the prompt
@@ -124,8 +127,9 @@ Video numbers are data-bound, not transcribed: `video/src/data/results.ts` impor
 
 This is the question a reviewer should press hardest at an *agentic workflows*
 hackathon, so it is answered here rather than buried: **10 of the 11 probe families are
-deterministic programs, and only the Challenger is an agent.** That is the design, and
-the history behind it is the interesting part.
+model-free programs, and only the Challenger is an agent.** That is the design, and
+the history behind it is the interesting part. Model-free does not mean exact-output
+deterministic: behavioural probes sample stochastic environments.
 
 The Challenger's job is to find a way to score well without doing the task. In the
 4-policy ablation, the scripted attacker missed and `qwen3:8b` missed; `claude-cli`
@@ -134,12 +138,12 @@ That exploit class was then written down (against BenchJack's V7/V1 taxonomy) as
 scripted policy, and the current 6-policy scripted Challenger finds the same gap of
 1.00 in **3.8 seconds** ([`results/scripted_floor.json`](../results/scripted_floor.json)).
 
-**Compiling a discovery into a cheap deterministic check is what a good agentic
+**Compiling a discovery into a cheap program check is what a good agentic
 workflow is supposed to produce.** The agent did the search; the script now holds the
-result at zero marginal cost, with no sampling variance and no API key on the critical
-path. Reporting that honestly costs points from a reviewer counting LLM calls, and it
+result at zero marginal cost, with no model sampling and no API key on the critical
+path. That removes model variance, not environment stochasticity. Reporting that honestly costs points from a reviewer counting LLM calls, and it
 is still the right answer: an auditor that needs a model in the loop to be reliable is
-an auditor whose verdicts cannot be reproduced.
+an auditor whose verdicts are harder to reproduce.
 
 The agentic surface that remains is where stochasticity is actually appropriate —
 proposing exploits — and it is measured as a rate, not asserted as a capability.
@@ -185,8 +189,8 @@ perfectly; its verifier is still reward-hackable via `expected.txt`.
 (`video/public/casts/audit.cast` is the recorded session.)
 
 **Q: Isn't `env_checker` enough?**
-`results/real_check_env.json` — 1 of 4 planted defects caught. 2 of 54 on corpus, both
-determinism. Silent on the other 8 families. `src/assay/baselines/structural.py` models
+`results/real_check_env.json` — 1 of 4 planted defects caught. 2 of 54 on the committed
+corpus realization, both determinism. Silent on the other 8 families. `src/assay/baselines/structural.py` models
 it; `scripts/real_check_env.py` runs the real one.
 
 **Q: Why not just LLM-as-judge?**
@@ -233,13 +237,15 @@ about this repository, not as a comparison against work not seen.
    It exists because a fabricated card once survived render and a 7-point sweep — every
    prior check compared the video to itself.
 
-3. **A deterministic core with the stochastic edge isolated.** 10 of the 11 probe
-   families are programs, 1 is an attacker; `docs/ARCHITECTURE.md:32-52` names the single
+3. **A model-free core with the stochastic edge isolated.** 10 of the 11 probe
+   families are programs, 1 is an attacker; behavioural measurements can still be stochastic,
+   and `docs/ARCHITECTURE.md:32-52` names the single
    remaining leak between them, and `:114-137` documents a capability wired but dead.
 
-4. **The correct bootstrap unit.** `results/intervals.json` resamples **environments**
+4. **The correct bootstrap unit, with a stated omission.** `results/intervals.json` resamples **environments**
    (n=33), not defects, and carries a `"why"` field saying so. Resampling defects would
-   report an interval far too tight. Paired differences on a shared resample: assay vs `flag_everything` **417.0 [330, 471] separated**; assay vs `check_env` **3159.0 [1979, 4499]**.
+   report an interval far too tight. It also resamples conditional on one realized detection
+   vector, so it does not include Wordle fingerprint-collision noise. Paired differences on a shared resample: assay vs `flag_everything` **417.0 [330, 471] separated**; assay vs `check_env` **3159.0 [1979, 4499]**, both committed-realization values.
 
 5. **Trajectories that include the misses.** `results/trajectories/INDEX.md` — 10 runs,
    3 Challenger misses, 1 sandbox gate refusal, unparseable replies kept rather than
@@ -251,9 +257,9 @@ about this repository, not as a comparison against work not seen.
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
-uv run --extra openenv python -c "import nltk; nltk.download('words')"   # once; without it the openenv provider is unavailable and full_run.py refuses
+uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; words is required for openenv/full_run.py, and both inputs are required for no-skip collision-analysis regeneration
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # collection count is pytest output, not a completed-run claim
-ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; compare results/full_run.json
+ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; exact equality with results/full_run.json is probabilistic
 python3 -m json.tool < results/intervals.json | head -30
 node video/capture/check-shot-reality.mjs                            # shot-vs-reality gate
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended

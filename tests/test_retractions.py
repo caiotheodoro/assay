@@ -9,6 +9,7 @@ LIVE = [
     "README.md",
     "AGENTS.md",
     "llms.txt",
+    ".zenodo.json",
     *sorted(str(path.relative_to(ROOT)) for path in (ROOT / "docs").rglob("*.md")),
 ]
 
@@ -29,11 +30,11 @@ def test_every_retraction_has_phrases():
         assert "allow" not in row
         assert isinstance(row.get("allowed_in"), list)
     represented = {int(row["id"][1:3]) for row in rows if row["id"].startswith("R") and row["id"][1].isdigit()}
-    assert represented == set(range(1, 29))
+    assert represented == set(range(1, 30))
     assert any(row["id"] == "RT08" for row in rows)
     text = (ROOT / "docs/RETRACTIONS.md").read_text()
     numbered = len(re.findall(r"^##+ \d+\.", text, flags=re.M))
-    assert numbered == 28
+    assert numbered == 29
     rt8 = "The Environment Card is not signed" in (ROOT / "docs/RED-TEAM.md").read_text()
     assert rt8
 

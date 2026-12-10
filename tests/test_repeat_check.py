@@ -1,15 +1,19 @@
-"""The battery must give the same answer twice on the same tree.
+"""The battery is still checked twice on the same tree, without an exactness myth.
 
-`docs/REPRODUCTION.md` has claimed byte-identical reruns for most of this
-project's life, and until now nothing that runs had checked it. The claim came
-under suspicion when one `assay+auditor` run reported
-`openenv/textarena-wordle` with no defects where four subsequent measurements
-report NONDETERMINISM. No mechanism was ever found, which is precisely the
-situation an instrument is for.
+`docs/REPRODUCTION.md` claimed byte-identical reruns for most of this project's
+life. That claim is retracted: behavioural nondeterminism checks are stochastic
+measurements, so agreement is a regression control on these fixture
+environments, never proof of determinism. The historical anomaly was
+one `assay+auditor` run reporting `openenv/textarena-wordle` with no defects
+where four subsequent measurements reported NONDETERMINISM. The finite-feedback
+collision mechanism recorded in `docs/changelog/148-wordle-reproduction-erratum.md`
+explains the structural baseline's false negative; it does not explain that
+older auditor-arm disagreement, which remains an anomaly.
 
 The fast gate here runs the fixture environments, which need no Docker daemon
 and no network. `scripts/repeat_check.py` runs the same comparison over the
-whole corpus and writes `results/repeat_check.json`.
+whole corpus and writes `results/repeat_check.json`, which is one stochastic
+realization rather than a proof of exact reproduction.
 """
 
 from __future__ import annotations

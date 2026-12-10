@@ -81,7 +81,7 @@ def _reading(gate_input: str, arm_row: dict, base_row: dict) -> str:
     if delta > 0:
         return (
             f"The agent made the tool worse: {arm_row['expected_loss']} against "
-            f"{base_row['expected_loss']} deterministic, {extra_misses} further "
+            f"{base_row['expected_loss']} for the model-free base arm, {extra_misses} further "
             "environments missed. Reading "
             f"{GATE_INPUTS[gate_input]}, it withheld real verifier-integrity "
             "findings on Harbor environments after taking the fixture's own "
@@ -92,7 +92,7 @@ def _reading(gate_input: str, arm_row: dict, base_row: dict) -> str:
         )
     if delta == 0:
         return (
-            "Identical to the deterministic arm on every figure. On a corpus "
+            "Identical to the model-free base arm on every figure. On a corpus "
             "containing no environment without a correct answer, the gate has "
             "nothing to act on, and the number that matters is that it does no "
             "harm rather than that it does good."
@@ -132,7 +132,7 @@ def main() -> int:
         raise SystemExit(
             "refusing to write an auditor arm from a reduced corpus.\n"
             f"missing providers: {sorted(unavailable())}\n"
-            "The arm is a comparison against the deterministic headline, and a "
+            "The arm is a comparison against the model-free headline realization, and a "
             "comparison on a different corpus is not one. Install the extras, "
             "or pass --allow-reduced and do not quote the result."
         )
@@ -153,7 +153,7 @@ def main() -> int:
             "comparison. Start the backend and re-run."
         )
 
-    print(f"running deterministic arm over {len(corpus)} environments ...", flush=True)
+    print(f"running model-free base arm over {len(corpus)} environments ...", flush=True)
     base = run_assay(corpus)
     base_row = _row(base, profile)
 
@@ -212,7 +212,7 @@ def main() -> int:
     print(f"\nwrote {out}")
     for name, block in measured.items():
         print(f"  {name}: expected_loss {block['result']['expected_loss']}, n_missed {block['result']['n_missed']}")
-    print(f"  deterministic: expected_loss {base_row['expected_loss']}, n_missed {base_row['n_missed']}")
+    print(f"  model-free base: expected_loss {base_row['expected_loss']}, n_missed {base_row['n_missed']}")
     return 0
 
 

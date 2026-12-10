@@ -262,7 +262,7 @@ def main() -> int:
         metavar="BACKEND",
         help="also run `assay+auditor`: the same battery read by the Auditor "
         "before the verdict is recorded. An ollama tag, or 'claude'. The "
-        "headline arm stays deterministic; this is the row that answers "
+        "headline arm stays model-free; this is the row that answers "
         "'every number here is produced with the agent switched off'.",
     )
     args = ap.parse_args()

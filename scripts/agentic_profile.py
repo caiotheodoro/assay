@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What the agentic Challenger buys, and what it costs, over k runs.
 
-Assay's headline arm is `ScriptedChallenger`: no model, no key, deterministic,
-22 seconds. Its entire loss across the corpus is two missed `REWARD_HACKABLE`
+Assay's headline arm is `ScriptedChallenger`: no model and no key. It is a
+model-free program, not a byte-exact deterministic measurement when the
+environment itself is stochastic. Its entire loss across the corpus is two missed `REWARD_HACKABLE`
 defects. Family 9 -- the only probe backed by an agent -- exists to close
 exactly those, and until now it had never been run over the full corpus, only
 over the Harbor slice, once.
@@ -61,7 +62,7 @@ def main() -> int:
     ap.add_argument(
         "--scripted",
         default="results/harbor_scripted.json",
-        help="the deterministic arm on the SAME slice; comparing a "
+        help="the model-free base arm on the SAME slice; comparing a "
         "harbor-only agentic run against the 24-environment "
         "scripted run would be two different corpora",
     )

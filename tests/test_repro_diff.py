@@ -1,5 +1,6 @@
 """Exact semantic comparison for reproduction output."""
 
+import ast
 import copy
 import json
 import subprocess
@@ -75,7 +76,7 @@ def test_bare_committed_artifact_content_compares_equal_to_itself(tmp_path):
     fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
     proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode == 0, proc.stderr
-    assert "reproduced" in proc.stdout
+    assert "comparison matched" in proc.stdout
 
 
 def test_detection_drift_is_an_exact_failure(tmp_path):
@@ -105,7 +106,7 @@ def test_extra_fresh_arm_is_not_hidden_as_out_of_scope(tmp_path):
     fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
     proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode != 0
-    assert "deterministic reproduction set" in proc.stderr
+    assert "bare model-free reproduction set" in proc.stderr
 
 
 def test_volatile_key_list_equals_the_committed_same_commit_probe_manifest():
@@ -135,17 +136,17 @@ def test_unproven_metadata_examples_now_fail_because_the_proven_volatile_set_is_
     assert "host" in proc.stderr
 
 
-def test_a_missing_deterministic_arm_is_a_negative_control(tmp_path):
+def test_a_missing_bare_model_free_arm_is_a_negative_control(tmp_path):
     run, intervals = bare_fresh_copy()
     del run["arms"]["assay"]
     fresh_run, fresh_intervals = write_pair(tmp_path, run, intervals)
     proc = invoke(fresh_run, fresh_intervals)
     assert proc.returncode != 0
-    assert "missing deterministic arms" in proc.stderr
+    assert "missing bare model-free arms" in proc.stderr
     assert "assay" in proc.stderr
 
 
-def test_model_only_committed_rows_do_not_make_a_bare_deterministic_run_fail():
+def test_model_only_committed_rows_do_not_make_a_bare_model_free_run_fail():
     run, intervals = bare_fresh_copy()
     committed_run, committed_intervals = base()
     assert repro_diff.compare(run, committed_run, intervals, committed_intervals) == []
@@ -163,6 +164,106 @@ def test_strip_removes_exactly_the_proven_volatile_set_and_no_more():
     assert repro_diff.VOLATILE == frozenset()
     value = {"assay_revision": "x", "seconds": 1, "keep": 2}
     assert repro_diff.strip(value) == value
+
+
+def _terminology_normalized_repro_diff_ast(source: str) -> str:
+    """AST with only the erratum's audited terminology substitutions normalized away.
+
+    This is stricter than a text scan: every executable token outside the listed
+    identifier/message substitutions must match the volatility-probe producer
+    revision exactly. It exists because the Wordle erratum corrects the word
+    "deterministic" in comments, internal helper names and user-facing messages
+    without changing comparison semantics, volatile keys, arm scope or outcomes.
+    """
+
+    tree = ast.parse(source)
+    if tree.body and isinstance(tree.body[0], ast.Expr) and isinstance(tree.body[0].value, ast.Constant):
+        tree.body[0].value.value = "<module docstring>"
+
+    renames = {
+        "DETERMINISTIC_ARMS": "BARE_MODEL_FREE_ARMS",
+        "DETERMINISTIC_SET": "BARE_MODEL_FREE_SET",
+        "_deterministic_arm_subset": "_bare_model_free_arm_subset",
+    }
+    string_replacements = (
+        ("deterministic reproduction set", "bare model-free reproduction set"),
+        ("missing deterministic arms", "missing bare model-free arms"),
+        ("deterministic headline reproduced", "bare model-free headline comparison matched"),
+        ("bare deterministic command", "bare model-free command"),
+        ("bare deterministic arms", "bare model-free arms"),
+        ("deterministic nested value", "bare-run nested value"),
+        ("deterministic arms", "bare model-free arms"),
+    )
+
+    class Normalize(ast.NodeTransformer):
+        def visit_Name(self, node):
+            node.id = renames.get(node.id, node.id)
+            return node
+
+        def visit_FunctionDef(self, node):
+            node.name = renames.get(node.name, node.name)
+            self.generic_visit(node)
+            return node
+
+        def visit_Constant(self, node):
+            if isinstance(node.value, str):
+                for old, new in string_replacements:
+                    node.value = node.value.replace(old, new)
+            return node
+
+    return ast.dump(Normalize().visit(tree), annotate_fields=True, include_attributes=False)
+
+
+def _terminology_normalized_full_run_ast(source: str) -> str:
+    """Normalize only the erratum's full_run --help terminology correction."""
+
+    tree = ast.parse(source)
+
+    class Normalize(ast.NodeTransformer):
+        def visit_Constant(self, node):
+            if isinstance(node.value, str):
+                node.value = node.value.replace("headline arm stays deterministic", "headline arm stays model-free")
+            return node
+
+    return ast.dump(Normalize().visit(tree), annotate_fields=True, include_attributes=False)
+
+
+def _git_show_file(commit: str, path: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{commit}:{path}"],
+        text=True,
+        capture_output=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    return proc.stdout
+
+
+def test_repro_diff_erratum_is_terminology_only_against_the_volatility_probe_revision():
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: producer-commit provenance cannot be compared")
+    old = _git_show_file(commit, "scripts/repro_diff.py")
+    new = (ROOT / "scripts/repro_diff.py").read_text()
+    assert _terminology_normalized_repro_diff_ast(old) == _terminology_normalized_repro_diff_ast(new)
+
+
+def test_full_run_erratum_is_help_text_only_against_the_volatility_probe_revision():
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: producer-commit provenance cannot be compared")
+    old = _git_show_file(commit, "scripts/full_run.py")
+    new = (ROOT / "scripts/full_run.py").read_text()
+    assert _terminology_normalized_full_run_ast(old) == _terminology_normalized_full_run_ast(new)
 
 
 def test_volatility_probe_provenance_commit_still_covers_the_producer_code():
@@ -188,7 +289,51 @@ def test_volatility_probe_provenance_commit_still_covers_the_producer_code():
         "scripts/repro_volatility.py",
     )
     assert changed.returncode == 0
-    assert not changed.stdout.split(), (
+    changed_paths = changed.stdout.split()
+    if "scripts/repro_diff.py" in changed_paths:
+        old = _git_show_file(commit, "scripts/repro_diff.py")
+        new = (ROOT / "scripts/repro_diff.py").read_text()
+        assert _terminology_normalized_repro_diff_ast(old) == _terminology_normalized_repro_diff_ast(new), (
+            "repro_diff.py changed after the volatility probe beyond the audited terminology-only erratum; "
+            "rerun two same-commit fixture probes and commit a fresh results/repro_volatility.json"
+        )
+        changed_paths.remove("scripts/repro_diff.py")
+    if "scripts/full_run.py" in changed_paths:
+        old = _git_show_file(commit, "scripts/full_run.py")
+        new = (ROOT / "scripts/full_run.py").read_text()
+        assert _terminology_normalized_full_run_ast(old) == _terminology_normalized_full_run_ast(new), (
+            "full_run.py changed after the volatility probe beyond the audited help-text terminology erratum; "
+            "rerun two same-commit fixture probes and commit a fresh results/repro_volatility.json"
+        )
+        changed_paths.remove("scripts/full_run.py")
+    assert not changed_paths, (
         "producer code changed after the volatility probe; rerun two same-commit fixture probes "
         "and commit a fresh results/repro_volatility.json"
+    )
+
+
+def test_volatility_probe_stamp_is_canonical_base_provenance_when_origin_main_exists():
+    """The volatility cache has the same squash-merge failure mode as the gate artifact.
+
+    Archive exports and shallow checkouts cannot compare local canonical refs, so this
+    check skips there. In a full checkout with `origin/main`, the stamp must already be
+    canonical-base provenance: an ancestor of (or equal to) `merge-base HEAD origin/main`.
+    """
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], text=True, capture_output=True)
+
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+        pytest.skip("archive or shallow checkout: origin/main provenance cannot be compared")
+    origin = git("rev-parse", "--verify", "origin/main^{commit}")
+    if origin.returncode != 0:
+        pytest.skip("origin/main is not present locally; canonical-base provenance cannot be compared")
+    base = git("merge-base", "HEAD", "origin/main")
+    assert base.returncode == 0 and base.stdout.strip(), base.stderr
+    canonical_base = base.stdout.strip()
+    assert git("merge-base", "--is-ancestor", commit, canonical_base).returncode == 0, (
+        f"volatility producer stamp {commit} is not canonical-base provenance at {canonical_base}; "
+        "regenerate the probe at an existing canonical commit rather than a disposable PR head"
     )
