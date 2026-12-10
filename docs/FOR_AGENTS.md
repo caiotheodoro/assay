@@ -112,7 +112,7 @@ actually stopping things, and a cost table. One command per result:
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
-uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; without these the openenv provider is unavailable and full_run.py refuses
+uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; words is required for openenv/full_run.py, and both inputs are required for no-skip collision-analysis regeneration
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # collection count is pytest output, not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # headline: 33 envs, 54 defects, about 11 CPU-minutes, no GPU/key
 uv run --extra adapters assay audit harbor/self-graded --card card.html   # one env, card + exit code; asks before it runs anything, add --yes to skip the prompt
@@ -257,7 +257,7 @@ about this repository, not as a comparison against work not seen.
 
 ```bash
 uv sync --extra dev && uv run --extra tau2 python scripts/tau2_fetch.py   # snapshots; not committed
-uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; without these the openenv provider is unavailable and full_run.py refuses
+uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"   # once; words is required for openenv/full_run.py, and both inputs are required for no-skip collision-analysis regeneration
 uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space pytest -q   # collection count is pytest output, not a completed-run claim
 ASSAY_APPROVE_ALL="reproduction run" uv run --extra adapters --extra openenv --extra tau2 --extra sweep python scripts/full_run.py --out /tmp/check.json   # about 11 CPU-minutes; exact equality with results/full_run.json is probabilistic
 python3 -m json.tool < results/intervals.json | head -30

@@ -34,11 +34,14 @@ Two things the guide used to claim that are not quite true, stated here rather
 than buried:
 
 - **The NLTK `words` corpus and `averaged_perceptron_tagger_eng` tagger are prerequisites, not conveniences.** TextArena's
-  Wordle draws its secret word from it (3.1 MB, into `$HOME/nltk_data`, once), and
-  Assay checks for it rather than downloading it, so that an audit's result does
-  not depend on whether the network was up. Without it the `openenv` provider
-  reports itself unavailable, the corpus is 31 environments instead of 33, and
-  `scripts/full_run.py` refuses to write a reduced headline. Fetch it once:
+  Wordle draws its secret word from `words` (3.1 MB, into `$HOME/nltk_data`,
+  once), and Assay checks for it rather than downloading it, so that an audit's
+  result does not depend on whether the network was up. Without `words` the
+  `openenv` provider reports itself unavailable, the corpus is 31 environments
+  instead of 33, and `scripts/full_run.py` refuses to write a reduced headline.
+  The static collision-analysis regeneration additionally uses
+  `averaged_perceptron_tagger_eng`; without either input its regeneration tests
+  skip explicitly rather than fabricating the artifact. Fetch both once:
   `uv run --extra openenv python -c "import nltk; nltk.download('words'); nltk.download('averaged_perceptron_tagger_eng')"`. An
   earlier revision of this guide said blocking that download "changes nothing";
   that is retracted in `docs/RETRACTIONS.md`. The *sandbox* still runs with
