@@ -15,6 +15,7 @@ import re
 import sys
 from pathlib import Path
 
+import assay_provenance
 import pytest
 
 from assay.cli import main
@@ -262,9 +263,14 @@ def test_the_gate_artifact_was_written_from_a_clean_tree_that_still_produces_it(
         pytest.skip("not a full git checkout: the stamped commit cannot be compared with HEAD")
     assert git("merge-base", "--is-ancestor", stamp["commit"], "HEAD").returncode == 0
     changed = git("diff", "--name-only", stamp["commit"], "HEAD", "--", "src/assay", "scripts/gate_policy.py")
-    assert changed.returncode == 0 and not changed.stdout.split(), (
-        f"code the artifact was produced by changed after {stamp['commit'][:10]}: "
-        f"{changed.stdout.split()}; rerun scripts/gate_policy.py on a clean tree"
+    assert changed.returncode == 0, changed.stderr
+    assay_provenance.assert_no_unexempted_producer_changes(
+        changed.stdout.split(),
+        ROOT,
+        stamp["commit"],
+        assay_provenance.git_file_bytes(ROOT),
+        f"code the artifact was produced by changed after {stamp['commit'][:10]}; "
+        "rerun scripts/gate_policy.py on a clean tree",
     )
 
 

@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import assay_provenance
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -306,9 +307,13 @@ def test_volatility_probe_provenance_commit_still_covers_the_producer_code():
             "rerun two same-commit fixture probes and commit a fresh results/repro_volatility.json"
         )
         changed_paths.remove("scripts/full_run.py")
-    assert not changed_paths, (
+    assay_provenance.assert_no_unexempted_producer_changes(
+        changed_paths,
+        ROOT,
+        commit,
+        assay_provenance.git_file_bytes(ROOT),
         "producer code changed after the volatility probe; rerun two same-commit fixture probes "
-        "and commit a fresh results/repro_volatility.json"
+        "and commit a fresh results/repro_volatility.json",
     )
 
 

@@ -13,19 +13,19 @@
    "derivation_artifact": "results/cost_derivation.json",
    "derivation_key": "profiles.benchmark-publication",
    "path": "src/assay/costs/profiles/benchmark-publication.yaml",
-   "sha256": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd"
+   "sha256": "7ae880210b43154865f6fd237b1650a85ebaa82004ba58750065a8fc068f66be"
   },
   "production-training": {
    "derivation_artifact": "results/cost_derivation.json",
    "derivation_key": "profiles.production-training",
    "path": "src/assay/costs/profiles/production-training.yaml",
-   "sha256": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82"
+   "sha256": "9b278ba603320137c2994fecb52a5ca7959b8ecf8d8a8e38ec65582511ec7ff1"
   },
   "research-run": {
    "derivation_artifact": "results/cost_derivation.json",
    "derivation_key": "profiles.research-run",
    "path": "src/assay/costs/profiles/research-run.yaml",
-   "sha256": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0"
+   "sha256": "954cefe49ebd22350e3b2310824cbfe7505d92bc2eb0a56824f468cda4382c13"
   }
  },
  "profiles": {

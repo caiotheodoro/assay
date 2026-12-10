@@ -443,21 +443,72 @@
    "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
    "path": "src/assay/costs/profiles/research-run.yaml",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "declaration_error": "false when written: the named comment line was not present in the file on 2026-12-09",
+   "corrected_by": "the 2026-12-10 post_freeze_changes entry for this same path"
   },
   {
    "date": "2026-12-09",
    "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
    "path": "src/assay/costs/profiles/production-training.yaml",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "declaration_error": "false when written: the named comment line was not present in the file on 2026-12-09",
+   "corrected_by": "the 2026-12-10 post_freeze_changes entry for this same path"
   },
   {
    "date": "2026-12-09",
    "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
    "path": "src/assay/costs/profiles/benchmark-publication.yaml",
    "what": "comment line naming the derivation; no key or value changed",
-   "why": "c1: link each constant to its derivation in results/cost_derivation.json"
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json",
+   "declaration_error": "false when written: the named comment line was not present in the file on 2026-12-09",
+   "corrected_by": "the 2026-12-10 post_freeze_changes entry for this same path"
+  },
+  {
+   "path": "src/assay/costs/profiles/research-run.yaml",
+   "date": "2026-12-10",
+   "what": "prepended exactly one YAML comment line naming the derivation (56 bytes): '# derivation: results/cost_derivation.json#research-run'; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json; implements the issue-required pointer after the premature 2026-12-09 declaration",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
+   "corrects": "the 2026-12-09 declaration for this path, which was false when written because the comment line was absent",
+   "byte_change": {
+    "operation": "prepended exactly one UTF-8 YAML comment line",
+    "line": "# derivation: results/cost_derivation.json#research-run",
+    "bytes_added": 56,
+    "sha256_before": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0",
+    "sha256_after": "954cefe49ebd22350e3b2310824cbfe7505d92bc2eb0a56824f468cda4382c13"
+   }
+  },
+  {
+   "path": "src/assay/costs/profiles/production-training.yaml",
+   "date": "2026-12-10",
+   "what": "prepended exactly one YAML comment line naming the derivation (63 bytes): '# derivation: results/cost_derivation.json#production-training'; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json; implements the issue-required pointer after the premature 2026-12-09 declaration",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
+   "corrects": "the 2026-12-09 declaration for this path, which was false when written because the comment line was absent",
+   "byte_change": {
+    "operation": "prepended exactly one UTF-8 YAML comment line",
+    "line": "# derivation: results/cost_derivation.json#production-training",
+    "bytes_added": 63,
+    "sha256_before": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82",
+    "sha256_after": "9b278ba603320137c2994fecb52a5ca7959b8ecf8d8a8e38ec65582511ec7ff1"
+   }
+  },
+  {
+   "path": "src/assay/costs/profiles/benchmark-publication.yaml",
+   "date": "2026-12-10",
+   "what": "prepended exactly one YAML comment line naming the derivation (65 bytes): '# derivation: results/cost_derivation.json#benchmark-publication'; no key or value changed",
+   "why": "c1: link each constant to its derivation in results/cost_derivation.json; implements the issue-required pointer after the premature 2026-12-09 declaration",
+   "effect_on_registered_result": "none: CostProfile.load reads only name, description, miss and false_alarm (src/assay/costs/__init__.py); comments are not model inputs",
+   "corrects": "the 2026-12-09 declaration for this path, which was false when written because the comment line was absent",
+   "byte_change": {
+    "operation": "prepended exactly one UTF-8 YAML comment line",
+    "line": "# derivation: results/cost_derivation.json#benchmark-publication",
+    "bytes_added": 65,
+    "sha256_before": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
+    "sha256_after": "7ae880210b43154865f6fd237b1650a85ebaa82004ba58750065a8fc068f66be"
+   }
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
