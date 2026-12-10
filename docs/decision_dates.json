@@ -393,6 +393,10 @@
     "148-wordle-reproduction-erratum.md": {
       "date": "2026-12-10",
       "provenance_sha256": "eef13908dc92c96127674e9c5f2d88cd372e58d66a7e59c16ecd775d99e177fa"
+    },
+    "149-duplicate-intervals-and-cost-unit-interface.md": {
+      "date": "2026-12-09",
+      "provenance_sha256": "4f9a699acd462257359dd14218ee3e132ceb2e6113796096553099f0209d8429"
     }
   }
 }
