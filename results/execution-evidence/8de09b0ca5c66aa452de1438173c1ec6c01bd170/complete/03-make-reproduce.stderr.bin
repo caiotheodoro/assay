@@ -1,0 +1,12 @@
+mirror requested but no --mirror-base/ASSAY_TAU2_MIRROR is configured; using upstream only
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Saving the dataset (0/1 shards):   0%|          | 0/8000 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 636006.52 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 623456.56 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/2123 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 253725.81 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 247898.31 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/3270 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 634912.23 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 609166.07 examples/s]
+[nltk_data] Downloading package words to /home/ubuntu/nltk_data...
+[nltk_data]   Package words is already up-to-date!
+Saving the dataset (0/1 shards):   0%|          | 0/8000 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 732869.54 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 717880.06 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/2123 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 262398.92 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 256991.76 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/3270 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 577562.39 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 563421.69 examples/s]
+[nltk_data] Downloading package words to /home/ubuntu/nltk_data...
+[nltk_data]   Package words is already up-to-date!

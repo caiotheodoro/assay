@@ -1,0 +1,13 @@
+uv run --extra tau2 python scripts/tau2_fetch.py --fallback-mirror
+cache: /home/ubuntu/round86-worktrees/assay-real-exec-evidence/.tau2_cache
+sierra-research/tau2-bench@37199f3692  (pre-fix task set + runnable environment)
+  fetching https://codeload.github.com/sierra-research/tau2-bench/tar.gz/37199f36924c8896f5e048360691f8476cd89ba1
+  55,554,218 bytes
+  sha256 over 89 kept files matches the pin
+  extracted 109 paths into /home/ubuntu/round86-worktrees/assay-real-exec-evidence/.tau2_cache/tau2_src
+amazon-agi/tau2-bench-verified@a470e45f2e  (post-fix task set + FIXES.md)
+  retail-tasks.json    329,895 bytes
+  airline-tasks.json    150,905 bytes
+  FIXES.md     43,259 bytes
+done
+uv run --extra openenv python -c "import nltk, sys; sys.exit(0 if nltk.download('words', quiet=True) and nltk.download('averaged_perceptron_tagger_eng', quiet=True) else 1)"
