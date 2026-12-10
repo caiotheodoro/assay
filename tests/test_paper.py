@@ -300,7 +300,7 @@ def test_the_results_document_tables_are_the_committed_intervals():
     for row in _md_rows(doc, "| profile | assay | assay+auditor", "**Assay now wins all four"):
         m = re.match(r"`([\w-]+)`", row[0])
         if m:
-            d = json.loads((ROOT / f"results/intervals-{m.group(1)}.json").read_text())["arms"]
+            d = json.loads(_exporter().intervals_path(m.group(1)).read_text())["arms"]
             s = d["assay"]["loss_saved_vs"]["flag_everything"]
             assert row[1] == f"{d['assay']['expected_loss']['point']:.1f}", row
             assert row[3] == f"{d['flag_everything']['expected_loss']['point']:.1f}", row
