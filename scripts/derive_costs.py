@@ -3,8 +3,10 @@
 No network is used. Measured inputs are read from committed artifacts; sourced
 inputs carry URL/access date; assumed inputs are literals in this file with a
 reason. Shipped YAML constants are scenario inputs and are never edited here.
-Because those YAML files are frozen inputs, the derivation provenance is the
-external byte binding below rather than a comment inside the files.
+Because those YAML files are frozen inputs, the derivation provenance is
+declared in two places: one non-semantic comment inside each scenario profile
+and the byte binding below, which fails closed if the profile bytes change in
+any other way.
 """
 
 from __future__ import annotations
@@ -36,27 +38,27 @@ WAGE = {
 BLS_WAGE = 64.44
 
 DERIVATION_ARTIFACT = "results/cost_derivation.json"
-# The YAML profiles are frozen inputs. Their provenance cannot live in the
-# files themselves: even a comment changes bytes that pre-date the gate stamp.
-# This external binding is the explicit post-freeze provenance surface. A
-# profile byte change fails closed until this mapping and the regenerated
-# derivation artifact change together in the same governed diff.
+# The YAML profiles are frozen inputs. Each scenario profile carries the
+# required non-semantic derivation comment, but a pointer alone cannot show
+# whether any other byte moved. This external binding is the byte-exact
+# provenance surface: a profile byte change fails closed until this mapping and
+# the regenerated derivation artifact change together in the same governed diff.
 PROFILE_INPUT_BINDINGS = {
     "research-run": {
         "path": "src/assay/costs/profiles/research-run.yaml",
-        "sha256": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0",
+        "sha256": "954cefe49ebd22350e3b2310824cbfe7505d92bc2eb0a56824f468cda4382c13",
         "derivation_artifact": DERIVATION_ARTIFACT,
         "derivation_key": "profiles.research-run",
     },
     "production-training": {
         "path": "src/assay/costs/profiles/production-training.yaml",
-        "sha256": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82",
+        "sha256": "9b278ba603320137c2994fecb52a5ca7959b8ecf8d8a8e38ec65582511ec7ff1",
         "derivation_artifact": DERIVATION_ARTIFACT,
         "derivation_key": "profiles.production-training",
     },
     "benchmark-publication": {
         "path": "src/assay/costs/profiles/benchmark-publication.yaml",
-        "sha256": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
+        "sha256": "7ae880210b43154865f6fd237b1650a85ebaa82004ba58750065a8fc068f66be",
         "derivation_artifact": DERIVATION_ARTIFACT,
         "derivation_key": "profiles.benchmark-publication",
     },

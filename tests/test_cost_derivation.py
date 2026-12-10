@@ -163,7 +163,7 @@ def test_flat_is_exempt_with_reason():
     assert flat["why"] == "theorem test, not a scenario"
 
 
-def test_frozen_profiles_are_bound_outside_the_yaml_inputs():
+def test_frozen_profiles_carry_derivation_pointer_and_byte_binding():
     module = derive_costs_module()
     artifact = load()
     bindings = module.profile_input_bindings()
@@ -173,9 +173,60 @@ def test_frozen_profiles_are_bound_outside_the_yaml_inputs():
         data = (ROOT / binding["path"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == binding["sha256"]
         text = data.decode("utf-8")
-        assert not any(line.startswith("# derivation:") for line in text.splitlines())
+        pointer = f"# derivation: results/cost_derivation.json#{name}"
+        assert text.splitlines().count(pointer) == 1
+        assert text.startswith(pointer + "\n")
         assert binding["derivation_artifact"] == "results/cost_derivation.json"
         assert dig(artifact, binding["derivation_key"]) == artifact["profiles"][name]
+
+
+def test_derivation_comment_is_the_only_profile_byte_change():
+    """Removing the declared first comment line reproduces the pre-change frozen bytes."""
+    pre_change_sha256 = {
+        "research-run": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0",
+        "production-training": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82",
+        "benchmark-publication": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
+    }
+    module = derive_costs_module()
+    for name, binding in module.profile_input_bindings().items():
+        data = (ROOT / binding["path"]).read_bytes()
+        comment = f"# derivation: results/cost_derivation.json#{name}\n".encode()
+        assert data.startswith(comment)
+        assert hashlib.sha256(data[len(comment) :]).hexdigest() == pre_change_sha256[name]
+
+
+def test_cost_comment_declarations_are_corrected_and_exact():
+    pre_change_sha256 = {
+        "research-run": "e500a3ef51e9c08599e5f3ca19e52f6a902e7d2320ec5e624ec9da4506e1afd0",
+        "production-training": "b5194f17517d7ed2ef9c2c6e305f00928a82275b0c0f55f8e5e36be11b4fae82",
+        "benchmark-publication": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
+    }
+    module = derive_costs_module()
+    for ledger_path in (
+        ROOT / "results/r8_rebuild/deviations.json",
+        ROOT / "results/v2_heldout/deviations.json",
+    ):
+        entries = json.loads(ledger_path.read_text())["post_freeze_changes"]
+        for name, binding in module.profile_input_bindings().items():
+            path_entries = [c for c in entries if c["path"] == binding["path"]]
+            premature = next(c for c in path_entries if c["date"] == "2026-12-09")
+            assert premature["declaration_error"] == (
+                "false when written: the named comment line was not present in the file on 2026-12-09"
+            )
+            actual = next(c for c in path_entries if c["date"] == "2026-12-10")
+            line = f"# derivation: results/cost_derivation.json#{name}"
+            assert actual["corrects"] == (
+                "the 2026-12-09 declaration for this path, which was false when written "
+                "because the comment line was absent"
+            )
+            assert actual["byte_change"] == {
+                "operation": "prepended exactly one UTF-8 YAML comment line",
+                "line": line,
+                "bytes_added": len((line + "\n").encode()),
+                "sha256_before": pre_change_sha256[name],
+                "sha256_after": binding["sha256"],
+            }
+            assert "no key or value changed" in actual["what"]
 
 
 def test_profile_byte_tamper_fails_closed(tmp_path):
