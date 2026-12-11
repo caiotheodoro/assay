@@ -342,3 +342,11 @@ def test_volatility_probe_stamp_is_canonical_base_provenance_when_origin_main_ex
         f"volatility producer stamp {commit} is not canonical-base provenance at {canonical_base}; "
         "regenerate the probe at an existing canonical commit rather than a disposable PR head"
     )
+
+
+def test_missing_reproduction_input_exits_nonzero_instead_of_passing(tmp_path):
+    absent_run = tmp_path / "absent-run.json"
+    absent_intervals = tmp_path / "absent-intervals.json"
+    proc = invoke(absent_run, absent_intervals)
+    assert proc.returncode != 0
+    assert "No such file" in proc.stderr or "input" in proc.stderr

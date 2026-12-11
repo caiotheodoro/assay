@@ -207,7 +207,13 @@ def test_the_tau2_fetch_refuses_content_that_does_not_match_the_pin():
     digest = module.source_tree_digest(files)
     assert digest == module.source_tree_digest(list(reversed(files)))  # order-independent
     assert digest != module.source_tree_digest([(files[0][0], b"x = 2\n"), files[1]])
-    assert set(module.PINNED_SHA256) == {"source_tree", "retail-tasks.json", "airline-tasks.json", "FIXES.md"}
+    assert set(module.PINNED_SHA256) == {
+        "source_tree",
+        "retail-tasks.json",
+        "airline-tasks.json",
+        "FIXES.md",
+        "LICENSE",
+    }
     with pytest.raises(module.ChecksumMismatch, match="Nothing was written"):
         module._verify("source_tree", digest)
     with pytest.raises(module.ChecksumMismatch):

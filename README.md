@@ -265,7 +265,9 @@ make reproduce                                                  # full corpus an
 
 Skip the fetch and the corpus loses 2 of its 33 environments. Neither τ² snapshot is redistributed here, so
 without them the `tau2` provider reports itself unavailable and every arm's loss falls.
-`full_run.py` prints the reason rather than shrinking quietly.
+`full_run.py` prints the reason rather than shrinking quietly. `make validate-corpus` is the CI coverage lane:
+it runs the complete corpus and checks that no provider or environment silently dropped out, without claiming
+exact equality for a fresh stochastic realization.
 
 One environment, as a gate:
 

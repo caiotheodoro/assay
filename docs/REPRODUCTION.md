@@ -53,11 +53,13 @@ than buried:
   `scripts/challenger_ablation.py`, not by pytest, and that is where you see it
   degrade.
 
-If a runtime is missing the run still completes on a reduced corpus and says so,
-per ecosystem, with the reason — in the console and in `runtime_availability` /
-`unavailable` in the results JSON. A corpus that shrank because Docker was not
-running would make every arm look better than it is. Verified by stopping the
-daemon; see [Degradation](#degradation-checked-by-turning-things-off).
+If a runtime is missing the available providers are still enumerated and the
+reason is printed, but `scripts/full_run.py` refuses to write that reduced
+headline by default. When a caller explicitly opts into reduction,
+`runtime_availability` / `unavailable` keep it visible in the results JSON. A corpus that
+shrank because Docker was not running would make every arm look better than it
+is. Verified by stopping the daemon; see
+[Degradation](#degradation-checked-by-turning-things-off).
 
 ## Setup
 
@@ -120,11 +122,13 @@ gate on 2026-12-10; the owner-governance record is
 `docs/changelog/148-wordle-reproduction-erratum.md`, and no replacement green
 stochastic-reproduction gate is claimed here.
 
-`make reproduce-v2` is coherent about absence: when `results/v2/score.json`
-does not exist, as on this branch, it prints an explicit skip and exits 0
-because there is no v2 outcome artifact to rescore. If that artifact exists,
-the target invokes `scripts/v2_score.py check` with a harness-created scratch
-directory and compares the recomputed bytes with the committed score. The
+`make reproduce-v2` is coherent about absence: when `results/v2` does not
+exist, as on this branch, it prints an explicit skip and exits 0 because there
+is no v2 evidence or outcome artifact to rescore. If `results/v2` exists but is
+not a directory, or exists without `results/v2/score.json`, the target fails
+closed rather than treating partial evidence as absence. When the score artifact
+exists, the target invokes `scripts/v2_score.py check` with a harness-created
+scratch directory and compares the recomputed bytes with the committed score. The
 scorer never writes inside `results/v2`; in this unregistered tree the prefreeze
 scorer has no real-mode admission path. The branch contains no trusted owner key
 or external-deposit verifier, so it refuses rather than treating a tag-shaped
@@ -134,6 +138,45 @@ mutations fail closed, and no substitute outcome is fabricated. The draft
 interface is exercised only on explicitly marked synthetic fixtures outside the
 evidence tree. It is not registration, labelling, admission, execution, or a v2
 result.
+
+## Full-corpus validation in CI
+
+```bash
+make validate-corpus
+```
+
+This is the hosted-CI coverage lane, not the retired exact stochastic-equality
+gate. It fetches the pinned public inputs, runs `scripts/full_run.py` without a
+reduced-corpus escape, and then checks structure rather than detection content:
+the committed environment set is present, no provider is unavailable, nothing is
+held out of scoring, and the bare model-free arm surface is complete. It does not
+compare a fresh stochastic realization for exact equality and therefore does not
+claim the retired byte-for-byte invariant. `make reproduce` remains the stronger
+diagnostic comparison, with the probabilistic interpretation stated above.
+
+The τ² primary sources remain the two upstream repositories at their pinned git
+revisions. `make fetch` invokes `scripts/tau2_fetch.py --fallback-mirror`; if an
+upstream fetch fails, the mirror is Software Heritage's public archive. The
+mirror is addressed by the pinned revision tree object IDs in
+`scripts/tau2_fetch.py`, not by a mutable branch, repository name, or re-uploaded
+copy. Software Heritage may cook a vault bundle asynchronously on first use; the
+fetch waits for that exact object, then applies the same sha256 pins before any
+cache replacement. The τ² licence file is pinned and fetched with the measurement
+inputs. An owner-supplied release-asset base can still be passed with
+`--mirror-base` or `ASSAY_TAU2_MIRROR`, but it is not required and receives no
+trust exemption: the same pins decide acceptance. Before anything is extracted,
+every archive member's name is checked for traversal or absolute-path syntax and
+every member inside the kept tree must be a regular file or directory; the
+verified bytes are written into a sibling staging directory with default modes --
+tar metadata is never applied -- and the cache is replaced by a single atomic
+rename only after every write completes, so a failed fetch preserves the old
+cache. CI caches `.tau2_cache` and the
+NLTK data to bound runtime. The τ² cache is accepted only after those checks;
+Python bytecode later generated beside the pinned source is discarded before a
+cache is trusted, because it is an executable loader artifact rather than a
+measurement input; any other extra file invalidates the cache. NLTK remains a
+separate upstream download whose failure is loud, and caching never reduces the
+input or corpus coverage.
 
 ## Execution-evidence harness
 
