@@ -26,6 +26,22 @@ def write_json(path: str | Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def ensure_output_outside_v2_canonical(path: str | Path, repo_root: str | Path = ROOT) -> Path:
+    """Resolve an output path and refuse both canonical v2 evidence roots.
+
+    The check is against the absolute resolved target, never against the
+    caller's spelling or the process working directory.  It is a static
+    prefreeze boundary, not a concurrency control: a future registered writer
+    must use a separate governed evidence path rather than weakening this.
+    """
+    target = Path(path).expanduser().resolve()
+    root = Path(repo_root).expanduser().resolve()
+    for canonical in ((root / "results" / "v2").resolve(), (root / "results" / "v2_labels").resolve()):
+        if target == canonical or target.is_relative_to(canonical):
+            raise ValueError(f"output {target} is inside canonical evidence root {canonical}")
+    return target
+
+
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
     rows = []
     for lineno, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):

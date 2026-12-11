@@ -35,6 +35,7 @@ from assay.metrics import ArmResult, Outcome  # noqa: E402
 from assay.types import DEFAULT_SEVERITY, DefectClass  # noqa: E402
 
 CANONICAL_EVIDENCE = ROOT / "results" / "v2"
+CANONICAL_LABEL_EVIDENCE = ROOT / "results" / "v2_labels"
 PROTOCOL = ROOT / "docs/PRE-REGISTRATION-V2.md"
 SCHEMAS = {
     "admission": "assay.v2.admission/draft1",
@@ -92,10 +93,12 @@ def ensure_safe_output(path: Path, evidence_root: Path) -> Path:
     out = _resolved(path)
     evidence = _resolved(evidence_root)
     canonical = _resolved(CANONICAL_EVIDENCE)
+    canonical_labels = _resolved(CANONICAL_LABEL_EVIDENCE)
     if out == evidence or _inside(out, evidence):
         raise OutputRefused(f"output {out} is inside the evidence root {evidence}")
-    if out == canonical or _inside(out, canonical):
-        raise OutputRefused(f"output {out} is inside canonical evidence tree {canonical}")
+    for forbidden in (canonical, canonical_labels):
+        if out == forbidden or _inside(out, forbidden):
+            raise OutputRefused(f"output {out} is inside canonical evidence tree {forbidden}")
     return out
 
 
@@ -226,6 +229,18 @@ def _validate_manifest(path: Path, actual_hashes: dict[str, str]) -> None:
     missing = row.get("missing", [])
     if not isinstance(missing, list):
         raise InputRefused(f"{path}.missing must be a list when present")
+    if missing:
+        raise InputRefused(
+            f"{path}: manifest records missing entries although strict frozen bytes are present {sorted(missing)}"
+        )
+    expected_names = set(actual_hashes)
+    recorded_names = set(files)
+    unexpected = sorted(recorded_names - expected_names)
+    absent = sorted(expected_names - recorded_names)
+    if unexpected:
+        raise InputRefused(f"{path}: manifest records unexpected entries {unexpected}")
+    if absent:
+        raise InputRefused(f"{path}: manifest omits core evidence entries {absent}")
     for name, digest in actual_hashes.items():
         recorded = files.get(name)
         _require_hex(recorded, f"{path}.files[{name!r}]")

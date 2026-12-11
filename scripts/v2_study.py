@@ -27,7 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _harness import git, is_ancestor, read_json, sha256_file, write_json  # noqa: E402
+from _harness import (  # noqa: E402
+    ensure_output_outside_v2_canonical,
+    git,
+    is_ancestor,
+    read_json,
+    sha256_file,
+    write_json,
+)
 
 from assay import heldout  # noqa: E402
 from assay.costs import all_profiles, load  # noqa: E402
@@ -1152,6 +1159,27 @@ def verify_manifest_strict(frozen_dir: Path, manifest_path: Path) -> dict[str, A
 
 # -- comparator command provenance and static output validation ----------------
 
+# Tripwire patterns for common secret spellings.  They are deliberately a
+# negative control, not a proof that a record is secret-free: an unusual name,
+# an encoded value, or a copied credential can still evade static validation.
+SECRET_ARGV_TOKEN = re.compile(r"(?:^|[-_])(?:api[-_]?key|token|secret)(?:[-_=]|$)", re.IGNORECASE)
+SECRET_KEY_TOKEN = re.compile(r"(?:^|_)(?:api_?key|token|secret)(?:_|$)", re.IGNORECASE)
+
+
+def _secretish_key_paths(row: Any, prefix: str = "") -> list[str]:
+    hits: list[str] = []
+    if isinstance(row, dict):
+        for key, value in row.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            normalized = str(key).lower().replace("-", "_")
+            if normalized in {"env", "environment"} or SECRET_KEY_TOKEN.search(normalized):
+                hits.append(path)
+            hits.extend(_secretish_key_paths(value, path))
+    elif isinstance(row, list):
+        for index, value in enumerate(row):
+            hits.extend(_secretish_key_paths(value, f"{prefix}[{index}]"))
+    return hits
+
 
 def validate_command_provenance(row: Any, tool: str) -> list[str]:
     """Validate the command-line provenance schema for one comparator run."""
@@ -1166,12 +1194,7 @@ def validate_command_provenance(row: Any, tool: str) -> list[str]:
     if not isinstance(argv, list) or not argv or not all(_nonempty(part) for part in argv):
         errors.append("argv must be a non-empty list of non-empty strings")
     else:
-        secretish = [
-            part
-            for part in argv
-            if part.lower().startswith(("--api-key", "--token", "--secret"))
-            or part.lower().startswith(("api_key=", "token=", "secret="))
-        ]
+        secretish = [part for part in argv if SECRET_ARGV_TOKEN.search(part)]
         if secretish:
             errors.append("argv carries secret-valued flags; secrets belong in the environment, not provenance")
     for key in ("cwd", "commit", "host_arch"):
@@ -1195,9 +1218,12 @@ def validate_command_provenance(row: Any, tool: str) -> list[str]:
         errors.append("finished_utc is earlier than started_utc")
     if row.get("default_config") is not True and not _nonempty(row.get("deviation_reason")):
         errors.append("non-default comparator configuration requires deviation_reason")
-    forbidden = sorted(_forbidden_key_paths(row, {"env", "environment", "token", "api_key", "secret"}))
+    forbidden = sorted(_secretish_key_paths(row))
     if forbidden:
-        errors.append(f"command provenance carries forbidden secret/environment keys {forbidden}")
+        errors.append(
+            "command provenance carries forbidden secret/environment-shaped keys "
+            f"{forbidden}; this negative control is not a complete secrecy proof"
+        )
     if "dollars" in row:
         cost = row.get("cost_provenance")
         if (
@@ -1295,9 +1321,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_manifest(args: argparse.Namespace) -> int:
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = manifest_from_tree(Path(args.frozen_dir))
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0 if not result["missing"] or args.allow_incomplete else 2
@@ -1306,11 +1333,12 @@ def cmd_manifest(args: argparse.Namespace) -> int:
 def cmd_score(args: argparse.Namespace) -> int:
     if not args.fixture:
         refuse_real_outcome("score")
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = score_synthetic(
         Path(args.fixture), resamples=args.resamples, seed=args.seed, min_admitted=args.min_admitted
     )
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0
@@ -1319,9 +1347,10 @@ def cmd_score(args: argparse.Namespace) -> int:
 def cmd_h2h(args: argparse.Namespace) -> int:
     if not args.fixture:
         refuse_real_outcome("h2h")
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = h2h_synthetic(Path(args.fixture), resamples=args.resamples, seed=args.seed)
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0
@@ -1341,15 +1370,10 @@ def _write_dry_run_result(path: str | None, result: dict[str, Any]) -> None:
     if path is None:
         print(json.dumps(result, indent=1, sort_keys=True))
         return
-    target = Path(path).expanduser().resolve()
-    canonical_v2 = (ROOT / "results" / "v2").resolve()
-    canonical_labels = (ROOT / "results" / "v2_labels").resolve()
-    for forbidden in (canonical_v2, canonical_labels):
-        try:
-            target.relative_to(forbidden)
-        except ValueError:
-            continue
-        raise Refused(f"synthetic dry-run output may not be written inside {forbidden}")
+    try:
+        target = ensure_output_outside_v2_canonical(path, ROOT)
+    except ValueError as exc:
+        raise Refused(f"synthetic dry-run output may not be written inside a canonical v2 root: {exc}") from exc
     write_json(target, result)
     print(target)
 

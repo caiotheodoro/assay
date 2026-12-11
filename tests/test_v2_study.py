@@ -119,3 +119,104 @@ def test_manifest_hash_check_on_synthetic_frozen_tree(tmp_path):
     (frozen / "frame.json").write_text('{"changed": true}')
     checked = v2_study.verify_fixture(frozen)
     assert checked["manifest_ok"] is False
+
+
+def test_every_v2_study_json_writer_refuses_canonical_output_paths(tmp_path):
+    empty = tmp_path / "empty.json"
+    empty.write_text("{}\n")
+    pool = tmp_path / "pool.json"
+    pool.write_text(json.dumps([{"task": "task-a", "stratum": "synthetic", "source_pin": "pin"}]))
+    exclusions = tmp_path / "exclusions.json"
+    exclusions.write_text("[]\n")
+    absent = tmp_path / "absent"
+    canonical_v2 = ROOT / "results/v2"
+    canonical_labels = ROOT / "results/v2_labels"
+    commands = [
+        (
+            ["score", "--fixture", str(absent), "--out", "./results/v2/score.json"],
+            canonical_v2 / "score.json",
+        ),
+        (
+            ["h2h", "--fixture", str(absent), "--out", str(canonical_labels / "h2h.json")],
+            canonical_labels / "h2h.json",
+        ),
+        (
+            ["manifest", "--frozen-dir", str(absent), "--out", str(canonical_v2 / "manifest.json")],
+            canonical_v2 / "manifest.json",
+        ),
+        (
+            [
+                "frame-dry-run",
+                "--pool",
+                str(pool),
+                "--exclusions",
+                str(exclusions),
+                "--size",
+                "1",
+                "--synthetic",
+                "--out",
+                str(canonical_v2 / "frame-dry-run.json"),
+            ],
+            canonical_v2 / "frame-dry-run.json",
+        ),
+        (
+            [
+                "validate-openedness",
+                "--openedness",
+                str(empty),
+                "--frame",
+                str(empty),
+                "--out",
+                str(canonical_v2 / "openedness.json"),
+            ],
+            canonical_v2 / "openedness.json",
+        ),
+        (
+            ["validate-owner-decisions", "--decisions", str(empty), "--out", str(canonical_v2 / "decisions.json")],
+            canonical_v2 / "decisions.json",
+        ),
+        (
+            [
+                "admission-dry-run",
+                "--frame",
+                str(empty),
+                "--admission",
+                str(empty),
+                "--out",
+                str(canonical_v2 / "admission.json"),
+            ],
+            canonical_v2 / "admission.json",
+        ),
+        (
+            [
+                "verify-manifest",
+                "--frozen-dir",
+                str(absent),
+                "--manifest",
+                str(absent / "manifest.json"),
+                "--out",
+                str(canonical_v2 / "verify-manifest.json"),
+            ],
+            canonical_v2 / "verify-manifest.json",
+        ),
+        (
+            [
+                "validate-comparator-archive",
+                str(absent),
+                "--out",
+                str(canonical_labels / "comparator-validation.json"),
+            ],
+            canonical_labels / "comparator-validation.json",
+        ),
+    ]
+    for argv, canonical in commands:
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/v2_study.py"), *argv],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+        )
+        assert proc.returncode == 2, (argv, proc.stdout, proc.stderr)
+        assert "inside canonical evidence root" in proc.stderr, argv
+        assert "Traceback" not in proc.stderr
+        assert not canonical.exists(), argv

@@ -357,6 +357,24 @@ def test_comparator_command_provenance_schema_accepts_and_rejects_explicit_fixtu
     assert any("secret-valued flags" in error for error in errors)
 
 
+@pytest.mark.parametrize(
+    ("key", "argv_part"),
+    [
+        ("OPENAI_API_KEY", "--openai-api-key"),
+        ("anthropic-api-key", "--ANTHROPIC_API_KEY=redacted-shape"),
+        ("nested_token", "api_key=redacted-shape"),
+    ],
+)
+def test_comparator_provenance_rejects_obvious_secret_spellings(key, argv_part):
+    row = _comparator_record()
+    row["command"][key] = "redacted-shape"
+    row["command"]["argv"].append(argv_part)
+    errors = v2_study.validate_comparator_output_record(row)
+    assert any("forbidden secret/environment" in error for error in errors), errors
+    assert any("secret-valued flags" in error for error in errors), errors
+    assert any("not a complete secrecy proof" in error for error in errors), errors
+
+
 def test_comparator_output_archive_validation_is_deterministic_and_once_only(tmp_path):
     archive = tmp_path / "archive"
     archive.mkdir()

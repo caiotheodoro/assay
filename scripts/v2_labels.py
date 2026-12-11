@@ -25,7 +25,14 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from _harness import commit_for_path, read_json, read_jsonl, sha256_file, write_json  # noqa: E402
+from _harness import (  # noqa: E402
+    commit_for_path,
+    ensure_output_outside_v2_canonical,
+    read_json,
+    read_jsonl,
+    sha256_file,
+    write_json,
+)
 
 from assay.agreement import Cell, cohen_kappa  # noqa: E402
 from assay.types import DefectClass  # noqa: E402
@@ -47,6 +54,18 @@ RESAMPLES = 10_000
 SEED = 11
 REGISTERED_THRESHOLD = {"alpha_point_at_least": 0.667, "alpha_ci95_lower_at_least": 0.50}
 CLASSES = [c.value for c in DefectClass]
+RESULT_LIKE_MEMBER_NAMES = {
+    "score.json",
+    "result.json",
+    "results.json",
+    "outcome.json",
+    "outcomes.json",
+    "finding.json",
+    "findings.json",
+    "probe_results.json",
+    "measurement_card.json",
+}
+OUTCOME_SHAPED_KEYS = {"assay_saved_vs", "primary_endpoint", "assay_detected", "assay_outcome", "probe_results"}
 
 
 def krippendorff_alpha_nominal(units: list[list[str | None]]) -> float | None:
@@ -106,9 +125,15 @@ def validate_label_file(path: Path, envs: list[str] | None = None) -> dict[str, 
     duplicate = sorted(k for k, n in seen.items() if n != 1)
     if duplicate:
         raise ValueError(f"{path}: duplicate cells: {duplicate[:5]}")
+    observed_envs = sorted({r["env"] for r in rows})
+    expected_envs = sorted(envs) if envs is not None else observed_envs
+    if envs is not None and len(set(envs)) != len(envs):
+        raise ValueError(f"{path}: required environment list contains duplicates")
     problems = []
-    if envs is not None:
-        want = {(e, c) for e in envs for c in CLASSES}
+    if not expected_envs:
+        problems.append("empty environment × class grid")
+    else:
+        want = {(e, c) for e in expected_envs for c in CLASSES}
         got = set(seen)
         missing = sorted(want - got)
         extra = sorted(got - want)
@@ -118,14 +143,13 @@ def validate_label_file(path: Path, envs: list[str] | None = None) -> dict[str, 
             problems.append(f"extra {len(extra)} cells, first {extra[:5]}")
     if problems:
         raise ValueError(f"{path}: " + "; ".join(problems))
-    return {"path": str(path), "rows": len(rows), "envs": sorted({r["env"] for r in rows}), "valid": True}
+    return {"path": str(path), "rows": len(rows), "envs": observed_envs, "valid": True}
 
 
 def rows_by_rater(a_path: Path, b_path: Path) -> tuple[dict[tuple[str, str], dict], dict[tuple[str, str], dict]]:
     def keyed(path: Path) -> dict[tuple[str, str], dict]:
         rows = read_jsonl(path)
-        for i, row in enumerate(rows, 1):
-            validate_label_row(row, i)
+        validate_label_file(path)
         return {(r["env"], r["class"]): r for r in rows}
 
     return keyed(a_path), keyed(b_path)
@@ -168,15 +192,39 @@ def _percentile(values: list[float], q: float) -> float:
     return ordered[lo] + (ordered[hi] - ordered[lo]) * (idx - lo)
 
 
-def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, seed: int = SEED) -> dict[str, Any]:
+def validate_expected_environments(value: Any) -> list[str]:
+    """Validate the explicit environment universe for an agreement grid."""
+    if not isinstance(value, list) or not value or not all(isinstance(x, str) and x.strip() for x in value):
+        raise ValueError("expected environments must be a non-empty list of non-empty strings")
+    if len(set(value)) != len(value):
+        raise ValueError("expected environments contain duplicates")
+    return sorted(value)
+
+
+def agreement_from_rows(
+    a_path: Path,
+    b_path: Path,
+    resamples: int = RESAMPLES,
+    seed: int = SEED,
+    *,
+    expected_envs: Any = None,
+) -> dict[str, Any]:
     if resamples <= 0:
         raise ValueError("resamples must be positive")
+    if expected_envs is None:
+        raise ValueError("agreement requires an explicit environment universe")
+    expected = validate_expected_environments(expected_envs)
     a, b = rows_by_rater(a_path, b_path)
     only_a = sorted(set(a) - set(b))
     only_b = sorted(set(b) - set(a))
     if only_a or only_b:
         raise ValueError(f"rater grids differ; only_A={only_a[:3]} only_B={only_b[:3]}")
     envs, grid = _grid(a, b)
+    if envs != expected:
+        raise ValueError(
+            "agreement grid does not exactly cover the required environments: "
+            f"missing={sorted(set(expected) - set(envs))[:5]} extra={sorted(set(envs) - set(expected))[:5]}"
+        )
     _alpha_units(grid, missing_as_none=True)
     _alpha_units(grid, missing_as_none=False)
     _determinate_cells(grid)
@@ -194,6 +242,9 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
     rng = random.Random(seed)
     boot_a: list[float] = []
     boot_k: list[float] = []
+    boot_class: dict[str, dict[str, list[float]]] = {
+        cls: {"alpha": [], "alpha_three_category": [], "kappa": []} for cls in CLASSES
+    }
     by_env: dict[str, list[tuple[str, str, str | None, str | None]]] = defaultdict(list)
     for row in grid:
         by_env[row[0]].append(row)
@@ -206,6 +257,17 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
                 boot_a.append(ba)
             if bk is not None:
                 boot_k.append(bk)
+            for cls in CLASSES:
+                class_sub = [r for r in sub if r[1] == cls]
+                ca, ca3, ck = compute(class_sub)
+                for key, value in (("alpha", ca), ("alpha_three_category", ca3), ("kappa", ck)):
+                    if value is not None:
+                        boot_class[cls][key].append(value)
+
+    def interval(values: list[float]) -> list[float | None]:
+        if not values:
+            return [None, None]
+        return [_round(_percentile(values, 0.025)), _round(_percentile(values, 0.975))]
 
     per_class: dict[str, Any] = {}
     for cls in CLASSES:
@@ -213,8 +275,11 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
         ca, ca3, ck = compute(sub)
         per_class[cls] = {
             "alpha": _round(ca),
+            "alpha_ci95": interval(boot_class[cls]["alpha"]),
             "alpha_three_category": _round(ca3),
+            "alpha_three_category_ci95": interval(boot_class[cls]["alpha_three_category"]),
             "kappa": _round(ck),
+            "kappa_ci95": interval(boot_class[cls]["kappa"]),
             "n_environments": len({r[0] for r in sub}),
         }
 
@@ -261,15 +326,73 @@ def packet_has_forbidden_path(path: str) -> list[str]:
     return [token for token in FORBIDDEN if token.lower() in lowered]
 
 
-def build_packet(source_dir: Path, out_tar: Path) -> dict[str, Any]:
-    """Build a deterministic tar.gz packet from caller-supplied task materials.
+def validate_packet_allowed_members(value: Any) -> list[str]:
+    """Validate the exact allowlist of relative packet member names."""
+    if not isinstance(value, list) or not value or not all(isinstance(x, str) and x for x in value):
+        raise ValueError("packet allowlist must be a non-empty list of non-empty member names")
+    if len(set(value)) != len(value):
+        raise ValueError("packet allowlist contains duplicates")
+    bad = []
+    for member in value:
+        path = Path(member)
+        if (
+            member.startswith(("/", "\\"))
+            or "\\" in member
+            or path.is_absolute()
+            or member in {".", ".."}
+            or any(part in {"", ".", ".."} for part in member.split("/"))
+        ):
+            bad.append(member)
+    if bad:
+        raise ValueError(f"packet allowlist contains unsafe member names: {bad[:5]}")
+    return sorted(value)
 
-    This helper deliberately does not know how to materialize real frame tasks;
-    that integration is part of the registered run and cannot occur before a
-    signed registration.  Synthetic fixtures can use any local directory.
+
+def _json_keys(value: Any) -> Iterable[str]:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if isinstance(key, str):
+                yield key.lower()
+            yield from _json_keys(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _json_keys(child)
+
+
+def packet_outcome_shaped_keys(data: bytes) -> list[str]:
+    """Negative control: detect obvious outcome-shaped JSON keys in member bytes."""
+    try:
+        value = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return []
+    return sorted(OUTCOME_SHAPED_KEYS & set(_json_keys(value)))
+
+
+def packet_member_boundary_violations(member: str, data: bytes) -> list[str]:
+    """Return exact-manifest and outcome-shape violations for one member.
+
+    This remains a boundary plus negative controls, not a proof of blindness.
+    """
+    bad = sorted(set(packet_has_forbidden_bytes(data)) | set(packet_has_forbidden_path(member)))
+    if Path(member).name.lower() in RESULT_LIKE_MEMBER_NAMES:
+        bad.append("result-like member name")
+    bad.extend(f"outcome-shaped key {key}" for key in packet_outcome_shaped_keys(data))
+    return sorted(set(bad))
+
+
+def build_packet(source_dir: Path, out_tar: Path, allowed_members: Iterable[str]) -> dict[str, Any]:
+    """Build a deterministic tar.gz packet from exactly allowlisted task materials.
+
+    The exact member allowlist is the packet-content boundary.  Raw token and
+    outcome-shape scans remain negative controls only; neither is evidence that
+    a real future packet is blind.  This helper deliberately does not know how
+    to materialize real frame tasks; that integration is part of the registered
+    run and cannot occur before a signed registration.
     """
     if not source_dir.is_dir():
         raise FileNotFoundError(source_dir)
+    out_tar = ensure_output_outside_v2_canonical(out_tar, ROOT)
+    allowed = validate_packet_allowed_members(list(allowed_members))
     hits: dict[str, list[str]] = {}
     files = []
     for path in sorted(p for p in source_dir.rglob("*") if p.is_file()):
@@ -277,12 +400,17 @@ def build_packet(source_dir: Path, out_tar: Path) -> dict[str, Any]:
             raise ValueError(f"packet member must not be a symlink: {path.relative_to(source_dir)}")
         data = path.read_bytes()
         rel = str(path.relative_to(source_dir))
-        bad = sorted(set(packet_has_forbidden_bytes(data)) | set(packet_has_forbidden_path(rel)))
+        bad = packet_member_boundary_violations(rel, data)
         if bad:
             hits[rel] = bad
         files.append((rel, data))
+    actual = sorted(rel for rel, _ in files)
+    if actual != allowed:
+        missing = sorted(set(allowed) - set(actual))
+        extra = sorted(set(actual) - set(allowed))
+        raise ValueError(f"packet contents differ from exact allowlist: missing={missing[:5]} extra={extra[:5]}")
     if hits:
-        raise ValueError(f"packet contains forbidden Assay-output tokens: {hits}")
+        raise ValueError(f"packet violates content boundary or leakage negative controls: {hits}")
     out_tar.parent.mkdir(parents=True, exist_ok=True)
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w") as tar:
@@ -386,14 +514,10 @@ def cmd_select_packets(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"packet selection input invalid: {exc}", file=sys.stderr)
         return 2
-    target = Path(args.out).expanduser().resolve()
-    canonical = (ROOT / "results" / "v2_labels").resolve()
     try:
-        target.relative_to(canonical)
+        target = ensure_output_outside_v2_canonical(args.out, ROOT)
     except ValueError:
-        pass
-    else:
-        print("select-packets refuses to write inside canonical results/v2_labels", file=sys.stderr)
+        print("select-packets refuses to write inside canonical v2 evidence roots", file=sys.stderr)
         return 2
     write_json(target, result)
     print(target)
@@ -401,23 +525,28 @@ def cmd_select_packets(args: argparse.Namespace) -> int:
 
 
 def _inside_canonical_labels(path: str | Path) -> bool:
-    target = Path(path).expanduser().resolve()
-    canonical = (ROOT / "results" / "v2_labels").resolve()
     try:
-        target.relative_to(canonical)
+        ensure_output_outside_v2_canonical(path, ROOT)
     except ValueError:
-        return False
-    return True
+        return True
+    return False
 
 
 def _refuse_prefreeze_canonical_label_output(path: str | Path) -> bool:
-    return _inside_canonical_labels(path) and not label_registration_inputs_present()
+    """Canonical label writes are impossible in this unregistered branch.
+
+    This intentionally does not inspect protocol-shaped or codebook-shaped
+    files.  As with v2 scoring, the branch has no governance-approved proof
+    model for owner identity, signatures, tags, or external deposits; shallow
+    fixture placement therefore cannot unlock a canonical write.
+    """
+    return _inside_canonical_labels(path)
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
     if _refuse_prefreeze_canonical_label_output(args.out):
         print(
-            "ingest refuses canonical label output before a registered protocol and frozen codebook exist",
+            "ingest refuses canonical label output in this prefreeze harness: owner/signature/deposit proof is absent",
             file=sys.stderr,
         )
         return 2
@@ -439,7 +568,19 @@ def cmd_agreement(args: argparse.Namespace) -> int:
         result = {"full_agreement": same, "constructed": known, "single_category": single}
         print(json.dumps(result, sort_keys=True))
         return 0 if same == 1.0 and single is None and known is not None and known < 1.0 else 1
-    artifact = agreement_from_rows(Path(args.a), Path(args.b), args.resamples, args.seed)
+    if not args.check and _refuse_prefreeze_canonical_label_output(args.out):
+        print(
+            "agreement refuses canonical label output in this prefreeze harness: "
+            "owner/signature/deposit proof is absent",
+            file=sys.stderr,
+        )
+        return 2
+    if not args.envs:
+        print("agreement requires --envs naming the selected environment universe", file=sys.stderr)
+        return 2
+    artifact = agreement_from_rows(
+        Path(args.a), Path(args.b), args.resamples, args.seed, expected_envs=read_json(args.envs)
+    )
     if args.check:
         existing = read_json(args.out)
         if existing != artifact:
@@ -447,45 +588,43 @@ def cmd_agreement(args: argparse.Namespace) -> int:
             return 1
         print("agreement artifact reproduces")
         return 0
-    if _refuse_prefreeze_canonical_label_output(args.out):
-        print(
-            "agreement refuses canonical label output before a registered protocol and frozen codebook exist",
-            file=sys.stderr,
-        )
-        return 2
     write_json(args.out, artifact)
     print(args.out)
     return 0
 
 
 def label_registration_inputs_present() -> bool:
-    """Minimum local artifacts needed before label machinery may leave synthetic mode."""
-    return (ROOT / "docs/PRE-REGISTRATION-V2.md").is_file() and (ROOT / "results/v2/frozen/codebook.md").is_file()
+    """Whether this branch can admit real label registration inputs.
+
+    Always false here: path existence is not owner/signature/deposit proof, and
+    this branch deliberately implements no such proof model.
+    """
+    return False
 
 
 def cmd_packet(args: argparse.Namespace) -> int:
     synthetic = bool(args.synthetic)
-    if not synthetic and not label_registration_inputs_present():
+    if not synthetic:
         print(
-            "packet refuses real-mode input before a registered protocol and frozen codebook exist; "
+            "packet refuses real-mode input in this prefreeze harness: owner/signature/deposit proof is absent; "
             "use --synthetic only for explicit fixtures",
             file=sys.stderr,
         )
         return 2
-    canonical = (ROOT / "results" / "v2_labels").resolve()
-    for value in (args.out, args.manifest):
-        target = Path(value).expanduser().resolve()
-        try:
-            target.relative_to(canonical)
-        except ValueError:
-            continue
-        if synthetic:
-            print("packet refuses to write synthetic output inside canonical results/v2_labels", file=sys.stderr)
-            return 2
-    source = Path(args.source_dir)
-    result = build_packet(source, Path(args.out))
+    try:
+        out_target = ensure_output_outside_v2_canonical(args.out, ROOT)
+        manifest_target = ensure_output_outside_v2_canonical(args.manifest, ROOT)
+    except ValueError:
+        print("packet refuses to write synthetic output inside canonical v2 evidence roots", file=sys.stderr)
+        return 2
+    try:
+        allowed_members = validate_packet_allowed_members(read_json(args.allowed_members))
+        result = build_packet(Path(args.source_dir), out_target, allowed_members)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"packet input invalid: {exc}", file=sys.stderr)
+        return 2
     write_json(
-        args.manifest,
+        manifest_target,
         {"packets": {args.env: result["sha256"]}, "seed": 20261210, "synthetic_fixture": synthetic},
     )
     print(result["sha256"])
@@ -499,7 +638,7 @@ def cmd_freeze(args: argparse.Namespace) -> int:
         return 2
     if _refuse_prefreeze_canonical_label_output(args.out):
         print(
-            "freeze refuses canonical label output before a registered protocol and frozen codebook exist",
+            "freeze refuses canonical label output in this prefreeze harness: owner/signature/deposit proof is absent",
             file=sys.stderr,
         )
         return 2
@@ -528,6 +667,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--source-dir", required=True, help="local synthetic or pre-materialized packet contents")
     p.add_argument("--out", required=True)
     p.add_argument("--manifest", required=True)
+    p.add_argument(
+        "--allowed-members",
+        required=True,
+        help="JSON list naming exactly the relative files permitted in the synthetic packet",
+    )
     p.add_argument("--synthetic", action="store_true")
     p.set_defaults(func=cmd_packet)
 
@@ -552,6 +696,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--a")
     p.add_argument("--b")
     p.add_argument("--out", default=str(ROOT / "results/v2_labels/agreement.json"))
+    p.add_argument("--envs", default=None, help="JSON list of every environment required in the agreement grid")
     p.add_argument("--check", action="store_true")
     p.add_argument("--resamples", type=int, default=RESAMPLES)
     p.add_argument("--seed", type=int, default=SEED)
@@ -566,7 +711,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "agreement" and not args.self_test and (not args.a or not args.b):
         ap.error("agreement requires --a and --b unless --self-test is used")
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"v2-label input invalid: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
