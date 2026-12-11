@@ -281,7 +281,7 @@ Each of these is stated in full where it is measured.
 - The corpus is mostly self-authored. [The external row](#the-result) is the one to read, and its interval crosses zero.
 - Neither held-out run supports the detector: [the first found nothing, and the second finds defects without beating the cheapest floor](#the-result).
 - The SWE-bench reset result is only [retrospective fixed-frame concordance for one advisory lexical screening probe](#where-assay-sits-in-the-field), with a high strict-control false-positive rate — not assay-wide validation, deployment evidence, or an economic claim.
-- The ranking rests on a cost constant that [nothing derives](#the-result).
+- The cost ranges depend on assumed, unmeasured ranges named in `results/cost_derivation.json`: notice 8–40 hours for research/production and 20–100 hours for publication; diagnose/fix 8–40 hours; rerun supervision 4–24 hours; ship incident 200–1200 hours; downstream correction 100–1200 hours; and false-alarm review 0.5–2, 1–4, or 4–16 hours by user.
 - Instruction defects are [not detected](#where-assay-sits-in-the-field).
 - The semantic gate can [hide a real defect](#does-an-agent-find-what-a-script-cannot).
 - A Challenger that could not speak can read as one that found nothing. [Only the routes to silence someone has thought of are closed](#main-failure-mode).
