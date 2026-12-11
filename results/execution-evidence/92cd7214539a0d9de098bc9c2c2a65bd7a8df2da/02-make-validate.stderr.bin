@@ -1,0 +1,30 @@
+Using CPython 3.12.16 interpreter at: /usr/local/bin/python3.12
+Creating virtual environment at: tools/lint/.venv
+Downloading mypy (12.7MiB)
+Downloading ruff (13.4MiB)
+ Downloaded mypy
+ Downloaded ruff
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 6 packages in 142ms
+Downloading pyarrow (47.8MiB)
+Downloading aiohttp (1.7MiB)
+Downloading zstandard (5.3MiB)
+Downloading tiktoken (1.1MiB)
+Downloading inspect-evals (20.1MiB)
+Downloading debugpy (3.8MiB)
+Downloading botocore (13.4MiB)
+Downloading inspect-ai (33.5MiB)
+ Downloaded tiktoken
+ Downloaded aiohttp
+ Downloaded debugpy
+ Downloaded zstandard
+ Downloaded botocore
+ Downloaded inspect-ai
+ Downloaded pyarrow
+ Downloaded inspect-evals
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 53 packages in 941ms

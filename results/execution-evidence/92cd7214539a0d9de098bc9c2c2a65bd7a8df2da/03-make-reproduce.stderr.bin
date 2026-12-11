@@ -1,0 +1,14 @@
+mirror requested but no --mirror-base/ASSAY_TAU2_MIRROR is configured; using upstream only
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Saving the dataset (0/1 shards):   0%|          | 0/8000 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 682625.00 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 671209.46 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/2123 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 309775.87 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 304677.60 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/3270 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 788602.47 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 767594.25 examples/s]
+[nltk_data] Downloading package words to /dev/shm/assay-current-
+[nltk_data]     exec.MibOTS/nltk-data...
+[nltk_data]   Package words is already up-to-date!
+Saving the dataset (0/1 shards):   0%|          | 0/8000 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 1462003.05 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 8000/8000 [00:00<00:00, 1431136.74 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/2123 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 305734.16 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 2123/2123 [00:00<00:00, 298668.66 examples/s]
+Saving the dataset (0/1 shards):   0%|          | 0/3270 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 786792.91 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 765665.95 examples/s]
+[nltk_data] Downloading package words to /dev/shm/assay-current-
+[nltk_data]     exec.MibOTS/nltk-data...
+[nltk_data]   Package words is already up-to-date!

@@ -1,0 +1,47 @@
+Using CPython 3.12.16 interpreter at: /usr/local/bin/python3.12
+Creating virtual environment at: .venv
+   Building assay @ file:///home/ubuntu/round86-worktrees/assay-current-execution-evidence
+Downloading pydantic-core (2.0MiB)
+ Downloaded pydantic-core
+      Built assay @ file:///home/ubuntu/round86-worktrees/assay-current-execution-evidence
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 14 packages in 25ms
+mirror requested but no --mirror-base/ASSAY_TAU2_MIRROR is configured; using upstream only
+   Updating https://github.com/huggingface/OpenEnv.git (e059726da215f615c44dd10f60402970a3cb20ad)
+Downloading hf-xet (4.3MiB)
+Downloading numpy (15.9MiB)
+Downloading cryptography (4.5MiB)
+Downloading pillow (6.6MiB)
+Downloading brotli (1.4MiB)
+Downloading textarena (1.0MiB)
+Downloading beartype (1.3MiB)
+Downloading nltk (1.7MiB)
+Downloading openai (1.6MiB)
+Downloading gradio (29.8MiB)
+Downloading pygments (1.2MiB)
+Downloading pandas (10.5MiB)
+ Downloaded textarena
+ Downloaded pygments
+ Downloaded beartype
+ Downloaded brotli
+ Downloaded openai
+ Downloaded nltk
+ Downloaded hf-xet
+ Downloaded cryptography
+ Downloaded pillow
+   Building chess==1.11.2
+ Downloaded pandas
+ Downloaded numpy
+ Downloaded gradio
+      Built chess==1.11.2
+    Updated https://github.com/huggingface/OpenEnv.git (e059726da215f615c44dd10f60402970a3cb20ad)
+   Building openenv-textarena @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/textarena_env
+   Building openenv-echo-env @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/echo_env
+      Built openenv-echo-env @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/echo_env
+      Built openenv-textarena @ git+https://github.com/huggingface/OpenEnv.git@e059726da215f615c44dd10f60402970a3cb20ad#subdirectory=envs/textarena_env
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 108 packages in 758ms
