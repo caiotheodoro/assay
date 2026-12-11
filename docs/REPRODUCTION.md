@@ -164,7 +164,13 @@ fetch waits for that exact object, then applies the same sha256 pins before any
 cache replacement. The τ² licence file is pinned and fetched with the measurement
 inputs. An owner-supplied release-asset base can still be passed with
 `--mirror-base` or `ASSAY_TAU2_MIRROR`, but it is not required and receives no
-trust exemption: the same pins decide acceptance. CI caches `.tau2_cache` and the
+trust exemption: the same pins decide acceptance. Before anything is extracted,
+every archive member's name is checked for traversal or absolute-path syntax and
+every member inside the kept tree must be a regular file or directory; the
+verified bytes are written into a sibling staging directory with default modes --
+tar metadata is never applied -- and the cache is replaced by a single atomic
+rename only after every write completes, so a failed fetch preserves the old
+cache. CI caches `.tau2_cache` and the
 NLTK data to bound runtime. The τ² cache is accepted only after those checks;
 Python bytecode later generated beside the pinned source is discarded before a
 cache is trusted, because it is an executable loader artifact rather than a

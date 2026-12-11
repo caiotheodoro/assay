@@ -163,3 +163,4 @@ jobs:
           make -n fetch validate validate-corpus reproduce reproduce-v2 >/dev/null
           python scripts/repro_diff.py --help >/dev/null
           python scripts/check_full_corpus.py --help >/dev/null
+          python scripts/tau2_fetch.py --help >/dev/null

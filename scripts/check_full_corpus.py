@@ -25,15 +25,84 @@ def read(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+REQUIRED_DETECTION_FIELDS = {"planted", "assay_detected", "missed", "unchecked", "spurious"}
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_str_list(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def _is_str_dict(value: Any) -> bool:
+    return isinstance(value, dict) and all(isinstance(key, str) and isinstance(val, str) for key, val in value.items())
+
+
+def schema_errors(run: dict[str, Any], label: str) -> list[str]:
+    """Type/schema validation for every field the structural checker interprets.
+
+    A malformed type is refused structurally here so that no downstream set or
+    mapping operation can raise an incidental exception or silently pass a
+    type-mutated artifact that merely preserves the right names.
+    """
+
+    bad: list[str] = []
+
+    def fail(message: str) -> None:
+        bad.append(f"{label}: {message}")
+
+    for key in ("per_env", "arms", "arm_detections", "runtime_availability", "unscored"):
+        if key not in run:
+            fail(f"missing {key}")
+            return bad
+
+    if not isinstance(run["per_env"], dict) or not all(isinstance(key, str) for key in run["per_env"]):
+        fail("per_env must be an object keyed by environment name")
+    else:
+        for env, row in run["per_env"].items():
+            if not isinstance(row, dict):
+                fail(f"per_env[{env}] must be an object, got {type(row).__name__}")
+                continue
+            for field, value in row.items():
+                if not _is_str_list(value):
+                    fail(f"per_env[{env}][{field}] must be a list of strings, got {type(value).__name__}")
+
+    if not isinstance(run["arms"], dict) or not all(
+        isinstance(key, str) and isinstance(val, dict) for key, val in run["arms"].items()
+    ):
+        fail("arms must be an object mapping arm names to stat objects")
+
+    if not isinstance(run["arm_detections"], dict) or not all(isinstance(key, str) for key in run["arm_detections"]):
+        fail("arm_detections must be an object keyed by arm name")
+    else:
+        for arm, rows in run["arm_detections"].items():
+            if not isinstance(rows, dict) or not all(isinstance(key, str) for key in rows):
+                fail(f"arm_detections[{arm}] must be an object keyed by environment name")
+                continue
+            for env, detections in rows.items():
+                if not _is_str_list(detections):
+                    fail(f"arm_detections[{arm}][{env}] must be a list of strings, got {type(detections).__name__}")
+
+    if not _is_str_dict(run["runtime_availability"]):
+        fail("runtime_availability must be an object mapping provider names to status strings")
+    if not _is_str_dict(run["unscored"]):
+        fail("unscored must be an object mapping environment names to reason strings")
+    if "unavailable" in run and not _is_str_dict(run["unavailable"]):
+        fail("unavailable must be an object mapping provider names to reason strings")
+    for key in ("corpus_size", "audited_size"):
+        if key in run and not _is_int(run[key]):
+            fail(f"{key} must be an integer, got {type(run[key]).__name__}")
+    return bad
+
+
 def validate_full_corpus(fresh: dict[str, Any], expected: dict[str, Any]) -> list[str]:
     bad: list[str] = []
-    for key in ("per_env", "arms", "arm_detections", "runtime_availability", "unscored"):
-        if key not in fresh:
-            bad.append(f"fresh run is missing {key}")
-            return bad
-        if key not in expected:
-            bad.append(f"committed run is missing {key}")
-            return bad
+    bad.extend(schema_errors(fresh, "fresh run"))
+    bad.extend(schema_errors(expected, "committed run"))
+    if bad:
+        return bad
 
     fresh_envs = set(fresh["per_env"])
     expected_envs = set(expected["per_env"])

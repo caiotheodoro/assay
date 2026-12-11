@@ -343,3 +343,161 @@ def test_verified_cache_rejects_symlinks(tmp_path, monkeypatch):
     target.unlink()
     target.symlink_to(tmp_path / "elsewhere")
     assert tau2_fetch._validated_verified_cache(ver) is False
+
+
+def _source_archive_bytes(extra_member=None):
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w:gz") as tar:
+        for name, data in (("pkg/src/tau2/module.py", b"x = 1\n"), ("pkg/LICENSE", b"license")):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        if extra_member is not None:
+            extra_member(tar)
+    return stream.getvalue()
+
+
+def _pin_test_source(monkeypatch):
+    monkeypatch.setattr(
+        tau2_fetch,
+        "PINNED_SHA256",
+        {
+            **tau2_fetch.PINNED_SHA256,
+            "source_tree": tau2_fetch.source_tree_digest([("src/tau2/module.py", b"x = 1\n")]),
+            "LICENSE": hashlib.sha256(b"license").hexdigest(),
+        },
+    )
+
+
+def _seed_old_cache(out):
+    old = out / "src" / "tau2"
+    old.mkdir(parents=True)
+    (out / "src" / "tau2" / "module.py").write_bytes(b"x = 1\n")
+    (out / "LICENSE").write_bytes(b"license")
+
+
+def test_archive_with_traversal_member_is_refused_before_extraction(tmp_path, monkeypatch):
+    _pin_test_source(monkeypatch)
+
+    def evil(tar):
+        info = tarfile.TarInfo("pkg/src/tau2/../../evil")
+        info.size = 0
+        tar.addfile(info, io.BytesIO(b""))
+
+    monkeypatch.setattr(tau2_fetch, "_fetch", lambda *args, **kwargs: _source_archive_bytes(evil))
+    out = tmp_path / "tau2_src"
+    _seed_old_cache(out)
+    with pytest.raises(tau2_fetch.ChecksumMismatch, match="traversal"):
+        tau2_fetch._unpack_source(out, tries=1, initial_delay=0)
+    assert (out / "src/tau2/module.py").read_bytes() == b"x = 1\n"
+    assert not (tmp_path / "evil").exists()
+
+
+def test_archive_with_absolute_path_member_is_refused(tmp_path, monkeypatch):
+    _pin_test_source(monkeypatch)
+
+    def evil(tar):
+        info = tarfile.TarInfo("/etc/passwd-copy")
+        info.size = 0
+        tar.addfile(info, io.BytesIO(b""))
+
+    monkeypatch.setattr(tau2_fetch, "_fetch", lambda *args, **kwargs: _source_archive_bytes(evil))
+    out = tmp_path / "tau2_src"
+    _seed_old_cache(out)
+    with pytest.raises(tau2_fetch.ChecksumMismatch, match="traversal|absolute"):
+        tau2_fetch._unpack_source(out, tries=1, initial_delay=0)
+    assert (out / "src/tau2/module.py").read_bytes() == b"x = 1\n"
+
+
+def test_archive_with_symlink_member_inside_the_kept_tree_is_refused(tmp_path, monkeypatch):
+    _pin_test_source(monkeypatch)
+
+    def evil(tar):
+        info = tarfile.TarInfo("pkg/src/tau2/evil-link")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "/etc/passwd"
+        tar.addfile(info)
+
+    monkeypatch.setattr(tau2_fetch, "_fetch", lambda *args, **kwargs: _source_archive_bytes(evil))
+    out = tmp_path / "tau2_src"
+    _seed_old_cache(out)
+    with pytest.raises(tau2_fetch.ChecksumMismatch, match="not a regular file"):
+        tau2_fetch._unpack_source(out, tries=1, initial_delay=0)
+    assert (out / "src/tau2/module.py").read_bytes() == b"x = 1\n"
+
+
+def test_a_clean_archive_extracts_the_pinned_files_without_tar_metadata(tmp_path, monkeypatch):
+    _pin_test_source(monkeypatch)
+    monkeypatch.setattr(tau2_fetch, "_fetch", lambda *args, **kwargs: _source_archive_bytes())
+    out = tmp_path / "tau2_src"
+    tau2_fetch._unpack_source(out, tries=1, initial_delay=0)
+    assert (out / "src/tau2/module.py").read_bytes() == b"x = 1\n"
+    assert (out / "LICENSE").read_bytes() == b"license"
+    assert not list(tmp_path.glob("*.staging-*"))
+    assert not (tmp_path / "tau2_src.replaced").exists()
+
+
+def test_extraction_failure_preserves_the_old_cache_and_leaves_no_staging(tmp_path, monkeypatch):
+    _pin_test_source(monkeypatch)
+    monkeypatch.setattr(tau2_fetch, "_fetch", lambda *args, **kwargs: _source_archive_bytes())
+    out = tmp_path / "tau2_src"
+    _seed_old_cache(out)
+
+    def boom(staging, target):
+        raise OSError("simulated replacement failure")
+
+    monkeypatch.setattr(tau2_fetch, "_replace_tree_atomically", boom)
+    with pytest.raises(OSError, match="simulated replacement failure"):
+        tau2_fetch._unpack_source(out, tries=1, initial_delay=0)
+    assert (out / "src/tau2/module.py").read_bytes() == b"x = 1\n"
+    assert not list(tmp_path.glob("*.staging-*"))
+
+
+def test_replace_tree_atomically_swaps_and_cleans_up(tmp_path):
+    out = tmp_path / "cache"
+    out.mkdir()
+    (out / "old").write_bytes(b"old")
+    staging = tmp_path / "cache.staging-test"
+    staging.mkdir()
+    (staging / "new").write_bytes(b"new")
+    tau2_fetch._replace_tree_atomically(staging, out)
+    assert (out / "new").read_bytes() == b"new"
+    assert not (out / "old").exists()
+    assert not (tmp_path / "cache.replaced").exists()
+    assert not staging.exists()
+
+
+def test_verified_mirror_archive_with_traversal_member_is_refused():
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w:gz") as tar:
+        info = tarfile.TarInfo("pkg/../../evil")
+        info.size = 0
+        tar.addfile(info, io.BytesIO(b""))
+    with pytest.raises(tau2_fetch.ChecksumMismatch, match="traversal"):
+        tau2_fetch._verified_files_from_mirror(stream.getvalue())
+
+
+def test_verified_write_failure_preserves_the_old_cache(tmp_path, monkeypatch):
+    good = {
+        "retail-tasks.json": b"retail",
+        "airline-tasks.json": b"airline",
+        "FIXES.md": b"fixes",
+        "LICENSE": b"license",
+    }
+    monkeypatch.setattr(
+        tau2_fetch,
+        "PINNED_SHA256",
+        {**tau2_fetch.PINNED_SHA256, **{name: hashlib.sha256(blob).hexdigest() for name, blob in good.items()}},
+    )
+    ver = tmp_path / "verified"
+    tau2_fetch._write_verified_files(good, ver)
+    assert (ver / "FIXES.md").read_bytes() == b"fixes"
+
+    def boom(staging, target):
+        raise OSError("simulated replacement failure")
+
+    monkeypatch.setattr(tau2_fetch, "_replace_tree_atomically", boom)
+    with pytest.raises(OSError, match="simulated replacement failure"):
+        tau2_fetch._write_verified_files(good, ver)
+    assert (ver / "FIXES.md").read_bytes() == b"fixes"
+    assert not list(tmp_path.glob("*.staging-*"))

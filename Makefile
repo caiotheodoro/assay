@@ -29,12 +29,18 @@ reproduce: fetch
 	uv run python scripts/repro_diff.py --fresh-run $(TMP)/full_run.json --fresh-intervals $(TMP)/intervals.json
 
 reproduce-v2:
-	@if [ ! -e results/v2 ]; then \
+	@if [ -L results/v2 ]; then \
+		echo "reproduce-v2 refused: results/v2 is a symlink, which is anomalous partial evidence, not absence." >&2; \
+		exit 1; \
+	elif [ ! -e results/v2 ]; then \
 		echo "reproduce-v2 skipped: results/v2 does not exist on this branch."; \
 		echo "The future v2 study has no evidence or outcome artifact to rescore, so there is nothing to reproduce."; \
 		exit 0; \
 	elif [ ! -d results/v2 ]; then \
 		echo "reproduce-v2 refused: results/v2 exists but is not an evidence directory." >&2; \
+		exit 1; \
+	elif [ -L results/v2/score.json ]; then \
+		echo "reproduce-v2 refused: results/v2/score.json is a symlink, which is anomalous partial evidence, not absence." >&2; \
 		exit 1; \
 	elif [ ! -f results/v2/score.json ]; then \
 		echo "reproduce-v2 refused: results/v2 exists without the score artifact it must reproduce." >&2; \

@@ -125,3 +125,54 @@ def test_reproduce_v2_fails_closed_when_evidence_path_is_not_a_directory(tmp_pat
     proc = subprocess.run(["make", "-f", str(makefile), "reproduce-v2"], cwd=tmp_path, text=True, capture_output=True)
     assert proc.returncode != 0
     assert "not an evidence directory" in proc.stderr
+
+
+def test_reproduce_v2_refuses_a_dangling_symlink_at_the_evidence_path(tmp_path):
+    makefile = tmp_path / "Makefile"
+    makefile.write_text((ROOT / "Makefile").read_text())
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "v2").symlink_to(tmp_path / "absent-target")
+    proc = subprocess.run(["make", "-f", str(makefile), "reproduce-v2"], cwd=tmp_path, text=True, capture_output=True)
+    assert proc.returncode != 0
+    assert "symlink" in proc.stderr
+    assert "anomalous partial evidence" in proc.stderr
+    assert "does not exist on this branch" not in proc.stdout
+
+
+def test_reproduce_v2_refuses_a_symlink_even_when_it_resolves_to_a_real_directory(tmp_path):
+    makefile = tmp_path / "Makefile"
+    makefile.write_text((ROOT / "Makefile").read_text())
+    results = tmp_path / "results"
+    results.mkdir()
+    real = tmp_path / "real-v2"
+    real.mkdir()
+    (real / "score.json").write_text("{}")
+    (results / "v2").symlink_to(real)
+    proc = subprocess.run(["make", "-f", str(makefile), "reproduce-v2"], cwd=tmp_path, text=True, capture_output=True)
+    assert proc.returncode != 0
+    assert "symlink" in proc.stderr
+
+
+def test_reproduce_v2_refuses_a_dangling_symlink_at_the_score_artifact(tmp_path):
+    makefile = tmp_path / "Makefile"
+    makefile.write_text((ROOT / "Makefile").read_text())
+    evidence = tmp_path / "results" / "v2"
+    evidence.mkdir(parents=True)
+    (evidence / "score.json").symlink_to(tmp_path / "absent-target")
+    proc = subprocess.run(["make", "-f", str(makefile), "reproduce-v2"], cwd=tmp_path, text=True, capture_output=True)
+    assert proc.returncode != 0
+    assert "score.json is a symlink" in proc.stderr
+
+
+def test_reproduce_v2_refuses_a_symlinked_score_artifact_that_resolves(tmp_path):
+    makefile = tmp_path / "Makefile"
+    makefile.write_text((ROOT / "Makefile").read_text())
+    evidence = tmp_path / "results" / "v2"
+    evidence.mkdir(parents=True)
+    elsewhere = tmp_path / "elsewhere.json"
+    elsewhere.write_text("{}")
+    (evidence / "score.json").symlink_to(elsewhere)
+    proc = subprocess.run(["make", "-f", str(makefile), "reproduce-v2"], cwd=tmp_path, text=True, capture_output=True)
+    assert proc.returncode != 0
+    assert "score.json is a symlink" in proc.stderr

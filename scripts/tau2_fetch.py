@@ -30,6 +30,7 @@ import os
 import shutil
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -209,6 +210,55 @@ def _fetch_mirror_blob(
     )
 
 
+def _validate_member_name(name: str) -> None:
+    """Reject traversal and absolute-path syntax before any extraction decision.
+
+    This is checked for every member in the archive, not only the members the
+    cache keeps: an archive carrying path-traversal syntax is malformed input,
+    and malformed input is refused rather than normalized.
+    """
+
+    parts = name.split("/")
+    if name.startswith("/") or any(part == ".." for part in parts):
+        raise ChecksumMismatch(f"archive member has traversal or absolute-path syntax: {name!r}; nothing was written")
+
+
+def _validate_member_shape(member: tarfile.TarInfo, relative: str) -> None:
+    """Reject unexpected member types inside the extraction scope.
+
+    Only regular files are ever written to the cache. A symlink, hardlink,
+    device, fifo, or other non-file member whose path lands in the kept tree is
+    refused rather than skipped; members outside the kept tree are never
+    extracted, so only their names are validated. Directory metadata is never
+    applied either: directories are created with default modes as file parents,
+    so unpinned permission bits cannot shape the cache.
+    """
+
+    if member.isfile() or member.isdir():
+        return
+    if _in_kept_tree(relative):
+        raise ChecksumMismatch(
+            f"archive member {member.name!r} is not a regular file or directory "
+            f"(type {member.type!r}) inside the kept tree; nothing was written"
+        )
+
+
+def _in_kept_tree(relative: str) -> bool:
+    """Whether a normalized path is, or is an ancestor of, a kept path."""
+
+    if not relative:
+        return False
+    if relative in {"LICENSE", "FIXES.md"} or _wanted(relative) or _is_verified_wanted(relative):
+        return True
+    kept_roots = ["src/tau2"] + [f"data/tau2/domains/{domain}" for domain in DOMAINS]
+    return any(root.startswith(relative + "/") for root in kept_roots)
+
+
+def _is_verified_wanted(relative: str) -> bool:
+    wanted = {f"data/tau2/domains/{domain}/tasks.json" for domain in DOMAINS} | {"FIXES.md", "LICENSE"}
+    return relative in wanted
+
+
 def _member_relative_path(name: str) -> str:
     """Normalize GitHub's top-level archive directory and flat vault paths."""
 
@@ -218,6 +268,29 @@ def _member_relative_path(name: str) -> str:
     if parts[0] in {"src", "data", "LICENSE", "FIXES.md"}:
         return "/".join(parts)
     return "/".join(parts[1:])
+
+
+def _replace_tree_atomically(staging: Path, out: Path) -> None:
+    """Move a fully written staging tree into place, preserving any old cache.
+
+    The staging directory is a sibling of the target, so the final rename is a
+    same-filesystem atomic operation. If anything fails before that point the
+    pre-existing cache is untouched.
+    """
+
+    backup = out.parent / (out.name + ".replaced")
+    if backup.exists():
+        shutil.rmtree(backup)
+    if out.exists():
+        os.rename(out, backup)
+    try:
+        os.rename(staging, out)
+    except OSError:
+        if backup.exists() and not out.exists():
+            os.rename(backup, out)
+        raise
+    if backup.exists():
+        shutil.rmtree(backup)
 
 
 def _wanted(relative_name: str) -> bool:
@@ -274,41 +347,53 @@ def _unpack_source(
             )
     print(f"  {len(blob):,} bytes")
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
-        members = []
+        # Validate every member's name and shape before anything is extracted:
+        # traversal or absolute-path syntax anywhere, and any non-file non-dir
+        # member inside the kept tree, refuse the whole archive.
+        members = tar.getmembers()
+        for member in members:
+            _validate_member_name(member.name)
+            _validate_member_shape(member, _member_relative_path(member.name))
         files = []
         license_blob = None
-        for member in tar.getmembers():
+        for member in members:
             relative = _member_relative_path(member.name)
-            if not relative:
+            if not relative or not member.isfile():
                 continue
-            if member.isfile() and _wanted(relative):
+            if _wanted(relative):
                 extracted = tar.extractfile(member)
                 if extracted is None:
                     raise ChecksumMismatch(f"could not read {relative}; nothing was written")
                 files.append((relative, extracted.read()))
-                members.append((member, relative))
-            elif member.isfile() and relative == "LICENSE":
+            elif relative == "LICENSE":
                 extracted = tar.extractfile(member)
                 if extracted is None:
                     raise ChecksumMismatch("could not read LICENSE; nothing was written")
                 license_blob = extracted.read()
-                members.append((member, relative))
-            elif member.isdir() and (relative in {"src", "data"} or _wanted(relative)):
-                members.append((member, relative))
         if license_blob is None:
             raise ChecksumMismatch("source archive is missing LICENSE; nothing was written")
-        # Before the old cache is removed and before anything is extracted.
+        # Before the old cache is touched and before anything is written.
         _verify("source_tree", source_tree_digest(files))
         _verify("LICENSE", hashlib.sha256(license_blob).hexdigest())
         print(f"  sha256 over {len(files)} kept measurement files matches the pin")
         print("  LICENSE sha256 matches the pin")
-        if out.exists():
-            shutil.rmtree(out)
-        out.mkdir(parents=True)
-        for member, relative in members:
-            member.name = relative
-            tar.extract(member, out, filter="data")
-    print(f"  extracted {len(members)} paths into {out}")
+        # Extraction writes verified bytes into a sibling staging directory with
+        # default modes -- tar metadata is never applied -- and the cache is
+        # replaced by one atomic rename only after every write completes.
+        out.parent.mkdir(parents=True, exist_ok=True)
+        staging = Path(tempfile.mkdtemp(prefix=out.name + ".staging-", dir=out.parent))
+        try:
+            for relative, data in files:
+                target = staging / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            (staging / "LICENSE").write_bytes(license_blob)
+            written = len(files) + 1
+            _replace_tree_atomically(staging, out)
+        except BaseException:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+    print(f"  extracted {written} pinned files into {out}")
 
 
 def _verified_files_from_mirror(blob: bytes) -> dict[str, bytes]:
@@ -317,6 +402,9 @@ def _verified_files_from_mirror(blob: bytes) -> dict[str, bytes]:
     wanted["LICENSE"] = "LICENSE"
     out: dict[str, bytes] = {}
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
+        for member in tar.getmembers():
+            _validate_member_name(member.name)
+            _validate_member_shape(member, _member_relative_path(member.name))
         for member in tar.getmembers():
             if not member.isfile():
                 continue
@@ -342,13 +430,17 @@ def _write_verified_files(files: dict[str, bytes], ver: Path) -> None:
         raise ChecksumMismatch(f"verified file set mismatch; missing={missing} extra={extra}; nothing was written")
     for name in sorted(files):
         _verify(name, hashlib.sha256(files[name]).hexdigest())
-    if ver.exists():
-        shutil.rmtree(ver)
-    ver.mkdir(parents=True)
-    for name in sorted(files):
-        blob = files[name]
-        (ver / name).write_bytes(blob)
-        print(f"  {name} {len(blob):>10,} bytes")
+    ver.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=ver.name + ".staging-", dir=ver.parent))
+    try:
+        for name in sorted(files):
+            blob = files[name]
+            (staging / name).write_bytes(blob)
+            print(f"  {name} {len(blob):>10,} bytes")
+        _replace_tree_atomically(staging, ver)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
 
 
 def _discard_generated_python_bytecode(out: Path) -> None:
