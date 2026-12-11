@@ -62,13 +62,18 @@ jobs:
         run: sudo apt-get update -y && sudo apt-get install -y poppler-utils
       - name: Sync exactly the extras the documented command names
         run: uv sync --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 --extra space
-      - name: Fetch the tau2 snapshots the guide tells you to fetch
-        run: uv run python scripts/tau2_fetch.py --tries 4 --initial-delay 5
-      - name: Fetch the NLTK data the guide tells you to fetch
-        # Assay checks for these inputs and does not download them, so without
-        # this step providers and static Wordle analysis regeneration skip --
-        # on the one job whose point is that nothing skips.
-        run: uv run python -c "import nltk, sys; sys.exit(0 if nltk.download('words') and nltk.download('averaged_perceptron_tagger_eng') else 1)"
+      - name: Cache the pinned public inputs without weakening their hash checks
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tau2_cache
+            ~/nltk_data
+          key: public-inputs-${{ hashFiles('scripts/tau2_fetch.py', 'src/assay/tau2_truth.py') }}
+      - name: Fetch exactly the public inputs the guide tells you to fetch
+        # The tau2 bytes are cache-controlled only after their content pins pass;
+        # the separate NLTK download also fails loudly. A corrupt or unavailable
+        # input fails this job, with no error-continuing or reduced-corpus bypass.
+        run: make fetch
       - name: The documented test command
         env:
           ASSAY_APPROVE_ALL: "ci: the documented test command, .github/workflows/ci.yml"
@@ -95,7 +100,32 @@ jobs:
   # probabilistic event, not a deterministic CI invariant. The governance record
   # is docs/changelog/148-wordle-reproduction-erratum.md. `make reproduce` and
   # scripts/repro_diff.py remain available as diagnostics; no replacement green
-  # stochastic-reproduction gate is invented here.
+  # stochastic-reproduction gate is invented here. What CI can require without
+  # reducing scientific coverage is the full-corpus structural validation below:
+  # every provider and every committed environment must be present, with no
+  # reduced-corpus escape and no exact stochastic equality claim.
+
+  full-corpus-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Docker is present for the Harbor providers
+        run: docker info
+      - name: Cache the pinned public inputs without weakening their hash checks
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tau2_cache
+            ~/nltk_data
+          key: public-inputs-${{ hashFiles('scripts/tau2_fetch.py', 'src/assay/tau2_truth.py') }}
+      - name: Run the complete corpus and validate its coverage
+        run: make validate-corpus
+      - name: Check the v2 recomputation interface without fabricating its absent outcome
+        run: make reproduce-v2
 
   the-readme-first-command:
     # `uv sync --extra dev && uv run pytest -q` is the first line under "Run it"
@@ -126,3 +156,10 @@ jobs:
       - name: The README's first command, in the export
         working-directory: /tmp/export
         run: uv sync --extra dev && uv run pytest -q
+      - name: Reproduction entry points parse without git metadata
+        working-directory: /tmp/export
+        run: |
+          test ! -e .git
+          make -n fetch validate validate-corpus reproduce reproduce-v2 >/dev/null
+          python scripts/repro_diff.py --help >/dev/null
+          python scripts/check_full_corpus.py --help >/dev/null

@@ -16,7 +16,8 @@ def test_the_impossible_exact_stochastic_ci_invariant_is_retired_not_hidden():
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     assert not re.search(r"^  exact-headline-reproduction:", workflow, flags=re.M)
     assert not re.search(r"^  results-are-reproducible:", workflow, flags=re.M)
-    assert "run: make reproduce" not in workflow
+    assert not re.search(r"^\s*run: make reproduce$", workflow, flags=re.M)
+    assert re.search(r"^\s*run: make reproduce-v2$", workflow, flags=re.M)
     assert "continue-on-error" not in workflow
     assert "docs/changelog/148-wordle-reproduction-erratum.md" in workflow
 

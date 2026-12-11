@@ -130,6 +130,10 @@ uv run --extra dev --extra adapters --extra sweep --extra openenv --extra tau2 -
 uv run --extra adapters assay audit harbor/self-graded --yes --card /tmp/c.html; head -40 /tmp/c.html   # --yes because this runs unattended; without it you are asked
 ```
 
+`make validate-corpus` is the CI coverage lane: the complete corpus must be present,
+with no provider or environment silently dropped out. It is structural validation, not
+the retired exact stochastic-equality invariant.
+
 `--extra tau2` and the fetch are both load-bearing: `.tau2_cache/` is not committed, and
 without the extra `tests/test_tau2_adapter.py` fails on a missing `loguru` rather than
 skipping. The fresh-tree check with no `.venv` was previously run at 828 passed, 0 failed, exit 0 (the suite has grown since then; use the pytest collection output for the current count) —
