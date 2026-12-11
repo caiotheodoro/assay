@@ -127,6 +127,32 @@ def test_readme_quotes_the_derivation():
         assert stake in readme
 
 
+def test_readme_limits_name_the_assumed_ranges():
+    readme = (ROOT / "README.md").read_text()
+    limits = readme.split("## Limits", 1)[1].split("### Where Assay sits in the field", 1)[0]
+    for text in (
+        "notice 8–40 hours for research/production and 20–100 hours for publication",
+        "diagnose/fix 8–40 hours",
+        "rerun supervision 4–24 hours",
+        "ship incident 200–1200 hours",
+        "downstream correction 100–1200 hours",
+        "false-alarm review 0.5–2, 1–4, or 4–16 hours by user",
+    ):
+        assert text in limits
+    assert "nothing derives" not in limits
+
+
+def test_cost_unit_context_is_explicit():
+    artifact = load()
+    cost_unit = json.loads((ROOT / "results/cost_unit.json").read_text())
+    context = artifact["context"]["cost_unit"]
+    assert context["path"] == "results/cost_unit.json"
+    assert context["floor_range_engineer_hours"] == cost_unit["floor"]["range_engineer_hours"]
+    assert context["ceiling_range_engineer_hours"] == cost_unit["ceiling"]["range_engineer_hours"]
+    assert context["shipped_sits_inside_the_bound"] == cost_unit["shipped_sits_inside_the_bound"]
+    assert context["crossover_from_cost_sensitivity"] == cost_unit["crossover_from_cost_sensitivity"]
+
+
 def test_user_stakes_render_hours_and_usd_for_misses_and_false_alarms():
     sys.path.insert(0, str(ROOT / "tests"))
     from canonical_measurement_templates import _number, build_inventory

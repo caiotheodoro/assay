@@ -423,7 +423,8 @@ def ratio_sensitivity() -> list[dict[str, Any]]:
 
 
 def build() -> dict[str, Any]:
-    spot = float(read(ROOT / "results/cost_unit.json")["floor"]["spot_usd_per_hour"])
+    cost_unit = read(ROOT / "results/cost_unit.json")
+    spot = float(cost_unit["floor"]["spot_usd_per_hour"])
     profiles = {name: derive_profile(name, spec, BLS_WAGE, spot) for name, spec in scenario_specs().items()}
     profiles["flat"] = {
         "derived": None,
@@ -439,6 +440,15 @@ def build() -> dict[str, Any]:
             "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy "
             "remains assumed until real blind human labels produce minutes_logged"
         ),
+        "context": {
+            "cost_unit": {
+                "path": "results/cost_unit.json",
+                "floor_range_engineer_hours": cost_unit["floor"]["range_engineer_hours"],
+                "ceiling_range_engineer_hours": cost_unit["ceiling"]["range_engineer_hours"],
+                "shipped_sits_inside_the_bound": cost_unit["shipped_sits_inside_the_bound"],
+                "crossover_from_cost_sensitivity": cost_unit["crossover_from_cost_sensitivity"],
+            }
+        },
         "profile_input_bindings": profile_input_bindings(),
         "profiles": profiles,
         "ratio_sensitivity": ratio_sensitivity(),

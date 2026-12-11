@@ -1,5 +1,20 @@
 {
  "assumption_warning": "assumed ranges are assumptions, not measurements; the false-alarm review-time proxy remains assumed until real blind human labels produce minutes_logged",
+ "context": {
+  "cost_unit": {
+   "ceiling_range_engineer_hours": [
+    141.6,
+    849.5
+   ],
+   "crossover_from_cost_sensitivity": 1371.0,
+   "floor_range_engineer_hours": [
+    0.04,
+    4.43
+   ],
+   "path": "results/cost_unit.json",
+   "shipped_sits_inside_the_bound": true
+  }
+ },
  "generated_by": "scripts/derive_costs.py",
  "input_kinds": [
   "measured",
