@@ -56,6 +56,13 @@ def _toy_mapping() -> dict:
     return {
         "pins": {"toy_comparator": {"commit": "synthetic-pin"}},
         "severity_rules": {"toy_comparator": "synthetic severity rule"},
+        "license_notes": {
+            "toy_comparator": {
+                "license_confirmed": False,
+                "note": "synthetic fixture license note; no external comparator material is distributed",
+                "redistribution": "no redistribution in the synthetic fixture",
+            },
+        },
         "comparator_to_assay": {
             "toy_comparator": {
                 "cat-noop": {"assay_classes": ["NOOP_PASSES"], "reason": "synthetic noop mapping"},
@@ -140,6 +147,11 @@ def test_mapping_report_separates_structure_from_incomplete_enumeration():
     complete = v2_study.validate_mapping_report(_toy_mapping())
     assert complete["status"] == "complete_candidate"
     assert complete["ready_to_freeze"] is True
+    unlicensed = _toy_mapping()
+    del unlicensed["license_notes"]["toy_comparator"]
+    report = v2_study.validate_mapping_report(unlicensed)
+    assert report["ready_to_freeze"] is False
+    assert any("license note is absent" in reason for reason in report["blocking_reasons"])
 
 
 def test_comparator_category_metrics_recall_precision_and_empty_denominators():
@@ -289,3 +301,121 @@ def test_wave1_mapping_is_explicitly_draft_not_frozen():
     assert mapping["completeness"]["ready_to_freeze"] is False
     assert mapping["completeness"]["taxonomy_enumeration"]["aba"]["external_enumeration_performed"] is False
     assert not (ROOT / "results/v2/frozen/auditor_mapping.json").exists()
+
+
+def _comparator_record(task: str = "task-a") -> dict:
+    return {
+        "schema": "assay.v2.comparator-output/draft1",
+        "tool": "toy_comparator",
+        "task": task,
+        "comparator_categories": ["cat-noop"],
+        "raw_output_sha256": "0" * 64,
+        "license_note": {
+            "status": "synthetic fixture only",
+            "note": "no comparator data are vendored or redistributed by this record",
+        },
+        "command": {
+            "schema": "assay.v2.command-provenance/draft1",
+            "tool": "toy_comparator",
+            "argv": ["toy-comparator", "audit", "task-a"],
+            "cwd": "/synthetic/checkout",
+            "commit": "synthetic-pin",
+            "host_arch": "x86_64",
+            "started_utc": "2026-01-01T00:00:00Z",
+            "finished_utc": "2026-01-01T00:00:01Z",
+            "default_config": True,
+        },
+    }
+
+
+def test_comparator_command_provenance_schema_accepts_and_rejects_explicit_fixtures():
+    row = _comparator_record()
+    assert v2_study.validate_comparator_output_record(row) == []
+    bad = json.loads(json.dumps(row))
+    bad["command"]["started_utc"] = "2026-01-01 00:00:00"
+    errors = v2_study.validate_comparator_output_record(bad)
+    assert any("started_utc" in error for error in errors)
+
+    bad = json.loads(json.dumps(row))
+    bad["command"]["api_key"] = "not-a-secret-shape-but-forbidden-key"
+    errors = v2_study.validate_comparator_output_record(bad)
+    assert any("forbidden secret/environment" in error for error in errors)
+
+    bad = json.loads(json.dumps(row))
+    del bad["license_note"]["note"]
+    errors = v2_study.validate_comparator_output_record(bad)
+    assert any("license_note" in error for error in errors)
+
+    bad = json.loads(json.dumps(row))
+    bad["command"]["default_config"] = False
+    errors = v2_study.validate_comparator_output_record(bad)
+    assert any("deviation_reason" in error for error in errors)
+
+    bad = json.loads(json.dumps(row))
+    bad["command"]["argv"].append("--api-key=redacted-shape")
+    errors = v2_study.validate_comparator_output_record(bad)
+    assert any("secret-valued flags" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    ("key", "argv_part"),
+    [
+        ("OPENAI_API_KEY", "--openai-api-key"),
+        ("anthropic-api-key", "--ANTHROPIC_API_KEY=redacted-shape"),
+        ("nested_token", "api_key=redacted-shape"),
+    ],
+)
+def test_comparator_provenance_rejects_obvious_secret_spellings(key, argv_part):
+    row = _comparator_record()
+    row["command"][key] = "redacted-shape"
+    row["command"]["argv"].append(argv_part)
+    errors = v2_study.validate_comparator_output_record(row)
+    assert any("forbidden secret/environment" in error for error in errors), errors
+    assert any("secret-valued flags" in error for error in errors), errors
+    assert any("not a complete secrecy proof" in error for error in errors), errors
+
+
+def test_comparator_output_archive_validation_is_deterministic_and_once_only(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    for task in ("task-a", "task-b"):
+        (archive / f"{task}.json").write_text(json.dumps(_comparator_record(task), sort_keys=True) + "\n")
+    first = v2_study.validate_comparator_output_archive(archive)
+    second = v2_study.validate_comparator_output_archive(archive)
+    assert first == second
+    assert first["valid"] is True
+    assert first["execution_performed"] is False and first["static_validation_only"] is True
+    assert len(first["archive_sha256"]) == 64
+
+    duplicate = archive / "duplicate.json"
+    duplicate.write_text(json.dumps(_comparator_record("task-a"), sort_keys=True) + "\n")
+    bad = v2_study.validate_comparator_output_archive(archive)
+    assert bad["valid"] is False
+    assert any("duplicate comparator-output tasks" in error for error in bad["errors"])
+    duplicate.unlink()
+
+    out = tmp_path / "archive-report.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/v2_study.py"),
+            "validate-comparator-archive",
+            str(archive),
+            "--out",
+            str(out),
+        ],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert json.loads(out.read_text())["valid"] is True
+
+
+def test_mapping_draft_carries_license_caution_without_claiming_clearance():
+    mapping = json.loads((ROOT / "results/v2_preparation/auditor_mapping_draft.json").read_text())
+    notes = mapping.get("license_notes")
+    assert isinstance(notes, dict)
+    assert notes["aba"]["license_confirmed"] is False
+    assert notes["benchguard"]["license_confirmed"] is False
+    assert notes["aba"]["redistribution"] == "do not vendor comparator outputs or audits until a license is confirmed"

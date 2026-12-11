@@ -246,6 +246,18 @@
   }
  },
  "draft": true,
+ "license_notes": {
+  "aba": {
+   "license_confirmed": false,
+   "note": "draft caution only: no owner-pinned source tree has been inspected in this harness, and no license clearance is claimed",
+   "redistribution": "do not vendor comparator outputs or audits until a license is confirmed"
+  },
+  "benchguard": {
+   "license_confirmed": false,
+   "note": "draft caution only: no owner-pinned source tree has been inspected in this harness, and no license clearance is claimed",
+   "redistribution": "do not vendor comparator outputs or audits until a license is confirmed"
+  }
+ },
  "not_frozen_reason": "owner has not chosen comparator pins/models/budget; external comparator taxonomies have not been enumerated from pinned source trees; reverse-direction cells are explicit placeholders; no comparator benchmark or model was run",
  "pins": {
   "aba": {

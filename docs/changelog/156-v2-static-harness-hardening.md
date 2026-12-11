@@ -1,0 +1,5 @@
+## V2 static harness hardening without outcomes (2026-12-11)
+
+| Stage | What was tried and why | Evidence | Decision / learning |
+|---|---|---|---|
+| v2 preparation | Hardened only static and synthetic prefreeze machinery: parameterized frame/exclusion/pool hashing, openedness and owner-decision blank validation, admission dry-run checks, strict manifest verification, deterministic packet selection and gzip archives, label-grid edge validation, comparator command provenance, static output-archive validation, and machine-readable license cautions | `scripts/v2_study.py`, `scripts/v2_labels.py`, `docs/V2-STATIC-HARNESS.md`, `results/v2_preparation/auditor_mapping_draft.json`, `tests/test_v2_registration.py`, `tests/test_v2_labels.py`, `tests/test_v2_auditor_h2h.py` | **Decision.** These interfaces are harnesses, not outcomes. They do not close issues #16-#19: owner decisions and predictions, signed tags, an external deposit, independent human annotators, frame execution, comparator execution, and paid/model budget authority all remain absent. |

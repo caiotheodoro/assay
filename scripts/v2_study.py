@@ -14,9 +14,12 @@ import argparse
 import hashlib
 import json
 import math
+import random
+import re
 import sys
 from collections import Counter
 from collections.abc import Iterable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +27,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _harness import git, is_ancestor, read_json, sha256_file, write_json  # noqa: E402
+from _harness import (  # noqa: E402
+    ensure_output_outside_v2_canonical,
+    git,
+    is_ancestor,
+    read_json,
+    sha256_file,
+    write_json,
+)
 
 from assay import heldout  # noqa: E402
 from assay.costs import all_profiles, load  # noqa: E402
@@ -483,12 +493,23 @@ def validate_mapping_report(mapping: dict[str, Any]) -> dict[str, Any]:
             for tool, entry in row.items():
                 if tool in reverse_placeholders and isinstance(entry, dict) and entry.get("draft_placeholder") is True:
                     reverse_placeholders[tool] += 1
+    license_notes = mapping.get("license_notes") if isinstance(mapping, dict) else {}
+    if not isinstance(license_notes, dict):
+        license_notes = {}
     for tool in sorted(c2a):
         pin = pins.get(tool) if isinstance(pins.get(tool), dict) else {}
         has_commit = bool(pin.get("commit"))
         pin_commits_present[tool] = has_commit
         if not has_commit:
             blocking.append(f"{tool}: owner-pinned comparator commit is absent")
+        license_note = license_notes.get(tool)
+        if (
+            not isinstance(license_note, dict)
+            or not _nonempty(license_note.get("note"))
+            or not _nonempty(license_note.get("redistribution"))
+            or not isinstance(license_note.get("license_confirmed"), bool)
+        ):
+            blocking.append(f"{tool}: license note is absent or structurally blank")
         declaration = declarations.get(tool)
         declared_complete = isinstance(declaration, dict) and declaration.get("complete") is True
         if not declared_complete:
@@ -846,6 +867,441 @@ def h2h_synthetic(fixture: Path, resamples: int = 200, seed: int = SEED) -> dict
     }
 
 
+# -- registration-input validation and dry-run interfaces ----------------------
+
+OPENEDNESS_STATES = {"performed", "attested_not_performed", "not_provable"}
+OWNER_DECISION_KEYS = ("frame", "labels", "primary_endpoint", "comparators", "deposit")
+ADMISSION_OUTCOME_KEYS = {"findings", "probe_results", "probes_passed", "assay_detected", "verifier_integrity"}
+FRAME_ROW_REQUIRED = ("task", "stratum", "source_pin")
+UTC_Z = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+def canonical_rows_sha256(rows: Iterable[dict[str, Any]]) -> str:
+    """Hash rows in canonical JSON order, so pool hashes are parameterized inputs."""
+    ordered = sorted(rows, key=lambda row: json.dumps(row, sort_keys=True, separators=(",", ":")))
+    blob = json.dumps(ordered, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def string_set_sha256(values: Iterable[str]) -> str:
+    blob = json.dumps(sorted(set(values)), separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def validate_pool_rows(pool: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    """Validate a synthetic candidate-pool fixture without contacting its sources."""
+    errors: list[str] = []
+    if not isinstance(pool, list):
+        return [], ["candidate pool must be a list"]
+    rows: list[dict[str, Any]] = []
+    tasks: list[str] = []
+    for index, row in enumerate(pool):
+        if not isinstance(row, dict):
+            errors.append(f"pool[{index}] is not an object")
+            continue
+        missing = [
+            key for key in FRAME_ROW_REQUIRED if not isinstance(row.get(key), str) or not row.get(key, "").strip()
+        ]
+        if missing:
+            errors.append(f"pool[{index}] has blank or missing required fields {missing}")
+            continue
+        outcome_hits = _forbidden_key_paths(row, ADMISSION_OUTCOME_KEYS, f"pool[{index}]")
+        if outcome_hits:
+            errors.append(f"candidate pool carries probe/outcome keys {outcome_hits}")
+            continue
+        rows.append(dict(row))
+        tasks.append(row["task"])
+    duplicates = sorted(task for task, count in Counter(tasks).items() if count > 1)
+    if duplicates:
+        errors.append(f"candidate pool has duplicate tasks {duplicates}")
+    return rows, errors
+
+
+def stratified_frame_dry_run(
+    pool: list[dict[str, Any]],
+    excluded_tasks: Iterable[str],
+    *,
+    frame_size: int,
+    seed: int,
+) -> dict[str, Any]:
+    """Deterministically draw a synthetic stratified frame from explicit inputs.
+
+    This is a pure dry-run interface.  It neither discovers candidates nor
+    materializes tasks, and its output is suitable only for schema/hash tests.
+    """
+    rows, errors = validate_pool_rows(pool)
+    if errors:
+        raise ValueError("; ".join(errors))
+    if frame_size <= 0:
+        raise ValueError("frame_size must be positive")
+    excluded = set(excluded_tasks)
+    eligible = [row for row in rows if row["task"] not in excluded]
+    by_stratum: dict[str, list[dict[str, Any]]] = {}
+    for row in eligible:
+        by_stratum.setdefault(row["stratum"], []).append(row)
+    rng = random.Random(seed)
+    for stratum in sorted(by_stratum):
+        rng.shuffle(by_stratum[stratum])
+    selected: list[dict[str, Any]] = []
+    target = min(frame_size, len(eligible))
+    while len(selected) < target:
+        progressed = False
+        for stratum in sorted(by_stratum):
+            if by_stratum[stratum] and len(selected) < target:
+                selected.append(by_stratum[stratum].pop(0))
+                progressed = True
+        if not progressed:
+            break
+    return {
+        "schema": "assay.v2.frame-dry-run/draft1",
+        "synthetic_fixture": True,
+        "not_a_real_frame": True,
+        "seed": seed,
+        "requested_frame_size": frame_size,
+        "input_pool_sha256": canonical_rows_sha256(rows),
+        "exclusions_sha256": string_set_sha256(excluded),
+        "eligible_pool_sha256": canonical_rows_sha256(eligible),
+        "excluded_task_count": len(set(row["task"] for row in rows) & excluded),
+        "eligible_count": len(eligible),
+        "shortfall": max(0, frame_size - len(selected)),
+        "tasks": sorted(selected, key=lambda row: row["task"]),
+    }
+
+
+def _nonempty(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_openedness(row: Any, frame_tasks: Iterable[str]) -> list[str]:
+    """Return schema/evidence errors in an openedness registration input."""
+    errors: list[str] = []
+    if not isinstance(row, dict):
+        return ["openedness root is not an object"]
+    if row.get("schema") != "assay.v2.openedness/draft1":
+        errors.append("openedness schema must be assay.v2.openedness/draft1")
+    rows = row.get("tasks")
+    if not isinstance(rows, dict):
+        return [*errors, "openedness.tasks must be an object keyed by task"]
+    frame = set(frame_tasks)
+    missing = sorted(frame - set(rows))
+    extra = sorted(set(rows) - frame)
+    if missing:
+        errors.append(f"openedness missing frame tasks {missing[:5]}")
+    if extra:
+        errors.append(f"openedness names tasks outside the frame {extra[:5]}")
+    for task in sorted(frame & set(rows)):
+        item = rows[task]
+        if not isinstance(item, dict):
+            errors.append(f"{task}: openedness row is not an object")
+            continue
+        state = item.get("state")
+        if state not in OPENEDNESS_STATES:
+            errors.append(f"{task}: state must be one of {sorted(OPENEDNESS_STATES)}")
+            continue
+        if state == "not_provable":
+            if not _nonempty(item.get("reason")):
+                errors.append(f"{task}: not_provable requires a nonblank reason")
+            continue
+        evidence = item.get("evidence")
+        if not isinstance(evidence, dict):
+            errors.append(f"{task}: openedness evidence must be an object")
+            continue
+        for key in ("actor_role", "action", "evidence"):
+            if not _nonempty(evidence.get(key)):
+                errors.append(f"{task}: evidence.{key} is blank")
+    return errors
+
+
+def validate_owner_decisions(row: Any) -> list[str]:
+    """Return blank/schema errors in the five owner-decision registration inputs."""
+    errors: list[str] = []
+    if not isinstance(row, dict):
+        return ["owner decisions root is not an object"]
+    if row.get("schema") != "assay.v2.owner-decisions/draft1":
+        errors.append("owner-decisions schema must be assay.v2.owner-decisions/draft1")
+    decisions = row.get("decisions")
+    if not isinstance(decisions, dict):
+        return [*errors, "owner_decisions.decisions must be an object"]
+    missing = sorted(set(OWNER_DECISION_KEYS) - set(decisions))
+    extra = sorted(set(decisions) - set(OWNER_DECISION_KEYS))
+    if missing:
+        errors.append(f"owner decisions missing required decisions {missing}")
+    if extra:
+        errors.append(f"owner decisions has unknown decisions {extra}")
+    for key in OWNER_DECISION_KEYS:
+        item = decisions.get(key)
+        if not isinstance(item, dict):
+            errors.append(f"{key}: decision row is not an object")
+            continue
+        if item.get("decided_by_owner") is not True:
+            errors.append(f"{key}: decided_by_owner must be true")
+        for field in ("decision", "owner_words", "evidence"):
+            if not _nonempty(item.get(field)):
+                errors.append(f"{key}.{field} is blank")
+    return errors
+
+
+def _forbidden_key_paths(row: Any, forbidden: set[str], prefix: str = "") -> list[str]:
+    hits: list[str] = []
+    if isinstance(row, dict):
+        for key, value in row.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            if str(key).lower() in forbidden:
+                hits.append(path)
+            hits.extend(_forbidden_key_paths(value, forbidden, path))
+    elif isinstance(row, list):
+        for index, value in enumerate(row):
+            hits.extend(_forbidden_key_paths(value, forbidden, f"{prefix}[{index}]"))
+    return hits
+
+
+def validate_admission_dry_run(frame: dict[str, Any], admission: Any) -> dict[str, Any]:
+    """Validate admission shape and order constraints against a synthetic frame."""
+    errors: list[str] = []
+    frame_rows = frame.get("tasks") if isinstance(frame, dict) else None
+    if not isinstance(frame_rows, list):
+        errors.append("frame.tasks must be a list")
+        frame_rows = []
+    frame_tasks: list[str] = []
+    for index, row in enumerate(frame_rows):
+        if not isinstance(row, dict) or not _nonempty(row.get("task")):
+            errors.append(f"frame.tasks[{index}] must be an object with a nonblank task string")
+            continue
+        frame_tasks.append(row["task"])
+    frame_duplicates = sorted(task for task, count in Counter(frame_tasks).items() if count > 1)
+    if frame_duplicates:
+        errors.append(f"frame.tasks contains duplicates {frame_duplicates}")
+    frame_set = set(frame_tasks)
+    if not isinstance(admission, dict):
+        errors.append("admission root is not an object")
+        admission = {}
+    if admission.get("schema") != "assay.v2.admission-dry-run/draft1":
+        errors.append("admission schema must be assay.v2.admission-dry-run/draft1")
+    forbidden = _forbidden_key_paths(admission, ADMISSION_OUTCOME_KEYS)
+    if forbidden:
+        errors.append(f"admission carries probe/outcome keys {forbidden}")
+    admitted = admission.get("admitted")
+    if not isinstance(admitted, list) or not all(_nonempty(task) for task in admitted):
+        errors.append("admission.admitted must be a list of non-empty task strings")
+        admitted = []
+    duplicates = sorted(task for task, count in Counter(admitted).items() if count > 1)
+    if duplicates:
+        errors.append(f"admission duplicates tasks {duplicates}")
+    outside = sorted(set(admitted) - frame_set)
+    if outside:
+        errors.append(f"admission names tasks outside the frame {outside}")
+    not_admitted = admission.get("not_admitted", {})
+    if not isinstance(not_admitted, dict):
+        errors.append("admission.not_admitted must be an object when present")
+        not_admitted = {}
+    overlap = sorted(set(admitted) & set(not_admitted))
+    if overlap:
+        errors.append(f"tasks are both admitted and not admitted {overlap}")
+    for task, reason in sorted(not_admitted.items()):
+        if task not in frame_set:
+            errors.append(f"not_admitted names task outside the frame: {task}")
+        if not _nonempty(reason) and not (isinstance(reason, list) and reason and all(_nonempty(x) for x in reason)):
+            errors.append(f"not_admitted[{task}] has a blank reason")
+    return {
+        "valid": not errors,
+        "errors": errors,
+        "n_frame": len(frame_set),
+        "n_admitted": len(set(admitted)),
+        "n_not_admitted": len(set(not_admitted)),
+        "order_rule": "admission must contain no probe or outcome fields",
+    }
+
+
+def verify_manifest_strict(frozen_dir: Path, manifest_path: Path) -> dict[str, Any]:
+    """Verify a manifest surface against explicit fixture bytes.
+
+    Missing files are a verification failure rather than silently absent input;
+    the caller can inspect the structured `missing` list for a dry-run report.
+    """
+    errors: list[str] = []
+    try:
+        manifest = read_json(manifest_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"valid": False, "errors": [f"manifest is unreadable: {exc}"], "checked": {}, "missing": []}
+    files = manifest.get("files")
+    missing = manifest.get("missing", [])
+    if not isinstance(files, dict):
+        errors.append("manifest.files must be an object")
+        files = {}
+    elif not files:
+        errors.append("manifest.files is empty")
+    if not isinstance(missing, list) or not all(isinstance(x, str) for x in missing):
+        errors.append("manifest.missing must be a list of file names")
+        missing = []
+    elif missing:
+        errors.append(f"manifest records missing required files {sorted(missing)}")
+    checked: dict[str, bool] = {}
+    for name, digest in sorted(files.items()):
+        if not isinstance(name, str) or not name or "/" in name or "\\" in name or name in {".", ".."}:
+            errors.append(f"{name!r}: manifest file name must stay inside the frozen directory")
+            checked[str(name)] = False
+            continue
+        path = frozen_dir / name
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            errors.append(f"{name}: manifest digest is not a lowercase sha256 hex string")
+            checked[name] = False
+        elif not path.is_file():
+            errors.append(f"{name}: file is absent")
+            checked[name] = False
+        else:
+            checked[name] = sha256_file(path) == digest
+            if not checked[name]:
+                errors.append(f"{name}: hash mismatch")
+    for name in sorted(set(missing) & set(files)):
+        errors.append(f"{name}: recorded as both present and missing")
+    return {"valid": not errors and all(checked.values()), "errors": errors, "checked": checked, "missing": missing}
+
+
+# -- comparator command provenance and static output validation ----------------
+
+# Tripwire patterns for common secret spellings.  They are deliberately a
+# negative control, not a proof that a record is secret-free: an unusual name,
+# an encoded value, or a copied credential can still evade static validation.
+SECRET_ARGV_TOKEN = re.compile(r"(?:^|[-_])(?:api[-_]?key|token|secret)(?:[-_=]|$)", re.IGNORECASE)
+SECRET_KEY_TOKEN = re.compile(r"(?:^|_)(?:api_?key|token|secret)(?:_|$)", re.IGNORECASE)
+
+
+def _secretish_key_paths(row: Any, prefix: str = "") -> list[str]:
+    hits: list[str] = []
+    if isinstance(row, dict):
+        for key, value in row.items():
+            path = f"{prefix}.{key}" if prefix else str(key)
+            normalized = str(key).lower().replace("-", "_")
+            if normalized in {"env", "environment"} or SECRET_KEY_TOKEN.search(normalized):
+                hits.append(path)
+            hits.extend(_secretish_key_paths(value, path))
+    elif isinstance(row, list):
+        for index, value in enumerate(row):
+            hits.extend(_secretish_key_paths(value, f"{prefix}[{index}]"))
+    return hits
+
+
+def validate_command_provenance(row: Any, tool: str) -> list[str]:
+    """Validate the command-line provenance schema for one comparator run."""
+    errors: list[str] = []
+    if not isinstance(row, dict):
+        return ["command provenance is not an object"]
+    if row.get("schema") != "assay.v2.command-provenance/draft1":
+        errors.append("command schema must be assay.v2.command-provenance/draft1")
+    if row.get("tool") != tool:
+        errors.append(f"command tool {row.get('tool')!r} does not match output tool {tool!r}")
+    argv = row.get("argv")
+    if not isinstance(argv, list) or not argv or not all(_nonempty(part) for part in argv):
+        errors.append("argv must be a non-empty list of non-empty strings")
+    else:
+        secretish = [part for part in argv if SECRET_ARGV_TOKEN.search(part)]
+        if secretish:
+            errors.append("argv carries secret-valued flags; secrets belong in the environment, not provenance")
+    for key in ("cwd", "commit", "host_arch"):
+        if not _nonempty(row.get(key)):
+            errors.append(f"{key} is blank")
+    parsed_times: dict[str, datetime] = {}
+    for key in ("started_utc", "finished_utc"):
+        value = row.get(key)
+        if not isinstance(value, str) or not UTC_Z.match(value):
+            errors.append(f"{key} must be an ISO UTC timestamp ending in Z")
+            continue
+        try:
+            parsed_times[key] = datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            errors.append(f"{key} is not a real UTC calendar timestamp")
+    if (
+        "started_utc" in parsed_times
+        and "finished_utc" in parsed_times
+        and parsed_times["finished_utc"] < parsed_times["started_utc"]
+    ):
+        errors.append("finished_utc is earlier than started_utc")
+    if row.get("default_config") is not True and not _nonempty(row.get("deviation_reason")):
+        errors.append("non-default comparator configuration requires deviation_reason")
+    forbidden = sorted(_secretish_key_paths(row))
+    if forbidden:
+        errors.append(
+            "command provenance carries forbidden secret/environment-shaped keys "
+            f"{forbidden}; this negative control is not a complete secrecy proof"
+        )
+    if "dollars" in row:
+        cost = row.get("cost_provenance")
+        if (
+            not isinstance(cost, dict)
+            or not _nonempty(cost.get("price_url"))
+            or not _nonempty(cost.get("accessed_utc"))
+        ):
+            errors.append("dollar reporting requires cost_provenance.price_url and accessed_utc")
+    return errors
+
+
+def validate_comparator_output_record(row: Any) -> list[str]:
+    """Validate one static comparator-output record without executing anything."""
+    errors: list[str] = []
+    if not isinstance(row, dict):
+        return ["comparator output root is not an object"]
+    if row.get("schema") != "assay.v2.comparator-output/draft1":
+        errors.append("comparator output schema must be assay.v2.comparator-output/draft1")
+    tool = row.get("tool")
+    if not _nonempty(tool):
+        errors.append("tool is blank")
+        tool = ""
+    if not _nonempty(row.get("task")):
+        errors.append("task is blank")
+    categories = row.get("comparator_categories")
+    if not isinstance(categories, list) or not all(isinstance(x, str) and x for x in categories):
+        errors.append("comparator_categories must be a list of non-empty strings")
+    elif len(set(categories)) != len(categories):
+        errors.append("comparator_categories contains duplicates")
+    digest = row.get("raw_output_sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        errors.append("raw_output_sha256 must be a lowercase sha256 hex digest")
+    license_note = row.get("license_note")
+    if (
+        not isinstance(license_note, dict)
+        or not _nonempty(license_note.get("status"))
+        or not _nonempty(license_note.get("note"))
+    ):
+        errors.append("license_note.status and license_note.note must be nonblank")
+    errors.extend(validate_command_provenance(row.get("command"), str(tool)))
+    return errors
+
+
+def validate_comparator_output_archive(path: Path) -> dict[str, Any]:
+    """Validate a deterministic fixture archive of comparator-output records."""
+    paths = [path] if path.is_file() else sorted(path.glob("*.json")) if path.is_dir() else []
+    if not paths:
+        return {"valid": False, "errors": [f"no comparator output JSON records at {path}"], "records": 0}
+    errors: list[str] = []
+    tasks: list[str] = []
+    file_hashes: dict[str, str] = {}
+    for record_path in paths:
+        try:
+            row = read_json(record_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{record_path.name}: unreadable JSON: {exc}")
+            continue
+        row_errors = validate_comparator_output_record(row)
+        errors.extend(f"{record_path.name}: {error}" for error in row_errors)
+        if isinstance(row, dict) and isinstance(row.get("task"), str):
+            tasks.append(row["task"])
+        file_hashes[record_path.name] = sha256_file(record_path)
+    duplicates = sorted(task for task, count in Counter(tasks).items() if count > 1)
+    if duplicates:
+        errors.append(f"duplicate comparator-output tasks {duplicates}")
+    archive_material = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {
+        "valid": not errors,
+        "errors": errors,
+        "records": len(paths),
+        "tasks": sorted(tasks),
+        "file_sha256": file_hashes,
+        "archive_sha256": hashlib.sha256(archive_material).hexdigest(),
+        "execution_performed": False,
+        "static_validation_only": True,
+    }
+
+
 # -- commands ------------------------------------------------------------------
 
 
@@ -865,9 +1321,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_manifest(args: argparse.Namespace) -> int:
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = manifest_from_tree(Path(args.frozen_dir))
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0 if not result["missing"] or args.allow_incomplete else 2
@@ -876,11 +1333,12 @@ def cmd_manifest(args: argparse.Namespace) -> int:
 def cmd_score(args: argparse.Namespace) -> int:
     if not args.fixture:
         refuse_real_outcome("score")
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = score_synthetic(
         Path(args.fixture), resamples=args.resamples, seed=args.seed, min_admitted=args.min_admitted
     )
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0
@@ -889,9 +1347,10 @@ def cmd_score(args: argparse.Namespace) -> int:
 def cmd_h2h(args: argparse.Namespace) -> int:
     if not args.fixture:
         refuse_real_outcome("h2h")
+    target = ensure_output_outside_v2_canonical(args.out, ROOT) if args.out else None
     result = h2h_synthetic(Path(args.fixture), resamples=args.resamples, seed=args.seed)
-    if args.out:
-        write_json(args.out, result)
+    if target is not None:
+        write_json(target, result)
     else:
         print(json.dumps(result, indent=1, sort_keys=True))
     return 0
@@ -905,6 +1364,75 @@ def cmd_validate_mapping(args: argparse.Namespace) -> int:
     if not report["ready_to_freeze"]:
         return 2
     return 0
+
+
+def _write_dry_run_result(path: str | None, result: dict[str, Any]) -> None:
+    if path is None:
+        print(json.dumps(result, indent=1, sort_keys=True))
+        return
+    try:
+        target = ensure_output_outside_v2_canonical(path, ROOT)
+    except ValueError as exc:
+        raise Refused(f"synthetic dry-run output may not be written inside a canonical v2 root: {exc}") from exc
+    write_json(target, result)
+    print(target)
+
+
+def cmd_frame_dry_run(args: argparse.Namespace) -> int:
+    if not args.synthetic:
+        print("frame-dry-run requires --synthetic; it never creates a real frame", file=sys.stderr)
+        return 2
+    pool = read_json(args.pool)
+    exclusions = read_json(args.exclusions)
+    if not isinstance(exclusions, list) or not all(isinstance(x, str) for x in exclusions):
+        print("exclusions must be a JSON list of task strings", file=sys.stderr)
+        return 2
+    try:
+        result = stratified_frame_dry_run(pool, exclusions, frame_size=args.size, seed=args.seed)
+    except ValueError as exc:
+        print(f"frame dry-run input invalid: {exc}", file=sys.stderr)
+        return 2
+    _write_dry_run_result(args.out, result)
+    return 0
+
+
+def cmd_validate_openedness(args: argparse.Namespace) -> int:
+    frame = read_json(args.frame)
+    if isinstance(frame, dict):
+        tasks = [row.get("task") for row in frame.get("tasks", []) if isinstance(row, dict)]
+    else:
+        tasks = []
+    errors = validate_openedness(read_json(args.openedness), tasks)
+    result = {"valid": not errors, "errors": errors, "static_schema_validation_only": True}
+    _write_dry_run_result(args.out, result)
+    return 0 if not errors else 2
+
+
+def cmd_validate_owner_decisions(args: argparse.Namespace) -> int:
+    errors = validate_owner_decisions(read_json(args.decisions))
+    result = {"valid": not errors, "errors": errors, "static_schema_validation_only": True}
+    _write_dry_run_result(args.out, result)
+    return 0 if not errors else 2
+
+
+def cmd_admission_dry_run(args: argparse.Namespace) -> int:
+    result = validate_admission_dry_run(read_json(args.frame), read_json(args.admission))
+    result["synthetic_fixture"] = True
+    result["not_real_admission"] = True
+    _write_dry_run_result(args.out, result)
+    return 0 if result["valid"] else 2
+
+
+def cmd_verify_manifest(args: argparse.Namespace) -> int:
+    result = verify_manifest_strict(Path(args.frozen_dir), Path(args.manifest))
+    _write_dry_run_result(args.out, result)
+    return 0 if result["valid"] else 2
+
+
+def cmd_validate_comparator_archive(args: argparse.Namespace) -> int:
+    result = validate_comparator_output_archive(Path(args.path))
+    _write_dry_run_result(args.out, result)
+    return 0 if result["valid"] else 2
 
 
 def cmd_refuse(args: argparse.Namespace) -> int:
@@ -958,6 +1486,43 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("mapping")
     p.set_defaults(func=cmd_validate_mapping)
 
+    p = sub.add_parser("frame-dry-run")
+    p.add_argument("--pool", required=True, help="JSON list of explicit synthetic candidate rows")
+    p.add_argument("--exclusions", required=True, help="JSON list of excluded task names")
+    p.add_argument("--size", type=int, required=True)
+    p.add_argument("--seed", type=int, default=FRAME_SEED)
+    p.add_argument("--out", default=None)
+    p.add_argument("--synthetic", action="store_true")
+    p.set_defaults(func=cmd_frame_dry_run)
+
+    p = sub.add_parser("validate-openedness")
+    p.add_argument("--openedness", required=True)
+    p.add_argument("--frame", required=True)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_validate_openedness)
+
+    p = sub.add_parser("validate-owner-decisions")
+    p.add_argument("--decisions", required=True)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_validate_owner_decisions)
+
+    p = sub.add_parser("admission-dry-run")
+    p.add_argument("--frame", required=True)
+    p.add_argument("--admission", required=True)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_admission_dry_run)
+
+    p = sub.add_parser("verify-manifest")
+    p.add_argument("--frozen-dir", required=True)
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_verify_manifest)
+
+    p = sub.add_parser("validate-comparator-archive")
+    p.add_argument("path", help="one JSON record or a directory of JSON records; never executes a comparator")
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_validate_comparator_archive)
+
     for name in ("frame", "admit", "run", "comparator-pilot", "auditor"):
         p = sub.add_parser(name)
         p.add_argument("--tag", default=None)
@@ -969,6 +1534,9 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except Refused as exc:
         print(str(exc), file=sys.stderr)
+        return 2
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"v2-study input invalid: {exc}", file=sys.stderr)
         return 2
 
 

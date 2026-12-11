@@ -408,6 +408,7 @@ DOCS_THAT_CITE_PATHS = (
     "SUBMISSION.md",
     "docs/FOR_AGENTS.md",
     "docs/RUBRIC.md",
+    "docs/V2-STATIC-HARNESS.md",
 )
 
 # Prefixes belonging to somebody else's repository. Cited on purpose, not
@@ -3018,6 +3019,9 @@ HISTORICAL_DOCS = {
     "docs/SCIENCEAGENTBENCH.md": "an adapter note about an ecosystem not in the corpus",
     "docs/VIDEO-NEXT.md": "a draft script for a cut that has not been recorded",
     "docs/DESIGN-V2.md": "a draft design for the next evaluation study; nothing here is frozen or run",
+    "docs/V2-STATIC-HARNESS.md": (
+        "a prefreeze machinery inventory fixed before registration; it carries no measured v2 claim"
+    ),
     "docs/PREDECLARATION-NATURAL-TEMPLATES.md": (
         "expected counts for a post hoc pilot, fixed at the moment it was committed"
     ),

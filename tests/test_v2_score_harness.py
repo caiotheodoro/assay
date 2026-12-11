@@ -423,6 +423,21 @@ def test_malformed_score_artifact_and_exact_content_mutation_fail_closed(tmp_pat
     assert (tmp_path / "scratch3/recomputed-score.json").exists()
 
 
+def test_score_manifest_rejects_unexpected_extra_entries(tmp_path):
+    fixture = _fixture(tmp_path)
+    manifest_path = fixture / "frozen/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["files"]["nonexistent-extra.json"] = "0" * 64
+    _canonical_json(manifest_path, manifest)
+    out = tmp_path / "score.json"
+    proc = _cli("score", "--evidence-root", str(fixture), "--allow-synthetic", "--out", str(out))
+    assert proc.returncode == 2
+    assert "manifest records unexpected entries" in proc.stderr
+    assert "nonexistent-extra.json" in proc.stderr
+    assert "Traceback" not in proc.stderr
+    assert not out.exists()
+
+
 def test_no_real_v2_outcome_evidence_exists_on_this_prefreeze_branch():
     assert not (ROOT / "results/v2/score.json").exists()
     assert not (ROOT / "results/v2/runs").exists()
@@ -432,7 +447,12 @@ def test_no_real_v2_outcome_evidence_exists_on_this_prefreeze_branch():
 
 def test_output_inside_evidence_or_canonical_tree_is_refused(tmp_path):
     fixture = _fixture(tmp_path)
-    for out in (fixture / "score.json", fixture / "runs/score.json", ROOT / "results/v2/score.json"):
+    for out in (
+        fixture / "score.json",
+        fixture / "runs/score.json",
+        ROOT / "results/v2/score.json",
+        ROOT / "results/v2_labels/score.json",
+    ):
         proc = _cli("score", "--evidence-root", str(fixture), "--allow-synthetic", "--out", str(out))
         assert proc.returncode == 2, out
         assert "inside" in proc.stderr
