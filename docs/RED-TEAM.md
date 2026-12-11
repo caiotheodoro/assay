@@ -820,3 +820,9 @@ out of twenty-four, and the ablation table cites a run that is not in the
 repository. The pattern across findings 3, 7 and 12 is worth naming on its own —
 this project corrects itself carefully in `docs/`, and then leaves the
 uncorrected version in the file most readers will read.
+
+---
+
+## V2: attacks on the registered headline
+
+Not applicable to the downstream v2 headline: no `results/v2/score.json` exists in this tree, so there is no final v2 comparator-ordering verdict to attack. The published `results/v2_heldout/score.json` pilot is a different artifact with its own `PILOT_UNDERPOWERED` verdict and caveats, not the downstream comparator-ordering claim. The attack table for that headline is therefore not evidence and is not marked LIVE, MITIGATED, or NOT_VERIFIED. Its trigger is the downstream v2 run and committed comparator evidence; until then this section records the absence of that claim rather than an outcome.

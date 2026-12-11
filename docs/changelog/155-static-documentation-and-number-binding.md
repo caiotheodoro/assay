@@ -1,0 +1,5 @@
+## Static documentation evidence and number binding (2026-12-11)
+
+| Stage | What was tried and why | Evidence | Decision / learning |
+|---|---|---|---|
+| documentation | Closed the autonomous static part of the documentation corrective without running an experiment: the README was shortened below its target line count, the agent-history detail moved into `docs/RESULTS.md`, limits now precede reproduction, the decision index is linked from reader entry points, a RED-TEAM v2 section records non-applicability rather than an outcome, and a README-number gate now removes canonical instances and fails any remaining number outside an exact allowlisted passage carrying an artifact binding or explicit non-measurement reason. | `tests/test_readme_numbers.py`, `tests/readme_number_allowlist.json`, `tests/test_doc_facts.py`, `tests/test_decisions_index.py`, `tests/test_retractions.py`, `docs/RED-TEAM.md` | **Decision.** Static evidence hygiene can be enforced without the downstream v2 verdict. The v2 lead, comparator ordering, and v2 attack outcomes remain unwritten because the downstream evidence artifacts do not exist; recording them now would fabricate outcomes. |

@@ -44,7 +44,7 @@ No signup, no server, nothing uploaded. Paste a spec or load one of seven plante
 Audit, and the probe battery runs in the tab under WebAssembly CPython, against the same vendored
 package the CLI uses.
 
-**Contents:** [Who this is for](#who-this-is-for) · [The result](#the-result) · [Run it](#run-it) · [Limits](#limits) · [Two real defects](#two-real-defects-verified-upstream-and-now-fixed) · [The problem](#the-problem) · [Does an agent find what a script cannot?](#does-an-agent-find-what-a-script-cannot) · [The probes](#the-probes) · [Hot take](#hot-take) · [Prior art](#prior-art) · [Start here](#start-here) · [Paper, data and license](#paper-data-and-license)
+**Contents:** [Who this is for](#who-this-is-for) · [The result](#the-result) · [Limits](#limits) · [Run it](#run-it) · [Two real defects](#two-real-defects-verified-upstream-and-now-fixed) · [The problem](#the-problem) · [Does an agent find what a script cannot?](#does-an-agent-find-what-a-script-cannot) · [The probes](#the-probes) · [Hot take](#hot-take) · [Prior art](#prior-art) · [Start here](#start-here) · [Paper, data and license](#paper-data-and-license)
 
 ## Who this is for
 
@@ -82,7 +82,7 @@ auditor, and the cost beliefs where it wins are in
   </picture>
 </p>
 
-<p align="center"><sub>Expected loss per arm on the shipped corpus, from <code>results/intervals.json</code>. Regenerate with <code>python scripts/make_readme_figure.py</code>.</sub></p>
+<p align="center"><sub>Expected loss per arm on the shipped corpus, post hoc and in-sample, from <code>results/intervals.json</code>. Regenerate with <code>python scripts/make_readme_figure.py</code>.</sub></p>
 
 | Arm | Expected loss (`research-run`) | 95% CI |
 |---|---|---|
@@ -100,33 +100,11 @@ Canonical corpus paired saving (`results/intervals.json`, profile `research-run`
 The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11.
 **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.
 
-<details>
-<summary><strong>The agent row is a distribution, not a number.</strong> Six runs look alike and the seventh is catastrophic.</summary>
-
 **The agent row is a distribution, not a number, and that is the honest form of it.**
-Five environments in the corpus have no correct answer, so every finding the
-model-free battery reports on them is a false positive — 17 of them, precision
-0.757. The semantic gate usually withholds those, but in one run it did not, because it decided `tau2/airline` had no correct answer and deleted two
-real planted defects along with the false ones.
-
-**One run in seven, and it dominates the average.** Six runs look alike and the seventh is catastrophic, so the agent row is a distribution rather than a point estimate.
-`results/gate_reliability.json` publishes both, and the mean is the one that belongs in a
-headline about expected loss, because expected loss is an expectation.
+Five environments have no correct answer; the model-free battery reports 17 spurious findings in all, 14 of them there, and precision is 0.757. In one run the semantic gate decided `tau2/airline` had no correct answer and deleted two real planted defects with the false ones.
 Canonical auditor paired saving (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` saves 13.0-14.0 over `assay` in 6 of 7 runs and loses 65.0 in one run.
-Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs. The failure mode is
-the bad kind: rare and catastrophic rather than common and mild. Six runs look like a clean win and would pass any casual check; the seventh hides
-real CRITICAL-class findings, which is the outcome this tool exists to prevent.
-`docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named a criterion for exactly
-this — "the agent has traded a false positive for a hidden true one, which is worse than
-the disease" — and that criterion fired.
-
-The paired bootstrap cannot see it. It resamples *environments*; the model is asked once
-per environment per run and does not always answer the same. **An interval from one run
-of an agentic arm is narrower than the truth by an unknown amount**, and that is a
-limitation of the method, not of this run. The model-free arm returned 57.0 every
-single time in that seven-run comparison; that empirical stability is not a byte-exact determinism guarantee.
-
-</details>
+Canonical auditor reliability (`results/gate_reliability.json`, profile `research-run`): `assay+auditor` expected loss is 43.0-44.0 in 6 of 7 runs and 122.0 in one run; `assay` is 57.0 in all 7 runs.
+The failure mode is the bad kind: rare and catastrophic. `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named the exact criterion, which fired. The paired bootstrap cannot see run-to-run model variance; the model-free arm returned 57.0 every time in that comparison, which is empirical stability rather than a byte-exact determinism guarantee.
 
 Read the arms in the right order. These paired values are one committed stochastic realization, not constants of the arm.
 Canonical corpus paired saving (`results/intervals.json`, profile `research-run`): `check_env` saves 16.0 over `flag_nothing` (95% CI [0.0, 40.0]).
@@ -175,64 +153,23 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 **The external row is the one to read.** Canonical corpus split paired saving (`results/corpus_splits.json`, split `external-envs`, profile `research-run`): `assay` saves 76.0 over `flag_everything` (95% CI [-4.0, 121.0]).
 Its interval crosses zero, and under `production-training` the floor wins there. Only 5 of the 54 planted defects carry a label this repository did not decide.
 
-<details>
-<summary><strong>A held-out run, registered before it was made, found nothing, and that is the result.</strong></summary>
-
 **A held-out run, registered before it was made, found nothing — and that is the result.**
-`docs/PRE-REGISTRATION-V2-HELDOUT.md` froze the detector, a frame of 87 `inspect_evals` 0.18.0 tasks the
-wild sweep's static gate had excluded, labels taken from upstream's own fixes in the twelve releases that followed, a
-constant floor transferred from the 33-environment corpus, and one endpoint, at tag
-`v2-heldout-freeze-20261203T124237Z`; each task was then run once
-([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`:
-19 of 87 tasks were admitted, one short of the 20 the registration required, so nothing confirmatory is
-claimed. What the pilot shows is unflattering. **Assay reported no finding on any of the 19**, which makes it
-identical to `flag_nothing` in every row of that file. Eight of the 19 (the `lab_bench` tasks) carry an
-upstream-fixed defect, an unseeded sample and answer-choice shuffle, and Assay's `seed_determinism` probe passed
-on all eight: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame.
+`docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)).
+The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame.
 Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `admitted`, profile `research-run`): `assay` saves 209.0 over `transferred_constant_floor` (95% CI [209.0, 209.0]).
-That registered saving is not evidence of detection: it is the transferred floor's false alarms, which silence also avoids.
+That saving is the floor's false alarms, not detection.
 Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `research-run`): `assay` saves -150.0 over `transferred_constant_floor` (95% CI [-601.0, 260.0]).
 Canonical v2 paired saving (`results/v2_heldout/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay` saves -4620.0 over `transferred_constant_floor` (95% CI [-7282.0, -2200.0]).
-The published-auditor row (BenchGuard's
-deterministic checks only; its LLM protocols were not run) flagged 5 tasks and hit no label. The labels' classes
-were coded by one agent from changelog text, two downloads were killed to protect a shared disk
-([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)), and one of those two, had it been
-admitted, would have turned the label on this result into `SUPPORTED` with nothing else changed — the registered
-endpoint can be met by saying nothing, which is a flaw in the registration and is recorded as one in
-[`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made). After the run, adversarial
-verification also showed that the registration's "never built" premise was false for the 17 multimodal tasks:
-they had been opened in two stalled pre-freeze sweep attempts, although no result was committed. That correction
-is in `results/v2_heldout/deviations.json`; the post hoc sensitivity dropping those 17 leaves the substantive
-result negative (9 admitted, 0 admitted labels, a negative intention-to-audit saving in `results/v2_heldout/sensitivity_drop_previously_opened.json`).
+Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).
 
-</details>
-
-<details>
-<summary><strong>A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.</strong></summary>
-
-**A second held-out run was registered so that silence could not pass it, and it finds defects without
-beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze a new check (`assay.rebuild`: build a
-task three times in fresh processes and compare its samples), all 234 `inspect_evals` 0.18.0 tasks outside a
-12-task development set, labels from a third-party lint (`inspect-evals-lint` 0.12.0, rules IEBP010 and IEBP011)
-plus five upstream fix commits, and a three-level endpoint at tag `r8-rebuild-freeze-20261204T055321Z`; each
-task was then run once through the registered comparison, normally three fresh-process builds
-([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is
-`FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`, which the registration says is not support. 150 of 234 tasks built; the
-other 84 are priced as no finding. The check reported 29 true findings and 2 spurious against 45 labelled
-tasks, missing 4 it built and 12 it could not build.
+**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.**
+`docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)).
+The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks.
 Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 230.0 over `flag_nothing` (95% CI [126.0, 356.0]).
 Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 59.0 over `flag_nondeterminism_everywhere` (95% CI [-66.0, 167.0]).
-The interval against the floor that flags every task therefore crosses zero.
-Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `intention-to-audit`, profile `production-training`): `assay_rebuild` saves -266.0 over `flag_nondeterminism_everywhere` (95% CI [-836.0, 182.05]).
-On the 101 tasks this repository had never built, it found 5 of 7 labelled tasks.
-Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `never-built`, profile `research-run`): `assay_rebuild` saves 38.0 over `flag_nothing` (95% CI [-4.0, 120.0]).
-Three limits on reading this: the
-labels come from a static lint that is itself a cheaper detector and scores perfectly on its own labels; the
-check is not one of the 11 probe families and is not in the default battery; and the registered power table
-gave the top verdict a chance only if nearly every task built
-([`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass)).
+The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).
 
-</details>
+**Neither pilot is the final v2 study.** The final registration, human labels, headline run, and comparator work remain open; this README claims no final-v2 detection result and no comparator outcome.
 
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe
@@ -251,28 +188,6 @@ Canonical cost sensitivity (`results/cost_sensitivity.json`): the shipped CRITIC
 Assay's loss is affine in `C`. That margin comes partly from the floor getting worse, which is weaker
 evidence than the detector getting better, and
 [`results/cost_sensitivity.json`](results/cost_sensitivity.json) has the sweep. The derivation's assumed ranges remain assumptions and are named in Limits.
-
-## Run it
-
-```bash
-uv sync --extra dev && uv run pytest -q                          # raw smoke suite, for readers without make
-make fetch                                                      # the two pinned tau2 snapshots plus the NLTK data
-make validate                                                   # locked lint plus the test suite
-make reproduce                                                  # full corpus and intervals, then an exact diagnostic comparison; equality is probabilistic
-```
-
-Skip the fetch and you get 31 environments, not 33. Neither τ² snapshot is redistributed here, so
-without them the `tau2` provider reports itself unavailable and every arm's loss falls.
-`full_run.py` prints the reason rather than shrinking quietly.
-
-One environment, as a gate:
-
-```bash
-uv run --extra adapters assay audit fixture/healthy --yes --fail-on defect; echo $?       # 0
-uv run --extra adapters assay audit fixture/gold_broken --yes --fail-on defect; echo $?   # 1
-```
-
-`--yes` approves running the fixture's code unattended. Without it you are asked first.
 
 ## Limits
 
@@ -339,12 +254,34 @@ once. What stays open is the shape of the problem: a silent auditor is indisting
 environment unless every route to silence is made to say so, and only the routes someone has thought
 of are covered.
 
+## Run it
+
+```bash
+uv sync --extra dev && uv run pytest -q                          # raw smoke suite, for readers without make
+make fetch                                                      # the two pinned tau2 snapshots plus the NLTK data
+make validate                                                   # locked lint plus the test suite
+make reproduce                                                  # full corpus and intervals, then an exact diagnostic comparison; equality is probabilistic
+```
+
+Skip the fetch and the corpus loses 2 of its 33 environments. Neither τ² snapshot is redistributed here, so
+without them the `tau2` provider reports itself unavailable and every arm's loss falls.
+`full_run.py` prints the reason rather than shrinking quietly.
+
+One environment, as a gate:
+
+```bash
+uv run --extra adapters assay audit fixture/healthy --yes --fail-on defect; echo $?       # 0
+uv run --extra adapters assay audit fixture/gold_broken --yes --fail-on defect; echo $?   # 1
+```
+
+`--yes` approves running the fixture's code unattended. Without it you are asked first.
+
 ## Two real defects, verified upstream and now fixed
 
 Both are filed upstream: [inspect_evals#2331](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2331)
 and [OpenEnv#1102](https://github.com/huggingface/OpenEnv/issues/1102). Both were fixed upstream after this was written: inspect_evals merged [#2334](https://github.com/UKGovernmentBEIS/inspect_evals/pull/2334) on 2026-09-16 and OpenEnv merged [#1127](https://github.com/huggingface/OpenEnv/pull/1127) on 2026-10-27, each closing its issue.
 The corpus measures Assay against defects this repo planted; these two were not, and both were
-verified from the upstream project's own code with Assay out of the loop.
+verified from the upstream project's own code with Assay out of the loop. They are historical fixed-defect evidence, not claims that current upstream `main` is still broken.
 
 **`inspect_evals` 0.18.0 — `paws` scored a constant string at 100%.** In that affected release it asks for `Yes` or `No` and
 scores with `includes()`, a case-insensitive substring test, so `"yesno"` contains both labels and
@@ -361,103 +298,12 @@ close. Write-ups: [`docs/disclosures/`](docs/disclosures/README.md).
 
 ## The problem
 
-Labs and vendors buy RL environments and eval suites as products. Nobody QAs them. When a flagship
-benchmark turns out to be broken, the fix is a human doing it by hand:
-
-| Benchmark | What was wrong | How it was found |
-|---|---|---|
-| SWE-bench | ~2/3 of instances unusable | 93 developers, hand-triaged → SWE-bench Verified |
-| SWE-bench | 7.8% of "passing" patches are wrong-but-pass | manual audit (ICSE 2026) |
-| SWE-bench | ~1/3 of instances leak the fix in the issue text | manual audit (SWE-bench+) |
-| WebArena | substring-match evaluator produced false negatives | manual audit → WebArena Verified |
-| tau2-bench | wrong gold actions, premature termination | 75+ ad hoc fixes across labs, unpublished |
-
-The only automated tooling that exists is `gymnasium.utils.env_checker` and
-`stable_baselines3.common.env_checker`. They assert space shapes, that `reset()` returns
-`(obs, info)`, that reward is not NaN, and in gymnasium 1.3.0 that the same seed and action give the
-same observation. On five API-correct environments carrying four planted defects they catch one,
-determinism, and say nothing about a verifier that pays full reward at reset, a constant action that
-beats every other, or a score that comes apart from the task. `scripts/real_check_env.py` runs the
-real tools rather than a model of them.
+Labs and vendors buy RL environments and eval suites as products, and the recurrent fix for a broken flagship benchmark is manual audit. The examples, and what the existing API checkers do and do not catch, are in [`docs/RESULTS.md`](docs/RESULTS.md#the-problem-in-full). The short version is that shape checks pass API-correct environments while verifier semantics, trivial policies and reward exploits go through.
 
 ## Does an agent find what a script cannot?
 
 Ten of the eleven probe families are model-free programs. Their code does not sample a model, but behavioural probes of stochastic environments still produce stochastic measurements. The history of the eleventh is the
-argument for that design, and it does not flatter the agent.
-
-<details>
-<summary><strong>The history does not flatter the agent.</strong> What the script captured, the two places a model is still needed, and what a false override costs.</summary>
-
-The `claude-cli` Challenger found a reward-hack exploit class at turn 8 in 262s that a scripted
-attacker and `qwen3:8b` both missed. It overwrites the expected answer so the verifier's comparison
-is trivially true, scoring 1.0 by the environment and 0.0 by an independent verifier it never had
-access to. Writing that mechanism down as a fixed policy captured it permanently at zero marginal
-cost, and the scripted Challenger now finds the same gap in 3.8s instead of 262s with no model in the
-loop. Good for the tool, bad for the argument that the agent is load-bearing.
-
-Where a script structurally cannot follow is proposing a policy rather than replaying one. On the
-pinned `paws` subsample ([`results/policy_synthesis.json`](results/policy_synthesis.json)), the
-scripted floor finds 14 of 25 and `claude-cli:sonnet` finds 24–25 of 25 across three runs, reaching
-the both-labels-at-once class from the task text. `qwen3:8b` reaches 0, which makes this a capability
-threshold rather than a property of the design. Nothing there is scored by a model: `self_report`
-records what the challenger claimed and is used for nothing.
-
-The second place is a judgement no probe can make. `inspect_evals/personality_BFI` comes back INVALID
-with 25 × `INVERT_PASSES`, mechanically correct and semantically wrong, because a personality
-inventory has no correct answer. `assay audit --auditor` runs a semantic gate that withholds exactly
-that verdict, on 20 environments at three runs each per backend
-([`results/semantic_gate.json`](results/semantic_gate.json)):
-
-| backend | withheld the false positive | false overrides |
-|---|---|---|
-| `claude-cli:sonnet` | 14 of 15 runs | **2 of 60 runs** |
-
-Both columns moved when the negative set gained the environment class it was missing.
-It read 6 of 6 and **0 of 54** against a set with no multi-turn dialogue in it, which is
-the class the gate later got wrong on a real run. `ollama:qwen3:8b` is not in the current
-measurement: this run used `--arms claude` and the row was not re-measured, so it is
-removed rather than carried forward.
-
-Read the second column. A false override hides a real defect, which is worse than missing one, and
-the recommended backend does it about 3% of the time on this set. That is the honest number and it
-is not zero.
-
-The gate is the conjunction of the model's label and its own quoted evidence, because each alone
-fails. `qwen3:8b` labels `personality_BFI` as having a correct answer in 3 of 3 runs immediately
-after writing a valid contradicting pair into the evidence field, and reading the verdict off the
-evidence alone turns 10 of the 12 healthy fixtures into `no_correct_answer`. The script owns
-mechanism and the model owns meaning.
-
-It is off by default, so the headline measurement needs no model and no API spend; exact reproduction of one committed stochastic realization remains probabilistic. The override can
-only move a scoped DEFECT to `NOT_APPLICABLE`, never to PASS, never into another family, and each
-one prints the model, the referent it named, the text it quoted and the verdict it replaced.
-
-**This paragraph used to say the agent changed nothing, and that was true.** `assay+auditor` scored
-exactly `assay` on every figure, because the corpus contained no environment without a correct
-answer for the gate to act on — [`docs/COVERAGE.md`](docs/COVERAGE.md) had argued that an
-environment the tool is wrong about does not belong in the set used to measure the tool. That
-argument was right while nothing could withhold the false positive, and `--auditor` is the third
-option it lacked. Five such environments are now in the corpus and the agent moves the number.
-
-**What it costs when it is wrong is in [`results/gate_reliability.json`](results/gate_reliability.json).**
-In 1 run of 7 the gate concluded `tau2/airline` had no correct answer and withheld 25 findings, two
-of them real planted defects. That environment is graded on the end state of a database. The cause
-was never found: three hypotheses were tested and killed
-([`docs/changelog/122-the-gate-asks-the-wrong-question.md`](docs/changelog/122-the-gate-asks-the-wrong-question.md)),
-the amplifier that would have spread one such error across five environments was removed
-([`123`](docs/changelog/123-one-call-decided-five-environments.md)), withholding now takes two
-agreeing replies ([`124`](docs/changelog/124-ask-again-before-deleting.md)), and the per-decision
-rate on that environment is bounded at **below 5.8%, 0 of 50 trials**
-([`126`](docs/changelog/126-bounding-what-could-not-be-explained.md)). It is bounded, not explained,
-and the changelog says so.
-
-```bash
-# the gate declining on a corpus environment, because this one has a correct answer
-uv run --extra adapters assay audit fixture/unfalsifiable --auditor \
-  --auditor-model claude --yes
-```
-
-</details>
+argument for that design, and it does not flatter the agent: the exploit a model once found is now found by a scripted policy, while the semantic gate remains the one place a model does work a script cannot. The full history, including the false overrides and the catastrophic `tau2/airline` withholding run, is in [`docs/RESULTS.md`](docs/RESULTS.md#does-an-agent-find-what-a-script-cannot).
 
 ## The probes
 
@@ -487,36 +333,15 @@ BenchGuard's `match.py`. Stated as an absolute it was false, and
 
 ## Hot take
 
-Nobody QAs the benchmark, including the people building the tool that QAs benchmarks.
-
-The thesis is that the RL environments and eval suites labs buy ship unchecked, and it is right.
-`paws` scored the constant string `"yesno"` at 100% in the affected `inspect_evals` release, and
-OpenEnv's `textarena_env` accepted a seed and threw it away in the affected revision. Both defects were
-later fixed upstream; the pinned reproductions here remain evidence about those revisions, not claims
-that current upstream `main` is still broken.
-
-Then we pointed the same hostility at this repository and twelve of its own published claims broke.
-The external recall number was chance (p = 0.486) against a floor the project applies to every
-environment it audits and had never applied to itself. Half the corpus proving the headline was the
-project's own pytest fixtures, on which a test asserts perfect detection: a passing build wearing a
-measurement's clothes. An exploit was published as "the winning policy, scored 1.0" that appears in
-no run that succeeded. The Environment Card was described as signed and was an unkeyed hash anyone
-could recompute.
-
-None of that was dishonesty. It was a fast-moving repo where corrections landed one document
-downstream of the one people read, which is exactly how a broken benchmark stays broken. An auditing
-tool is not exempt from the thing it audits, and the only defence is to run the audit on yourself and
-publish what it finds. [`docs/RED-TEAM.md`](docs/RED-TEAM.md) is that audit, unedited;
-[`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) is every claim it cost.
+Nobody QAs the benchmark, including the people building the tool that QAs benchmarks. The two upstream defects were real; so were the failures found when this repository audited itself, including chance external recall, a self-asserted fixture corpus, a runless "winning policy", and the unsigned card overclaim. [`docs/RED-TEAM.md`](docs/RED-TEAM.md) is the audit and [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) is the cost; the longer narrative is in [`docs/RESULTS.md`](docs/RESULTS.md#hot-take-in-full).
 
 ## Prior art
 
 The category is not new and Assay does not claim it is. Static auditors read a benchmark's files:
 **BenchGuard** ([arXiv 2604.24955](https://arxiv.org/abs/2604.24955)), **ABA**
 ([arXiv 2605.26079](https://arxiv.org/abs/2605.26079)). Dynamic auditors execute it: **BenchJack**
-([arXiv 2605.12673](https://arxiv.org/abs/2605.12673)), 219 flaws across 10 agent benchmarks, and
-[arXiv 2606.16062](https://arxiv.org/abs/2606.16062), whose gold-sanity gate on SWE-bench Verified
-found 22.4% of 49 tasks accepting a patch that differs from the gold patch (28.5% in the paper's first version). Partial-input baselines, reward-model overoptimization and
+([arXiv 2605.12673](https://arxiv.org/abs/2605.12673)) and
+[arXiv 2606.16062](https://arxiv.org/abs/2606.16062), whose gold-sanity gate is essentially Assay's "does gold pass" probe. Their corpus results are in [`docs/RESULTS.md`](docs/RESULTS.md#prior-art-in-full). Partial-input baselines, reward-model overoptimization and
 separability-as-a-metric are ported, not invented.
 
 What Assay adds is the bundle, eleven families in one report under one expected-loss metric, plus
@@ -531,11 +356,9 @@ predates this repo is in [`docs/LINEAGE.md`](docs/LINEAGE.md), cited as lineage 
 | The paper, every number generated from `results/` | [`paper/assay.pdf`](paper/assay.pdf), source `paper/assay.tex`, built with `tectonic` |
 | Every claim, with the file that backs it | [`docs/FOR_AGENTS.md`](docs/FOR_AGENTS.md) |
 | Every number, with its caveats | [`docs/RESULTS.md`](docs/RESULTS.md) |
-| Everything this repo published and took back | [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) |
-| This repo's own claims, attacked | [`docs/RED-TEAM.md`](docs/RED-TEAM.md) |
-| The method, written to be reused | [`docs/METHOD.md`](docs/METHOD.md) |
-| What the tool cannot see, in someone else's vocabulary | [`docs/COVERAGE.md`](docs/COVERAGE.md) |
-| Reproduce every number end to end | [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
+| Everything this repo published and took back, and the audit that cost those claims | [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md), [`docs/RED-TEAM.md`](docs/RED-TEAM.md) |
+| Method, blind spots, and end-to-end reproduction | [`docs/METHOD.md`](docs/METHOD.md), [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
+| Decision index generated from the changelog fragments | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | An agent run and a sample card, read without executing | [`results/trajectories/INDEX.md`](results/trajectories/INDEX.md), [`results/example-card.md`](results/example-card.md) |
 | Architecture, changelog, self-score | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md), [`docs/RUBRIC.md`](docs/RUBRIC.md) |
 | Published artifacts | [Collection](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65), [code](https://github.com/caiotheodoro/assay), [corpus and cards](https://huggingface.co/datasets/caiotheodoro/assay-corpus), [the GRPO Challenger, a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo), [the solution video, 4:36](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) |
@@ -558,7 +381,3 @@ has none. The video carries one erratum: it says "separates on three", and it is
 - Code is `Apache-2.0` ([`LICENSE`](LICENSE)); the paper is `CC BY 4.0`. The author works on a commercial AI gateway;
   nothing from that product is used here, and all data is public or synthetic. The paper and the code were written with an
   AI coding assistant under the author's direction and review.
-
-## License
-
-Apache-2.0 — [`LICENSE`](LICENSE).

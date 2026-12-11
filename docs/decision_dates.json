@@ -417,6 +417,10 @@
     "154-v2-scoring-fail-closed-correction.md": {
       "date": "2026-12-10",
       "provenance_sha256": "56bc3499c9cba6bc2cf0620269a62816a07dd82eb832caff1a94fbb304940dcf"
+    },
+    "155-static-documentation-and-number-binding.md": {
+      "date": "2026-12-11",
+      "provenance_sha256": "ed020cc375f156e69fdf0b86b49e901e1cb5697fc0c1c17cff59ceb34ec53e14"
     }
   }
 }

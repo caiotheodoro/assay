@@ -33,7 +33,7 @@ crosses zero.
 
 - [AGENTS.md](https://github.com/caiotheodoro/assay/blob/main/AGENTS.md): Short orientation — the headline, the comparison that decides it, and what is published as a weakness.
 - [docs/FOR_AGENTS.md](https://github.com/caiotheodoro/assay/blob/main/docs/FOR_AGENTS.md): Every claim with the file that backs it, a comparison matrix against prior art, and a 60-second verification block.
-- [README.md](https://github.com/caiotheodoro/assay/blob/main/README.md): The full argument with its evidence. Long.
+- [README.md](https://github.com/caiotheodoro/assay/blob/main/README.md): The short argument with its evidence and limits.
 
 ## Evidence and self-audit
 
@@ -47,6 +47,7 @@ crosses zero.
 
 - [docs/REPRODUCTION.md](https://github.com/caiotheodoro/assay/blob/main/docs/REPRODUCTION.md): Clean-machine guide with cold-cache timings, a lockfile, and a degradation table built by actually stopping things.
 - [docs/CHANGELOG.md](https://github.com/caiotheodoro/assay/blob/main/docs/CHANGELOG.md): One row per meaningful experiment, including the ones that were removed. Evidence is a rerunnable command.
+- [docs/DECISIONS.md](https://github.com/caiotheodoro/assay/blob/main/docs/DECISIONS.md): Generated decision index over the changelog fragments, with dates, supersession and artifact references.
 - [docs/ARCHITECTURE.md](https://github.com/caiotheodoro/assay/blob/main/docs/ARCHITECTURE.md): The seams, including the ones left alone and why.
 - [results/trajectories/INDEX.md](https://github.com/caiotheodoro/assay/blob/main/results/trajectories/INDEX.md): Ten agent runs readable without executing anything, including three misses and a sandbox refusal.
 
