@@ -9,6 +9,8 @@ same byte binding. Everything else remains an unexempted producer change.
 
 from __future__ import annotations
 
+import ast
+import copy
 import hashlib
 import json
 import subprocess
@@ -173,15 +175,184 @@ def validate_cost_profile_comment_exemptions(root: Path, stamped_commit: str, sh
     return frozenset(exempted)
 
 
+# -- behaviour-preserving module-split provenance -----------------------------
+
+MODULE_SPLIT_FIXTURE = "tests/fixtures/module_split_fingerprints.json"
+
+
+class _StripTypeOnlySyntax(ast.NodeTransformer):
+    """Remove syntax that static typing needs but runtime behaviour does not.
+
+    Import levels are also normalised because moving a definition one package
+    level down requires exactly that mechanical adjustment. The imported module
+    and names remain part of the fingerprint, so a wrong target is not hidden.
+    """
+
+    def visit_arg(self, node):
+        node.annotation = None
+        return self.generic_visit(node)
+
+    def visit_FunctionDef(self, node):
+        node.returns = None
+        node.type_comment = None
+        return self.generic_visit(node)
+
+    def visit_AsyncFunctionDef(self, node):
+        node.returns = None
+        node.type_comment = None
+        return self.generic_visit(node)
+
+    def visit_Assign(self, node):
+        node.type_comment = None
+        return self.generic_visit(node)
+
+    def visit_AnnAssign(self, node):
+        self.generic_visit(node)
+        if isinstance(node.target, ast.Name):
+            return ast.Assign(targets=[node.target], value=node.value)
+        return node
+
+    def visit_ImportFrom(self, node):
+        node.level = 0
+        return self.generic_visit(node)
+
+
+def behaviour_node_digest(node: ast.AST) -> str:
+    normalized = _StripTypeOnlySyntax().visit(copy.deepcopy(node))
+    ast.fix_missing_locations(normalized)
+    return sha256(ast.dump(normalized, include_attributes=False).encode("utf-8"))
+
+
+def behaviour_nodes(source: str) -> dict[str, ast.AST]:
+    """Top-level behavioural nodes, excluding imports and module docstrings."""
+
+    result: dict[str, ast.AST] = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if node.name in result:
+                raise AssertionError(f"duplicate top-level behavioural node {node.name}")
+            result[node.name] = node
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    if target.id in result:
+                        raise AssertionError(f"duplicate top-level behavioural node {target.id}")
+                    result[target.id] = node
+    return result
+
+
+def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file: ShowFile) -> frozenset[str]:
+    """Validate the exact sweep/sandbox relocation fingerprint, then exempt it.
+
+    This is deliberately narrower than the provenance failure it answers. It
+    covers only the two monoliths split for issue #13, only against the
+    pre-split producer revision recorded in the fixture, and only when every
+    top-level behavioural node hashes exactly to that revision modulo type-only
+    syntax and the unavoidable relative-import level. The compatibility
+    `__init__.py` files are exact-byte pinned. Any semantic edit invalidates
+    the exemption and remains a producer-change failure.
+    """
+
+    fixture_path = root / MODULE_SPLIT_FIXTURE
+    try:
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise AssertionError(f"{MODULE_SPLIT_FIXTURE} cannot be read for module-split provenance: {exc}") from exc
+    if fixture.get("schema") != "assay-module-split-fingerprints-v1":
+        raise AssertionError(f"{MODULE_SPLIT_FIXTURE} has an unknown schema")
+    if fixture.get("source_commit") != stamped_commit:
+        raise AssertionError(
+            f"module-split fixture source {fixture.get('source_commit')} does not match "
+            f"stamped producer {stamped_commit}"
+        )
+
+    exempted: set[str] = set()
+    for module_name, record in sorted(fixture.get("modules", {}).items()):
+        legacy_path = record["legacy_path"]
+        legacy_bytes = show_file(stamped_commit, legacy_path)
+        if sha256(legacy_bytes) != record["legacy_sha256"]:
+            raise AssertionError(f"{legacy_path} bytes at the stamped producer revision do not match the fixture")
+        try:
+            legacy_nodes = behaviour_nodes(legacy_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, SyntaxError) as exc:
+            raise AssertionError(f"{legacy_path} at the stamped producer revision cannot be parsed: {exc}") from exc
+        if (root / legacy_path).exists():
+            raise AssertionError(f"{legacy_path} still exists beside the split package")
+        exempted.add(legacy_path)
+
+        init_path = record["compatibility_init_path"]
+        if sha256((root / init_path).read_bytes()) != record["compatibility_init_sha256"]:
+            raise AssertionError(f"{init_path} compatibility seam differs from the pinned split fingerprint")
+        exempted.add(init_path)
+
+        seen: set[str] = set()
+        implementations = record["implementations"]
+        for path, expected in sorted(implementations.items()):
+            implementation = root / path
+            try:
+                nodes = behaviour_nodes(implementation.read_text(encoding="utf-8"))
+            except (OSError, SyntaxError) as exc:
+                raise AssertionError(f"{path} cannot be parsed for module-split provenance: {exc}") from exc
+            expected_nodes = expected["nodes"]
+            if set(nodes) != set(expected_nodes):
+                raise AssertionError(
+                    f"{path} behavioural node set differs: missing {sorted(set(expected_nodes) - set(nodes))}, "
+                    f"extra {sorted(set(nodes) - set(expected_nodes))}"
+                )
+            wrong = []
+            for name, fixture_digest in expected_nodes.items():
+                if name not in legacy_nodes:
+                    raise AssertionError(f"{path} claims ownership of {name}, absent from the pre-split monolith")
+                independent_digest = behaviour_node_digest(legacy_nodes[name])
+                if fixture_digest != independent_digest:
+                    raise AssertionError(
+                        f"{path} fixture digest for {name} does not reproduce from the pre-split monolith"
+                    )
+                if behaviour_node_digest(nodes[name]) != independent_digest:
+                    wrong.append(name)
+            if wrong:
+                raise AssertionError(f"{path} behavioural fingerprints differ for {wrong}")
+            overlap = seen & set(nodes)
+            if overlap:
+                raise AssertionError(
+                    f"{module_name} defines nodes in more than one implementation module: {sorted(overlap)}"
+                )
+            seen.update(nodes)
+            exempted.add(path)
+    return frozenset(exempted)
+
+
+def module_split_paths(root: Path) -> frozenset[str]:
+    try:
+        fixture = json.loads((root / MODULE_SPLIT_FIXTURE).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return frozenset()
+    paths: set[str] = set()
+    for record in fixture.get("modules", {}).values():
+        paths.add(record["legacy_path"])
+        paths.add(record["compatibility_init_path"])
+        paths.update(record["implementations"])
+    return frozenset(paths)
+
+
 def remove_valid_cost_profile_exemptions(
     changed_paths: list[str], root: Path, stamped_commit: str, show_file: ShowFile
 ) -> list[str]:
-    """Remove only the validated cost-profile exemptions from a producer diff."""
+    """Remove validated byte-exact exemptions from a producer diff.
+
+    The cost-profile exemption keeps this function's historical name for its
+    existing callers. The module-split exemption is equally narrow and is
+    validated only when one of its paths is actually present.
+    """
 
     changed = sorted(set(changed_paths))
-    if not (set(changed) & COST_PROFILE_PATHS):
-        return changed
-    exempted = validate_cost_profile_comment_exemptions(root, stamped_commit, show_file)
+    exempted: set[str] = set()
+    if set(changed) & COST_PROFILE_PATHS:
+        exempted.update(validate_cost_profile_comment_exemptions(root, stamped_commit, show_file))
+    split_paths = module_split_paths(root)
+    if set(changed) & split_paths:
+        exempted.update(validate_module_split_exemptions(root, stamped_commit, show_file))
     return sorted(path for path in changed if path not in exempted)
 
 

@@ -73,6 +73,13 @@
     "sha256_before": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
     "sha256_after": "7ae880210b43154865f6fd237b1650a85ebaa82004ba58750065a8fc068f66be"
    }
+  },
+  {
+   "path": "src/assay/sweep.py",
+   "date": "2026-12-11",
+   "what": "removed as a monolith and replaced by the assay.sweep package; discovery, filters, and execution code moved without intentional behaviour change",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
   }
  ],
  "deviations": [
