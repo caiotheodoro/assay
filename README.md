@@ -169,6 +169,8 @@ Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, 
 Canonical r8 paired saving (`results/r8_rebuild/score.json`, stratum `primary`, profile `research-run`): `assay_rebuild` saves 59.0 over `flag_nondeterminism_everywhere` (95% CI [-66.0, 167.0]).
 The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).
 
+**Neither pilot is the final v2 study.** The final registration, human labels, headline run, and comparator work remain open; this README claims no final-v2 detection result and no comparator outcome.
+
 **Assay has no true misses on this corpus.** The one that used to be reported —
 `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe
 returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to

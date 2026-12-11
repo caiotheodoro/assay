@@ -40,6 +40,11 @@ def test_index_is_generated():
     test_decisions_index_reproduces()
 
 
+def test_index_marks_retracted_rows_as_historical_context():
+    index = (ROOT / "docs/DECISIONS.md").read_text()
+    assert "A retracted phrase inside a row is historical context, not a live claim" in index
+
+
 def test_every_changelog_fragment_has_a_row():
     test_every_fragment_has_exactly_one_row()
 

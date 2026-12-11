@@ -4,7 +4,9 @@ The canonical template gate protects the decision-measurement surface.  This gat
 deliberately broader and dumber: after code, URLs, badge markup, canonical template
 instances, and canonical tables are removed, even a count or census number may not
 remain unless an exact allowlisted passage carries an artifact binding or a reason
-the number is not a measurement.
+the number is not a measurement.  Passage presence is not enough: every scanner-
+visible numeric token inside the passage must intersect at least one token-level
+binding or explicit non-measurement reason.
 """
 
 from __future__ import annotations
@@ -83,14 +85,52 @@ def _flatten(value: Any) -> list[Any]:
     return [value]
 
 
+def resolve_path(data: Any, path: str) -> Any:
+    value = data
+    for token in path.split("."):
+        if not token:
+            raise KeyError(path)
+        value = _walk(value, token)
+    return value
+
+
+def _numeric(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def resolve_field(data: Any, field: str) -> Any:
-    """Resolve a dotted artifact field, with explicit len/sum aggregation.
+    """Resolve a dotted artifact field, with explicit small aggregations.
 
     Lists are mapped transparently when the next token names an object field, so
     ``sum(domains.recall.n_detected)`` can bind an aggregate that is deliberately
-    not duplicated as a derived scalar in the artifact.  No other expression syntax
-    is admitted.
+    not duplicated as a derived scalar in the artifact.  ``sumlen(a,b,...)``
+    sums collection lengths across explicitly named paths, and
+    ``percent(part,whole)`` binds a percentage without hiding the arithmetic in
+    prose.  No other expression syntax is admitted.
     """
+
+    if field.startswith("sumlen(") and field.endswith(")"):
+        paths = [part.strip() for part in field[len("sumlen(") : -1].split(",")]
+        if len(paths) < 2 or not all(paths):
+            raise TypeError(f"sumlen() needs at least two explicit paths: {field}")
+        total = 0
+        for path in paths:
+            value = resolve_path(data, path)
+            if not isinstance(value, (list, dict)):
+                raise TypeError(f"sumlen() target is not a collection: {path}")
+            total += len(value)
+        return total
+    if field.startswith("percent(") and field.endswith(")"):
+        paths = [part.strip() for part in field[len("percent(") : -1].split(",")]
+        if len(paths) != 2 or not all(paths):
+            raise TypeError(f"percent() needs exactly two explicit paths: {field}")
+        part = resolve_path(data, paths[0])
+        whole = resolve_path(data, paths[1])
+        if not (_numeric(part) and _numeric(whole)):
+            raise TypeError(f"percent() targets are not numeric: {field}")
+        if whole == 0:
+            raise TypeError(f"percent() denominator is zero: {field}")
+        return 100.0 * float(part) / float(whole)
 
     aggregate: str | None = None
     path = field
@@ -100,18 +140,14 @@ def resolve_field(data: Any, field: str) -> Any:
             aggregate = name
             path = path[len(prefix) : -1]
             break
-    value = data
-    for token in path.split("."):
-        if not token:
-            raise KeyError(field)
-        value = _walk(value, token)
+    value = resolve_path(data, path)
     values = _flatten(value)
     if aggregate == "len":
         if not isinstance(value, (list, dict)):
             raise TypeError(f"len() target is not a collection: {field}")
         return len(value)
     if aggregate == "sum":
-        if not all(isinstance(item, (int, float)) and not isinstance(item, bool) for item in values):
+        if not all(_numeric(item) for item in values):
             raise TypeError(f"sum() target is not numeric: {field}")
         return sum(values)
     if len(values) == 1:
@@ -129,20 +165,57 @@ def rendered(value: Any) -> str:
     return str(value)
 
 
+def matches_display(value: Any, displayed_raw: str, *, rounded: bool = False) -> bool:
+    """Whether an artifact value exactly supports its reader-facing rendering.
+
+    Integral counts are exact.  Decimals may be exact strings or correct fixed-
+    precision roundings; a mere prefix is never enough, because truncation is not
+    rounding.  Integral rounded ratios (not counts) must opt in with
+    ``\"rounded\": true`` so `56%` can bind 55.8 while `2` still cannot bind 2.4
+    silently.
+    """
+
+    shown = rendered(value)
+    displayed = displayed_raw.replace(",", "")
+    if shown == displayed:
+        return True
+    if not _numeric(value):
+        return False
+    if re.fullmatch(r"-?\d+", displayed):
+        if float(value).is_integer() and str(int(value)) == displayed:
+            return True
+        return bool(rounded) and f"{float(value):.0f}" == displayed
+    if re.fullmatch(r"-?\d+\.\d+", displayed):
+        places = len(displayed.partition(".")[2])
+        return f"{float(value):.{places}f}" == displayed
+    return False
+
+
+def test_fixed_precision_rounding_is_not_prefix_truncation() -> None:
+    assert not matches_display(0.7571, "0.75")
+    assert matches_display(0.7571, "0.76")
+    assert matches_display(0.7571, "0.7571")
+    assert not matches_display(2.4, "2")
+    assert matches_display(55.8, "56", rounded=True)
+
+
 def test_readme_number_allowlist_schema_and_artifact_bindings() -> None:
     entries = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
     assert isinstance(entries, list) and entries
     seen = set()
     for entry in entries:
+        assert set(entry) <= {"sentence", "value", "artifact", "field", "reason", "rounded", "match", "contains"}, entry
         assert isinstance(entry.get("sentence"), str) and entry["sentence"].strip()
         assert isinstance(entry.get("value"), str) and entry["value"]
         assert entry["value"] in entry["sentence"], "allowlist value must be visible in its exact passage"
-        key = (entry["sentence"], entry["value"])
+        key = (entry["sentence"], entry["value"], entry.get("artifact"), entry.get("field"), entry.get("reason"))
         assert key not in seen, f"duplicate allowlist binding: {key}"
         seen.add(key)
         has_artifact = "artifact" in entry or "field" in entry
         has_reason = "reason" in entry
         assert has_artifact != has_reason, entry
+        if "rounded" in entry:
+            assert entry["rounded"] is True and has_artifact, entry
         if has_reason:
             assert isinstance(entry["reason"], str) and len(entry["reason"]) >= 12
             continue
@@ -155,24 +228,99 @@ def test_readme_number_allowlist_schema_and_artifact_bindings() -> None:
         data = json.loads(path.read_text(encoding="utf-8"))
         try:
             value = resolve_field(data, field)
-        except (KeyError, TypeError, IndexError) as exc:
+        except (KeyError, TypeError, IndexError, ZeroDivisionError) as exc:
             raise AssertionError(f"bad binding {artifact}:{field}: {exc}") from exc
-        shown = rendered(value)
-        displayed = entry["value"].replace(",", "")
-        if isinstance(value, (int, float)) and not isinstance(value, bool) and re.fullmatch(r"-?\d+", displayed):
-            # Integral counts are exact.  A prefix test here would let 2 pass against 23.
-            matched = float(value).is_integer() and str(int(value)) == displayed
-        else:
-            matched = shown.startswith(displayed)
-        numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
-        if not matched and numeric and re.fullmatch(r"-?\d+\.\d+", displayed):
-            # Reader-facing prose often rounds an exact artifact scalar to a fixed
-            # number of decimal places.  This admits only that rounding: the bound
-            # artifact value must render to exactly the displayed decimal at the
-            # displayed precision.
-            places = len(displayed.partition(".")[2])
-            matched = f"{float(value):.{places}f}" == displayed
-        assert matched, f"{artifact}:{field} renders {shown!r}, not {entry['value']!r}"
+        rounded = entry.get("rounded") is True
+        if "match" in entry:
+            # A small number of independently verified outcomes exist only as a
+            # textual exhibit in a frozen artifact.  This mode is explicit and
+            # requires the exact evidence fragment; it is not a numeric prefix
+            # or rounding rule.
+            assert entry["match"] == "contains", entry
+            assert isinstance(value, str), entry
+            needle = entry.get("contains")
+            assert isinstance(needle, str) and entry["value"] in needle and needle in value, entry
+            continue
+        assert "contains" not in entry, entry
+        assert matches_display(value, entry["value"], rounded=rounded), (
+            f"{artifact}:{field} renders {rendered(value)!r}, not {entry['value']!r}"
+        )
+
+
+def _value_spans(sentence: str, value: str) -> list[tuple[int, int]]:
+    """Spans of numeric tokens a binding can cover inside one exact passage.
+
+    A simple numeric binding covers only numeric tokens exactly equal to it, so
+    `1` does not cover the leading digit of `10,000`.  Composite renderings such
+    as `29/936` are not one scanner token; their literal span covers both numeric
+    components without splitting the rational expression into unrelated integers.
+    """
+
+    if NUMBER.fullmatch(value):
+        return [match.span() for match in NUMBER.finditer(sentence) if match.group(0) == value]
+    spans: list[tuple[int, int]] = []
+    start = 0
+    while True:
+        index = sentence.find(value, start)
+        if index < 0:
+            return spans
+        spans.append((index, index + len(value)))
+        start = index + len(value)
+
+
+def test_value_spans_do_not_turn_a_digit_into_a_prefix_of_a_larger_number() -> None:
+    sentence = "small 1 large 10,000 ratio 29/936"
+    large_span = next(match.span() for match in NUMBER.finditer(sentence) if match.group(0) == "10,000")
+    assert large_span not in _value_spans(sentence, "1")
+    ratio_spans = _value_spans(sentence, "29/936")
+    numerator = next(match.span() for match in NUMBER.finditer(sentence) if match.group(0) == "29")
+    denominator = next(match.span() for match in NUMBER.finditer(sentence) if match.group(0) == "936")
+    assert any(start <= numerator[0] and numerator[1] <= end for start, end in ratio_spans)
+    assert any(start <= denominator[0] and denominator[1] <= end for start, end in ratio_spans)
+
+
+def test_repeated_tokens_with_distinct_measurement_roles_have_distinct_bindings() -> None:
+    entries = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
+
+    def fields(passage_prefix: str, value: str) -> set[str]:
+        return {
+            entry.get("field", "")
+            for entry in entries
+            if entry["sentence"].startswith(passage_prefix) and entry["value"] == value and "artifact" in entry
+        }
+
+    assert {
+        "all.policies.defect.blocked_healthy.k",
+        "external-envs.policies.defect.blocked_defective.n",
+    } <= fields("**The exit code needs a policy to be a gate.**", "5")
+    assert {
+        "arm_detail.coverage.NOT_APPLICABLE",
+        "their_report.summary.total_gold_issues",
+    } <= fields("**ScienceAgentBench, 0 of 12,", "12")
+    assert {
+        "profiles.research-run.components.notice_h.value.low",
+        "profiles.research-run.components.diagnose_fix_h.value.low",
+    } <= fields("- The corpus is mostly self-authored.", "8")
+
+
+def test_every_numeric_token_in_allowlisted_passage_is_bound() -> None:
+    entries = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
+    by_sentence: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        by_sentence.setdefault(_norm(entry["sentence"]), []).append(entry)
+
+    uncovered: list[str] = []
+    for sentence, sentence_entries in by_sentence.items():
+        spans: list[tuple[int, int]] = []
+        for entry in sentence_entries:
+            spans.extend(_value_spans(sentence, entry["value"]))
+        for match in NUMBER.finditer(sentence):
+            if not any(match.start() < end and start < match.end() for start, end in spans):
+                context = sentence[max(0, match.start() - 70) : min(len(sentence), match.end() + 90)]
+                uncovered.append(f"{match.group(0)} in …{context}…")
+    assert not uncovered, "numeric tokens inside allowlisted passages without any binding or reason:\n" + "\n".join(
+        uncovered[:40]
+    )
 
 
 def test_every_readme_number_is_bound() -> None:

@@ -803,7 +803,7 @@ cost, and the scripted Challenger now finds the same gap in 3.8s instead of 262s
 loop. Good for the tool, bad for the argument that the agent is load-bearing.
 
 Where a script structurally cannot follow is proposing a policy rather than replaying one. On the
-pinned `paws` subsample ([`results/policy_synthesis.json`](results/policy_synthesis.json)), the
+pinned `paws` subsample ([`results/policy_synthesis.json`](../results/policy_synthesis.json)), the
 scripted floor finds 14 of 25 and `claude-cli:sonnet` finds 24–25 of 25 across three runs, reaching
 the both-labels-at-once class from the task text. `qwen3:8b` reaches 0, which makes this a capability
 threshold rather than a property of the design. Nothing there is scored by a model: `self_report`
@@ -813,7 +813,7 @@ The second place is a judgement no probe can make. `inspect_evals/personality_BF
 with 25 × `INVERT_PASSES`, mechanically correct and semantically wrong, because a personality
 inventory has no correct answer. `assay audit --auditor` runs a semantic gate that withholds exactly
 that verdict, on 20 environments at three runs each per backend
-([`results/semantic_gate.json`](results/semantic_gate.json)):
+([`results/semantic_gate.json`](../results/semantic_gate.json)):
 
 | backend | withheld the false positive | false overrides |
 |---|---|---|
@@ -841,21 +841,21 @@ one prints the model, the referent it named, the text it quoted and the verdict 
 
 **This paragraph used to say the agent changed nothing, and that was true.** `assay+auditor` scored
 exactly `assay` on every figure, because the corpus contained no environment without a correct
-answer for the gate to act on — [`docs/COVERAGE.md`](docs/COVERAGE.md) had argued that an
+answer for the gate to act on — [`docs/COVERAGE.md`](COVERAGE.md) had argued that an
 environment the tool is wrong about does not belong in the set used to measure the tool. That
 argument was right while nothing could withhold the false positive, and `--auditor` is the third
 option it lacked. Five such environments are now in the corpus and the agent moves the number.
 
-**What it costs when it is wrong is in [`results/gate_reliability.json`](results/gate_reliability.json).**
+**What it costs when it is wrong is in [`results/gate_reliability.json`](../results/gate_reliability.json).**
 In 1 run of 7 the gate concluded `tau2/airline` had no correct answer and withheld 25 findings, two
 of them real planted defects. That environment is graded on the end state of a database. The cause
 was never found: three hypotheses were tested and killed
-([`docs/changelog/122-the-gate-asks-the-wrong-question.md`](docs/changelog/122-the-gate-asks-the-wrong-question.md)),
+([`docs/changelog/122-the-gate-asks-the-wrong-question.md`](changelog/122-the-gate-asks-the-wrong-question.md)),
 the amplifier that would have spread one such error across five environments was removed
-([`123`](docs/changelog/123-one-call-decided-five-environments.md)), withholding now takes two
-agreeing replies ([`124`](docs/changelog/124-ask-again-before-deleting.md)), and the per-decision
+([`123`](changelog/123-one-call-decided-five-environments.md)), withholding now takes two
+agreeing replies ([`124`](changelog/124-ask-again-before-deleting.md)), and the per-decision
 rate on that environment is bounded at **below 5.8%, 0 of 50 trials**
-([`126`](docs/changelog/126-bounding-what-could-not-be-explained.md)). It is bounded, not explained,
+([`126`](changelog/126-bounding-what-could-not-be-explained.md)). It is bounded, not explained,
 and the changelog says so.
 
 ```bash
@@ -1078,8 +1078,8 @@ could recompute.
 None of that was dishonesty. It was a fast-moving repo where corrections landed one document
 downstream of the one people read, which is exactly how a broken benchmark stays broken. An auditing
 tool is not exempt from the thing it audits, and the only defence is to run the audit on yourself and
-publish what it finds. [`docs/RED-TEAM.md`](docs/RED-TEAM.md) is that audit, unedited;
-[`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) is every claim it cost.
+publish what it finds. [`docs/RED-TEAM.md`](RED-TEAM.md) is that audit, unedited;
+[`docs/RETRACTIONS.md`](RETRACTIONS.md) is every claim it cost.
 
 ---
 

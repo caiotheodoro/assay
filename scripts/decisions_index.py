@@ -254,6 +254,10 @@ def render(root: Path, rows: list[dict[str, Any]]) -> str:
             "display as present when generated before the commit; use an earlier evidence commit, "
             "a follow-up regeneration, or accept `(absent)`."
         ),
+        (
+            "Rows are generated from historical fragment text. A retracted phrase inside a row is historical "
+            "context, not a live claim; `docs/RETRACTIONS.md` is the controlling retraction surface."
+        ),
         "",
         "| # | Date (UTC) | Decision | Superseded by | Artifacts |",
         "|---|---|---|---|---|",
