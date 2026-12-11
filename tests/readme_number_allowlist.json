@@ -1,0 +1,438 @@
+[
+  {
+    "sentence": "A strip of hallmark punches, one tile per environment in the shipped corpus. The gate stops 23 of the 24 defective environments and 5 of the 9 healthy ones: a punched tile is a stop, a blank tile was let through.",
+    "value": "23",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_defective.k"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "23",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_defective.k"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "33",
+    "artifact": "results/intervals.json",
+    "field": "n_environments"
+  },
+  {
+    "sentence": "**The agent row is a distribution, not a number, and that is the honest form of it.** Five environments have no correct answer; the model-free battery reports 17 spurious findings in all, 14 of them there, and precision is 0.757. In one run the semantic gate decided `tau2/airline` had no correct answer and deleted two real planted defects with the false ones. The failure mode is the bad kind: rare and catastrophic. `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named the exact criterion, which fired. The paired bootstrap cannot see run-to-run model variance; the model-free arm returned 57.0 every time in that comparison, which is empirical stability rather than a byte-exact determinism guarantee.",
+    "value": "17",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.n_spurious"
+  },
+  {
+    "sentence": "1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing measurable — it scored *worse* than the coin, well inside the noise. 2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across 33 environments: three on the two τ² environments, and fourteen on the five with no correct answer, where every finding is a false positive by construction. On six runs of seven the gate recovers those and leaves the three τ² findings standing, which is the right answer on all seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer. 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean environment added moves the floor mechanically while the model-free arm need not move, so self-authored environments carry most of the headline margin. Provenance is declared in the registry before the corpus grows, and every expansion is pre-registered first. Three of the five no-answer environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting the result that rests on them.",
+    "value": "0.7571",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.precision"
+  },
+  {
+    "sentence": "**The external row is the one to read.** Its interval crosses zero, and under `production-training` the floor wins there. Only 5 of the 54 planted defects carry a label this repository did not decide.",
+    "value": "5",
+    "artifact": "results/corpus_splits.json",
+    "field": "external_decomposition.externally_derived_labels.class_level.n_planted"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "87",
+    "artifact": "results/v2_heldout/score.json",
+    "field": "frame_size"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "234",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "frame_size"
+  },
+  {
+    "sentence": "**Assay has no true misses on this corpus.** The one that used to be reported — `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to detect, which is the defect class this tool exists to catch, in the code that produced its own headline. It is now reported as `n_unchecked: 1` with `recall_on_checkable` 1.000 beside the unchanged `recall` of 0.9815, and it is still priced at full miss cost — a defect nothing looked for is still in your environment, and any cheaper price would let a probe lower its own score by declining to answer.",
+    "value": "1",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.n_unchecked"
+  },
+  {
+    "sentence": "- The corpus is mostly self-authored. [The external row](#the-result) is the one to read, and its interval crosses zero. - Neither held-out run supports the detector: [the first found nothing, and the second finds defects without beating the cheapest floor](#the-result). - The SWE-bench reset result is only [retrospective fixed-frame concordance for one advisory lexical screening probe](#where-assay-sits-in-the-field), with a high strict-control false-positive rate — not assay-wide validation, deployment evidence, or an economic claim. - The cost ranges depend on assumed, unmeasured ranges named in `results/cost_derivation.json`: notice 8–40 hours for research/production and 20–100 hours for publication; diagnose/fix 8–40 hours; rerun supervision 4–24 hours; ship incident 200–1200 hours; downstream correction 100–1200 hours; and false-alarm review 0.5–2, 1–4, or 4–16 hours by user. - Instruction defects are [not detected](#where-assay-sits-in-the-field). - The semantic gate can [hide a real defect](#does-an-agent-find-what-a-script-cannot). - A Challenger that could not speak can read as one that found nothing. [Only the routes to silence someone has thought of are closed](#main-failure-mode).",
+    "value": "8",
+    "artifact": "results/cost_derivation.json",
+    "field": "profiles.research-run.components.notice_h.value.low"
+  },
+  {
+    "sentence": "**τ²-bench, 62 defects an independent team labelled**, built from the diff between two pinned revisions rather than from the prose:",
+    "value": "62",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined.significance.n_positives"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "0.210",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined_excluding_advisory_probe.rates.recall"
+  },
+  {
+    "sentence": "The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.",
+    "value": "0.339",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined.rates.recall"
+  },
+  {
+    "sentence": "**ScienceAgentBench, 0 of 12, by BenchGuard's own scorer.** The honest reading is not that Assay finds instruction defects hard. Assay could not run at all here and said so twelve times: all 12 probes returned `NOT_APPLICABLE` with a reason and the verdict was `UNVERIFIED`, because SAB is a static task-definition set and these probes need an executable environment. Running their scorer also showed that nine of the twelve defects are already fixed in the split SAB tells you to use, so any tool's SAB recall number is uninterpretable without naming the split.",
+    "value": "12",
+    "artifact": "results/sab_benchguard/assay__verified_result.json",
+    "field": "arm_detail.coverage.NOT_APPLICABLE"
+  },
+  {
+    "sentence": "**SWE-bench public annotations — one advisory lexical screening probe, fixed frame only.** A frozen retrospective measurement ([`results/swebench_reset/score.json`](results/swebench_reset/score.json), evidence package [`results/swebench_reset/`](results/swebench_reset/INTEGRATION.md)) compared `assert_traceability` behind a static adapter with public SWE-bench annotation labels on a fixed decisive frame. Spectrum bias, rubric shadow, retrospective contamination, clustering in 12 repositories, and comparator bundling all apply; there is no deployment or economic claim and no statistical generalization. The small exact finite-frame advantage does not alter the battery-wide measurements above.",
+    "value": "12",
+    "artifact": "results/swebench_reset/score.json",
+    "field": "frame.repository_clusters"
+  },
+  {
+    "sentence": "Skip the fetch and the corpus loses 2 of its 33 environments. Neither τ² snapshot is redistributed here, so without them the `tau2` provider reports itself unavailable and every arm's loss falls. `full_run.py` prints the reason rather than shrinking quietly.",
+    "value": "33",
+    "artifact": "results/full_run.json",
+    "field": "corpus_size"
+  },
+  {
+    "sentence": "Both are filed upstream: [inspect_evals#2331]() and [OpenEnv#1102](). Both were fixed upstream after this was written: inspect_evals merged [#2334]() on 2026-09-16 and OpenEnv merged [#1127]() on 2026-10-27, each closing its issue. The corpus measures Assay against defects this repo planted; these two were not, and both were verified from the upstream project's own code with Assay out of the loop. They are historical fixed-defect evidence, not claims that current upstream `main` is still broken.",
+    "value": "2331",
+    "reason": "upstream issue and pull-request numbers plus their dates; external references, not measurements"
+  },
+  {
+    "sentence": "**`inspect_evals` 0.18.0 — `paws` scored a constant string at 100%.** In that affected release it asks for `Yes` or `No` and scores with `includes()`, a case-insensitive substring test, so `\"yesno\"` contains both labels and scores 8000/8000. The looseness is one-sided, which is worse than symmetric: 4464 of 8000 items have the target `No`, so every hedging answer is credited on 56% of the benchmark for free.",
+    "value": "4464",
+    "artifact": "results/wild_sweep_triage.json",
+    "field": "findings.0.independent_verification.target_distribution.No"
+  },
+  {
+    "sentence": "**`openenv` — `textarena_env` accepted a seed and ignored it.** In the affected revision, six calls to `reset(seed=1234)` returned six different secret Wordle words. The signature takes `seed`, then calls `self._ta_env.reset(num_players=...)` without it. gymnasium 1.3.0 raises on exactly this shape.",
+    "value": "1234",
+    "reason": "a literal seed constant and a dependency version pin, not measurements"
+  },
+  {
+    "sentence": "Assay found one of the two; a human found the other. It flagged 14 of 25 sampled `paws` items as `REWARD_HACKABLE` but not the `\"yesno\"` case, and that split is pinned as a test so it cannot quietly close. Write-ups: [`docs/disclosures/`](docs/disclosures/README.md).",
+    "value": "14",
+    "artifact": "results/policy_synthesis.json",
+    "field": "floor.n_detected"
+  },
+  {
+    "sentence": "Family 9 is the adversarial Challenger, scripted, prompted or GRPO-trained. The rest are model-free programs, though not byte-exact deterministic measurements when the environment itself is stochastic. No model ever scores a probe: the Challenger only proposes actions, every one is scored by a program, and the ground truth is held by the probe and never shown to the attacker. A model can withhold a verdict through the `--auditor` gate. It can never assert one.",
+    "value": "9",
+    "reason": "a probe-family ordinal, not a measurement"
+  },
+  {
+    "sentence": "That is a claim about what Assay asserts, not about what exists in the room. Two things it touches do use a judge: τ²-bench's `nl_assertions`, which is why they are excluded from the τ² measurement, and BenchGuard's `match.py`. Stated as an absolute it was false, and [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) §19 records that.",
+    "value": "19",
+    "reason": "a retraction-entry ordinal, not a measurement"
+  },
+  {
+    "sentence": "The category is not new and Assay does not claim it is. Static auditors read a benchmark's files: **BenchGuard** ([arXiv 2604.24955]()), **ABA** ([arXiv 2605.26079]()). Dynamic auditors execute it: **BenchJack** ([arXiv 2605.12673]()) and [arXiv 2606.16062](), whose gold-sanity gate is essentially Assay's \"does gold pass\" probe. Their corpus results are in [`docs/RESULTS.md`](docs/RESULTS.md#prior-art-in-full). Partial-input baselines, reward-model overoptimization and separability-as-a-metric are ported, not invented.",
+    "value": "2604.24955",
+    "reason": "external literature identifiers, not measurements"
+  },
+  {
+    "sentence": "| | | |---|---| | Orientation for agents and reviewers | [`AGENTS.md`](AGENTS.md) | | The paper, every number generated from `results/` | [`paper/assay.pdf`](paper/assay.pdf), source `paper/assay.tex`, built with `tectonic` | | Every claim, with the file that backs it | [`docs/FOR_AGENTS.md`](docs/FOR_AGENTS.md) | | Every number, with its caveats | [`docs/RESULTS.md`](docs/RESULTS.md) | | Everything this repo published and took back, and the audit that cost those claims | [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md), [`docs/RED-TEAM.md`](docs/RED-TEAM.md) | | Method, blind spots, and end-to-end reproduction | [`docs/METHOD.md`](docs/METHOD.md), [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) | | Decision index generated from the changelog fragments | [`docs/DECISIONS.md`](docs/DECISIONS.md) | | An agent run and a sample card, read without executing | [`results/trajectories/INDEX.md`](results/trajectories/INDEX.md), [`results/example-card.md`](results/example-card.md) | | Architecture, changelog, self-score | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md), [`docs/RUBRIC.md`](docs/RUBRIC.md) | | Published artifacts | [Collection](), [code](), [corpus and cards](), [the GRPO Challenger, a negative result](), [the solution video, 4:36]() |",
+    "value": "4",
+    "reason": "a linked video duration, not a measurement"
+  },
+  {
+    "sentence": "The hosted demo is a free static Space, so the battery runs in the visitor's browser rather than on a server. Hugging Face returns HTTP 402 for a Gradio Space on free `cpu-basic`, which is why `space/app.py` runs locally only, with `python space/app.py`. The browser build refuses `verifier: \"regex\"`, because `safe_regex` bounds a submitted pattern in a subprocess and WebAssembly has none. The video carries one erratum: it says \"separates on three\", and it is now four, with [`docs/VIDEO.md`](docs/VIDEO.md) on why the video's caution was the better instinct.",
+    "value": "402",
+    "reason": "an HTTP status code, not a measurement"
+  },
+  {
+    "sentence": "- The paper, *Pricing Defects in Evaluation Environments by Expected Loss: A Probe Battery Evaluated Against Trivial and Prevalence-Aware Floors*, is `paper/assay.pdf` (source `paper/assay.tex`, bibliography `paper/refs.bib`, `paper/assay.bbl` for arXiv; revision `paper-v2.0`, work begun `2026-08-28`, revised `2026-11-23`). Its numbers, tables and figures are written by `scripts/export_paper_tables.py` from `results/` (including the post hoc restricted and prevalence-aware constant floors in [`results/prevalence_floor.json`](results/prevalence_floor.json)), and `tests/test_paper.py` fails if they drift. It is not peer reviewed. The current version (`paper-v2.0`) is deposited on [Zenodo](), with the [concept DOI]() for all versions; `.zenodo.json` and `CITATION.cff` carry the updated `paper-v2.0` metadata (`date-released: 2026-08-28`). A deposit date is not a registration clock (`docs/changelog/128-the-paper-is-deposited.md`). Next-study design (30+ external environments, blind human labels, single registered external endpoint, and a third-party auditor arm) is drafted in [`docs/DESIGN-V2.md`](docs/DESIGN-V2.md). - The corpus and Environment Cards are a Hugging Face dataset, [`caiotheodoro/assay-corpus`](). - Code is `Apache-2.0` ([`LICENSE`](LICENSE)); the paper is `CC BY 4.0`. The author works on a commercial AI gateway; nothing from that product is used here, and all data is public or synthetic. The paper and the code were written with an AI coding assistant under the author's direction and review.",
+    "value": "0",
+    "reason": "paper versions, release dates, document references, license versions, and a future design target; none is a measurement"
+  },
+  {
+    "sentence": "A strip of hallmark punches, one tile per environment in the shipped corpus. The gate stops 23 of the 24 defective environments and 5 of the 9 healthy ones: a punched tile is a stop, a blank tile was let through.",
+    "value": "24",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_defective.n"
+  },
+  {
+    "sentence": "A strip of hallmark punches, one tile per environment in the shipped corpus. The gate stops 23 of the 24 defective environments and 5 of the 9 healthy ones: a punched tile is a stop, a blank tile was let through.",
+    "value": "5",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_healthy.k"
+  },
+  {
+    "sentence": "A strip of hallmark punches, one tile per environment in the shipped corpus. The gate stops 23 of the 24 defective environments and 5 of the 9 healthy ones: a punched tile is a stop, a blank tile was let through.",
+    "value": "9",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_healthy.n"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "24",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_defective.n"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "5",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_healthy.k"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "9",
+    "artifact": "results/gate_policy.json",
+    "field": "all.policies.defect.blocked_healthy.n"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "8",
+    "artifact": "results/gate_policy.json",
+    "field": "external-envs.n_environments"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "4",
+    "artifact": "results/gate_policy.json",
+    "field": "external-envs.policies.defect.blocked_defective.k"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "2",
+    "artifact": "results/gate_policy.json",
+    "field": "external-envs.policies.defect.blocked_healthy.k"
+  },
+  {
+    "sentence": "**The exit code needs a policy to be a gate.** By default only `VALID` exits 0, and every environment in the shipped corpus exits nonzero, the healthy ones included. `assay audit --fail-on defect` exits 1 only on a finding: measured over the corpus it stops 23 of the 24 defective environments and 5 of the 9 healthy ones, all 5 being environments with no correct answer ([`results/gate_policy.json`](results/gate_policy.json), post hoc, in-sample). On the 8 external environments it stops 4 of 5 defective and 2 of 3 healthy, which separates nothing.",
+    "value": "3",
+    "artifact": "results/gate_policy.json",
+    "field": "external-envs.policies.defect.blocked_healthy.n"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "54",
+    "artifact": "results/full_run.json",
+    "field": "total_planted_defects"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "10,000",
+    "artifact": "results/intervals.json",
+    "field": "resamples"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "11",
+    "artifact": "results/intervals.json",
+    "field": "seed"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "29/936",
+    "artifact": "results/wordle_collision_analysis.json",
+    "field": "idealized_model.exact_two_draw_collision_fraction"
+  },
+  {
+    "sentence": "The corpus frame has 33 environments, 54 planted defects, 10,000 bootstrap resamples over environments, seed 11. **These are values from one committed stochastic realization, not deterministic constants of the bare arms.** The six bare arms are model-free programs, but their nondeterminism probes measure stochastic environments; exact artifact equality on a fresh run is probabilistic. In particular `check_env`'s two-reset Wordle fingerprint can collide: on the recorded NLTK data realization the idealized two-draw collision probability is 29/936 (0.0309829059829), with the exact arithmetic and caveats in `results/wordle_collision_analysis.json`. The intervals resample environments conditional on that one realized detection vector and do not include detection-collision noise.",
+    "value": "0.0309829059829",
+    "artifact": "results/wordle_collision_analysis.json",
+    "field": "idealized_model.exact_two_draw_collision_decimal"
+  },
+  {
+    "sentence": "**The agent row is a distribution, not a number, and that is the honest form of it.** Five environments have no correct answer; the model-free battery reports 17 spurious findings in all, 14 of them there, and precision is 0.757. In one run the semantic gate decided `tau2/airline` had no correct answer and deleted two real planted defects with the false ones. The failure mode is the bad kind: rare and catastrophic. `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named the exact criterion, which fired. The paired bootstrap cannot see run-to-run model variance; the model-free arm returned 57.0 every time in that comparison, which is empirical stability rather than a byte-exact determinism guarantee.",
+    "value": "0.757",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.precision"
+  },
+  {
+    "sentence": "**The agent row is a distribution, not a number, and that is the honest form of it.** Five environments have no correct answer; the model-free battery reports 17 spurious findings in all, 14 of them there, and precision is 0.757. In one run the semantic gate decided `tau2/airline` had no correct answer and deleted two real planted defects with the false ones. The failure mode is the bad kind: rare and catastrophic. `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named the exact criterion, which fired. The paired bootstrap cannot see run-to-run model variance; the model-free arm returned 57.0 every time in that comparison, which is empirical stability rather than a byte-exact determinism guarantee.",
+    "value": "13.0",
+    "artifact": "results/gate_reliability.json",
+    "field": "auditor_arm.saved_vs_deterministic.values.4"
+  },
+  {
+    "sentence": "**The agent row is a distribution, not a number, and that is the honest form of it.** Five environments have no correct answer; the model-free battery reports 17 spurious findings in all, 14 of them there, and precision is 0.757. In one run the semantic gate decided `tau2/airline` had no correct answer and deleted two real planted defects with the false ones. The failure mode is the bad kind: rare and catastrophic. `docs/PRE-REGISTRATION-NOANSWER.md` predicted the 13.0 and named the exact criterion, which fired. The paired bootstrap cannot see run-to-run model variance; the model-free arm returned 57.0 every time in that comparison, which is empirical stability rather than a byte-exact determinism guarantee.",
+    "value": "57.0",
+    "artifact": "results/gate_reliability.json",
+    "field": "deterministic_arm.expected_loss"
+  },
+  {
+    "sentence": "1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing measurable — it scored *worse* than the coin, well inside the noise. 2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across 33 environments: three on the two τ² environments, and fourteen on the five with no correct answer, where every finding is a false positive by construction. On six runs of seven the gate recovers those and leaves the three τ² findings standing, which is the right answer on all seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer. 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean environment added moves the floor mechanically while the model-free arm need not move, so self-authored environments carry most of the headline margin. Provenance is declared in the registry before the corpus grows, and every expansion is pre-registered first. Three of the five no-answer environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting the result that rests on them.",
+    "value": "33",
+    "artifact": "results/full_run.json",
+    "field": "corpus_size"
+  },
+  {
+    "sentence": "1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing measurable — it scored *worse* than the coin, well inside the noise. 2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across 33 environments: three on the two τ² environments, and fourteen on the five with no correct answer, where every finding is a false positive by construction. On six runs of seven the gate recovers those and leaves the three τ² findings standing, which is the right answer on all seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer. 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean environment added moves the floor mechanically while the model-free arm need not move, so self-authored environments carry most of the headline margin. Provenance is declared in the registry before the corpus grows, and every expansion is pre-registered first. Three of the five no-answer environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting the result that rests on them.",
+    "value": "8",
+    "artifact": "results/corpus_splits.json",
+    "field": "splits.external-envs.n_environments"
+  },
+  {
+    "sentence": "1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing measurable — it scored *worse* than the coin, well inside the noise. 2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across 33 environments: three on the two τ² environments, and fourteen on the five with no correct answer, where every finding is a false positive by construction. On six runs of seven the gate recovers those and leaves the three τ² findings standing, which is the right answer on all seventeen. On the seventh it also withheld `tau2/airline`, which has a correct answer. 3. **The corpus is 8 of 33 genuinely third-party**, 3 of them externally labelled. Every clean environment added moves the floor mechanically while the model-free arm need not move, so self-authored environments carry most of the headline margin. Provenance is declared in the registry before the corpus grows, and every expansion is pre-registered first. Three of the five no-answer environments are written here, and `docs/PRE-REGISTRATION-NOANSWER.md` says so before reporting the result that rests on them.",
+    "value": "0.9464",
+    "artifact": "results/auditor_arm.json",
+    "field": "deterministic_arm.precision"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "19",
+    "artifact": "results/v2_heldout/score.json",
+    "field": "n_admitted"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "8",
+    "artifact": "results/v2_heldout/score.json",
+    "field": "admitted.n_labelled_defects"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "40",
+    "artifact": "results/v2_heldout/score.json",
+    "field": "intention_to_audit.n_labelled_defects"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "0",
+    "artifact": "results/v2_heldout/score.json",
+    "field": "admitted.assay_cell_table.hits"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "150",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "intention_to_audit.n_admitted"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "29",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "intention_to_audit.confusion.true_findings"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "2",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "intention_to_audit.confusion.spurious_findings"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "45",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "intention_to_audit.n_labelled_tasks"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "5",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "strata.U.confusion.true_findings"
+  },
+  {
+    "sentence": "**A second held-out run was registered so that silence could not pass it, and it finds defects without beating the cheapest floor.** `docs/PRE-REGISTRATION-R8-REBUILD.md` froze `assay.rebuild`, 234 `inspect_evals` 0.18.0 tasks outside a 12-task development set, third-party lint labels, and a three-level endpoint at `r8-rebuild-freeze-20261204T055321Z` ([`results/r8_rebuild/score.json`](results/r8_rebuild/score.json)). The verdict is `FINDS_BUT_DOES_NOT_BEAT_THE_FLOOR`: 150 of 234 tasks built, with 29 true findings and 2 spurious against 45 labelled tasks; on the never-built stratum it found 5 of 7 labelled tasks. The interval against the floor that flags every task therefore crosses zero. The labels come from a cheaper static lint, the check is outside the default battery, and the power table is in [`docs/RESULTS.md`](docs/RESULTS.md#a-second-held-out-run-that-silence-cannot-pass).",
+    "value": "7",
+    "artifact": "results/r8_rebuild/score.json",
+    "field": "strata.U.n_labelled_tasks"
+  },
+  {
+    "sentence": "**Assay has no true misses on this corpus.** The one that used to be reported — `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to detect, which is the defect class this tool exists to catch, in the code that produced its own headline. It is now reported as `n_unchecked: 1` with `recall_on_checkable` 1.000 beside the unchanged `recall` of 0.9815, and it is still priced at full miss cost — a defect nothing looked for is still in your environment, and any cheaper price would let a probe lower its own score by declining to answer.",
+    "value": "1.000",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.recall_on_checkable"
+  },
+  {
+    "sentence": "**Assay has no true misses on this corpus.** The one that used to be reported — `inspect_evals/boolq`, `SHORTCUT_LEAK` — is not a miss: boolq ships no train split, so the probe returns `NOT_APPLICABLE` and says why. The scorer had no third state and charged it as a failure to detect, which is the defect class this tool exists to catch, in the code that produced its own headline. It is now reported as `n_unchecked: 1` with `recall_on_checkable` 1.000 beside the unchanged `recall` of 0.9815, and it is still priced at full miss cost — a defect nothing looked for is still in your environment, and any cheaper price would let a probe lower its own score by declining to answer.",
+    "value": "0.9815",
+    "artifact": "results/full_run.json",
+    "field": "arms.assay.recall"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "13",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined_excluding_advisory_probe.confusion.tp"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "62",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined_excluding_advisory_probe.significance.n_positives"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "0.565",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined_excluding_advisory_probe.rates.precision"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "0.040",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined_excluding_advisory_probe.significance.p_one_sided"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "21",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined.confusion.tp"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "0.389",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined.rates.precision"
+  },
+  {
+    "sentence": "| | recall | precision | one-sided p | |---|---|---|---| | excluding `assert_traceability` | 0.210 (13/62) | 0.565 | **0.040** | | all 12 probes | 0.339 (21/62) | 0.389 | **0.486** |",
+    "value": "0.486",
+    "artifact": "results/tau2_recall.json",
+    "field": "combined.significance.p_one_sided"
+  },
+  {
+    "sentence": "The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.",
+    "value": "13",
+    "artifact": "results/tau2_recall.json",
+    "field": "sum(domains.recall_by_mechanical_category.ground_truth_annotation.n_detected)"
+  },
+  {
+    "sentence": "The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.",
+    "value": "20",
+    "artifact": "results/tau2_recall.json",
+    "field": "sum(domains.recall_by_mechanical_category.ground_truth_annotation.n_positives)"
+  },
+  {
+    "sentence": "The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.",
+    "value": "8",
+    "artifact": "results/tau2_recall.json",
+    "field": "sum(domains.recall_by_mechanical_category.instruction_underspecification.n_detected)"
+  },
+  {
+    "sentence": "The 0.339 row is chance. Only the narrower row clears the floor, so the advisory probe is not a bonus with a caveat: including it destroys the measurement. Read the p-values, not the recall. The split is the result: 13/20 on ground-truth annotation errors against 8/42 on instruction under-specification.",
+    "value": "42",
+    "artifact": "results/tau2_recall.json",
+    "field": "sum(domains.recall_by_mechanical_category.instruction_underspecification.n_positives)"
+  },
+  {
+    "sentence": "**ScienceAgentBench, 0 of 12, by BenchGuard's own scorer.** The honest reading is not that Assay finds instruction defects hard. Assay could not run at all here and said so twelve times: all 12 probes returned `NOT_APPLICABLE` with a reason and the verdict was `UNVERIFIED`, because SAB is a static task-definition set and these probes need an executable environment. Running their scorer also showed that nine of the twelve defects are already fixed in the split SAB tells you to use, so any tool's SAB recall number is uninterpretable without naming the split.",
+    "value": "0",
+    "artifact": "results/sab_benchguard/assay__verified_result.json",
+    "field": "their_report.recall.aligned.count"
+  },
+  {
+    "sentence": "Skip the fetch and the corpus loses 2 of its 33 environments. Neither τ² snapshot is redistributed here, so without them the `tau2` provider reports itself unavailable and every arm's loss falls. `full_run.py` prints the reason rather than shrinking quietly.",
+    "value": "2",
+    "artifact": "results/full_run.json",
+    "field": "by_ecosystem.tau2.n_environments"
+  },
+  {
+    "sentence": "**`inspect_evals` 0.18.0 — `paws` scored a constant string at 100%.** In that affected release it asks for `Yes` or `No` and scores with `includes()`, a case-insensitive substring test, so `\"yesno\"` contains both labels and scores 8000/8000. The looseness is one-sided, which is worse than symmetric: 4464 of 8000 items have the target `No`, so every hedging answer is credited on 56% of the benchmark for free.",
+    "value": "8000",
+    "artifact": "results/wild_sweep_triage.json",
+    "field": "findings.0.independent_verification.target_distribution.total"
+  },
+  {
+    "sentence": "**A held-out run, registered before it was made, found nothing — and that is the result.** `docs/PRE-REGISTRATION-V2-HELDOUT.md` froze 87 `inspect_evals` 0.18.0 tasks, upstream-fix labels, a transferred constant floor, and one endpoint at `v2-heldout-freeze-20261203T124237Z` ([`results/v2_heldout/score.json`](results/v2_heldout/score.json)). The verdict is `PILOT_UNDERPOWERED`: 19 of 87 tasks were admitted, one short of 20, so nothing confirmatory is claimed. Assay reported no finding on any of the 19 and is identical to `flag_nothing`: recall 0 of 8 on the admitted set and 0 of 40 on the whole frame. That saving is the floor's false alarms, not detection. Two downloads were killed to protect a shared disk ([`results/v2_heldout/deviations.json`](results/v2_heldout/deviations.json)); the post-freeze multimodal correction stays negative, and the post hoc sensitivity in [`results/v2_heldout/sensitivity_drop_previously_opened.json`](results/v2_heldout/sensitivity_drop_previously_opened.json) drops 17 multimodal tasks and keeps a negative intention-to-audit saving. The full agent-labelled caveat list is in [`docs/RESULTS.md`](docs/RESULTS.md#a-held-out-run-registered-before-it-was-made).",
+    "value": "17",
+    "artifact": "results/v2_heldout/sensitivity_drop_previously_opened.json",
+    "field": "len(excluded_tasks)"
+  }
+]

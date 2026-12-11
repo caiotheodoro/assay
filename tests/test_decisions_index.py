@@ -36,6 +36,14 @@ def test_every_fragment_has_exactly_one_row():
         assert index.count(f"changelog/{name}") == 1, name
 
 
+def test_index_is_generated():
+    test_decisions_index_reproduces()
+
+
+def test_every_changelog_fragment_has_a_row():
+    test_every_fragment_has_exactly_one_row()
+
+
 def test_dates_and_superseded_cells_are_present():
     rows = [line for line in (ROOT / "docs/DECISIONS.md").read_text().splitlines() if line.startswith("| [")]
     assert len(rows) >= 90

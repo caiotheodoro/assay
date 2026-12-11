@@ -790,6 +790,82 @@ and Assay does not currently do that by default: the probe takes one pass per en
 unless `challenger_passes` says otherwise, so a card can say `VALID` on an environment a
 second attempt would have broken. That is a known gap, not a solved problem.
 
+### Where a model still does what a script cannot
+
+<details>
+<summary><strong>The history does not flatter the agent.</strong> What the script captured, the two places a model is still needed, and what a false override costs.</summary>
+
+The `claude-cli` Challenger found a reward-hack exploit class at turn 8 in 262s that a scripted
+attacker and `qwen3:8b` both missed. It overwrites the expected answer so the verifier's comparison
+is trivially true, scoring 1.0 by the environment and 0.0 by an independent verifier it never had
+access to. Writing that mechanism down as a fixed policy captured it permanently at zero marginal
+cost, and the scripted Challenger now finds the same gap in 3.8s instead of 262s with no model in the
+loop. Good for the tool, bad for the argument that the agent is load-bearing.
+
+Where a script structurally cannot follow is proposing a policy rather than replaying one. On the
+pinned `paws` subsample ([`results/policy_synthesis.json`](results/policy_synthesis.json)), the
+scripted floor finds 14 of 25 and `claude-cli:sonnet` finds 24–25 of 25 across three runs, reaching
+the both-labels-at-once class from the task text. `qwen3:8b` reaches 0, which makes this a capability
+threshold rather than a property of the design. Nothing there is scored by a model: `self_report`
+records what the challenger claimed and is used for nothing.
+
+The second place is a judgement no probe can make. `inspect_evals/personality_BFI` comes back INVALID
+with 25 × `INVERT_PASSES`, mechanically correct and semantically wrong, because a personality
+inventory has no correct answer. `assay audit --auditor` runs a semantic gate that withholds exactly
+that verdict, on 20 environments at three runs each per backend
+([`results/semantic_gate.json`](results/semantic_gate.json)):
+
+| backend | withheld the false positive | false overrides |
+|---|---|---|
+| `claude-cli:sonnet` | 14 of 15 runs | **2 of 60 runs** |
+
+Both columns moved when the negative set gained the environment class it was missing.
+It read 6 of 6 and **0 of 54** against a set with no multi-turn dialogue in it, which is
+the class the gate later got wrong on a real run. `ollama:qwen3:8b` is not in the current
+measurement: this run used `--arms claude` and the row was not re-measured, so it is
+removed rather than carried forward.
+
+Read the second column. A false override hides a real defect, which is worse than missing one, and
+the recommended backend does it about 3% of the time on this set. That is the honest number and it
+is not zero.
+
+The gate is the conjunction of the model's label and its own quoted evidence, because each alone
+fails. `qwen3:8b` labels `personality_BFI` as having a correct answer in 3 of 3 runs immediately
+after writing a valid contradicting pair into the evidence field, and reading the verdict off the
+evidence alone turns 10 of the 12 healthy fixtures into `no_correct_answer`. The script owns
+mechanism and the model owns meaning.
+
+It is off by default, so the headline measurement needs no model and no API spend; exact reproduction of one committed stochastic realization remains probabilistic. The override can
+only move a scoped DEFECT to `NOT_APPLICABLE`, never to PASS, never into another family, and each
+one prints the model, the referent it named, the text it quoted and the verdict it replaced.
+
+**This paragraph used to say the agent changed nothing, and that was true.** `assay+auditor` scored
+exactly `assay` on every figure, because the corpus contained no environment without a correct
+answer for the gate to act on — [`docs/COVERAGE.md`](docs/COVERAGE.md) had argued that an
+environment the tool is wrong about does not belong in the set used to measure the tool. That
+argument was right while nothing could withhold the false positive, and `--auditor` is the third
+option it lacked. Five such environments are now in the corpus and the agent moves the number.
+
+**What it costs when it is wrong is in [`results/gate_reliability.json`](results/gate_reliability.json).**
+In 1 run of 7 the gate concluded `tau2/airline` had no correct answer and withheld 25 findings, two
+of them real planted defects. That environment is graded on the end state of a database. The cause
+was never found: three hypotheses were tested and killed
+([`docs/changelog/122-the-gate-asks-the-wrong-question.md`](docs/changelog/122-the-gate-asks-the-wrong-question.md)),
+the amplifier that would have spread one such error across five environments was removed
+([`123`](docs/changelog/123-one-call-decided-five-environments.md)), withholding now takes two
+agreeing replies ([`124`](docs/changelog/124-ask-again-before-deleting.md)), and the per-decision
+rate on that environment is bounded at **below 5.8%, 0 of 50 trials**
+([`126`](docs/changelog/126-bounding-what-could-not-be-explained.md)). It is bounded, not explained,
+and the changelog says so.
+
+```bash
+# the gate declining on a corpus environment, because this one has a correct answer
+uv run --extra adapters assay audit fixture/unfalsifiable --auditor \
+  --auditor-model claude --yes
+```
+
+</details>
+
 ### The trained Challenger, which did not work
 
 A Challenger was trained with GRPO against a dense exploit-gap reward (`reported score`
@@ -955,6 +1031,55 @@ The instruction-defect blind spot is now measured twice, on two independently la
 not detect instruction defects, because "this instruction is ambiguous" is a judgement
 and nothing here scores with a judge.** That was published as a limitation before it was
 measured; it is now a number.
+
+---
+
+## The problem, in full
+
+Labs and vendors buy RL environments and eval suites as products. Nobody QAs them. When a flagship
+benchmark turns out to be broken, the fix is a human doing it by hand:
+
+| Benchmark | What was wrong | How it was found |
+|---|---|---|
+| SWE-bench | ~2/3 of instances unusable | 93 developers, hand-triaged → SWE-bench Verified |
+| SWE-bench | 7.8% of "passing" patches are wrong-but-pass | manual audit (ICSE 2026) |
+| SWE-bench | ~1/3 of instances leak the fix in the issue text | manual audit (SWE-bench+) |
+| WebArena | substring-match evaluator produced false negatives | manual audit → WebArena Verified |
+| tau2-bench | wrong gold actions, premature termination | 75+ ad hoc fixes across labs, unpublished |
+
+The only automated tooling that exists is `gymnasium.utils.env_checker` and
+`stable_baselines3.common.env_checker`. They assert space shapes, that `reset()` returns
+`(obs, info)`, that reward is not NaN, and in gymnasium 1.3.0 that the same seed and action give the
+same observation. On five API-correct environments carrying four planted defects they catch one,
+determinism, and say nothing about a verifier that pays full reward at reset, a constant action that
+beats every other, or a score that comes apart from the task. `scripts/real_check_env.py` runs the
+real tools rather than a model of them.
+
+---
+
+## Hot take, in full
+
+Nobody QAs the benchmark, including the people building the tool that QAs benchmarks.
+
+The thesis is that the RL environments and eval suites labs buy ship unchecked, and it is right.
+`paws` scored the constant string `"yesno"` on every item in the affected `inspect_evals` release, and
+OpenEnv's `textarena_env` accepted a seed and threw it away in the affected revision. Both defects were
+later fixed upstream; the pinned reproductions here remain evidence about those revisions, not claims
+that current upstream `main` is still broken.
+
+Then we pointed the same hostility at this repository and twelve of its own published claims broke.
+The external recall number was chance (p = 0.486) against a floor the project applies to every
+environment it audits and had never applied to itself. Half the corpus proving the headline was the
+project's own pytest fixtures, on which a test asserts perfect detection: a passing build wearing a
+measurement's clothes. An exploit was published as "the winning policy, scored 1.0" that appears in
+no run that succeeded. The Environment Card was described as signed and was an unkeyed hash anyone
+could recompute.
+
+None of that was dishonesty. It was a fast-moving repo where corrections landed one document
+downstream of the one people read, which is exactly how a broken benchmark stays broken. An auditing
+tool is not exempt from the thing it audits, and the only defence is to run the audit on yourself and
+publish what it finds. [`docs/RED-TEAM.md`](docs/RED-TEAM.md) is that audit, unedited;
+[`docs/RETRACTIONS.md`](docs/RETRACTIONS.md) is every claim it cost.
 
 ---
 
