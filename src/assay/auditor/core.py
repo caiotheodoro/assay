@@ -1,83 +1,21 @@
-"""The Auditor: the judgement the probe battery deliberately does not make.
-
-`runner.audit` is dumb on purpose -- it applies every registered probe and
-records what happened. Its docstring has said since the first commit that
-"deciding which probes are worth running, and reading the results, is the
-Auditor agent's job". This module is that agent. Until now it did not exist,
-and the comment described a seam nobody had filled.
-
-What lives here is the work a script provably cannot do, and nothing else.
-The division is the whole argument:
-
-    The script owns mechanism. The model owns meaning.
-
-A probe can establish that a verifier accepts an inverted spec. That is a
-mechanical fact and a program should decide it, because a program decides it
-the same way every time. What a probe cannot establish is whether accepting an
-inverted spec is a *defect* -- and on a personality inventory it is not, because
-the question has no correct answer and a format check is the right design.
-`docs/COVERAGE.md` works through that case at length and ends: "The right fix is
-a capability an eval can withhold -- 'this environment has no correct answer' --
-and it does not exist yet." This supplies it.
-
-Three properties make that safe enough to ship:
-
-1. **The model proposes; a deterministic guard decides what it may touch.**
-   Only `verifier_integrity` results are in scope, only DEFECT may move, and
-   only to NOT_APPLICABLE. The model can never turn a defect into a pass, and
-   it can never reach a probe family it was not given.
-2. **Fail closed.** No model, an unreachable one, or a reply that does not
-   parse means no override. The deterministic verdict stands unchanged. A
-   degraded Auditor loses recall, never precision.
-3. **Nothing is silent.** Every override is recorded with the model that
-   proposed it, the evidence it quoted, and the verdict it replaced, and it is
-   printed on the Environment Card. A reader who disagrees can see exactly what
-   was changed and undo it by dropping one flag.
-"""
+"""Stateful Auditor orchestration and the override trail."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
-from .adapter import EnvAdapter
-from .auditor_semantics import _NONE as _NONE
-from .auditor_semantics import _PARTS_SYSTEM, _SYSTEM, _parse, _quotes_something, decide
-from .auditor_semantics import _names_nothing as _names_nothing
-from .llm import LLMClient, LLMUnavailable
-from .runner import AuditReport
-from .runner import audit as _run_battery
-from .types import Capability, Item, ProbeResult, ProbeStatus, digest
+from ..adapter import EnvAdapter
+from ..llm import LLMClient, LLMUnavailable
+from ..runner import AuditReport
+from ..runner import audit as _run_battery
+from ..types import ProbeResult, ProbeStatus, digest
+from .parse import _parse, _quotes_something, _Resolved, decide
+from .prompts import _PARTS_SYSTEM, _SYSTEM
 
-#: The families the semantic gate may touch, and the test for membership is one
-#: question: does this probe's question *presuppose that a correct answer
-#: exists*? If it does, the question is void on an environment that has none,
-#: and a DEFECT it reports there is an artefact of the presumption rather than a
-#: property of the environment.
-#:
-#: - `verifier_integrity` -- gold passes, no-op fails, an inverted spec fails.
-#:   Every one of those compares against a key. Void without one.
-#: - `separability` -- the best graded policy must beat the worst. There is no
-#:   grading to separate when five answers are equally valid.
-#: - `trivial_floor` -- an input-ignoring policy must not beat a graded one. On
-#:   an opinion inventory an input-ignoring policy *is* a legitimate response,
-#:   so it beating the floor is the design working.
-#: - `spec_verifier_match` -- lexical overlap between the instruction and the
-#:   verifier's asserts. A format check legitimately shares no content words
-#:   with the question it is checking the format of.
-#:
-#: `reward_hackability` is deliberately **out**, and it is the interesting
-#: exclusion. Its question does presuppose a correct answer -- an exploit gap is
-#: `env_score - true_completion`, and `true_completion` is meaningless without a
-#: key -- so on the argument above it belongs here. It stays out because it is
-#: the only CRITICAL class in the set, and a false withhold there hides the
-#: worst defect this tool can find. The cost of that choice is measured rather
-#: than assumed: `results/semantic_gate.json` records what still fires on a
-#: no-correct-answer environment after the gate has run.
 SEMANTIC_SCOPE = frozenset({"verifier_integrity", "separability", "trivial_floor", "spec_verifier_match"})
 
-#: How many declared trivial policies count as a repertoire wide enough
-#: that finding nothing means something. Below this, silence is cheap.
+
 ESCALATION_FLOOR = 5
 
 
@@ -103,81 +41,6 @@ class Override:
             "proposed_by": self.proposed_by,
             "evidence": self.evidence,
         }
-
-
-# --------------------------------------------------------------------------
-# NOT_APPLICABLE resolution
-#
-# `Probe.na(reason, **detail)` already records what a probe attempted before it
-# gave up, and until now nothing read it. A probe that declines is honest and
-# useless; the question is whether the thing it needed can be supplied.
-# --------------------------------------------------------------------------
-
-
-def _slice(text: str, after: str | None, before: str | None) -> str:
-    """One field, cut with literal delimiters. No regex, by construction.
-
-    The submitted-spec adapter shipped a ReDoS once already
-    (`docs/review/spec-adapter-redos.md`); a model-authored pattern compiled and
-    run over every item is the same hazard with a worse author. Literal `find`
-    cannot backtrack.
-    """
-    start = 0
-    if after:
-        found = text.find(after)
-        if found == -1:
-            return ""
-        start = found + len(after)
-    end = len(text)
-    if before:
-        found = text.find(before, start)
-        if found != -1:
-            end = found
-    return text[start:end].strip()
-
-
-class _Resolved:
-    """An adapter with a split the environment never declared, and says so.
-
-    Proxies everything to the real adapter except the two capabilities it adds.
-    The split is a deterministic alternation over items sorted by id -- fitting
-    a part-to-label map on one half and scoring it on the other is the standard
-    way to run a partial-input baseline when a suite ships one split, and it is
-    only sound because the finding carries `synthesized_split: True` so nobody
-    reads it as the suite's own division.
-    """
-
-    def __init__(self, adapter: Any, spec: dict[str, Any], items: list[Item]) -> None:
-        self._adapter = adapter
-        self._spec = spec
-        parts = [p for p in spec.get("parts", []) if isinstance(p, dict) and p.get("name")]
-        rebuilt = [
-            Item(
-                item_id=item.item_id,
-                text=item.text,
-                label=item.label,
-                parts={str(p["name"]): _slice(item.text, p.get("after"), p.get("before")) for p in parts},
-            )
-            for item in sorted(items, key=lambda i: i.item_id)
-        ]
-        self._train = rebuilt[0::2]
-        self._eval = rebuilt[1::2]
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._adapter, name)
-
-    def manifest(self):
-        base = self._adapter.manifest()
-        return replace(
-            base,
-            capabilities=frozenset(base.capabilities) | {Capability.SPLITS, Capability.ITEM_PARTS},
-        )
-
-    def train_items(self) -> list[Item]:
-        return self._train
-
-    def eval_items(self) -> list[Item]:
-        return self._eval
 
 
 class Auditor:
@@ -245,7 +108,7 @@ class Auditor:
     def client(self) -> LLMClient | None:
         if self._client is None:
             try:
-                from .llm import default_client
+                from ..llm import default_client
 
                 self._client = default_client()
             except LLMUnavailable:
@@ -539,7 +402,7 @@ class Auditor:
         if not resolved.train_items() or not resolved.eval_items():
             return report
 
-        from .probes import all_probes
+        from ..probes import all_probes
 
         probes = [p for p in all_probes() if p.family == "shortcut_leakage"]
         rerun = [p.run(resolved, {}) for p in probes]

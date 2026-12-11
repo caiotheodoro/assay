@@ -1,19 +1,17 @@
 line-length = 120
 target-version = "py312"
-# Frozen untouchable files plus the active containment/approval lane.  The two
-# sets are pinned and distinguished in tests/test_code_hygiene.py; the lane is
-# not frozen evidence and is excluded only because editing it is forbidden while
-# that lane is active.
+# Frozen untouchable files plus the active containment/approval adapter lane.
+# The sets are pinned and distinguished in tests/test_code_hygiene.py; the lane
+# is not frozen evidence and is excluded only because editing it is forbidden
+# while that lane is active.
 extend-exclude = [
   "src/assay/heldout.py",
   "src/assay/rebuild.py",
-  "src/assay/sweep.py",
   "src/assay/metrics.py",
   "src/assay/costs/__init__.py",
   "scripts/v2_heldout.py",
   "scripts/r8_rebuild_heldout.py",
   "scripts/r9_rebuild_register.py",
-  "src/assay/sandbox.py",
   "src/assay/adapters/inspect_ai_adapter.py",
 ]
 

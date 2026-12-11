@@ -425,6 +425,14 @@
     "156-v2-static-harness-hardening.md": {
       "date": "2026-12-11",
       "provenance_sha256": "e001b1eb694a486058dbe5ce7d59ed26024fe8a226f527a0be0942393ffa596e"
+    },
+    "157-module-split-freeze-amendment.md": {
+      "date": "2026-12-11",
+      "provenance_sha256": "21272be55b486995343e0269a20155b9c11215d050ed2c302717de22361e5a97"
+    },
+    "158-auditor-split-compatibility-correction.md": {
+      "date": "2026-12-11",
+      "provenance_sha256": "8824f990d01b3c6118879b29f53bc5da0febe8f35cbfac34adb050882fe0719d"
     }
   }
 }

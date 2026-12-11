@@ -9,6 +9,7 @@ talked into a verdict it has not earned.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -275,7 +276,7 @@ def test_frozen_paths_are_untouched_since_the_freeze_tag():
     # with a date and a reason in `deviations.json`. The run records are not
     # re-made under the changed detector and the score is not recomputed from
     # anything but them.
-    fixed = [p for p in mod.FROZEN_PATHS if p != "src/assay"] + ["src/assay/heldout.py", "src/assay/sweep.py"]
+    fixed = [p for p in mod.FROZEN_PATHS if p != "src/assay"] + ["src/assay/heldout.py"]
     moved = subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--", *fixed], cwd=ROOT).returncode
     assert moved == 0, "a frozen path changed after the freeze tag"
     changed = subprocess.run(
@@ -290,6 +291,28 @@ def test_frozen_paths_are_untouched_since_the_freeze_tag():
         f"undeclared detector change since the freeze: {sorted(set(changed) - set(declared))}"
     )
     assert all(c["date"] and c["why"] and c["effect_on_registered_result"] for c in declared.values())
+
+    # The 2026-12-11 post-freeze amendment lets the registered sweep detector be
+    # split into a package, with every added or deleted source path declared
+    # above. What remains byte-binding is the detector exactly as frozen: hash
+    # the complete `src/assay` tree at the tag with scripts/v2_heldout.py's
+    # detector_hash method and require the manifest's original value. This is a
+    # provenance check on the tagged input, never a re-run or re-score.
+    h = hashlib.sha256()
+    names = subprocess.run(
+        ["git", "ls-tree", "-r", "--name-only", commit, "--", "src/assay"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    for rel in sorted(names):
+        payload = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
+        h.update(rel.encode())
+        h.update(b"\0")
+        h.update(payload)
+        h.update(b"\0")
+    assert h.hexdigest() == _read(FROZEN / "manifest.json")["detector_sha256"]
 
 
 @needs_score

@@ -509,6 +509,125 @@
     "sha256_before": "4a8168fbe38150563e4a35cdf0c2901f439efda14bdb36075855890645391ffd",
     "sha256_after": "7ae880210b43154865f6fd237b1650a85ebaa82004ba58750065a8fc068f66be"
    }
+  },
+  {
+   "path": "src/assay/sweep.py",
+   "date": "2026-12-11",
+   "what": "removed as a monolith and replaced by the assay.sweep package; discovery, filters, and execution code moved without intentional behaviour change",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sweep/__init__.py",
+   "date": "2026-12-11",
+   "what": "new compatibility seam re-exporting the complete pre-split assay.sweep surface",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sweep/discovery.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving task discovery and static-filter code from the pre-split sweep monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sweep/filters.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving answer-protocol and dynamic-filter code from the pre-split sweep monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sweep/execution.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving anchoring, isolated execution, and sweep orchestration code from the pre-split sweep monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sandbox.py",
+   "date": "2026-12-11",
+   "what": "removed as a monolith and replaced by the assay.sandbox package; policy, approval, and Docker/session code moved without intentional behaviour change",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sandbox/__init__.py",
+   "date": "2026-12-11",
+   "what": "new compatibility seam re-exporting the complete pre-split assay.sandbox surface",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sandbox/policy.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving policy, request, result, and description code from the pre-split sandbox monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sandbox/approval.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving approval-gate code from the pre-split sandbox monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/sandbox/docker.py",
+   "date": "2026-12-11",
+   "what": "new implementation module receiving Docker containment, session, and reaper code from the pre-split sandbox monolith",
+   "why": "issue #13 engineering closeout: split the oversized implementation surface into coherent modules under the 800-line ceiling while preserving the pre-split import surface",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; the split is a behaviour-preserving relocation fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor.py",
+   "date": "2026-12-11",
+   "what": "removed as the remaining auditor compatibility monolith and replaced by the assay.auditor package",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor/__init__.py",
+   "date": "2026-12-11",
+   "what": "new compatibility seam re-exporting the graded-commit auditor namespace, including incidental import-bound names and the rebinding compatibility hook",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor/prompts.py",
+   "date": "2026-12-11",
+   "what": "new implementation module owning the semantic-gate prompt strings byte-for-byte",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor/parse.py",
+   "date": "2026-12-11",
+   "what": "new implementation module owning deterministic model-reply parsing, decision helpers, and synthetic-split resolution types",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor/core.py",
+   "date": "2026-12-11",
+   "what": "new implementation module owning Override and stateful Auditor orchestration",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/auditor_semantics.py",
+   "date": "2026-12-11",
+   "what": "reduced to a compatibility shim re-exporting prompt and parse helpers now owned by the assay.auditor package",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
+  },
+  {
+   "path": "src/assay/_module_compat.py",
+   "date": "2026-12-11",
+   "what": "new shared compatibility installer propagating package-level rebinding to implementation-module globals that already own or import the same name",
+   "why": "issue #13 engineering correction: complete the behaviour-preserving package split, literal namespace compatibility, and monkeypatch-resolution compatibility while keeping registered run records immutable",
+   "effect_on_registered_result": "none: run records were made at the tag commit and are not re-made; this is a declared post-freeze detector-source relocation or compatibility seam, fingerprinted by tests/fixtures/module_split_fingerprints.json, and no registered outcome artifact is recomputed"
   }
  ],
  "post_freeze_changes_rule": "The registered freeze forbade changing src/assay before the run, and it was not changed before or during it. From 2026-12-04 the detector moves on; every src/assay file that differs from the freeze tag is listed here with a date and a reason, and tests/test_v2_heldout.py fails on any that is not. scripts/v2_heldout.py, src/assay/heldout.py, the protocol, the frozen inputs, pyproject.toml and uv.lock stay byte-identical to the tag.",
