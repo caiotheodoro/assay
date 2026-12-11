@@ -12,6 +12,11 @@ agent, not by the owner: `docs/PRE-REGISTRATION-V2-HELDOUT.md`, result in
 labels, and BenchGuard's deterministic mode only. Part B, the owner's predictions, the deposit,
 and the model-backed arms below remain open, and this design is still not a registration.
 
+**Added 2026-12-11.** Static prefreeze harness machinery is documented in
+`docs/V2-STATIC-HARNESS.md`. It is validation code and synthetic fixtures only: no owner decision,
+human label, frame, admission, comparator execution, model call, registration, or outcome exists
+by virtue of that machinery.
+
 ## Why
 
 `paper-v2.0` established deterministic expected-loss savings on a 33-environment corpus while

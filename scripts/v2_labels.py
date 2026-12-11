@@ -10,6 +10,7 @@ nominal alpha; it is retained as a category in the three-category secondary.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import io
 import json
@@ -31,7 +32,16 @@ from assay.types import DefectClass  # noqa: E402
 
 LABELS = {"PRESENT", "ABSENT", "UNDETERMINABLE"}
 DETERMINATE = {"PRESENT", "ABSENT"}
-FORBIDDEN = ("results/", "cards/", ".assay", "assay_detected", "Environment Card")
+FORBIDDEN = (
+    "results/",
+    "cards/",
+    ".assay",
+    "assay_detected",
+    "Environment Card",
+    "probe_results",
+    "assay_outcome",
+    "known_wrong",
+)
 RATERS = {"A", "B"}
 RESAMPLES = 10_000
 SEED = 11
@@ -76,10 +86,14 @@ def validate_label_row(row: dict[str, Any], lineno: int, classes: Iterable[str] 
     missing = {"env", "class", "label", "evidence", "minutes_logged"} - set(row)
     if missing:
         raise ValueError(f"row {lineno}: missing {sorted(missing)}")
+    if not isinstance(row["env"], str) or not row["env"].strip():
+        raise ValueError(f"row {lineno}: env must be a non-empty string")
     if row["class"] not in set(classes):
         raise ValueError(f"row {lineno}: unknown class {row['class']!r}")
     if row["label"] not in LABELS:
         raise ValueError(f"row {lineno}: unknown label {row['label']!r}")
+    if not isinstance(row["evidence"], str) or not row["evidence"].strip():
+        raise ValueError(f"row {lineno}: evidence must be a non-empty string")
     if not isinstance(row["minutes_logged"], int) or row["minutes_logged"] < 0:
         raise ValueError(f"row {lineno}: minutes_logged must be a non-negative integer")
 
@@ -155,7 +169,13 @@ def _percentile(values: list[float], q: float) -> float:
 
 
 def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, seed: int = SEED) -> dict[str, Any]:
+    if resamples <= 0:
+        raise ValueError("resamples must be positive")
     a, b = rows_by_rater(a_path, b_path)
+    only_a = sorted(set(a) - set(b))
+    only_b = sorted(set(b) - set(a))
+    if only_a or only_b:
+        raise ValueError(f"rater grids differ; only_A={only_a[:3]} only_B={only_b[:3]}")
     envs, grid = _grid(a, b)
     _alpha_units(grid, missing_as_none=True)
     _alpha_units(grid, missing_as_none=False)
@@ -177,14 +197,15 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
     by_env: dict[str, list[tuple[str, str, str | None, str | None]]] = defaultdict(list)
     for row in grid:
         by_env[row[0]].append(row)
-    for _ in range(resamples):
-        picked = [envs[rng.randrange(len(envs))] for _ in envs]
-        sub = [r for env in picked for r in by_env[env]]
-        ba, _, bk = compute(sub)
-        if ba is not None:
-            boot_a.append(ba)
-        if bk is not None:
-            boot_k.append(bk)
+    if envs:
+        for _ in range(resamples):
+            picked = [envs[rng.randrange(len(envs))] for _ in envs]
+            sub = [r for env in picked for r in by_env[env]]
+            ba, _, bk = compute(sub)
+            if ba is not None:
+                boot_a.append(ba)
+            if bk is not None:
+                boot_k.append(bk)
 
     per_class: dict[str, Any] = {}
     for cls in CLASSES:
@@ -230,8 +251,14 @@ def agreement_from_rows(a_path: Path, b_path: Path, resamples: int = RESAMPLES, 
 
 
 def packet_has_forbidden_bytes(data: bytes) -> list[str]:
-    text = data.decode("utf-8", errors="ignore")
-    return [token for token in FORBIDDEN if token in text]
+    text = data.decode("utf-8", errors="ignore").lower()
+    return [token for token in FORBIDDEN if token.lower() in text]
+
+
+def packet_has_forbidden_path(path: str) -> list[str]:
+    """Return forbidden leakage tokens visible in a packet member path."""
+    lowered = path.lower()
+    return [token for token in FORBIDDEN if token.lower() in lowered]
 
 
 def build_packet(source_dir: Path, out_tar: Path) -> dict[str, Any]:
@@ -246,9 +273,11 @@ def build_packet(source_dir: Path, out_tar: Path) -> dict[str, Any]:
     hits: dict[str, list[str]] = {}
     files = []
     for path in sorted(p for p in source_dir.rglob("*") if p.is_file()):
+        if path.is_symlink():
+            raise ValueError(f"packet member must not be a symlink: {path.relative_to(source_dir)}")
         data = path.read_bytes()
-        bad = packet_has_forbidden_bytes(data)
         rel = str(path.relative_to(source_dir))
+        bad = sorted(set(packet_has_forbidden_bytes(data)) | set(packet_has_forbidden_path(rel)))
         if bad:
             hits[rel] = bad
         files.append((rel, data))
@@ -264,12 +293,134 @@ def build_packet(source_dir: Path, out_tar: Path) -> dict[str, Any]:
             info.uid = info.gid = 0
             info.uname = info.gname = ""
             tar.addfile(info, io.BytesIO(data))
-    blob = raw.getvalue()
+    blob = gzip.compress(raw.getvalue(), mtime=0)
     out_tar.write_bytes(blob)
     return {"path": str(out_tar), "sha256": hashlib.sha256(blob).hexdigest(), "files": [r for r, _ in files]}
 
 
+def select_label_environments(
+    frame_tasks: Iterable[str],
+    admitted: Iterable[str],
+    corpus_envs: Iterable[str] = (),
+    *,
+    seed: int = 20261210,
+    n_nonadmitted: int = 20,
+) -> dict[str, Any]:
+    """Select the label-packet environment set from explicit synthetic inputs.
+
+    The function implements the registered sampling rule as a pure driver:
+    every admitted frame environment, a seeded sample of non-admitted frame
+    environments, plus the explicit corpus comparison environments.  It does
+    not look at outcomes, packets, labels, or real frame material.
+    """
+    frame_list = list(frame_tasks)
+    if len(set(frame_list)) != len(frame_list):
+        raise ValueError("frame input contains duplicates")
+    if n_nonadmitted < 0:
+        raise ValueError("n_nonadmitted must be non-negative")
+    frame = sorted(set(frame_list))
+    admitted_list = list(admitted)
+    admitted_set = set(admitted_list)
+    if len(admitted_set) != len(admitted_list):
+        raise ValueError("admitted input contains duplicates")
+    if not admitted_set <= set(frame):
+        raise ValueError(f"admitted environments absent from frame: {sorted(admitted_set - set(frame))}")
+    corpus = sorted(set(corpus_envs))
+    rest = sorted(set(frame) - admitted_set)
+    rng = random.Random(seed)
+    nonadmitted = sorted(rng.sample(rest, min(n_nonadmitted, len(rest))))
+    corpus_overlap = sorted(set(corpus) & (admitted_set | set(nonadmitted)))
+    selected = sorted(admitted_set | set(nonadmitted) | set(corpus))
+    return {
+        "schema": "assay.v2.packet-selection/draft1",
+        "synthetic_fixture": True,
+        "not_human_labels": True,
+        "seed": seed,
+        "n_nonadmitted_requested": n_nonadmitted,
+        "frame_size": len(frame),
+        "admitted": sorted(admitted_set),
+        "nonadmitted_sample": nonadmitted,
+        "corpus_comparison": corpus,
+        "corpus_overlap_deduplicated": corpus_overlap,
+        "selected": selected,
+        "n_selected": len(selected),
+        "selection_rule": (
+            "all admitted frame tasks; seeded non-admitted frame sample; explicit corpus comparison environments; "
+            "selected before packet construction and blind to outcomes"
+        ),
+    }
+
+
+def frame_task_names(frame: dict[str, Any]) -> list[str]:
+    rows = frame.get("tasks") if isinstance(frame, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("frame.tasks must be a list")
+    names: list[str] = []
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or not isinstance(row.get("task"), str) or not row["task"]:
+            raise ValueError(f"frame.tasks[{index}] must be an object with a non-empty task string")
+        names.append(row["task"])
+    if len(set(names)) != len(names):
+        raise ValueError("frame.tasks contains duplicates")
+    return names
+
+
+def cmd_select_packets(args: argparse.Namespace) -> int:
+    if not args.synthetic:
+        print("select-packets requires --synthetic; it never creates real packets or labels", file=sys.stderr)
+        return 2
+    frame = read_json(Path(args.frame))
+    admission = read_json(Path(args.admission))
+    admitted = admission.get("admitted") if isinstance(admission, dict) else None
+    if not isinstance(admitted, list) or not all(isinstance(x, str) for x in admitted):
+        print("admission.admitted must be a JSON list of task strings", file=sys.stderr)
+        return 2
+    corpus = read_json(Path(args.corpus_envs)) if args.corpus_envs else []
+    if not isinstance(corpus, list) or not all(isinstance(x, str) for x in corpus):
+        print("corpus env input must be a JSON list of environment strings", file=sys.stderr)
+        return 2
+    try:
+        result = select_label_environments(
+            frame_task_names(frame), admitted, corpus, seed=args.seed, n_nonadmitted=args.n_nonadmitted
+        )
+    except ValueError as exc:
+        print(f"packet selection input invalid: {exc}", file=sys.stderr)
+        return 2
+    target = Path(args.out).expanduser().resolve()
+    canonical = (ROOT / "results" / "v2_labels").resolve()
+    try:
+        target.relative_to(canonical)
+    except ValueError:
+        pass
+    else:
+        print("select-packets refuses to write inside canonical results/v2_labels", file=sys.stderr)
+        return 2
+    write_json(target, result)
+    print(target)
+    return 0
+
+
+def _inside_canonical_labels(path: str | Path) -> bool:
+    target = Path(path).expanduser().resolve()
+    canonical = (ROOT / "results" / "v2_labels").resolve()
+    try:
+        target.relative_to(canonical)
+    except ValueError:
+        return False
+    return True
+
+
+def _refuse_prefreeze_canonical_label_output(path: str | Path) -> bool:
+    return _inside_canonical_labels(path) and not label_registration_inputs_present()
+
+
 def cmd_ingest(args: argparse.Namespace) -> int:
+    if _refuse_prefreeze_canonical_label_output(args.out):
+        print(
+            "ingest refuses canonical label output before a registered protocol and frozen codebook exist",
+            file=sys.stderr,
+        )
+        return 2
     envs = read_json(Path(args.envs)) if args.envs else None
     result = {
         "A": validate_label_file(Path(args.a), envs),
@@ -296,17 +447,46 @@ def cmd_agreement(args: argparse.Namespace) -> int:
             return 1
         print("agreement artifact reproduces")
         return 0
+    if _refuse_prefreeze_canonical_label_output(args.out):
+        print(
+            "agreement refuses canonical label output before a registered protocol and frozen codebook exist",
+            file=sys.stderr,
+        )
+        return 2
     write_json(args.out, artifact)
     print(args.out)
     return 0
 
 
+def label_registration_inputs_present() -> bool:
+    """Minimum local artifacts needed before label machinery may leave synthetic mode."""
+    return (ROOT / "docs/PRE-REGISTRATION-V2.md").is_file() and (ROOT / "results/v2/frozen/codebook.md").is_file()
+
+
 def cmd_packet(args: argparse.Namespace) -> int:
+    synthetic = bool(args.synthetic)
+    if not synthetic and not label_registration_inputs_present():
+        print(
+            "packet refuses real-mode input before a registered protocol and frozen codebook exist; "
+            "use --synthetic only for explicit fixtures",
+            file=sys.stderr,
+        )
+        return 2
+    canonical = (ROOT / "results" / "v2_labels").resolve()
+    for value in (args.out, args.manifest):
+        target = Path(value).expanduser().resolve()
+        try:
+            target.relative_to(canonical)
+        except ValueError:
+            continue
+        if synthetic:
+            print("packet refuses to write synthetic output inside canonical results/v2_labels", file=sys.stderr)
+            return 2
     source = Path(args.source_dir)
     result = build_packet(source, Path(args.out))
     write_json(
         args.manifest,
-        {"packets": {args.env: result["sha256"]}, "seed": 20261210, "synthetic_fixture": bool(args.synthetic)},
+        {"packets": {args.env: result["sha256"]}, "seed": 20261210, "synthetic_fixture": synthetic},
     )
     print(result["sha256"])
     return 0
@@ -316,6 +496,12 @@ def cmd_freeze(args: argparse.Namespace) -> int:
     adjudicated = Path(args.adjudicated)
     if not adjudicated.exists():
         print("adjudicated labels do not exist; never fabricate them", file=sys.stderr)
+        return 2
+    if _refuse_prefreeze_canonical_label_output(args.out):
+        print(
+            "freeze refuses canonical label output before a registered protocol and frozen codebook exist",
+            file=sys.stderr,
+        )
         return 2
     commit = commit_for_path(str(adjudicated), cwd=ROOT)
     artifact = {
@@ -344,6 +530,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--manifest", required=True)
     p.add_argument("--synthetic", action="store_true")
     p.set_defaults(func=cmd_packet)
+
+    p = sub.add_parser("select-packets")
+    p.add_argument("--frame", required=True)
+    p.add_argument("--admission", required=True)
+    p.add_argument("--corpus-envs", default=None)
+    p.add_argument("--out", required=True)
+    p.add_argument("--seed", type=int, default=20261210)
+    p.add_argument("--n-nonadmitted", type=int, default=20)
+    p.add_argument("--synthetic", action="store_true")
+    p.set_defaults(func=cmd_select_packets)
 
     p = sub.add_parser("ingest")
     p.add_argument("--a", required=True)

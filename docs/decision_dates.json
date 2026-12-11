@@ -421,6 +421,10 @@
     "155-static-documentation-and-number-binding.md": {
       "date": "2026-12-11",
       "provenance_sha256": "ed020cc375f156e69fdf0b86b49e901e1cb5697fc0c1c17cff59ceb34ec53e14"
+    },
+    "156-v2-static-harness-hardening.md": {
+      "date": "2026-12-11",
+      "provenance_sha256": "e001b1eb694a486058dbe5ce7d59ed26024fe8a226f527a0be0942393ffa596e"
     }
   }
 }
