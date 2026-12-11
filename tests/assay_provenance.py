@@ -243,15 +243,21 @@ def behaviour_nodes(source: str) -> dict[str, ast.AST]:
 
 
 def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file: ShowFile) -> frozenset[str]:
-    """Validate the exact sweep/sandbox relocation fingerprint, then exempt it.
+    """Validate the exact module-split relocation fingerprints, then exempt them.
 
     This is deliberately narrower than the provenance failure it answers. It
-    covers only the two monoliths split for issue #13, only against the
-    pre-split producer revision recorded in the fixture, and only when every
-    top-level behavioural node hashes exactly to that revision modulo type-only
-    syntax and the unavoidable relative-import level. The compatibility
-    `__init__.py` files are exact-byte pinned. Any semantic edit invalidates
-    the exemption and remains a producer-change failure.
+    covers only the modules split for issue #13, only against the pre-split
+    producer revision recorded in the fixture, and only when every top-level
+    behavioural node hashes exactly to that revision modulo type-only syntax
+    and unavoidable relative-import levels. Compatibility seams and the shared
+    rebinding installer are exact-byte pinned.
+
+    The node fingerprint is strong evidence for moved top-level definitions,
+    not a proof of every dynamic behaviour: imports, module-global rebinding,
+    import-time effects, and external dependencies are outside an individual
+    node's AST. Those compatibility seams therefore have separate regression
+    tests; an edit to a moved node still invalidates this exemption, but this
+    exemption does not claim to prove every possible semantic edit impossible.
     """
 
     fixture_path = root / MODULE_SPLIT_FIXTURE
@@ -259,7 +265,7 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise AssertionError(f"{MODULE_SPLIT_FIXTURE} cannot be read for module-split provenance: {exc}") from exc
-    if fixture.get("schema") != "assay-module-split-fingerprints-v1":
+    if fixture.get("schema") != "assay-module-split-fingerprints-v2":
         raise AssertionError(f"{MODULE_SPLIT_FIXTURE} has an unknown schema")
     if fixture.get("source_commit") != stamped_commit:
         raise AssertionError(
@@ -268,23 +274,39 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
         )
 
     exempted: set[str] = set()
-    for module_name, record in sorted(fixture.get("modules", {}).items()):
-        legacy_path = record["legacy_path"]
-        legacy_bytes = show_file(stamped_commit, legacy_path)
-        if sha256(legacy_bytes) != record["legacy_sha256"]:
-            raise AssertionError(f"{legacy_path} bytes at the stamped producer revision do not match the fixture")
-        try:
-            legacy_nodes = behaviour_nodes(legacy_bytes.decode("utf-8"))
-        except (UnicodeDecodeError, SyntaxError) as exc:
-            raise AssertionError(f"{legacy_path} at the stamped producer revision cannot be parsed: {exc}") from exc
-        if (root / legacy_path).exists():
-            raise AssertionError(f"{legacy_path} still exists beside the split package")
-        exempted.add(legacy_path)
+    for path, expected_digest in sorted(fixture.get("support_files", {}).items()):
+        if sha256((root / path).read_bytes()) != expected_digest:
+            raise AssertionError(f"{path} split-compatibility support differs from the pinned fingerprint")
+        exempted.add(path)
 
-        init_path = record["compatibility_init_path"]
-        if sha256((root / init_path).read_bytes()) != record["compatibility_init_sha256"]:
-            raise AssertionError(f"{init_path} compatibility seam differs from the pinned split fingerprint")
-        exempted.add(init_path)
+    for module_name, record in sorted(fixture.get("modules", {}).items()):
+        legacy_nodes: dict[str, ast.AST] = {}
+        for legacy in record["legacy_sources"]:
+            legacy_path = legacy["path"]
+            legacy_bytes = show_file(stamped_commit, legacy_path)
+            if sha256(legacy_bytes) != legacy["sha256"]:
+                raise AssertionError(f"{legacy_path} bytes at the stamped producer revision do not match the fixture")
+            try:
+                source_nodes = behaviour_nodes(legacy_bytes.decode("utf-8"))
+            except (UnicodeDecodeError, SyntaxError) as exc:
+                raise AssertionError(f"{legacy_path} at the stamped producer revision cannot be parsed: {exc}") from exc
+            overlap = set(legacy_nodes) & set(source_nodes)
+            if overlap:
+                raise AssertionError(f"{module_name} legacy sources both define behavioural nodes: {sorted(overlap)}")
+            legacy_nodes.update(source_nodes)
+            if legacy["disposition"] == "removed":
+                if (root / legacy_path).exists():
+                    raise AssertionError(f"{legacy_path} still exists beside the split package")
+            elif legacy["disposition"] != "compatibility-shim":
+                raise AssertionError(f"{legacy_path} has unknown split disposition {legacy['disposition']!r}")
+            exempted.add(legacy_path)
+
+        for compatibility_path, expected_digest in sorted(record["compatibility_paths"].items()):
+            if sha256((root / compatibility_path).read_bytes()) != expected_digest:
+                raise AssertionError(
+                    f"{compatibility_path} compatibility seam differs from the pinned split fingerprint"
+                )
+            exempted.add(compatibility_path)
 
         seen: set[str] = set()
         implementations = record["implementations"]
@@ -303,11 +325,11 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
             wrong = []
             for name, fixture_digest in expected_nodes.items():
                 if name not in legacy_nodes:
-                    raise AssertionError(f"{path} claims ownership of {name}, absent from the pre-split monolith")
+                    raise AssertionError(f"{path} claims ownership of {name}, absent from the pre-split source")
                 independent_digest = behaviour_node_digest(legacy_nodes[name])
                 if fixture_digest != independent_digest:
                     raise AssertionError(
-                        f"{path} fixture digest for {name} does not reproduce from the pre-split monolith"
+                        f"{path} fixture digest for {name} does not reproduce from the pre-split source"
                     )
                 if behaviour_node_digest(nodes[name]) != independent_digest:
                     wrong.append(name)
@@ -328,10 +350,10 @@ def module_split_paths(root: Path) -> frozenset[str]:
         fixture = json.loads((root / MODULE_SPLIT_FIXTURE).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return frozenset()
-    paths: set[str] = set()
+    paths: set[str] = set(fixture.get("support_files", {}))
     for record in fixture.get("modules", {}).values():
-        paths.add(record["legacy_path"])
-        paths.add(record["compatibility_init_path"])
+        paths.update(legacy["path"] for legacy in record["legacy_sources"])
+        paths.update(record["compatibility_paths"])
         paths.update(record["implementations"])
     return frozenset(paths)
 

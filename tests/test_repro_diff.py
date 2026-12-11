@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import _harness  # noqa: E402
 import repro_diff  # noqa: E402
 import repro_volatility  # noqa: E402
 
@@ -178,6 +179,17 @@ def _terminology_normalized_repro_diff_ast(source: str) -> str:
     """
 
     tree = ast.parse(source)
+    # The shared-harness deduplication replaces exactly one local trivial
+    # reader definition with exactly one import. The rest of the executable
+    # tree remains under the strict comparison below; the exact shape of the
+    # delegation itself is pinned by test_repro_diff_json_reader_is_exactly_the_shared_harness_reader.
+    tree.body = [
+        node
+        for node in tree.body
+        if not (isinstance(node, ast.FunctionDef) and node.name == "read")
+        and not (isinstance(node, ast.ImportFrom) and node.module == "_harness")
+        and not (isinstance(node, ast.Import) and [alias.name for alias in node.names] == ["json"])
+    ]
     if tree.body and isinstance(tree.body[0], ast.Expr) and isinstance(tree.body[0].value, ast.Constant):
         tree.body[0].value.value = "<module docstring>"
 
@@ -237,6 +249,39 @@ def _git_show_file(commit: str, path: str) -> str:
     )
     assert proc.returncode == 0, proc.stderr
     return proc.stdout
+
+
+def test_repro_diff_json_reader_is_exactly_the_shared_harness_reader():
+    assert repro_diff.read is _harness.read_json
+    current = ast.parse((ROOT / "scripts/repro_diff.py").read_text())
+    assert not any(isinstance(node, ast.FunctionDef) and node.name == "read" for node in current.body)
+    harness_imports = [node for node in current.body if isinstance(node, ast.ImportFrom) and node.module == "_harness"]
+    assert len(harness_imports) == 1
+    assert [(alias.name, alias.asname) for alias in harness_imports[0].names] == [("read_json", "read")]
+
+    manifest = json.loads((ROOT / "results/repro_volatility.json").read_text())
+    commit = manifest["producer_revision"]["commit"]
+    proc = subprocess.run(
+        ["git", "show", f"{commit}:scripts/repro_diff.py"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        pytest.skip("archive or shallow checkout: volatility producer object is unavailable")
+    old_tree = ast.parse(proc.stdout)
+    old_read = next(node for node in old_tree.body if isinstance(node, ast.FunctionDef) and node.name == "read")
+    harness_tree = ast.parse((ROOT / "scripts/_harness.py").read_text())
+    shared_read = next(
+        node for node in harness_tree.body if isinstance(node, ast.FunctionDef) and node.name == "read_json"
+    )
+
+    def normalized_reader(node: ast.FunctionDef) -> str:
+        normalized = copy.deepcopy(node)
+        normalized.name = "<json-reader>"
+        return ast.dump(normalized, annotate_fields=True, include_attributes=False)
+
+    assert normalized_reader(shared_read) == normalized_reader(old_read)
 
 
 def test_repro_diff_erratum_is_terminology_only_against_the_volatility_probe_revision():

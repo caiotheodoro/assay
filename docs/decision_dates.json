@@ -428,7 +428,11 @@
     },
     "157-module-split-freeze-amendment.md": {
       "date": "2026-12-11",
-      "provenance_sha256": "c2dfee266fe8fbdefad2ae549db7631d1fe62961f26c53e2d539e884a2ecec6d"
+      "provenance_sha256": "21272be55b486995343e0269a20155b9c11215d050ed2c302717de22361e5a97"
+    },
+    "158-auditor-split-compatibility-correction.md": {
+      "date": "2026-12-11",
+      "provenance_sha256": "8824f990d01b3c6118879b29f53bc5da0febe8f35cbfac34adb050882fe0719d"
     }
   }
 }

@@ -10,10 +10,11 @@ from __future__ import annotations
 
 import argparse
 import copy
-import json
 import sys
 from pathlib import Path
 from typing import Any
+
+from _harness import read_json as read
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,10 +49,6 @@ BARE_MODEL_FREE_ARMS = (
 # compared, not silently discarded.
 OUT_OF_SCOPE_COMMITTED_ARMS = frozenset({"agent_with_tools", "direct_prompt", "assay+auditor"})
 BARE_MODEL_FREE_SET = frozenset(BARE_MODEL_FREE_ARMS)
-
-
-def read(path: str | Path) -> Any:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def strip(o: Any) -> Any:

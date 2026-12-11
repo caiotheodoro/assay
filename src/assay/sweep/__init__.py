@@ -70,6 +70,30 @@ triage free.
 
 from __future__ import annotations
 
+import ast as ast
+import inspect as pyinspect
+import json as json
+import pathlib as pathlib
+import random as random
+import re as re
+import signal as signal
+import sys as sys
+import textwrap as textwrap
+import time as time
+from dataclasses import dataclass, field
+from typing import (  # noqa: UP035 - graded-commit compatibility re-exports the original typing objects
+    Any,
+    Callable,
+    Iterator,
+)
+
+from .._module_compat import install_rebinding_compatibility as _install_rebinding_compatibility
+from ..adapters.inspect_ai_adapter import ANSWER_TOOL, InspectAdapter
+from ..astscan import dotted
+from ..types import Action, Capability, Score, Transcript
+from . import discovery as _discovery_module
+from . import execution as _execution_module
+from . import filters as _filters_module
 from .discovery import (
     _RISK_REASON as _RISK_REASON,
 )
@@ -134,37 +158,57 @@ from .filters import (
 )
 
 __all__ = [
+    "ANSWER_TOOL",
     "AS_ANSWER",
+    "Action",
+    "Anchor",
+    "AnswerProtocol",
+    "Any",
     "CHOICES_ATTR",
     "CONTAINER_ARTIFACTS",
+    "Callable",
+    "Capability",
     "DENY_PACKAGES",
     "DENY_PREFIXES",
+    "Exclusion",
     "HARD_TIMEOUT",
+    "InspectAdapter",
+    "Iterator",
     "MULTIPLE_CHOICE",
     "PACKAGE",
     "POPULATED_STATE_ATTRS",
     "RAW",
     "REPLAYABLE_SOLVERS",
     "RISK_TOKENS",
-    "Anchor",
-    "AnswerProtocol",
-    "Exclusion",
+    "Score",
     "StateEscapes",
     "TaskRef",
     "TaskSweep",
+    "Transcript",
     "UnknownProtocol",
     "WildInspectAdapter",
+    "annotations",
+    "ast",
+    "dataclass",
     "detect_protocol",
     "deterministic_task_args",
+    "dotted",
     "dynamic_filter",
     "enumerate_tasks",
+    "field",
     "gold_anchor",
     "installed_scope",
+    "json",
     "out_of_scope_tasks",
     "package_signals",
+    "pathlib",
+    "pyinspect",
+    "random",
+    "re",
     "sample_indices",
     "scorer_functions",
     "scorer_name",
+    "signal",
     "solver_closure_value",
     "solver_registry_names",
     "state_reads",
@@ -174,5 +218,11 @@ __all__ = [
     "sweep",
     "sweep_task",
     "sweep_task_isolated",
+    "sys",
+    "textwrap",
+    "time",
     "unsafe_reads",
 ]
+
+_install_rebinding_compatibility(sys.modules[__name__], (_discovery_module, _filters_module, _execution_module))
+del _discovery_module, _filters_module, _execution_module, _install_rebinding_compatibility

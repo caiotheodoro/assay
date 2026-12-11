@@ -189,21 +189,28 @@ def test_no_module_over_800_lines():
         if logical > 800 or physical > 800:
             oversized[rel] = {"logical": logical, "physical": physical}
     assert not oversized
-    assert logical_lines("src/assay/auditor.py") <= 800
+    assert not (ROOT / "src/assay/auditor.py").exists()
     assert logical_lines("src/assay/auditor_semantics.py") <= 800
 
 
-def test_sweep_and_sandbox_are_real_packages_not_empty_reexport_shells():
+def test_split_packages_are_real_packages_not_empty_reexport_shells():
     assert not (ROOT / "src/assay/sweep.py").exists()
     assert not (ROOT / "src/assay/sandbox.py").exists()
+    assert not (ROOT / "src/assay/auditor.py").exists()
     for package, modules in {
         "sweep": {"__init__.py", "discovery.py", "filters.py", "execution.py"},
         "sandbox": {"__init__.py", "policy.py", "approval.py", "docker.py"},
+        "auditor": {"__init__.py", "prompts.py", "parse.py", "core.py"},
     }.items():
         present = {path.name for path in (ROOT / "src/assay" / package).glob("*.py")}
         assert modules <= present
         for module in modules - {"__init__.py"}:
-            assert logical_lines(f"src/assay/{package}/{module}") > 50
+            path = ROOT / "src/assay" / package / module
+            if module == "prompts.py":
+                assert len(path.read_text()) > 3000
+            else:
+                assert logical_lines(f"src/assay/{package}/{module}") > 50
+            assert physical_lines(f"src/assay/{package}/{module}") < 600
 
 
 def test_module_split_closeout_is_documented_exactly():
@@ -220,6 +227,22 @@ def test_module_split_closeout_is_documented_exactly():
         "results/r8_rebuild/deviations.json",
     ):
         assert required in text
+
+    correction = ROOT / "docs/changelog/158-auditor-split-compatibility-correction.md"
+    assert correction.is_file()
+    correction_text = correction.read_text()
+    for required in (
+        "src/assay/auditor.py",
+        "prompts.py",
+        "parse.py",
+        "core.py",
+        "dir()",
+        "monkeypatch",
+        "scripts/_harness.py",
+        "results/v2_heldout/deviations.json",
+        "results/r8_rebuild/deviations.json",
+    ):
+        assert required in correction_text
 
 
 def test_lint_and_type_tools_fail_on_real_defects(tmp_path):

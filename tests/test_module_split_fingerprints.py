@@ -1,4 +1,4 @@
-"""Behaviour fingerprints for the sweep and sandbox package splits."""
+"""Behaviour fingerprints for the sweep, sandbox, and auditor package splits."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import assay_provenance
 import pytest
 
-from assay import sandbox, sweep
+from assay import auditor, sandbox, sweep
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = json.loads((ROOT / "tests/fixtures/module_split_fingerprints.json").read_text())
@@ -39,6 +39,11 @@ def test_implementations_live_in_their_coherent_modules():
     assert sandbox.DockerSandbox.__module__ == "assay.sandbox.docker"
     assert sandbox.SandboxSession.__module__ == "assay.sandbox.docker"
 
+    assert auditor.Auditor.__module__ == "assay.auditor.core"
+    assert auditor.Override.__module__ == "assay.auditor.core"
+    assert auditor.decide.__module__ == "assay.auditor.parse"
+    assert auditor._Resolved.__module__ == "assay.auditor.parse"
+
 
 def test_sweep_pure_behaviour_fingerprints_are_unchanged():
     assert sweep.sample_indices(10, 3, 0) == [0, 6, 9]
@@ -60,6 +65,21 @@ def test_sweep_pure_behaviour_fingerprints_are_unchanged():
         "rule": "rule",
         "reason": "reason",
     }
+
+
+def test_auditor_pure_behaviour_fingerprints_are_unchanged():
+    override = auditor.Override(
+        probe="probe",
+        family="family",
+        was="DEFECT",
+        now="NOT_APPLICABLE",
+        reason="reason",
+        proposed_by="test",
+    )
+    assert override.to_dict()["evidence"] == {}
+    assert auditor.decide({"verdict": "no_correct_answer", "compared_against": "nothing"}) == "no_correct_answer"
+    assert auditor._slice("aa[field]bb[/field]cc", "[field]", "[/field]") == "bb"
+    assert auditor._names_nothing("nothing; the score is summed from the reply") is True
 
 
 def test_sandbox_pure_behaviour_fingerprints_are_unchanged():

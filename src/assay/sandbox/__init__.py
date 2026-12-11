@@ -64,12 +64,35 @@ exit 124, `ok` False, on every path.
 
 from __future__ import annotations
 
+import os as os
+
 # Compatibility for tests and callers that patched the stdlib modules through
 # the original single-module implementation. These are the same module objects
 # used by assay.sandbox.docker.
 import shutil as shutil
 import subprocess as subprocess
+import sys as sys
+import uuid as uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import (  # noqa: UP035 - graded-commit compatibility re-exports the original typing objects
+    Any,
+    Callable,
+    ClassVar,
+    Protocol,
+    TextIO,
+)
 
+from .._module_compat import install_rebinding_compatibility as _install_rebinding_compatibility
+from . import approval as _approval_module
+from . import docker as _docker_module
+from . import policy as _policy_module
+from .approval import (
+    _PROCESS_APPROVER as _PROCESS_APPROVER,
+)
+from .approval import (
+    _PROMPT as _PROMPT,
+)
 from .approval import (
     NO_TERMINAL,
     Approver,
@@ -113,28 +136,45 @@ from .policy import (
 
 __all__ = [
     "APPROVE_ALL_ENV",
-    "NO_TERMINAL",
+    "Any",
     "ApprovalDenied",
     "Approver",
     "AutoApprove",
+    "Callable",
+    "ClassVar",
     "DenyAll",
     "DockerSandbox",
     "ExecRequest",
     "InProcessRequest",
     "Mount",
+    "NO_TERMINAL",
+    "Path",
     "PromptApprover",
+    "Protocol",
     "SandboxPolicy",
     "SandboxResult",
     "SandboxSession",
     "SandboxUnavailable",
+    "TextIO",
+    "annotations",
     "approver_from_environment",
     "approver_record",
     "current_approver",
+    "dataclass",
     "describe",
     "docker_available",
+    "field",
     "orphaned_sessions",
+    "os",
     "session_containers",
     "set_approver",
+    "shutil",
+    "subprocess",
     "summarise",
+    "sys",
     "unlabelled_sessions",
+    "uuid",
 ]
+
+_install_rebinding_compatibility(sys.modules[__name__], (_policy_module, _approval_module, _docker_module))
+del _policy_module, _approval_module, _docker_module, _install_rebinding_compatibility
