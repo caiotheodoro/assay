@@ -46,8 +46,8 @@ crosses zero.
 ## Reproduction
 
 - [docs/REPRODUCTION.md](https://github.com/caiotheodoro/assay/blob/main/docs/REPRODUCTION.md): Clean-machine guide with cold-cache timings, a lockfile, and a degradation table built by actually stopping things.
-- [docs/CHANGELOG.md](https://github.com/caiotheodoro/assay/blob/main/docs/CHANGELOG.md): One row per meaningful experiment, including the ones that were removed. Evidence is a rerunnable command.
-- [docs/DECISIONS.md](https://github.com/caiotheodoro/assay/blob/main/docs/DECISIONS.md): Generated decision index over the changelog fragments, with dates, supersession and artifact references.
+- [docs/CHANGELOG.md](https://github.com/caiotheodoro/assay/blob/main/docs/CHANGELOG.md): Static experiment-changelog head; continuation history is append-only human prose in docs/changelog/.
+- [docs/DECISIONS.md](https://github.com/caiotheodoro/assay/blob/main/docs/DECISIONS.md): Static guide to the append-only human-prose decision record and its byte/date consistency cache.
 - [docs/ARCHITECTURE.md](https://github.com/caiotheodoro/assay/blob/main/docs/ARCHITECTURE.md): The seams, including the ones left alone and why.
 - [results/trajectories/INDEX.md](https://github.com/caiotheodoro/assay/blob/main/results/trajectories/INDEX.md): Ten agent runs readable without executing anything, including three misses and a sandbox refusal.
 

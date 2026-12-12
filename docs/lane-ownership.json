@@ -1,0 +1,98 @@
+{
+  "schema": "assay.lane-ownership/v1",
+  "nonauthoritative": true,
+  "lanes": [
+    {
+      "lane": "sequence0-governance-custody",
+      "sequence": 0,
+      "paths": [
+        "AGENTS.md",
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/CHANGELOG.md",
+        "docs/DECISIONS.md",
+        "docs/changelog/170-governance-custody-deletion.md",
+        "docs/changelog/README.md",
+        "docs/decision_dates.json",
+        "docs/lane-ownership.json",
+        "llms.txt",
+        "scripts/README.md",
+        "scripts/decision_custody.py",
+        "tests/readme_number_allowlist.json",
+        "tests/test_decision_custody.py",
+        "tests/test_doc_facts.py",
+        "tests/test_lane_ownership.py",
+        "tests/test_published_claims.py"
+      ]
+    },
+    {
+      "lane": "sequence1-auditor-custody",
+      "sequence": 1,
+      "paths": [
+        "src/assay/auditor/__init__.py",
+        "src/assay/auditor/core.py",
+        "src/assay/auditor/parse.py",
+        "src/assay/auditor/prompts.py",
+        "tests/fixtures/module_split_fingerprints.json",
+        "tests/test_auditor.py",
+        "tests/test_auditor_module_split.py"
+      ]
+    },
+    {
+      "lane": "sequence1-strict-future-evidence",
+      "sequence": 1,
+      "paths": [
+        "scripts/_harness.py",
+        "scripts/repro_exec.py",
+        "scripts/v2_evidence_schema.py",
+        "scripts/v2_labels.py",
+        "scripts/v2_score.py",
+        "scripts/v2_study.py",
+        "src/assay/corpus.py",
+        "tests/test_corpus_registry.py",
+        "tests/test_repro_exec.py",
+        "tests/test_v2_labels.py",
+        "tests/test_v2_registration.py",
+        "tests/test_v2_score_harness.py",
+        "tests/test_v2_study.py"
+      ]
+    },
+    {
+      "lane": "sequence1-offline-provenance-r8",
+      "sequence": 1,
+      "paths": [
+        "docs/PROVENANCE.md",
+        "results/r8_rebuild_cost_benefit.json",
+        "scripts/artifact_provenance.py",
+        "scripts/r8_rebuild_cost_benefit.py",
+        "tests/test_artifact_provenance.py",
+        "tests/test_r8_rebuild_cost_benefit.py"
+      ]
+    },
+    {
+      "lane": "sequence2-authority-card-sandbox",
+      "sequence": 2,
+      "paths": [
+        "docs/CONTAINMENT.md",
+        "src/assay/card/__init__.py",
+        "src/assay/card/render.py",
+        "src/assay/card/web.py",
+        "src/assay/cli.py",
+        "src/assay/sandbox/__init__.py",
+        "src/assay/sandbox/approval.py",
+        "src/assay/sandbox/docker.py",
+        "src/assay/sandbox/policy.py",
+        "tests/fixtures/module_split_fingerprints.json",
+        "tests/test_card.py",
+        "tests/test_sandbox.py"
+      ]
+    },
+    {
+      "lane": "sequence3-operational-reproduction",
+      "sequence": 3,
+      "paths": [
+        "results/execution-evidence"
+      ]
+    }
+  ]
+}

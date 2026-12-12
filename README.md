@@ -360,7 +360,7 @@ predates this repo is in [`docs/LINEAGE.md`](docs/LINEAGE.md), cited as lineage 
 | Every number, with its caveats | [`docs/RESULTS.md`](docs/RESULTS.md) |
 | Everything this repo published and took back, and the audit that cost those claims | [`docs/RETRACTIONS.md`](docs/RETRACTIONS.md), [`docs/RED-TEAM.md`](docs/RED-TEAM.md) |
 | Method, blind spots, and end-to-end reproduction | [`docs/METHOD.md`](docs/METHOD.md), [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
-| Decision index generated from the changelog fragments | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+| Decision record in append-only human prose | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | An agent run and a sample card, read without executing | [`results/trajectories/INDEX.md`](results/trajectories/INDEX.md), [`results/example-card.md`](results/example-card.md) |
 | Architecture, changelog, self-score | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md), [`docs/RUBRIC.md`](docs/RUBRIC.md) |
 | Published artifacts | [Collection](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65), [code](https://github.com/caiotheodoro/assay), [corpus and cards](https://huggingface.co/datasets/caiotheodoro/assay-corpus), [the GRPO Challenger, a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo), [the solution video, 4:36](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) |
