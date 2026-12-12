@@ -22,13 +22,21 @@ hide one by omitting a field -- omission is reported just as loudly.
 
 Submitted text is data with hard boundaries, not bytes the host absorbs
 silently: every text field must be an exact plain `str` capped in characters
-and UTF-8 bytes, the whole serialized spec is capped in bytes, and a wrong type
+and UTF-8 bytes, the whole canonical spec is capped in bytes, and a wrong type
 is a `SpecError` naming the field rather than a coerced string.
+
+Direct Python input is first copied into one canonical tree of fresh exact
+built-in containers. Byte measurement and validation consume that copy, never
+caller-owned containers. The measured copy is the whole tree, including unknown
+fields. Semantic input is only the validated schema surface (`env_id`,
+`verifier`, task fields, train/eval item fields, `trivial_answers`, and
+`version`); unknown canonical fields are counted and then ignored.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -111,7 +119,7 @@ def _string_tuple(value: Any, where: str) -> tuple[str, ...]:
 def _spec_size(raw: Any) -> int:
     try:
         rendered = json.dumps(raw, ensure_ascii=False, separators=(",", ":"))
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, RecursionError) as exc:
         raise SpecError(f"the spec must be JSON-serializable data: {exc}") from exc
     try:
         return len(rendered.encode("utf-8"))
@@ -119,42 +127,102 @@ def _spec_size(raw: Any) -> int:
         raise SpecError("the spec must be valid UTF-8 text") from exc
 
 
-def _reject_nonexact_strings(raw: Any) -> None:
-    """Reject string subclasses before serialized-size measurement or validation.
+def _canonical_scalar(value: Any) -> Any:
+    """Return an accepted exact JSON scalar, or reject fail-closed.
 
-    JSON parsing produces exact plain strings. Direct Python callers can supply
-    `str` subclasses whose equality, hidden state, or `encode` override lies
-    about the accepted bytes, so this trust boundary accepts only exact `str`.
-    The scan is iterative because a hostile payload may otherwise turn input
-    validation itself into unbounded recursion.
+    Exact scalars are immutable, so retaining the object is value-copying for
+    trust purposes. Containers are the mutable part and are always rebuilt.
     """
 
-    pending = [raw]
-    seen_containers: set[int] = set()
-    while pending:
-        value = pending.pop()
-        if isinstance(value, str):
-            if type(value) is not str:
-                raise SpecError(f"spec text must be a plain str exactly, got {type(value).__name__}")
+    if isinstance(value, str) and type(value) is not str:
+        raise SpecError(f"spec text must be a plain str exactly, got {type(value).__name__}")
+    if isinstance(value, (dict, list)) and type(value) not in (dict, list):
+        raise SpecError(f"spec containers must be exact built-in dict/list, got {type(value).__name__}")
+    if value is None or type(value) in (str, int, bool):
+        return value
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise SpecError("the spec must contain only finite JSON numbers")
+        return value
+    raise SpecError(f"the spec contains unsupported non-JSON data of type {type(value).__name__}")
+
+
+def canonicalize_submission_input(raw: Any) -> Any:
+    """Copy submitted JSON-like data into one fresh exact-container tree.
+
+    This is the atomic trust boundary for direct Python input. It never treats
+    an overridden container or string method as data: only exact built-in
+    `dict` and `list` containers are accepted, and each is rebuilt before
+    measurement or validation. The walk is iterative so a deep hostile input
+    cannot turn validation itself into recursion failure. Cyclic containers
+    and repeated/shared container objects are noncanonical input and are
+    rejected rather than expanded or preserved.
+    """
+
+    root: list[Any] = []
+    active: set[int] = set()
+    seen: set[int] = set()
+    stack: list[dict[str, Any]] = [{"source": raw, "parent": None, "key": None, "target": None, "iterator": None}]
+
+    def attach(parent: Any, key: Any, child: Any) -> None:
+        if parent is None:
+            root.append(child)
+        elif type(parent) is list:
+            parent.append(child)
+        else:
+            parent[key] = child
+
+    while stack:
+        frame = stack[-1]
+        source = frame["source"]
+        if type(source) not in (dict, list):
+            child = _canonical_scalar(source)
+            stack.pop()
+            attach(frame["parent"], frame["key"], child)
             continue
-        if isinstance(value, dict):
-            identity = id(value)
-            if identity in seen_containers:
-                continue
-            seen_containers.add(identity)
-            pending.extend(value.keys())
-            pending.extend(value.values())
-        elif isinstance(value, (list, tuple)):
-            identity = id(value)
-            if identity in seen_containers:
-                continue
-            seen_containers.add(identity)
-            pending.extend(value)
+
+        identity = id(source)
+        if frame["target"] is None:
+            if identity in active:
+                raise SpecError("the spec must not contain cyclic containers")
+            if identity in seen:
+                raise SpecError("the spec must be a tree of JSON-like values; shared containers are not canonical")
+            seen.add(identity)
+            active.add(identity)
+            target: dict[str, Any] | list[Any]
+            if type(source) is dict:
+                target = {}
+                frame["iterator"] = iter(source.items())
+            else:
+                target = []
+                frame["iterator"] = iter(source)
+            frame["target"] = target
+
+        try:
+            entry = next(frame["iterator"])
+        except StopIteration:
+            active.remove(identity)
+            stack.pop()
+            attach(frame["parent"], frame["key"], frame["target"])
+            continue
+        except RuntimeError as exc:
+            raise SpecError("the spec changed while it was being canonicalized") from exc
+
+        if type(source) is dict:
+            key, child = entry
+            if type(key) is not str:
+                raise SpecError(f"the spec mapping keys must be plain str exactly, got {type(key).__name__}")
+            stack.append({"source": child, "parent": frame["target"], "key": key, "target": None, "iterator": None})
+        else:
+            stack.append({"source": entry, "parent": frame["target"], "key": None, "target": None, "iterator": None})
+
+    if len(root) != 1:
+        raise SpecError("the spec could not be canonicalized")
+    return root[0]
 
 
-def _check_total_size(raw: Any) -> None:
-    _reject_nonexact_strings(raw)
-    size = _spec_size(raw)
+def _check_total_size(canonical: Any) -> None:
+    size = _spec_size(canonical)
     if size > MAX_SPEC_BYTES:
         raise SpecError(f"the spec is {size} UTF-8 bytes when serialized; the cap is {MAX_SPEC_BYTES}")
 
@@ -280,14 +348,17 @@ class EnvSpec:
     def parse(cls, raw: str | dict[str, Any]) -> EnvSpec:
         if isinstance(raw, str) and type(raw) is not str:
             raise SpecError(f"the spec must be a plain str exactly, got {type(raw).__name__}")
-        if type(raw) is str:
-            raw_size = _utf8_size(raw, "spec")
-            if raw_size > MAX_SPEC_BYTES:
-                raise SpecError(f"the spec is {raw_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
-            raw = cls._load(raw)
-        if not isinstance(raw, dict):
+        serialized_input = raw if type(raw) is str else None
+        loaded = cls._load(serialized_input) if serialized_input is not None else raw
+
+        canonical = canonicalize_submission_input(loaded)
+        document_size = _utf8_size(serialized_input, "spec") if serialized_input is not None else None
+        if document_size is not None and document_size > MAX_SPEC_BYTES:
+            raise SpecError(f"the spec is {document_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
+        if type(canonical) is not dict:
             raise SpecError("the spec must be a JSON or YAML mapping")
-        _check_total_size(raw)
+        _check_total_size(canonical)
+        raw = canonical
 
         env_id_value = raw.get("env_id")
         if env_id_value is None:

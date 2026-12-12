@@ -18,6 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import assay.adapters.spec as spec_module
 from assay.adapter import closing_adapter
 from assay.adapters.spec import MAX_SPEC_BYTES, MAX_TEXT, MAX_TEXT_BYTES, EnvSpec, SpecError, build
 from assay.runner import ProbeStatus, audit
@@ -235,7 +236,7 @@ def test_split_item_text_parts_and_label_obey_the_same_type_and_size_contract():
 
     bad_label = json.loads(json.dumps(base))
     bad_label["train"][0]["label"] = float("nan")
-    with pytest.raises(SpecError, match=r"train\[0\]\.label must be a string"):
+    with pytest.raises(SpecError, match="finite JSON numbers"):
         EnvSpec.parse(bad_label)
 
     bad_text = json.loads(json.dumps(base))
@@ -244,9 +245,16 @@ def test_split_item_text_parts_and_label_obey_the_same_type_and_size_contract():
         EnvSpec.parse(bad_text)
 
 
-@pytest.mark.parametrize("bad", [None, 7, 1.5, float("nan"), float("inf"), [], {}])
+@pytest.mark.parametrize("bad", [None, 7, 1.5, [], {}])
 def test_malformed_task_field_types_are_rejected_not_coerced(bad):
     with pytest.raises(SpecError, match=r"tasks\[0\]\.instruction must be a string"):
+        EnvSpec.parse(_task_spec("instruction", bad))
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_nonfinite_numbers_are_rejected_before_semantic_validation(bad):
+    assert not math.isfinite(bad)
+    with pytest.raises(SpecError, match="finite JSON numbers"):
         EnvSpec.parse(_task_spec("instruction", bad))
 
 
@@ -266,7 +274,7 @@ def test_wrong_container_types_are_rejected_even_when_empty():
 
 def test_nonfinite_numeric_target_is_not_silently_stringified():
     assert math.isnan(float("nan"))
-    with pytest.raises(SpecError, match=r"tasks\[0\]\.target must be a string"):
+    with pytest.raises(SpecError, match="finite JSON numbers"):
         EnvSpec.parse(_task_spec("target", float("nan")))
 
 
@@ -292,6 +300,216 @@ def test_total_spec_byte_cap_boundary_and_off_by_one_are_exact():
     assert len(over.encode("utf-8")) == MAX_SPEC_BYTES + 1
     with pytest.raises(SpecError, match=rf"the spec is {MAX_SPEC_BYTES + 1} UTF-8 bytes"):
         EnvSpec.parse(over)
+
+
+# -- canonical direct-submission boundary -------------------------------------
+
+
+def _compact_json_bytes(value) -> int:
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def test_materialized_attack_shape_is_a_direct_semantic_byte_count_probe():
+    """The verifier's over-cap shape really is 4,002,824 semantic bytes."""
+    rows = [{"target": "a" * MAX_TEXT_BYTES} for _ in range(200)]
+    assert all(len(row["target"].encode("utf-8")) == MAX_TEXT_BYTES for row in rows)
+    semantic = {"env_id": "x", "tasks": rows}
+    assert _compact_json_bytes(semantic) == 4_002_824
+    assert _compact_json_bytes(semantic) > MAX_SPEC_BYTES
+    with pytest.raises(SpecError, match=rf"the spec is {4_002_824} UTF-8 bytes"):
+        EnvSpec.parse(semantic)
+
+
+def test_empty_hostile_dict_subclass_cannot_materialize_rows_after_measurement():
+    big = "a" * MAX_TEXT_BYTES
+    rows = [{"target": big} for _ in range(200)]
+    calls: list[tuple[object, object]] = []
+
+    class MaterializingDict(dict):
+        def get(self, key, default=None):
+            calls.append(("get", key))
+            if key == "env_id":
+                return "x"
+            if key == "tasks":
+                return rows
+            return default
+
+    raw = MaterializingDict()
+    assert _compact_json_bytes(raw) == 2
+    with pytest.raises(SpecError, match="exact built-in dict/list"):
+        EnvSpec.parse(raw)
+    assert calls == []
+
+
+def test_dict_subclass_cannot_hide_fields_behind_overridden_keys_values_or_items():
+    calls: list[str] = []
+
+    class HiddenDict(dict):
+        def keys(self):
+            calls.append("keys")
+            return ()
+
+        def values(self):
+            calls.append("values")
+            return ()
+
+        def items(self):
+            calls.append("items")
+            return ()
+
+    hidden = HiddenDict()
+    dict.__setitem__(hidden, "ignored", LieEncode("not plain"))
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": hidden}
+    with pytest.raises(SpecError, match="exact built-in dict/list"):
+        EnvSpec.parse(raw)
+    assert calls == []
+
+
+def test_hostile_get_iteration_and_items_methods_are_never_trusted():
+    calls: list[str] = []
+
+    class HostileDict(dict):
+        def get(self, key, default=None):
+            calls.append("get")
+            return {"env_id": "x", "tasks": [{"target": "y"}]}.get(key, default)
+
+        def __iter__(self):
+            calls.append("iter")
+            return iter(())
+
+        def items(self):
+            calls.append("items")
+            return iter(())
+
+    with pytest.raises(SpecError, match="exact built-in dict/list"):
+        EnvSpec.parse(HostileDict())
+    assert calls == []
+
+
+class ListSubclass(list):
+    pass
+
+
+class DictSubclass(dict):
+    pass
+
+
+@pytest.mark.parametrize("payload", [LieEncode("x"), ListSubclass([]), DictSubclass({})])
+def test_nested_subclass_strings_and_containers_fail_closed(payload):
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": [["ok", payload]]}
+    with pytest.raises(SpecError, match="plain str exactly|exact built-in dict/list"):
+        EnvSpec.parse(raw)
+
+
+def test_cyclic_and_shared_containers_are_noncanonical_and_fail_closed():
+    cyclic = {"env_id": "x", "tasks": [{"target": "y"}]}
+    cyclic["self"] = cyclic
+    with pytest.raises(SpecError, match="cyclic containers"):
+        EnvSpec.parse(cyclic)
+
+    shared_child: list[str] = []
+    shared = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": [shared_child, shared_child]}
+    with pytest.raises(SpecError, match="shared containers"):
+        EnvSpec.parse(shared)
+
+
+def test_canonicalization_is_iterative_for_deep_exact_containers():
+    depth = 5_000
+    root: list = []
+    current = root
+    for _ in range(depth):
+        child: list = []
+        current.append(child)
+        current = child
+    canonical = spec_module.canonicalize_submission_input(root)
+    count = 0
+    while canonical:
+        assert type(canonical) is list
+        canonical = canonical[0]
+        count += 1
+    assert count == depth
+
+
+@pytest.mark.parametrize("bad", [(), b"bytes", {"set-member"}, object()])
+def test_tuple_bytes_set_and_objects_are_rejected_fail_closed(bad):
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": bad}
+    with pytest.raises(SpecError, match="unsupported non-JSON data"):
+        EnvSpec.parse(raw)
+
+
+def test_non_string_mapping_keys_are_rejected_even_in_ignored_fields():
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": {1: "one"}}
+    with pytest.raises(SpecError, match="mapping keys must be plain str exactly"):
+        EnvSpec.parse(raw)
+
+
+def test_mutation_after_canonicalization_cannot_alter_measured_or_validated_copy(monkeypatch):
+    raw = {
+        "env_id": "x",
+        "tasks": [{"task_id": "t", "instruction": "do it", "target": "done"}],
+        "unknown": {"kept": "original"},
+    }
+    measured = []
+    real_spec_size = spec_module._spec_size
+
+    def measuring(canonical):
+        measured.append(canonical)
+        # Canonicalization has already happened when measurement begins. Mutating
+        # every caller-owned container here must affect neither the measured copy
+        # nor the semantic validation that follows measurement.
+        raw.clear()
+        raw["env_id"] = "attacker"
+        raw["tasks"] = [{"target": "x" * (MAX_TEXT_BYTES + 1)}]
+        return real_spec_size(canonical)
+
+    monkeypatch.setattr(spec_module, "_spec_size", measuring)
+    parsed = EnvSpec.parse(raw)
+
+    assert parsed.env_id == "x"
+    assert parsed.tasks[0].target == "done"
+    assert len(measured) == 1
+    canonical = measured[0]
+    assert canonical is not raw
+    assert canonical["tasks"] is not raw["tasks"]
+    assert canonical["tasks"][0]["target"] == "done"
+    assert canonical["unknown"] == {"kept": "original"}
+
+
+def _direct_spec_with_padding(padding: int) -> dict:
+    return {"env_id": "x", "tasks": [{"target": "y"}], "pad": "p" * padding}
+
+
+def test_direct_mapping_compact_byte_cap_boundary_is_exact():
+    fixed = _compact_json_bytes(_direct_spec_with_padding(0))
+    exact_padding = MAX_SPEC_BYTES - fixed
+    exact = _direct_spec_with_padding(exact_padding)
+    assert _compact_json_bytes(exact) == MAX_SPEC_BYTES
+    assert EnvSpec.parse(exact).env_id == "x"
+
+    over = _direct_spec_with_padding(exact_padding + 1)
+    assert _compact_json_bytes(over) == MAX_SPEC_BYTES + 1
+    with pytest.raises(SpecError, match=rf"the spec is {MAX_SPEC_BYTES + 1} UTF-8 bytes"):
+        EnvSpec.parse(over)
+
+
+def test_ordinary_exact_json_scalars_are_copied_counted_and_ignored_when_unknown():
+    unknown = {
+        "string": "text",
+        "integer": 7,
+        "float": 1.5,
+        "true": True,
+        "false": False,
+        "null": None,
+        "nested": [{"string": "x"}, 2],
+    }
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": unknown}
+    canonical = spec_module.canonicalize_submission_input(raw)
+    assert canonical == raw
+    assert canonical is not raw
+    assert canonical["unknown"] is not unknown
+    assert type(canonical["unknown"]["nested"]) is list
+    assert _compact_json_bytes(canonical) == _compact_json_bytes(raw)
+    assert EnvSpec.parse(raw).env_id == "x"
 
 
 # -- regex verifier caching and per-audit work budget ------------------------
