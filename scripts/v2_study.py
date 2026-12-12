@@ -28,13 +28,18 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _harness import (  # noqa: E402
+    AdmissionPolicy,
+    StrictAdmissionError,
+    classify_shallow_archive,
     ensure_output_outside_v2_canonical,
     git,
     is_ancestor,
+    read_admitted_bytes_once,
     read_json,
     sha256_file,
     write_json,
 )
+from v2_evidence_schema import StrictCodecError, strict_json_object_bytes  # noqa: E402
 
 from assay import heldout  # noqa: E402
 from assay.costs import all_profiles, load  # noqa: E402
@@ -1267,39 +1272,150 @@ def validate_comparator_output_record(row: Any) -> list[str]:
     return errors
 
 
-def validate_comparator_output_archive(path: Path) -> dict[str, Any]:
-    """Validate a deterministic fixture archive of comparator-output records."""
-    paths = [path] if path.is_file() else sorted(path.glob("*.json")) if path.is_dir() else []
-    if not paths:
-        return {"valid": False, "errors": [f"no comparator output JSON records at {path}"], "records": 0}
-    errors: list[str] = []
-    tasks: list[str] = []
-    file_hashes: dict[str, str] = {}
-    for record_path in paths:
-        try:
-            row = read_json(record_path)
-        except (OSError, json.JSONDecodeError) as exc:
-            errors.append(f"{record_path.name}: unreadable JSON: {exc}")
-            continue
-        row_errors = validate_comparator_output_record(row)
-        errors.extend(f"{record_path.name}: {error}" for error in row_errors)
-        if isinstance(row, dict) and isinstance(row.get("task"), str):
-            tasks.append(row["task"])
-        file_hashes[record_path.name] = sha256_file(record_path)
-    duplicates = sorted(task for task, count in Counter(tasks).items() if count > 1)
-    if duplicates:
-        errors.append(f"duplicate comparator-output tasks {duplicates}")
+def _archive_result(
+    *,
+    valid: bool,
+    status: str,
+    errors: list[str],
+    details: list[dict[str, str]],
+    records: int = 0,
+    tasks: list[str] | None = None,
+    file_hashes: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    file_hashes = file_hashes or {}
     archive_material = json.dumps(file_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return {
-        "valid": not errors,
+        "valid": valid,
+        "admission_status": status,
         "errors": errors,
-        "records": len(paths),
-        "tasks": sorted(tasks),
+        "error_details": details,
+        "records": records,
+        "tasks": sorted(tasks or []),
         "file_sha256": file_hashes,
         "archive_sha256": hashlib.sha256(archive_material).hexdigest(),
         "execution_performed": False,
         "static_validation_only": True,
     }
+
+
+def validate_comparator_output_archive(path: Path) -> dict[str, Any]:
+    """Validate explicit draft1 records in a shallow static fixture archive.
+
+    Custody order is deliberate: classify the complete shallow filesystem shape,
+    refuse fatal type/resource failures before opening any payload, open admitted
+    regular files once, then parse/hash only the bytes obtained from those
+    descriptors. This is static validation only; it neither executes nor admits
+    evidence from a comparator.
+    """
+    policy = AdmissionPolicy()
+    try:
+        plan = classify_shallow_archive(path, policy)
+    except Exception as exc:  # implementation/platform failure is not evidence invalidity
+        detail = {
+            "code": "E_PLATFORM_UNSUPPORTED",
+            "where": ".",
+            "detail": f"classification failed: {type(exc).__name__}",
+        }
+        return _archive_result(
+            valid=False,
+            status="VALIDATOR_ERROR",
+            errors=[f"validator error: {type(exc).__name__}"],
+            details=[detail],
+        )
+
+    if plan.issues:
+        details = [issue.as_dict() for issue in plan.issues]
+        return _archive_result(
+            valid=False,
+            status="ADMISSION_REFUSED",
+            errors=[f"{issue.where}: {issue.detail}" for issue in plan.issues],
+            details=details,
+        )
+    if not plan.candidates:
+        detail = {"code": "E_NO_RECORDS", "where": ".", "detail": "no comparator output JSON records were admitted"}
+        return _archive_result(
+            valid=False,
+            status="ADMISSION_REFUSED",
+            errors=["no comparator output JSON records were admitted"],
+            details=[detail],
+        )
+
+    errors: list[str] = []
+    details: list[dict[str, str]] = []
+    tasks: list[str] = []
+    file_hashes: dict[str, str] = {}
+    rows: list[tuple[str, dict[str, Any] | None]] = []
+
+    for candidate in plan.candidates:
+        try:
+            admitted = read_admitted_bytes_once(plan, candidate, policy)
+        except StrictAdmissionError as exc:
+            detail = exc.as_dict()
+            return _archive_result(
+                valid=False,
+                status="ADMISSION_REFUSED",
+                errors=[f"{candidate.name}: {exc.detail}"],
+                details=[detail],
+                records=len(plan.candidates),
+                tasks=tasks,
+                file_hashes=file_hashes,
+            )
+        except Exception as exc:
+            detail = {
+                "code": "E_PLATFORM_UNSUPPORTED",
+                "where": candidate.name,
+                "detail": f"open/read failed: {type(exc).__name__}",
+            }
+            return _archive_result(
+                valid=False,
+                status="VALIDATOR_ERROR",
+                errors=[f"{candidate.name}: validator error: {type(exc).__name__}"],
+                details=[detail],
+                records=len(plan.candidates),
+                tasks=tasks,
+                file_hashes=file_hashes,
+            )
+
+        file_hashes[candidate.name] = admitted.sha256
+        try:
+            row = strict_json_object_bytes(admitted.data, what=candidate.name)
+        except StrictCodecError as exc:
+            details.append(exc.as_dict())
+            errors.append(f"{candidate.name}: {exc.detail}")
+            rows.append((candidate.name, None))
+            continue
+        rows.append((candidate.name, row))
+
+    for name, row in rows:
+        if row is None:
+            continue
+        schema = row.get("schema")
+        row_errors = validate_comparator_output_record(row)
+        if row_errors:
+            for error in row_errors:
+                code = "E_SCHEMA_INVALID"
+                if error.startswith("comparator output schema must be"):
+                    code = "E_SCHEMA_MISSING" if schema is None else "E_SCHEMA_WRONG"
+                details.append({"code": code, "where": name, "detail": error})
+            errors.extend(f"{name}: {error}" for error in row_errors)
+        if isinstance(row.get("task"), str):
+            tasks.append(row["task"])
+
+    duplicates = sorted(task for task, count in Counter(tasks).items() if count > 1)
+    if duplicates:
+        detail_text = f"duplicate comparator-output tasks {duplicates}"
+        errors.append(detail_text)
+        details.append({"code": "E_DUPLICATE_TASK", "where": ".", "detail": detail_text})
+
+    return _archive_result(
+        valid=not errors,
+        status="VALID_STATIC_ADMISSION" if not errors else "INVALID_EVIDENCE",
+        errors=errors,
+        details=details,
+        records=len(plan.candidates),
+        tasks=tasks,
+        file_hashes=file_hashes,
+    )
 
 
 # -- commands ------------------------------------------------------------------
