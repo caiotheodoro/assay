@@ -212,7 +212,7 @@ def canonicalize_submission_input(raw: Any) -> Any:
         if type(source) is dict:
             key, child = entry
             if type(key) is not str:
-                raise SpecError(f"the spec mapping keys must be plain str exactly, got {type(key).__name__}")
+                raise SpecError("the spec mapping keys must be plain str exactly")
             stack.append({"source": child, "parent": frame["target"], "key": key, "target": None, "iterator": None})
         else:
             stack.append({"source": entry, "parent": frame["target"], "key": None, "target": None, "iterator": None})
@@ -351,12 +351,13 @@ class EnvSpec:
         if raw_type is not str and issubclass(raw_type, str):
             raise SpecError("the spec must be a plain str exactly, not a subclass")
         serialized_input = raw if type(raw) is str else None
+        if serialized_input is not None:
+            document_size = _utf8_size(serialized_input, "spec")
+            if document_size > MAX_SPEC_BYTES:
+                raise SpecError(f"the spec is {document_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
         loaded = cls._load(serialized_input) if serialized_input is not None else raw
 
         canonical = canonicalize_submission_input(loaded)
-        document_size = _utf8_size(serialized_input, "spec") if serialized_input is not None else None
-        if document_size is not None and document_size > MAX_SPEC_BYTES:
-            raise SpecError(f"the spec is {document_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
         if type(canonical) is not dict:
             raise SpecError("the spec must be a JSON or YAML mapping")
         _check_total_size(canonical)

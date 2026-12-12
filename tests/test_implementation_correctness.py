@@ -302,6 +302,33 @@ def test_total_spec_byte_cap_boundary_and_off_by_one_are_exact():
         EnvSpec.parse(over)
 
 
+def _forbid_serialized_load(monkeypatch):
+    def forbidden_load(_raw):
+        raise AssertionError("over-cap serialized input reached the JSON/YAML parser")
+
+    monkeypatch.setattr(EnvSpec, "_load", staticmethod(forbidden_load))
+
+
+def test_malformed_over_cap_serialized_input_fails_at_byte_cap_before_parsing(monkeypatch):
+    _forbid_serialized_load(monkeypatch)
+    malformed = "{" + ("x" * MAX_SPEC_BYTES)
+    assert len(malformed.encode("utf-8")) == MAX_SPEC_BYTES + 1
+    message = rf"^the spec is {MAX_SPEC_BYTES + 1} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}$"
+    with pytest.raises(SpecError, match=message):
+        EnvSpec.parse(malformed)
+
+
+def test_valid_over_cap_serialized_input_fails_at_byte_cap_before_parsing(monkeypatch):
+    _forbid_serialized_load(monkeypatch)
+    fixed = len(_spec_json_with_padding(0).encode("utf-8"))
+    over = _spec_json_with_padding(MAX_SPEC_BYTES - fixed + 1)
+    assert len(over.encode("utf-8")) == MAX_SPEC_BYTES + 1
+    json.loads(over)
+    message = rf"^the spec is {MAX_SPEC_BYTES + 1} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}$"
+    with pytest.raises(SpecError, match=message):
+        EnvSpec.parse(over)
+
+
 # -- canonical direct-submission boundary -------------------------------------
 
 
@@ -439,8 +466,33 @@ def test_tuple_bytes_set_and_objects_are_rejected_fail_closed(bad):
 
 def test_non_string_mapping_keys_are_rejected_even_in_ignored_fields():
     raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": {1: "one"}}
-    with pytest.raises(SpecError, match="mapping keys must be plain str exactly"):
+    with pytest.raises(SpecError, match="^the spec mapping keys must be plain str exactly$"):
         EnvSpec.parse(raw)
+
+
+def test_metaclass_controlled_type_name_never_executes_for_a_non_string_key():
+    events: list[str] = []
+
+    class ExplodingNameMeta(type):
+        @property
+        def __name__(cls):
+            events.append("name-read")
+            raise RuntimeError("attacker-chosen diagnostic escape")
+
+    class NonStringKey(metaclass=ExplodingNameMeta):
+        pass
+
+    key = NonStringKey()
+    with pytest.raises(RuntimeError, match="attacker-chosen diagnostic escape"):
+        _ = type(key).__name__
+    assert events == ["name-read"]
+    events.clear()
+
+    raw = {"env_id": "x", "tasks": [{"target": "y"}], "unknown": {key: "value"}}
+    with pytest.raises(SpecError, match="^the spec mapping keys must be plain str exactly$") as raised:
+        EnvSpec.parse(raw)
+    assert type(raised.value) is SpecError
+    assert events == []
 
 
 def test_class_spoofing_object_is_rejected_without_calling_its_class_property():
