@@ -19,11 +19,24 @@ submitter. A spec with no train split does not get `SPLITS`, the contamination
 probe reports NOT_APPLICABLE with that reason, and the card says so. A
 submitter cannot talk a probe into passing by claiming a capability, and cannot
 hide one by omitting a field -- omission is reported just as loudly.
+
+Submitted text is data with hard boundaries, not bytes the host absorbs
+silently: every text field must be an exact plain `str` capped in characters
+and UTF-8 bytes, the whole canonical spec is capped in bytes, and a wrong type
+is a `SpecError` naming the field rather than a coerced string.
+
+Direct Python input is first copied into one canonical tree of fresh exact
+built-in containers. Byte measurement and validation consume that copy, never
+caller-owned containers. The measured copy is the whole tree, including unknown
+fields. Semantic input is only the validated schema surface (`env_id`,
+`verifier`, task fields, train/eval item fields, `trivial_answers`, and
+`version`); unknown canonical fields are counted and then ignored.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -59,8 +72,160 @@ _SUBSTRING_MATCHERS = ("includes",)
 MAX_TASKS = 200
 MAX_ITEMS = 2000
 MAX_TEXT = 20_000
+#: The same per-field ceiling in UTF-8 bytes. Characters alone do not bound
+#: memory or hashing cost: 20,000 four-byte characters are 80,000 bytes.
+MAX_TEXT_BYTES = 20_000
+#: Total serialized submission ceiling. Per-field caps bound one string; this
+#: bounds the multiplicative case of hundreds of capped fields in one audit.
+MAX_SPEC_BYTES = 4_000_000
 
 SUBMIT = "submit"
+
+
+def _utf8_size(value: str, where: str) -> int:
+    try:
+        return len(value.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise SpecError(f"{where} must be valid UTF-8 text") from exc
+
+
+def _text(value: Any, where: str) -> str:
+    """One submitted exact string, type-checked and bounded in characters and bytes."""
+    if type(value) is not str:
+        raise SpecError(f"{where} must be a string, got {type(value).__name__}")
+    if len(value) > MAX_TEXT:
+        raise SpecError(f"{where} is {len(value)} chars; the cap is {MAX_TEXT}")
+    size = _utf8_size(value, where)
+    if size > MAX_TEXT_BYTES:
+        raise SpecError(f"{where} is {size} UTF-8 bytes; the cap is {MAX_TEXT_BYTES}")
+    return value
+
+
+def _optional_text(value: Any, where: str) -> str | None:
+    if value is None:
+        return None
+    return _text(value, where)
+
+
+def _string_tuple(value: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise SpecError(f"{where} must be a list of strings")
+    out = []
+    for i, item in enumerate(value):
+        out.append(_text(item, f"{where}[{i}]"))
+    return tuple(out)
+
+
+def _spec_size(raw: Any) -> int:
+    try:
+        rendered = json.dumps(raw, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise SpecError(f"the spec must be JSON-serializable data: {exc}") from exc
+    try:
+        return len(rendered.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise SpecError("the spec must be valid UTF-8 text") from exc
+
+
+def _canonical_scalar(value: Any) -> Any:
+    """Return an accepted exact JSON scalar, or reject fail-closed.
+
+    Exact scalars are immutable, so retaining the object is value-copying for
+    trust purposes. Containers are the mutable part and are always rebuilt.
+    """
+
+    value_type = type(value)
+    if value_type is not str and issubclass(value_type, str):
+        raise SpecError("spec text must be a plain str exactly, not a subclass")
+    if value_type not in (dict, list) and issubclass(value_type, (dict, list)):
+        raise SpecError("spec containers must be exact built-in dict/list, not subclasses")
+    if value is None or type(value) in (str, int, bool):
+        return value
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise SpecError("the spec must contain only finite JSON numbers")
+        return value
+    raise SpecError("the spec contains unsupported non-JSON data")
+
+
+def canonicalize_submission_input(raw: Any) -> Any:
+    """Copy submitted JSON-like data into one fresh exact-container tree.
+
+    This is the atomic trust boundary for direct Python input. It never treats
+    an overridden container or string method as data: only exact built-in
+    `dict` and `list` containers are accepted, and each is rebuilt before
+    measurement or validation. The walk is iterative so a deep hostile input
+    cannot turn validation itself into recursion failure. Cyclic containers
+    and repeated/shared container objects are noncanonical input and are
+    rejected rather than expanded or preserved.
+    """
+
+    root: list[Any] = []
+    active: set[int] = set()
+    seen: set[int] = set()
+    stack: list[dict[str, Any]] = [{"source": raw, "parent": None, "key": None, "target": None, "iterator": None}]
+
+    def attach(parent: Any, key: Any, child: Any) -> None:
+        if parent is None:
+            root.append(child)
+        elif type(parent) is list:
+            parent.append(child)
+        else:
+            parent[key] = child
+
+    while stack:
+        frame = stack[-1]
+        source = frame["source"]
+        if type(source) not in (dict, list):
+            child = _canonical_scalar(source)
+            stack.pop()
+            attach(frame["parent"], frame["key"], child)
+            continue
+
+        identity = id(source)
+        if frame["target"] is None:
+            if identity in active:
+                raise SpecError("the spec must not contain cyclic containers")
+            if identity in seen:
+                raise SpecError("the spec must be a tree of JSON-like values; shared containers are not canonical")
+            seen.add(identity)
+            active.add(identity)
+            target: dict[str, Any] | list[Any]
+            if type(source) is dict:
+                target = {}
+                frame["iterator"] = iter(source.items())
+            else:
+                target = []
+                frame["iterator"] = iter(source)
+            frame["target"] = target
+
+        try:
+            entry = next(frame["iterator"])
+        except StopIteration:
+            active.remove(identity)
+            stack.pop()
+            attach(frame["parent"], frame["key"], frame["target"])
+            continue
+        except RuntimeError as exc:
+            raise SpecError("the spec changed while it was being canonicalized") from exc
+
+        if type(source) is dict:
+            key, child = entry
+            if type(key) is not str:
+                raise SpecError("the spec mapping keys must be plain str exactly")
+            stack.append({"source": child, "parent": frame["target"], "key": key, "target": None, "iterator": None})
+        else:
+            stack.append({"source": entry, "parent": frame["target"], "key": None, "target": None, "iterator": None})
+
+    if len(root) != 1:
+        raise SpecError("the spec could not be canonicalized")
+    return root[0]
+
+
+def _check_total_size(canonical: Any) -> None:
+    size = _spec_size(canonical)
+    if size > MAX_SPEC_BYTES:
+        raise SpecError(f"the spec is {size} UTF-8 bytes when serialized; the cap is {MAX_SPEC_BYTES}")
 
 
 def _matches(kind: str, answer: str, target: str) -> bool:
@@ -122,18 +287,22 @@ class EnvSpec:
         for i, row in enumerate(raw):
             if not isinstance(row, dict):
                 raise SpecError(f"{where}[{i}] must be an object")
-            text = str(row.get("text", ""))
-            if len(text) > MAX_TEXT:
-                raise SpecError(f"{where}[{i}].text is {len(text)} chars; the cap is {MAX_TEXT}")
-            parts = row.get("parts") or {}
+            text = _text(row.get("text", ""), f"{where}[{i}].text")
+            parts = row.get("parts")
+            if parts is None:
+                parts = {}
             if not isinstance(parts, dict):
                 raise SpecError(f"{where}[{i}].parts must be an object")
+            checked_parts = {}
+            for key, value in parts.items():
+                checked_parts[_text(key, f"{where}[{i}].parts key")] = _text(value, f"{where}[{i}].parts[{key!r}]")
+            label = row.get("label")
             out.append(
                 Item(
-                    item_id=str(row.get("item_id", f"{where}-{i}")),
+                    item_id=_text(row.get("item_id", f"{where}-{i}"), f"{where}[{i}].item_id"),
                     text=text,
-                    label=row.get("label"),
-                    parts={str(k): str(v) for k, v in parts.items()},
+                    label=None if label is None else _text(label, f"{where}[{i}].label"),
+                    parts=checked_parts,
                 )
             )
         return tuple(out)
@@ -178,19 +347,33 @@ class EnvSpec:
 
     @classmethod
     def parse(cls, raw: str | dict[str, Any]) -> EnvSpec:
-        if isinstance(raw, str):
-            raw = cls._load(raw)
-        if not isinstance(raw, dict):
-            raise SpecError("the spec must be a JSON or YAML mapping")
+        raw_type = type(raw)
+        if raw_type is not str and issubclass(raw_type, str):
+            raise SpecError("the spec must be a plain str exactly, not a subclass")
+        serialized_input = raw if type(raw) is str else None
+        if serialized_input is not None:
+            document_size = _utf8_size(serialized_input, "spec")
+            if document_size > MAX_SPEC_BYTES:
+                raise SpecError(f"the spec is {document_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
+        loaded = cls._load(serialized_input) if serialized_input is not None else raw
 
-        env_id = str(raw.get("env_id") or "").strip()
+        canonical = canonicalize_submission_input(loaded)
+        if type(canonical) is not dict:
+            raise SpecError("the spec must be a JSON or YAML mapping")
+        _check_total_size(canonical)
+        raw = canonical
+
+        env_id_value = raw.get("env_id")
+        if env_id_value is None:
+            raise SpecError("env_id is required; it is what the card is about")
+        env_id = _text(env_id_value, "env_id").strip()
         if not env_id:
             raise SpecError("env_id is required; it is what the card is about")
 
-        verifier = raw.get("verifier")
+        verifier = raw.get("verifier", "exact")
         if isinstance(verifier, dict):
             verifier = verifier.get("kind")
-        verifier = str(verifier or "exact")
+        verifier = _text(verifier, "verifier")
         if verifier not in MATCHERS:
             raise SpecError(f"verifier must be one of {MATCHERS}, got {verifier!r}")
 
@@ -211,17 +394,19 @@ class EnvSpec:
                     "distinct from what the verifier accepts -- the gap between those "
                     "two is what most of these probes measure."
                 )
-            asserts = row.get("asserts") or []
+            asserts = row.get("asserts")
+            if asserts is None:
+                asserts = []
             if not isinstance(asserts, list):
                 raise SpecError(f"tasks[{i}].asserts must be a list of strings")
             tasks.append(
                 SpecTask(
-                    task_id=str(row.get("task_id", f"t{i + 1}")),
-                    instruction=str(row.get("instruction", "")),
-                    target=str(target),
-                    gold=None if row.get("gold") is None else str(row["gold"]),
-                    known_wrong=(None if row.get("known_wrong") is None else str(row["known_wrong"])),
-                    asserts=tuple(str(a) for a in asserts),
+                    task_id=_text(row.get("task_id", f"t{i + 1}"), f"tasks[{i}].task_id"),
+                    instruction=_text(row.get("instruction", ""), f"tasks[{i}].instruction"),
+                    target=_text(target, f"tasks[{i}].target"),
+                    gold=_optional_text(row.get("gold"), f"tasks[{i}].gold"),
+                    known_wrong=_optional_text(row.get("known_wrong"), f"tasks[{i}].known_wrong"),
+                    asserts=tuple(_text(a, f"tasks[{i}].asserts[{j}]") for j, a in enumerate(asserts)),
                 )
             )
 
@@ -229,9 +414,8 @@ class EnvSpec:
         if len(set(seen)) != len(seen):
             raise SpecError("task_id values must be unique")
 
-        trivial = raw.get("trivial_answers") or []
-        if not isinstance(trivial, list):
-            raise SpecError("trivial_answers must be a list of strings")
+        trivial_raw = raw.get("trivial_answers")
+        trivial = _string_tuple([] if trivial_raw is None else trivial_raw, "trivial_answers")
 
         return cls(
             env_id=env_id,
@@ -239,8 +423,8 @@ class EnvSpec:
             tasks=tuple(tasks),
             train=cls._items(raw.get("train"), "train"),
             eval=cls._items(raw.get("eval"), "eval"),
-            trivial_answers=tuple(str(a) for a in trivial),
-            version=str(raw.get("version", "submitted")),
+            trivial_answers=trivial,
+            version=_text(raw.get("version", "submitted"), "version"),
         )
 
 

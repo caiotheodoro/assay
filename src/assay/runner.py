@@ -13,6 +13,7 @@ from typing import Any
 
 from .adapter import EnvAdapter
 from .probes import all_probes
+from .safe_regex import regex_work_budget
 from .types import (
     DefectClass,
     Finding,
@@ -216,8 +217,9 @@ class AuditReport:
 def audit(adapter: EnvAdapter, ctx: dict[str, Any] | None = None) -> AuditReport:
     manifest = adapter.manifest()
     report = AuditReport(env_id=manifest.env_id, ecosystem=manifest.ecosystem, env_version=manifest.version)
-    for probe in all_probes():
-        report.results.append(probe.run(adapter, ctx))
+    with regex_work_budget():
+        for probe in all_probes():
+            report.results.append(probe.run(adapter, ctx))
     # After the probes, not before: the approvals worth recording are the ones
     # the audit actually asked for, and an adapter that opens its container
     # lazily has not asked for any until a probe drives it.

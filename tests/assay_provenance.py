@@ -265,7 +265,7 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise AssertionError(f"{MODULE_SPLIT_FIXTURE} cannot be read for module-split provenance: {exc}") from exc
-    if fixture.get("schema") != "assay-module-split-fingerprints-v2":
+    if fixture.get("schema") != "assay-module-split-fingerprints-v3":
         raise AssertionError(f"{MODULE_SPLIT_FIXTURE} has an unknown schema")
     if fixture.get("source_commit") != stamped_commit:
         raise AssertionError(
@@ -322,7 +322,11 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
                     f"{path} behavioural node set differs: missing {sorted(set(expected_nodes) - set(nodes))}, "
                     f"extra {sorted(set(nodes) - set(expected_nodes))}"
                 )
+            corrections = record.get("authorized_node_corrections", {}).get(path, {})
+            if set(corrections) - set(expected_nodes):
+                raise AssertionError(f"{path} correction entries name nodes outside the split manifest")
             wrong = []
+            corrected = []
             for name, fixture_digest in expected_nodes.items():
                 if name not in legacy_nodes:
                     raise AssertionError(f"{path} claims ownership of {name}, absent from the pre-split source")
@@ -331,8 +335,24 @@ def validate_module_split_exemptions(root: Path, stamped_commit: str, show_file:
                     raise AssertionError(
                         f"{path} fixture digest for {name} does not reproduce from the pre-split source"
                     )
-                if behaviour_node_digest(nodes[name]) != independent_digest:
+                current_digest = behaviour_node_digest(nodes[name])
+                if current_digest == independent_digest:
+                    continue
+                correction = corrections.get(name)
+                if (
+                    correction
+                    and correction.get("corrected_digest") == current_digest
+                    and correction.get("date")
+                    and correction.get("reason")
+                ):
+                    corrected.append(name)
+                else:
                     wrong.append(name)
+            if set(corrected) != set(corrections):
+                raise AssertionError(
+                    f"{path} has stale or partial correction entries: "
+                    f"declared {sorted(corrections)}, exact-current {sorted(corrected)}"
+                )
             if wrong:
                 raise AssertionError(f"{path} behavioural fingerprints differ for {wrong}")
             overlap = seen & set(nodes)

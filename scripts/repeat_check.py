@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.corpus import scored_entries  # noqa: E402
 from assay.runner import audit  # noqa: E402
 
@@ -49,20 +50,12 @@ def _revision() -> dict[str, object]:
 def one_pass(corpus, label: str) -> dict[str, dict]:
     seen: dict[str, dict] = {}
     for env_id, factory, _planted in corpus:
-        adapter = factory()
-        try:
+        with closing_adapter(factory()) as adapter:
             report = audit(adapter, None)
             seen[env_id] = {
                 "detected": sorted(d.value for d in report.detected),
                 "status": {r.probe: r.status.value for r in report.results},
             }
-        finally:
-            close = getattr(adapter, "close", None)
-            if close:
-                try:
-                    close()
-                except Exception:  # noqa: BLE001 - closing must not mask the result
-                    pass
         print(f"  {label}: {env_id} -> {seen[env_id]['detected'] or '-'}", flush=True)
     return seen
 

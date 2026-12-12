@@ -27,24 +27,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from assay import audit  # noqa: E402
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import Auditor  # noqa: E402
 from assay.corpus import entries, unavailable  # noqa: E402
 from assay.runconfig import git_revision  # noqa: E402
-
-
-def _closing(adapter):
-    return adapter if hasattr(adapter, "__enter__") else _NullCtx(adapter)
-
-
-class _NullCtx:
-    def __init__(self, value):
-        self.value = value
-
-    def __enter__(self):
-        return self.value
-
-    def __exit__(self, *exc):
-        return False
 
 
 def _bucket(why: str) -> str:
@@ -80,7 +66,7 @@ def main() -> int:
     auditor = Auditor()  # no client: should_escalate makes no model call
     rows, refusals = [], {}
     for env_id, factory, _planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             report = audit(adapter)
             escalate, why = auditor.should_escalate(adapter, report)
         rows.append({"env": env_id, "escalate": escalate, "why": why})

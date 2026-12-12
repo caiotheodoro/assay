@@ -44,9 +44,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from full_run import _closing  # noqa: E402
-
 from assay import audit  # noqa: E402
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.corpus import (  # noqa: E402
     EnvAuthor,
     provenance,
@@ -145,7 +144,7 @@ def main() -> int:
     rows: dict[str, dict] = {}
     cpu0, wall0 = time.process_time(), time.time()
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             report = audit(adapter, None)
         detected = sorted(d.value for d in report.detected)
         rows[env_id] = {

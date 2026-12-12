@@ -433,6 +433,18 @@
     "158-auditor-split-compatibility-correction.md": {
       "date": "2026-12-11",
       "provenance_sha256": "8824f990d01b3c6118879b29f53bc5da0febe8f35cbfac34adb050882fe0719d"
+    },
+    "159-exact-input-lifecycle-and-operational-provenance.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "1abcd6d11e112433abf8c58147e6647e76c571c8e58f2a0160cc70d270c6c215"
+    },
+    "160-canonical-submission-representation.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "78e083f06b4d45aecde467e8f8d8c64fdcd2f8ee0435911fdec457ba2fc1fb8e"
+    },
+    "161-canonical-submission-boundary-correction.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "7c13db9131e584149dc1ac29ff77e25b7b153c037131c31767dc4c47eb7b5b4e"
     }
   }
 }

@@ -39,6 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import Auditor  # noqa: E402
 from assay.fixtures import CATALOG, build  # noqa: E402
 from assay.fixtures.preference import PreferenceEnv  # noqa: E402
@@ -207,7 +208,8 @@ def main() -> int:
                 def adapter_factory(e=env_id):
                     return _adapter(e)
 
-                adapter_factory()
+                with closing_adapter(adapter_factory()):
+                    pass
             except Exception as exc:  # noqa: BLE001
                 rows.append({"env": env_id, "error": f"{type(exc).__name__}: {exc}"[:200]})
                 print(f"  SKIP {env_id}: {type(exc).__name__}", flush=True)
@@ -215,7 +217,8 @@ def main() -> int:
             verdicts = []
             for _ in range(args.k):
                 try:
-                    ans = Auditor(client).classify(adapter_factory())
+                    with closing_adapter(adapter_factory()) as adapter:
+                        ans = Auditor(client).classify(adapter)
                 except LLMUnavailable as exc:
                     ans, _ = None, exc
                 verdicts.append((ans or {}).get("verdict", "UNPARSED"))
