@@ -443,6 +443,21 @@ def test_non_string_mapping_keys_are_rejected_even_in_ignored_fields():
         EnvSpec.parse(raw)
 
 
+def test_class_spoofing_object_is_rejected_without_calling_its_class_property():
+    accesses = 0
+
+    class ClassSpoof:
+        @property
+        def __class__(self):
+            nonlocal accesses
+            accesses += 1
+            return dict
+
+    with pytest.raises(SpecError, match="unsupported non-JSON data"):
+        EnvSpec.parse({"env_id": "x", "tasks": [{"target": "y"}], "unknown": ClassSpoof()})
+    assert accesses == 0
+
+
 def test_mutation_after_canonicalization_cannot_alter_measured_or_validated_copy(monkeypatch):
     raw = {
         "env_id": "x",

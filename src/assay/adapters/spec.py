@@ -134,17 +134,18 @@ def _canonical_scalar(value: Any) -> Any:
     trust purposes. Containers are the mutable part and are always rebuilt.
     """
 
-    if isinstance(value, str) and type(value) is not str:
-        raise SpecError(f"spec text must be a plain str exactly, got {type(value).__name__}")
-    if isinstance(value, (dict, list)) and type(value) not in (dict, list):
-        raise SpecError(f"spec containers must be exact built-in dict/list, got {type(value).__name__}")
+    value_type = type(value)
+    if value_type is not str and issubclass(value_type, str):
+        raise SpecError("spec text must be a plain str exactly, not a subclass")
+    if value_type not in (dict, list) and issubclass(value_type, (dict, list)):
+        raise SpecError("spec containers must be exact built-in dict/list, not subclasses")
     if value is None or type(value) in (str, int, bool):
         return value
     if type(value) is float:
         if not math.isfinite(value):
             raise SpecError("the spec must contain only finite JSON numbers")
         return value
-    raise SpecError(f"the spec contains unsupported non-JSON data of type {type(value).__name__}")
+    raise SpecError("the spec contains unsupported non-JSON data")
 
 
 def canonicalize_submission_input(raw: Any) -> Any:
@@ -346,8 +347,9 @@ class EnvSpec:
 
     @classmethod
     def parse(cls, raw: str | dict[str, Any]) -> EnvSpec:
-        if isinstance(raw, str) and type(raw) is not str:
-            raise SpecError(f"the spec must be a plain str exactly, got {type(raw).__name__}")
+        raw_type = type(raw)
+        if raw_type is not str and issubclass(raw_type, str):
+            raise SpecError("the spec must be a plain str exactly, not a subclass")
         serialized_input = raw if type(raw) is str else None
         loaded = cls._load(serialized_input) if serialized_input is not None else raw
 
