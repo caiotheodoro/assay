@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import errno
 import json
+import os
+import socket
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -12,6 +16,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import _harness  # noqa: E402
+import v2_evidence_schema as codec  # noqa: E402
 import v2_power  # noqa: E402
 import v2_study  # noqa: E402
 
@@ -336,3 +342,303 @@ def test_every_real_outcome_command_refuses_before_registration_artifacts():
         assert "Traceback" not in proc.stderr
     assert not (ROOT / "results/v2/runs").exists()
     assert not (ROOT / "results/v2/frozen").exists()
+
+
+# -- fresh strict codec and filesystem-admission boundary tests ----------------
+
+
+def _codec_error(data: bytes, **kwargs) -> codec.StrictCodecError:
+    with pytest.raises(codec.StrictCodecError) as caught:
+        codec.strict_json_object_bytes(data, what="fixture", **kwargs)
+    return caught.value
+
+
+def test_strict_json_depth_boundaries_and_strings_containing_brackets():
+    def nested(depth: int) -> bytes:
+        return ('{"a":' + "[" * (depth - 1) + "0" + "]" * (depth - 1) + "}").encode()
+
+    assert codec.strict_json_object_bytes(nested(63), what="fixture")["a"] is not None
+    assert codec.strict_json_object_bytes(nested(64), what="fixture")["a"] is not None
+    err = _codec_error(nested(65))
+    assert err.code == "E_JSON_DEPTH_EXCEEDED"
+    row = codec.strict_json_object_bytes(b'{"brackets":"[[[{{{\\"\\"","n":1}', what="fixture")
+    assert row["n"] == 1
+
+
+def test_strict_json_duplicate_keys_after_escape_decoding_at_every_depth():
+    samples = [
+        b'{"a":1,"a":2}',
+        b'{"a":2,"a":1}',
+        b'{"a":1,"\\u0061":2}',
+        b'{"outer":{"a":1,"a":2}}',
+        b'{"outer":[{"a":1,"\\u0061":2}]}',
+    ]
+    for data in samples:
+        assert _codec_error(data).code == "E_JSON_DUPLICATE_KEY"
+
+
+def test_strict_json_rejects_malformed_incomplete_and_nonobject_inputs():
+    cases = [
+        (b"\xff", "E_UTF8_INVALID"),
+        (b"", "E_JSON_PARSE"),
+        (b" \t\n", "E_JSON_PARSE"),
+        (b'{"a":', "E_JSON_PARSE"),
+        (b'{"a":1} trailing', "E_JSON_PARSE"),
+        (b"[]", "E_JSON_ROOT_TYPE"),
+        (b"null", "E_JSON_ROOT_TYPE"),
+        (b"1", "E_JSON_ROOT_TYPE"),
+    ]
+    for data, code in cases:
+        assert _codec_error(data).code == code
+
+
+def test_strict_json_number_policy_is_typed():
+    for data in (
+        b'{"x":NaN}',
+        b'{"x":Infinity}',
+        b'{"x":-Infinity}',
+        b'{"x":[1e999]}',
+        b'{"x":9223372036854775808}',
+        b'{"x":-9223372036854775809}',
+        b'{"x":' + b"9" * 5000 + b"}",
+    ):
+        assert _codec_error(data).code == "E_JSON_NUMBER_POLICY"
+    assert codec.strict_json_object_bytes(b'{"x":9223372036854775807}', what="fixture")["x"] == 9223372036854775807
+    assert codec.strict_json_object_bytes(b'{"x":-9223372036854775808}', what="fixture")["x"] == -9223372036854775808
+
+
+def test_strict_jsonl_blank_rows_have_row_numbers_and_final_newline_is_not_phantom():
+    valid = b'{"a":1}\n{"b":2}\n'
+    assert codec.strict_jsonl_object_bytes(valid, what="rows") == [{"a": 1}, {"b": 2}]
+    for data, row_number in (
+        (b'\n{"a":1}\n', 1),
+        (b'{"a":1}\n   \n{"b":2}\n', 2),
+        (b'{"a":1}\n\n', 2),
+        (b'{"a":1}\n\t', 2),
+    ):
+        with pytest.raises(codec.StrictCodecError) as caught:
+            codec.strict_jsonl_object_bytes(data, what="rows")
+        assert caught.value.code == "E_JSONL_BLANK_ROW"
+        assert f"row {row_number}" in caught.value.where
+    with pytest.raises(codec.StrictCodecError) as caught:
+        codec.strict_jsonl_object_bytes(b'{"a":1,"a":2}\n', what="rows")
+    assert caught.value.code == "E_JSON_DUPLICATE_KEY"
+
+
+def test_legacy_jsonl_consumer_boundary_fails_closed_on_blank_rows(tmp_path):
+    path = tmp_path / "rows.jsonl"
+    path.write_bytes(b'{"a":1}\n \n')
+    with pytest.raises(ValueError, match="row 2"):
+        _harness.read_jsonl(path)
+    path.write_bytes(b'{"a":1}\n')
+    assert _harness.read_jsonl(path) == [{"a": 1}]
+
+
+def _write_json_record(path: Path, task: str = "task-a") -> None:
+    path.write_text(
+        '{"schema":"assay.v2.comparator-output/draft1","tool":"toy","task":"'
+        + task
+        + '","comparator_categories":[],"raw_output_sha256":"'
+        + "0" * 64
+        + '","license_note":{"status":"x","note":"y"},"command":{}}',
+        encoding="utf-8",
+    )
+
+
+def test_classification_rejects_hostile_types_before_any_payload_open(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    _write_json_record(archive / "valid.json")
+    os.mkfifo(archive / "zfifo.json")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["admission_status"] == "ADMISSION_REFUSED"
+    assert result["valid"] is False
+    assert result["file_sha256"] == {}
+    assert result["tasks"] == []
+    assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
+
+
+def test_classification_rejects_symlinks_without_inspecting_targets(tmp_path):
+    target = tmp_path / "target.json"
+    _write_json_record(target)
+    for name, dest in (("ordinary.json", target), ("dangling.json", tmp_path / "absent")):
+        archive = tmp_path / ("archive-" + name)
+        archive.mkdir()
+        (archive / name).symlink_to(dest)
+        result = v2_study.validate_comparator_output_archive(archive)
+        assert result["admission_status"] == "ADMISSION_REFUSED"
+        assert any(detail["code"] == "E_ENTRY_SYMLINK" for detail in result["error_details"])
+    fifo_target = tmp_path / "fifo-target"
+    os.mkfifo(fifo_target)
+    archive = tmp_path / "archive-fifo-link"
+    archive.mkdir()
+    (archive / "link.json").symlink_to(fifo_target)
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert any(detail["code"] == "E_ENTRY_SYMLINK" for detail in result["error_details"])
+
+
+def test_root_symlink_missing_root_fifo_and_unexpected_child_directory_refuse(tmp_path):
+    real = tmp_path / "real"
+    real.mkdir()
+    root_link = tmp_path / "root-link"
+    root_link.symlink_to(real, target_is_directory=True)
+    assert v2_study.validate_comparator_output_archive(root_link)["error_details"][0]["code"] == "E_ROOT_SYMLINK"
+    assert (
+        v2_study.validate_comparator_output_archive(tmp_path / "missing")["error_details"][0]["code"]
+        == "E_ROOT_MISSING"
+    )
+    fifo_root = tmp_path / "fifo-root"
+    os.mkfifo(fifo_root)
+    assert v2_study.validate_comparator_output_archive(fifo_root)["error_details"][0]["code"] == "E_ROOT_SPECIAL"
+    child = real / "child"
+    child.mkdir()
+    result = v2_study.validate_comparator_output_archive(real)
+    assert any(detail["code"] == "E_ENTRY_UNEXPECTED_DIRECTORY" for detail in result["error_details"])
+
+
+def test_non_json_fifo_socket_unexpected_file_and_hardlink_refuse_before_bytes(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    os.mkfifo(archive / "not-json.pipe")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
+
+    with tempfile.TemporaryDirectory(prefix="assay-sock-") as short_tmp:
+        archive = Path(short_tmp) / "a"
+        archive.mkdir()
+        sock = socket.socket(socket.AF_UNIX)
+        try:
+            sock.bind(str(archive / "node.sock"))
+            result = v2_study.validate_comparator_output_archive(archive)
+            assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
+        finally:
+            sock.close()
+
+    archive = tmp_path / "mixed"
+    archive.mkdir()
+    _write_json_record(archive / "valid.json")
+    (archive / "note.txt").write_text("this byte string is never opened as JSON", encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert any(detail["code"] == "E_UNEXPECTED_FILE" for detail in result["error_details"])
+    assert result["file_sha256"] == {}
+
+    archive = tmp_path / "hardlink"
+    archive.mkdir()
+    original = archive / "original.json"
+    _write_json_record(original)
+    os.link(original, archive / "linked.json")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert any(detail["code"] == "E_HARDLINK_SHARED_INODE" for detail in result["error_details"])
+    assert result["file_sha256"] == {}
+
+
+def test_classification_order_is_deterministic_independent_of_creation_order(tmp_path):
+    def make(root: Path, names: list[str]) -> None:
+        root.mkdir()
+        for name in names:
+            _write_json_record(root / name, name.removesuffix(".json"))
+
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    make(first, ["z.json", "a.json", "m.json"])
+    make(second, ["a.json", "m.json", "z.json"])
+    plans = [_harness.classify_shallow_archive(path) for path in (first, second)]
+    assert [candidate.name for candidate in plans[0].candidates] == ["a.json", "m.json", "z.json"]
+    assert [candidate.name for candidate in plans[0].candidates] == [
+        candidate.name for candidate in plans[1].candidates
+    ]
+
+
+def test_open_race_and_type_mismatch_are_structured_rejections(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    record = archive / "race.json"
+    _write_json_record(record)
+    plan = _harness.classify_shallow_archive(archive)
+    candidate = plan.candidates[0]
+    record.unlink()
+    os.mkfifo(record)
+    with pytest.raises(_harness.StrictAdmissionError) as caught:
+        _harness.read_admitted_bytes_once(plan, candidate)
+    assert caught.value.code in {"E_OPEN_TYPE_MISMATCH", "E_OPEN_RACE"}
+
+    record.unlink()
+    record.symlink_to(tmp_path / "nowhere")
+    with pytest.raises(_harness.StrictAdmissionError) as caught:
+        _harness.read_admitted_bytes_once(plan, candidate)
+    assert caught.value.code == "E_OPEN_RACE"
+
+
+def test_filesystem_resource_ceilings_fail_before_payload_bytes(tmp_path):
+    many = tmp_path / "many"
+    many.mkdir()
+    for index in range(257):
+        (many / f"{index:03}.json").write_text("{}", encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(many)
+    assert any(detail["code"] == "E_TOO_MANY_ENTRIES" for detail in result["error_details"])
+    assert result["file_sha256"] == {}
+
+    large = tmp_path / "large"
+    large.mkdir()
+    with (large / "large.json").open("wb") as handle:
+        handle.truncate(1024 * 1024 + 1)
+    result = v2_study.validate_comparator_output_archive(large)
+    assert any(detail["code"] == "E_FILE_TOO_LARGE" for detail in result["error_details"])
+    assert result["file_sha256"] == {}
+
+    total = tmp_path / "total"
+    total.mkdir()
+    for index in range(17):
+        with (total / f"{index:02}.json").open("wb") as handle:
+            handle.truncate(1024 * 1024)
+    result = v2_study.validate_comparator_output_archive(total)
+    assert any(detail["code"] == "E_ARCHIVE_TOO_LARGE" for detail in result["error_details"])
+    assert result["file_sha256"] == {}
+
+
+def test_long_paths_and_control_or_surrogate_names_are_refused(tmp_path):
+    archive = tmp_path / "long-root"
+    archive.mkdir()
+    _write_json_record(archive / "a.json")
+    plan = _harness.classify_shallow_archive(archive, _harness.AdmissionPolicy(max_path_bytes=16))
+    assert any(issue.code == "E_PATH_TOO_LONG" for issue in plan.issues)
+
+    archive = tmp_path / "names"
+    archive.mkdir()
+    (archive / "bad\x7fname.json").write_text("{}", encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert any(detail["code"] == "E_NAME_INVALID" for detail in result["error_details"])
+
+    archive = tmp_path / "surrogate-names"
+    archive.mkdir()
+    raw_name = os.fsencode(archive) + b"/bad-\xff.json"
+    try:
+        fd = os.open(raw_name, os.O_WRONLY | os.O_CREAT, 0o600)
+    except OSError as exc:
+        if exc.errno != errno.EILSEQ:
+            raise
+        assert _harness._valid_member_name("bad-\udcff.json") is not None
+    else:
+        try:
+            os.write(fd, b"{}")
+        finally:
+            os.close(fd)
+        result = v2_study.validate_comparator_output_archive(archive)
+        assert any(detail["code"] == "E_NAME_INVALID" for detail in result["error_details"])
+        assert result["file_sha256"] == {}
+
+
+def test_strict_codec_byte_row_count_and_row_type_ceilings_are_typed():
+    over_record = b'{"a":"' + b"x" * (codec.MAX_RECORD_BYTES - 7) + b'"}'
+    assert len(over_record) > codec.MAX_RECORD_BYTES
+    assert _codec_error(over_record).code == "E_BYTES_EXCEED_LIMIT"
+
+    with pytest.raises(codec.StrictCodecError) as caught:
+        codec.strict_jsonl_object_bytes(b'{"a":1}\n{"a":2}\n', what="rows", max_rows=1)
+    assert caught.value.code == "E_BYTES_EXCEED_LIMIT"
+    with pytest.raises(codec.StrictCodecError) as caught:
+        codec.strict_jsonl_object_bytes(b'{"a":1}\n', what="rows", max_bytes=5)
+    assert caught.value.code == "E_BYTES_EXCEED_LIMIT"
+    with pytest.raises(codec.StrictCodecError) as caught:
+        codec.strict_jsonl_object_bytes(b"[1]\n", what="rows")
+    assert caught.value.code == "E_JSON_ROOT_TYPE"
