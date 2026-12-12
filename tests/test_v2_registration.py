@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import socket
@@ -611,14 +612,20 @@ def test_long_paths_and_control_or_surrogate_names_are_refused(tmp_path):
     archive = tmp_path / "surrogate-names"
     archive.mkdir()
     raw_name = os.fsencode(archive) + b"/bad-\xff.json"
-    fd = os.open(raw_name, os.O_WRONLY | os.O_CREAT, 0o600)
     try:
-        os.write(fd, b"{}")
-    finally:
-        os.close(fd)
-    result = v2_study.validate_comparator_output_archive(archive)
-    assert any(detail["code"] == "E_NAME_INVALID" for detail in result["error_details"])
-    assert result["file_sha256"] == {}
+        fd = os.open(raw_name, os.O_WRONLY | os.O_CREAT, 0o600)
+    except OSError as exc:
+        if exc.errno != errno.EILSEQ:
+            raise
+        assert _harness._valid_member_name("bad-\udcff.json") is not None
+    else:
+        try:
+            os.write(fd, b"{}")
+        finally:
+            os.close(fd)
+        result = v2_study.validate_comparator_output_archive(archive)
+        assert any(detail["code"] == "E_NAME_INVALID" for detail in result["error_details"])
+        assert result["file_sha256"] == {}
 
 
 def test_strict_codec_byte_row_count_and_row_type_ceilings_are_typed():
