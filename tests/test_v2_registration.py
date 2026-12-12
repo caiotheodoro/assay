@@ -7,6 +7,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -501,15 +502,16 @@ def test_non_json_fifo_socket_unexpected_file_and_hardlink_refuse_before_bytes(t
     result = v2_study.validate_comparator_output_archive(archive)
     assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
 
-    archive = tmp_path / "socket-archive"
-    archive.mkdir()
-    sock = socket.socket(socket.AF_UNIX)
-    try:
-        sock.bind(str(archive / "node.sock"))
-        result = v2_study.validate_comparator_output_archive(archive)
-        assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
-    finally:
-        sock.close()
+    with tempfile.TemporaryDirectory(prefix="assay-sock-") as short_tmp:
+        archive = Path(short_tmp) / "a"
+        archive.mkdir()
+        sock = socket.socket(socket.AF_UNIX)
+        try:
+            sock.bind(str(archive / "node.sock"))
+            result = v2_study.validate_comparator_output_archive(archive)
+            assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in result["error_details"])
+        finally:
+            sock.close()
 
     archive = tmp_path / "mixed"
     archive.mkdir()
@@ -594,15 +596,11 @@ def test_filesystem_resource_ceilings_fail_before_payload_bytes(tmp_path):
 
 
 def test_long_paths_and_control_or_surrogate_names_are_refused(tmp_path):
-    nested = tmp_path
-    for index in range(8):
-        nested = nested / ("p" * 120 + str(index))
-        nested.mkdir()
-    archive = nested / "archive"
+    archive = tmp_path / "long-root"
     archive.mkdir()
     _write_json_record(archive / "a.json")
-    result = v2_study.validate_comparator_output_archive(archive)
-    assert any(detail["code"] == "E_PATH_TOO_LONG" for detail in result["error_details"])
+    plan = _harness.classify_shallow_archive(archive, _harness.AdmissionPolicy(max_path_bytes=16))
+    assert any(issue.code == "E_PATH_TOO_LONG" for issue in plan.issues)
 
     archive = tmp_path / "names"
     archive.mkdir()
