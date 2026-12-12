@@ -1,6 +1,22 @@
 {
   "modules": {
     "auditor": {
+      "authorized_node_corrections": {
+        "src/assay/auditor/core.py": {
+          "Auditor": {
+            "corrected_digest": "85e81d5fe5bb37df3d4f9506200139e1cc34e853523c83d361e6790761477258",
+            "date": "2026-12-12",
+            "reason": "auditor evidence custody: validate quote evidence in original task text independently for every consensus reply and fail closed on invalid evidence"
+          }
+        },
+        "src/assay/auditor/parse.py": {
+          "_quotes_something": {
+            "corrected_digest": "b7b7df779315d8f1b5e16468c7b0aad348f1d520b7cc6b23d2578d75394a8fc8",
+            "date": "2026-12-12",
+            "reason": "auditor evidence custody: require exact or whitespace-normalized containment in original task text and record spans, digests, validity, and reason"
+          }
+        }
+      },
       "compatibility_paths": {
         "src/assay/auditor/__init__.py": "b43d12ef44aafff1141bc8e6c4786de49629ac4abde7fff71c7b04b28874c4f6",
         "src/assay/auditor_semantics.py": "e12a9630e9121916d1e6cb177f6fd30eef2c579898ade625877ea9eb7b1b7550"
