@@ -457,6 +457,10 @@
     "172-containment-document-admission.md": {
       "date": "2026-12-12",
       "provenance_sha256": "878bf4369baf717f14927c7ed9fe994c13f9d027986af7b84479bd790a7a1c1b"
+    },
+    "173-execution-custody-admission.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "c69b9172221b63d1d8c568d0a19a5a9f7f9f44b4c40e4fb4d4fcad3c0c6364f2"
     }
   }
 }
