@@ -449,6 +449,10 @@
     "170-governance-custody-deletion.md": {
       "date": "2026-12-12",
       "provenance_sha256": "43f0002920cd58ab5e337f4bdfad5cd1d00015edee8aff5405ce4461e3bef12d"
+    },
+    "171-provenance-document-admission.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "73a7467ed0e44fb522ea449838dedd30199502499e7d1630d4ab14ffdd1f8775"
     }
   }
 }
