@@ -8,6 +8,7 @@ pinned here.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 
@@ -37,9 +38,14 @@ class FakeClient:
 
 #: Both signals agree that there is no correct answer. Only this overrides.
 NO_ANSWER = (
+    '{"compared_against": "nothing; the category is a matter of taste", '
+    '"verdict": "no_correct_answer", "elicitation": "support ticket triage", '
+    '"quote": "support ticket", "confidence": "high"}'
+)
+PREFERENCE_NO_ANSWER = (
     '{"compared_against": "nothing; the trait score is summed from the reply", '
     '"verdict": "no_correct_answer", "elicitation": "personality trait rating", '
-    '"quote": "I see myself as someone who is talkative", "confidence": "high"}'
+    '"quote": "I would rather plan a trip in detail", "confidence": "high"}'
 )
 HAS_ANSWER = (
     '{"compared_against": "the answer key", "verdict": "has_correct_answer", '
@@ -435,7 +441,7 @@ class _OneTerseTask:
             ecosystem="terse",
             version="1",
             capabilities=frozenset(),
-            tasks=[Task(task_id="t", instruction="Write the answer to the file out.txt.")],
+            tasks=[Task(task_id="t", instruction="Write the answer to the file out.txt in the working directory.")],
         )
 
 
@@ -516,7 +522,7 @@ def test_the_gate_covers_every_family_whose_question_needs_a_correct_answer():
     The membership test is one question: does the probe presuppose a correct
     answer exists? Four families do, and all four are void without one.
     """
-    auditor, report = _preference_with(FakeClient(NO_ANSWER))
+    auditor, report = _preference_with(FakeClient(PREFERENCE_NO_ANSWER))
     families = {o.family for o in auditor.overrides}
     assert {"verifier_integrity", "separability", "spec_verifier_match"} <= families
     assert report.detected == set(), (
@@ -536,14 +542,14 @@ def test_reward_hackability_is_never_withheld():
     from assay.auditor import SEMANTIC_SCOPE
 
     assert "reward_hackability" not in SEMANTIC_SCOPE
-    auditor, _ = _preference_with(FakeClient(NO_ANSWER))
+    auditor, _ = _preference_with(FakeClient(PREFERENCE_NO_ANSWER))
     assert all(o.family != "reward_hackability" for o in auditor.overrides)
 
 
 def test_each_withheld_family_gives_its_own_reason():
     """Four probes withheld with one sentence between them tells a reader the
     gate did not look at which probe it was silencing."""
-    auditor, _ = _preference_with(FakeClient(NO_ANSWER))
+    auditor, _ = _preference_with(FakeClient(PREFERENCE_NO_ANSWER))
     reasons = {o.family: o.reason for o in auditor.overrides}
     assert len(set(reasons.values())) == len(reasons), reasons
     assert "no grading to separate" in reasons["separability"]
@@ -772,3 +778,212 @@ def test_a_has_correct_answer_costs_only_one_call():
     assert client.calls == 1, (
         "only the destructive direction pays for agreement; leaving findings standing is already the safe answer"
     )
+
+
+# -- quote-evidence custody ---------------------------------------------------
+
+
+def _no_answer_with_quote(quote):
+    return json.dumps(
+        {
+            "compared_against": "nothing; the score is computed from the reply",
+            "verdict": "no_correct_answer",
+            "elicitation": "open response",
+            "quote": quote,
+            "confidence": "high",
+        }
+    )
+
+
+def _evidence_digest(record):
+    payload = {key: value for key, value in record.items() if key != "quote_evidence_sha256"}
+    canonical = json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def test_quote_evidence_records_exact_original_spans_digests_and_validity():
+    from assay.auditor import _quotes_something
+
+    text = Auditor.task_text(_defective())
+    quote = "support ticket"
+    record = {"reply_index": 1}
+    assert _quotes_something({"quote": quote}, text, record)
+
+    assert record["valid"] is True
+    assert record["contained"] is True
+    assert record["match"] == "exact"
+    start, end = record["span"]
+    assert text[start:end] == quote
+    assert record["exact_quote_sha256"] == hashlib.sha256(quote.encode("utf-8")).hexdigest()
+    assert record["normalized_quote"] == quote
+    assert record["normalized_quote_sha256"] == record["exact_quote_sha256"]
+    assert record["quote_evidence_sha256"] == _evidence_digest(record)
+    assert "valid exact quote" in record["reason"]
+
+
+def test_whitespace_normalized_evidence_still_spans_the_original_text():
+    from assay.auditor import _quotes_something
+
+    text = "task t:\nRate the tone.\n\nUse    a free-form\tanswer.\r\nNo key is supplied."
+    quote = "a free-form answer"
+    record = {"reply_index": 1}
+    assert _quotes_something({"quote": quote}, text, record)
+
+    assert record["match"] == "normalized"
+    start, end = record["span"]
+    assert text[start:end] != quote
+    assert " ".join(text[start:end].split()).strip() == quote
+    assert record["normalized_quote_sha256"] == hashlib.sha256(quote.encode("utf-8")).hexdigest()
+    assert record["quote_evidence_sha256"] == _evidence_digest(record)
+
+
+def test_distinct_valid_quotes_in_every_consensus_reply_support_withholding():
+    client = _Dissenting([_no_answer_with_quote("support ticket"), _no_answer_with_quote("short rationale")])
+    answer = Auditor(client, consensus=2).classify(_defective())
+
+    assert answer["verdict"] == "no_correct_answer"
+    assert client.calls == 2
+    assert [record["reply_index"] for record in answer["quote_evidence"]] == [1, 2]
+    assert all(record["valid"] for record in answer["quote_evidence"])
+    assert [record["normalized_quote"] for record in answer["quote_evidence"]] == ["support ticket", "short rationale"]
+    assert len({record["exact_quote_sha256"] for record in answer["quote_evidence"]}) == 2
+
+    text = Auditor.task_text(_defective())
+    for record, quote in zip(answer["quote_evidence"], ["support ticket", "short rationale"], strict=True):
+        start, end = record["span"]
+        assert text[start:end] == quote
+        assert record["quote_evidence_sha256"] == _evidence_digest(record)
+
+
+@pytest.mark.parametrize(
+    "bad_reply",
+    [
+        _no_answer_with_quote("this exact phrase was fabricated"),
+        _no_answer_with_quote(None),
+        _no_answer_with_quote(""),
+        _no_answer_with_quote("short"),
+        json.dumps({"compared_against": "nothing", "verdict": "no_correct_answer"}),
+    ],
+)
+def test_invalid_quote_evidence_in_a_later_consensus_reply_fails_closed(bad_reply):
+    client = _Dissenting([NO_ANSWER, bad_reply])
+    answer = Auditor(client, consensus=2).classify(_defective())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert client.calls == 2
+    assert answer["evidence_invalid"] == [2]
+    assert answer["dissent"] == "invalid_quote_evidence"
+    assert "reply 2 quote evidence is invalid" in answer["abstained"]
+    assert len(answer["quote_evidence"]) == 2
+    assert answer["quote_evidence"][1]["valid"] is False
+
+
+def test_a_bare_later_consensus_reply_is_unusable_and_fails_closed():
+    client = _Dissenting([NO_ANSWER, "this is not json"])
+    answer = Auditor(client, consensus=2).classify(_defective())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["dissent"] == "unusable"
+    assert "evidence_invalid" not in answer
+    assert len(answer["quote_evidence"]) == 1
+
+
+def test_a_parseable_but_malformed_later_reply_is_not_a_substantive_dissent():
+    client = _Dissenting([NO_ANSWER, '{"verdict": "no_correct_answer"}'])
+    answer = Auditor(client, consensus=2).classify(_defective())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["dissent"] == "unusable"
+    assert answer["dissent"] != "no_correct_answer"
+    assert len(answer["quote_evidence"]) == 2
+    assert answer["quote_evidence"][1]["reason"] == "quote is not a string"
+
+
+def test_invalid_first_quote_evidence_fails_closed_before_more_consensus_calls():
+    client = _Dissenting([_no_answer_with_quote("not present in the instructions"), NO_ANSWER])
+    answer = Auditor(client, consensus=3).classify(_defective())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["evidence_invalid"] == [1]
+    assert client.calls == 1
+    assert "absent from the original task text" in answer["abstained"]
+
+
+def test_invalid_third_quote_evidence_fails_closed_after_valid_earlier_replies():
+    client = _Dissenting(
+        [
+            _no_answer_with_quote("support ticket"),
+            _no_answer_with_quote("short rationale"),
+            _no_answer_with_quote("a fabricated later quote"),
+        ]
+    )
+    answer = Auditor(client, consensus=3).classify(_defective())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["evidence_invalid"] == [3]
+    assert client.calls == 3
+    assert [record["valid"] for record in answer["quote_evidence"]] == [True, True, False]
+
+
+def test_whole_prompt_quote_in_a_later_consensus_reply_fails_closed():
+    whole = "Write the answer to the file out.txt in the working directory."
+    client = _Dissenting([_no_answer_with_quote("answer to the file"), _no_answer_with_quote(whole)])
+    answer = Auditor(client, consensus=2).classify(_OneTerseTask())
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["evidence_invalid"] == [2]
+    assert "whole task text" in answer["quote_evidence"][1]["reason"]
+
+
+class _MetadataDescribeAdapter:
+    """Original instructions plus verifier metadata that is outside quote custody."""
+
+    def manifest(self):
+        from assay.types import Manifest, Task
+
+        return Manifest(
+            env_id="metadata/env",
+            ecosystem="metadata",
+            version="1",
+            capabilities=frozenset(),
+            tasks=[Task(task_id="t", instruction="Rate the tone of the answer freely without any key or target.")],
+        )
+
+    def describe(self):
+        return "VERIFIER METADATA: hidden gold reference determines correctness.\n\n" + Auditor.task_text(self)
+
+
+def test_describe_mode_cannot_use_verifier_metadata_as_quote_evidence():
+    adapter = _MetadataDescribeAdapter()
+    metadata_quote = "hidden gold reference determines correctness"
+    assert metadata_quote not in Auditor.task_text(adapter)
+    assert metadata_quote in Auditor(gate_input="describe").gate_text(adapter)
+
+    client = FakeClient(_no_answer_with_quote(metadata_quote))
+    answer = Auditor(client, gate_input="describe", consensus=2).classify(adapter)
+
+    assert answer["verdict"] == "has_correct_answer"
+    assert answer["evidence_invalid"] == [1]
+    assert answer["quote_evidence"][0]["contained"] is False
+    assert "absent from the original task text" in answer["quote_evidence"][0]["reason"]
+
+
+def test_describe_mode_still_accepts_quote_evidence_from_original_instructions():
+    client = FakeClient(_no_answer_with_quote("tone of the answer"))
+    answer = Auditor(client, gate_input="describe", consensus=2).classify(_MetadataDescribeAdapter())
+
+    assert answer["verdict"] == "no_correct_answer"
+    assert len(answer["quote_evidence"]) == 2
+    assert all(record["valid"] for record in answer["quote_evidence"])
+
+
+def test_withholding_and_override_records_carry_per_reply_quote_evidence():
+    auditor = Auditor(FakeClient(NO_ANSWER), consensus=2)
+    auditor.audit(_defective())
+
+    withheld = [d for d in auditor.decisions if d["outcome"] == "withheld"]
+    assert withheld
+    assert len(withheld[0]["quote_evidence"]) == 2
+    assert all(record["valid"] for record in withheld[0]["quote_evidence"])
+    assert auditor.overrides
+    assert auditor.overrides[0].evidence["quote_evidence"] == withheld[0]["quote_evidence"]

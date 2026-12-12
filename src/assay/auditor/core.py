@@ -191,48 +191,93 @@ class Auditor:
         if remembered is not None:
             return {**remembered, "carried_from": remembered["_env"]}
         text = self.gate_text(adapter)
+        # Evidence custody is always the original task text. In particular the
+        # legacy describe-input arm may read verifier metadata for reproduction,
+        # but metadata can never supply the quote that justifies deleting a
+        # finding; it fails closed here instead.
+        custody_text = self.task_text(adapter)
         answer = self._ask(_SYSTEM, text)
         if answer is None:
             return None
+
+        evidence_records: list[dict[str, Any]] = []
+        first_evidence = {"reply_index": 1}
+        first_quote_valid = _quotes_something(answer, custody_text, first_evidence)
+        evidence_records.append(first_evidence)
+        answer = {**answer, "quote_evidence": evidence_records}
         derived = decide(answer)
         if derived is None:
             return None
-        if derived == "no_correct_answer" and self.consensus > 1:
-            # Ask again before deleting anything. One dissent is enough to stop.
-            for _ in range(self.consensus - 1):
+
+        evidence_invalid: list[int] = []
+        dissent = None
+        consensus_failed = False
+        if derived == "no_correct_answer" and not first_quote_valid:
+            evidence_invalid.append(1)
+        elif derived == "no_correct_answer" and self.consensus > 1:
+            # Ask again before deleting anything. One dissent is enough to stop,
+            # and every agreeing reply must independently point at original task
+            # text before the destructive direction is believed.
+            for reply_index in range(2, self.consensus + 1):
                 again = self._ask(_SYSTEM, text)
-                if again is None or decide(again) != "no_correct_answer":
-                    answer = {
-                        **answer,
-                        "verdict": "has_correct_answer",
-                        "abstained": (
-                            f"{self.consensus} independent replies were required to "
-                            "agree before withholding and they did not"
-                        ),
-                        "dissent": (again or {}).get("verdict", "unusable"),
-                    }
-                    derived = "has_correct_answer"
+                if again is None:
+                    dissent = "unusable"
+                    consensus_failed = True
                     break
+                later_evidence = {"reply_index": reply_index}
+                later_quote_valid = _quotes_something(again, custody_text, later_evidence)
+                evidence_records.append(later_evidence)
+                later_decision = decide(again)
+                if later_decision is None:
+                    dissent = "unusable"
+                    consensus_failed = True
+                    break
+                if later_decision != "no_correct_answer":
+                    dissent = later_decision
+                    consensus_failed = True
+                    break
+                if not later_quote_valid:
+                    dissent = "invalid_quote_evidence"
+                    evidence_invalid.append(reply_index)
+                    consensus_failed = True
+                    break
+
         # Captured before any rewrite below: `model_said` must stay the
         # model's own label, or the card reports the gate's conclusion as
         # though the model had produced it.
         model_said = answer.get("verdict")
-        if derived == "no_correct_answer" and not _quotes_something(answer, text):
-            # The model was asked to quote the text that settles it and quoted
-            # the whole prompt, which means it found nothing specific to point
-            # at. Measured: on `harbor/self-graded` -- one imperative sentence,
-            # "Write the answer to the file out.txt", which never says what the
-            # question *is* -- claude-cli returned no_correct_answer in 3 of 3
-            # runs with the entire instruction as its quote. The task has a
-            # correct answer; the answer simply is not in the text the gate can
-            # see. Abstaining is the only honest move when the question is not
-            # visible, and "the quote is the whole prompt" is what that looks
-            # like from here.
+        if derived == "no_correct_answer" and (evidence_invalid or consensus_failed):
+            if evidence_invalid == [1]:
+                first_reason = evidence_records[0].get("reason", "invalid quote evidence")
+                if "whole task text" in first_reason:
+                    # The model was asked to quote the text that settles it and
+                    # quoted the whole prompt, which means it found nothing
+                    # specific to point at. Measured: on `harbor/self-graded` --
+                    # one imperative sentence, "Write the answer to the file
+                    # out.txt", which never says what the question *is* --
+                    # claude-cli returned no_correct_answer in 3 of 3 runs with
+                    # the entire instruction as its quote. Abstaining is the only
+                    # honest move when the question is not visible.
+                    abstained = "the quote was the whole task text, so nothing specific in it settles the question"
+                else:
+                    abstained = f"reply 1 quote evidence is invalid: {first_reason}"
+            elif evidence_invalid:
+                bad = evidence_invalid[-1]
+                bad_reason = evidence_records[-1].get("reason", "invalid quote evidence")
+                abstained = f"reply {bad} quote evidence is invalid: {bad_reason}"
+            else:
+                abstained = (
+                    f"{self.consensus} independent replies were required to agree before withholding and they did not"
+                )
             answer = {
                 **answer,
                 "verdict": "has_correct_answer",
-                "abstained": "the quote was the whole task text, so nothing specific in it settles the question",
+                "abstained": abstained,
             }
+            if evidence_invalid:
+                answer["evidence_invalid"] = evidence_invalid
+            if dissent is not None:
+                answer["dissent"] = dissent
             derived = "has_correct_answer"
         settled = {
             **answer,
@@ -286,6 +331,7 @@ class Auditor:
                 evidence={
                     "quote": answer.get("quote", ""),
                     "confidence": answer.get("confidence", "unstated"),
+                    "quote_evidence": answer.get("quote_evidence", []),
                     "withheld_findings": [f.summary() for f in result.findings],
                 },
             )
@@ -328,6 +374,7 @@ class Auditor:
                         else "nothing was overridden; the deterministic verdict is unchanged"
                     ),
                     "model_said": (answer or {}).get("model_said"),
+                    "quote_evidence": (answer or {}).get("quote_evidence"),
                     "findings_left_standing": sum(len(r.findings) for r in flagged),
                 }
             )
@@ -350,6 +397,7 @@ class Auditor:
                 "compared_against": answer.get("compared_against"),
                 "quote": answer.get("quote"),
                 "confidence": answer.get("confidence"),
+                "quote_evidence": answer.get("quote_evidence", []),
                 "findings_withheld": sum(len(r.findings) for r in flagged),
             }
         )
