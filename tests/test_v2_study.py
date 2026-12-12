@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -220,3 +221,141 @@ def test_every_v2_study_json_writer_refuses_canonical_output_paths(tmp_path):
         assert "inside canonical evidence root" in proc.stderr, argv
         assert "Traceback" not in proc.stderr
         assert not canonical.exists(), argv
+
+
+# -- fresh comparator draft1 archive admission tests ---------------------------
+
+
+def _draft1_record(task: str = "task-a") -> dict:
+    return {
+        "schema": "assay.v2.comparator-output/draft1",
+        "tool": "toy_comparator",
+        "task": task,
+        "comparator_categories": ["synthetic-category"],
+        "raw_output_sha256": "0" * 64,
+        "license_note": {"status": "synthetic", "note": "no comparator output is distributed"},
+        "command": {
+            "schema": "assay.v2.command-provenance/draft1",
+            "tool": "toy_comparator",
+            "argv": ["toy-comparator", "audit", task],
+            "cwd": "/synthetic",
+            "commit": "synthetic-pin",
+            "host_arch": "x86_64",
+            "started_utc": "2026-01-01T00:00:00Z",
+            "finished_utc": "2026-01-01T00:00:01Z",
+            "default_config": True,
+        },
+    }
+
+
+def _write_draft1(path: Path, task: str, **changes) -> bytes:
+    row = _draft1_record(task)
+    row.update(changes)
+    data = (json.dumps(row, sort_keys=True) + "\n").encode("utf-8")
+    path.write_bytes(data)
+    return data
+
+
+def test_valid_flat_draft1_archive_preserves_digest_and_static_nonclaims(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    first_bytes = _write_draft1(archive / "b.json", "task-b")
+    second_bytes = _write_draft1(archive / "a.json", "task-a")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["valid"] is True
+    assert result["admission_status"] == "VALID_STATIC_ADMISSION"
+    assert result["error_details"] == []
+    assert result["execution_performed"] is False
+    assert result["static_validation_only"] is True
+    assert result["records"] == 2
+    assert result["tasks"] == ["task-a", "task-b"]
+    import hashlib
+
+    assert result["file_sha256"] == {
+        "a.json": hashlib.sha256(second_bytes).hexdigest(),
+        "b.json": hashlib.sha256(first_bytes).hexdigest(),
+    }
+    material = json.dumps(result["file_sha256"], sort_keys=True, separators=(",", ":")).encode()
+    assert result["archive_sha256"] == hashlib.sha256(material).hexdigest()
+    assert result == v2_study.validate_comparator_output_archive(archive)
+
+
+def test_single_regular_file_root_remains_valid_compatibility_case(tmp_path):
+    record = tmp_path / "one.record"
+    _write_draft1(record, "task-a")
+    result = v2_study.validate_comparator_output_archive(record)
+    assert result["valid"] is True
+    assert result["records"] == 1
+
+
+def test_wrong_missing_schema_duplicate_task_and_strict_codec_invalidity(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    _write_draft1(archive / "wrong.json", "task-a", schema="assay.v2.comparator-output/draft2")
+    row = _draft1_record("task-b")
+    del row["schema"]
+    (archive / "missing.json").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["valid"] is False
+    assert result["admission_status"] == "INVALID_EVIDENCE"
+    codes = {detail["code"] for detail in result["error_details"]}
+    assert {"E_SCHEMA_WRONG", "E_SCHEMA_MISSING"} <= codes
+
+    archive = tmp_path / "duplicates"
+    archive.mkdir()
+    _write_draft1(archive / "one.json", "task-a")
+    _write_draft1(archive / "two.json", "task-a")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["admission_status"] == "INVALID_EVIDENCE"
+    assert any(detail["code"] == "E_DUPLICATE_TASK" for detail in result["error_details"])
+
+    archive = tmp_path / "duplicate-keys"
+    archive.mkdir()
+    original = json.loads(json.dumps(_draft1_record("task-a")))
+    text = json.dumps(original, sort_keys=True, separators=(",", ":"))
+    insertion = '"task":"task-a","task":"task-a",'
+    assert '"task":"task-a"' in text
+    (archive / "dup.json").write_text(text.replace('"task":"task-a",', insertion, 1), encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["admission_status"] == "INVALID_EVIDENCE"
+    assert any(detail["code"] == "E_JSON_DUPLICATE_KEY" for detail in result["error_details"])
+
+
+def test_archive_schema_still_rejects_bad_provenance_and_secret_spellings(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    bad_time = _draft1_record("bad-time")
+    bad_time["command"]["started_utc"] = "not-a-timestamp"
+    (archive / "bad-time.json").write_text(json.dumps(bad_time), encoding="utf-8")
+    secret = _draft1_record("secret")
+    secret["command"]["argv"].append("--api-key=redacted-shape")
+    (archive / "secret.json").write_text(json.dumps(secret), encoding="utf-8")
+    result = v2_study.validate_comparator_output_archive(archive)
+    assert result["valid"] is False
+    assert result["admission_status"] == "INVALID_EVIDENCE"
+    assert any("started_utc" in error for error in result["errors"])
+    assert any("secret-valued flags" in error for error in result["errors"])
+
+
+def test_hostile_fifo_cli_is_prompt_structured_and_traceback_free(tmp_path):
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    _write_draft1(archive / "valid.json", "task-a")
+    os.mkfifo(archive / "zfifo.json")
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/v2_study.py"), "validate-comparator-archive", str(archive)],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        timeout=5,
+    )
+    assert proc.returncode == 2
+    assert "Traceback" not in proc.stderr
+    report = json.loads(proc.stdout)
+    assert report["admission_status"] == "ADMISSION_REFUSED"
+    assert any(detail["code"] == "E_ENTRY_SPECIAL" for detail in report["error_details"])
+    assert report["file_sha256"] == {}
+    assert report["execution_performed"] is False
+    assert report["static_validation_only"] is True
+    assert not (ROOT / "results/v2").exists()
+    assert not (ROOT / "results/v2_labels").exists()
