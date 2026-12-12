@@ -433,6 +433,10 @@
     "158-auditor-split-compatibility-correction.md": {
       "date": "2026-12-11",
       "provenance_sha256": "8824f990d01b3c6118879b29f53bc5da0febe8f35cbfac34adb050882fe0719d"
+    },
+    "159-exact-input-lifecycle-and-operational-provenance.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "1abcd6d11e112433abf8c58147e6647e76c571c8e58f2a0160cc70d270c6c215"
     }
   }
 }
