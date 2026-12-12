@@ -321,12 +321,14 @@ attempt, not a contribution". That reads as something a person signed.
 
 ### What I left alone, and why
 
-- **`docs/CHANGELOG.md` — 119 KB of generated output committed beside the 21
-  fragments it is generated from.** Every row exists twice in the repo. It stays:
-  it is the file README and REPRODUCTION link to, `merge_changelog.py --check`
-  keeps it from drifting, and the fragment split is load-bearing for exactly the
-  reason `docs/changelog/README.md` gives — it is the file every workstream wants
-  to append to.
+- **`docs/CHANGELOG.md` — at the time of this review, 119 KB of generated output
+  committed beside the 21 fragments it was generated from.** Every row existed
+  twice in the repo. It stayed then because it was the file README and
+  REPRODUCTION linked to, the merge check then in the tree kept it from drifting,
+  and the fragment split was load-bearing for exactly the reason
+  `docs/changelog/README.md` gives — it is the file every workstream wants to
+  append to. That merge machine has since been withdrawn; continuation history
+  now lives only in `docs/changelog/`.
 - **The documents in `docs/`.** They looked like consolidation candidates and
   are not. LINEAGE (what predates the repo), REPRODUCTION (how to rerun),
   SCIENCEAGENTBENCH (one measurement in depth), VIDEO (a shot list), RUBRIC (a

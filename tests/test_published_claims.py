@@ -409,6 +409,8 @@ DOCS_THAT_CITE_PATHS = (
     "docs/FOR_AGENTS.md",
     "docs/RUBRIC.md",
     "docs/V2-STATIC-HARNESS.md",
+    "docs/DECISIONS.md",
+    "docs/changelog/README.md",
 )
 
 # Prefixes belonging to somebody else's repository. Cited on purpose, not
@@ -3043,7 +3045,6 @@ HISTORICAL_DOCS = {
         "a registration fixed at the r9-rebuild-register freeze tag before the registered "
         "run; tests/test_r9_rebuild_register.py holds it there"
     ),
-    "docs/DECISIONS.md": "a generated historical index of decisions; rows record what was true when decided",
 }
 
 
@@ -3058,17 +3059,30 @@ def test_every_reviewer_facing_document_is_claimed_by_a_gate_or_exempted():
         pytest.skip("not a git checkout: which documents are tracked cannot be read")
     tracked = listing.stdout.split()
 
-    # Only the reviewer-facing surface: the repo root and docs/. Trajectories,
+    # Only the reviewer-facing surface: the repo root and docs/, plus the
+    # deliberately admitted changelog fragment surface. Numeric fragments are
+    # not live-claim documents; their admission is the byte/date custody gate in
+    # tests/test_decision_custody.py. docs/changelog/README.md is live
+    # instructions and is in DOCS_THAT_CITE_PATHS above. Trajectories,
     # disclosures, fixture instructions and vendored trees are not claims about
     # this suite.
+    custody_gated_fragment = re.compile(r"docs/changelog/\d+-[\w-]+\.md$")
+
     def reviewer_facing(name: str) -> bool:
+        if custody_gated_fragment.fullmatch(name) or name == "docs/changelog/README.md":
+            return True
         if name.startswith("docs/"):
             return name.count("/") == 1
         return "/" not in name
 
     gated = set(DOCS_THAT_CITE_PATHS) | set(LIVE_DOCS)
     unclaimed = [
-        name for name in sorted(tracked) if reviewer_facing(name) and name not in gated and name not in HISTORICAL_DOCS
+        name
+        for name in sorted(tracked)
+        if reviewer_facing(name)
+        and not custody_gated_fragment.fullmatch(name)
+        and name not in gated
+        and name not in HISTORICAL_DOCS
     ]
     assert not unclaimed, (
         "reviewer-facing documents claimed by no gate and exempted by none:\n  "

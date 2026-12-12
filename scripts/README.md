@@ -73,7 +73,7 @@ use the script docstring and the artifact's `harness` field for the producing co
 
 **Repo plumbing and publication**
 
-- `merge_changelog.py` — merges `docs/changelog/NN-*.md` into `docs/CHANGELOG.md`; `--check` fails if the merge is stale.
+- `decision_custody.py` — strictly validates the decision byte/date consistency cache and appends one entry for a previously uncached new fragment; it never parses Markdown or updates an existing entry.
 - `repro_exec.py` — execution-evidence harness: raw stdout/stderr, exit codes, artifact hashes, host-wide network-counter provenance, controlled-cache summaries, a content-addressed scratch bundle and platform facts; it makes no pass claim itself.
 - `repeat_check.py` — a two-pass divergence check; agreement is one stochastic realization, not proof of byte-exact reproduction.
 - `publish_hf.py` — stages and gates the Hugging Face artifacts. Uploads nothing without an explicit flag.

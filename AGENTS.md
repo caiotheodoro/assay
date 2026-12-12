@@ -155,7 +155,7 @@ nonzero exit is what blocks a training run. That is why it is separated by `;` a
 | Reproduce every number end to end | `docs/REPRODUCTION.md` |
 | This repo's own claims, attacked | `docs/RED-TEAM.md` |
 | What changed, slice by slice, with evidence | `docs/CHANGELOG.md` |
-| Decision index generated from the fragments | `docs/DECISIONS.md` |
+| Decision record in append-only human prose | `docs/DECISIONS.md` |
 | Retracted claims kept verbatim | `docs/RETRACTIONS.md` |
 | An agent run, readable without executing anything | `results/trajectories/INDEX.md` |
 | A sample Environment Card | `results/example-card.md` |
