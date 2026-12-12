@@ -109,11 +109,14 @@ def regex_work_budget(
 ):
     """Install one regex cache/work budget for the enclosed audit.
 
-    The cache key is the exact `(pattern, text, timeout)` triple, so mutating
-    either input by even one code point is a miss. Outcomes cached include
-    compile errors and timeouts: those are deterministic verdicts about the
-    same input under the same timeout, and replaying them is what prevents a
-    battery of probes from paying the same two-second death six times.
+    The cache key is the exact plain-string `(pattern, text, timeout)` triple,
+    so mutating either input by even one code point is a miss. Non-exact `str`
+    subclasses are rejected before keying: equality, hashing, hidden state, and
+    overridden string methods are outside this contract. Outcomes cached include
+    compile errors and observed timeouts. Compile errors are deterministic for
+    the same bytes; wall-clock timeouts are scheduler/load-sensitive observations,
+    cached only so one audit does not pay repeatedly for the same fail-closed
+    exhaustion path.
     """
     for name, value in (("cpu_seconds", cpu_seconds), ("wall_seconds", wall_seconds)):
         if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
@@ -159,15 +162,18 @@ def _evaluate(pattern: str, text: str, timeout: float) -> bool:
 def search(pattern: str, text: str, timeout: float = DEFAULT_TIMEOUT) -> bool:
     """True if `pattern` matches `text`. Raises rather than hanging.
 
-    Inside `regex_work_budget` the answer is memoised by exact input. The
-    cache never rewrites a result: a hit returns the same boolean and a cached
-    failure raises the same failure class for the same byte sequence; a one
-    character mutation is a different key and is evaluated independently.
+    Inside `regex_work_budget` the answer is memoised by exact accepted input.
+    The cache never rewrites a result: a hit returns the same boolean and a cached
+    failure raises the same failure class for the same exact plain-string byte
+    sequence; a one character mutation is a different key and is evaluated
+    independently. Subclasses of `str` are rejected rather than trusted, because
+    their equality, hash, hidden state, or overridden methods need not describe
+    the bytes Python will match.
     """
-    if not isinstance(pattern, str):
-        raise TypeError(f"pattern must be str, got {type(pattern).__name__}")
-    if not isinstance(text, str):
-        raise TypeError(f"text must be str, got {type(text).__name__}")
+    if type(pattern) is not str:
+        raise TypeError(f"pattern must be str exactly, got {type(pattern).__name__}")
+    if type(text) is not str:
+        raise TypeError(f"text must be str exactly, got {type(text).__name__}")
     if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("timeout must be a finite positive number")
     timeout = float(timeout)

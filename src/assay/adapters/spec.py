@@ -21,9 +21,9 @@ submitter cannot talk a probe into passing by claiming a capability, and cannot
 hide one by omitting a field -- omission is reported just as loudly.
 
 Submitted text is data with hard boundaries, not bytes the host absorbs
-silently: every text field is capped in characters and UTF-8 bytes, the whole
-serialized spec is capped in bytes, and a wrong type is a `SpecError` naming
-the field rather than a coerced string.
+silently: every text field must be an exact plain `str` capped in characters
+and UTF-8 bytes, the whole serialized spec is capped in bytes, and a wrong type
+is a `SpecError` naming the field rather than a coerced string.
 """
 
 from __future__ import annotations
@@ -82,8 +82,8 @@ def _utf8_size(value: str, where: str) -> int:
 
 
 def _text(value: Any, where: str) -> str:
-    """One submitted string, type-checked and bounded in characters and bytes."""
-    if not isinstance(value, str):
+    """One submitted exact string, type-checked and bounded in characters and bytes."""
+    if type(value) is not str:
         raise SpecError(f"{where} must be a string, got {type(value).__name__}")
     if len(value) > MAX_TEXT:
         raise SpecError(f"{where} is {len(value)} chars; the cap is {MAX_TEXT}")
@@ -119,7 +119,41 @@ def _spec_size(raw: Any) -> int:
         raise SpecError("the spec must be valid UTF-8 text") from exc
 
 
+def _reject_nonexact_strings(raw: Any) -> None:
+    """Reject string subclasses before serialized-size measurement or validation.
+
+    JSON parsing produces exact plain strings. Direct Python callers can supply
+    `str` subclasses whose equality, hidden state, or `encode` override lies
+    about the accepted bytes, so this trust boundary accepts only exact `str`.
+    The scan is iterative because a hostile payload may otherwise turn input
+    validation itself into unbounded recursion.
+    """
+
+    pending = [raw]
+    seen_containers: set[int] = set()
+    while pending:
+        value = pending.pop()
+        if isinstance(value, str):
+            if type(value) is not str:
+                raise SpecError(f"spec text must be a plain str exactly, got {type(value).__name__}")
+            continue
+        if isinstance(value, dict):
+            identity = id(value)
+            if identity in seen_containers:
+                continue
+            seen_containers.add(identity)
+            pending.extend(value.keys())
+            pending.extend(value.values())
+        elif isinstance(value, (list, tuple)):
+            identity = id(value)
+            if identity in seen_containers:
+                continue
+            seen_containers.add(identity)
+            pending.extend(value)
+
+
 def _check_total_size(raw: Any) -> None:
+    _reject_nonexact_strings(raw)
     size = _spec_size(raw)
     if size > MAX_SPEC_BYTES:
         raise SpecError(f"the spec is {size} UTF-8 bytes when serialized; the cap is {MAX_SPEC_BYTES}")
@@ -244,7 +278,9 @@ class EnvSpec:
 
     @classmethod
     def parse(cls, raw: str | dict[str, Any]) -> EnvSpec:
-        if isinstance(raw, str):
+        if isinstance(raw, str) and type(raw) is not str:
+            raise SpecError(f"the spec must be a plain str exactly, got {type(raw).__name__}")
+        if type(raw) is str:
             raw_size = _utf8_size(raw, "spec")
             if raw_size > MAX_SPEC_BYTES:
                 raise SpecError(f"the spec is {raw_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")

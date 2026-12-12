@@ -9,7 +9,7 @@
     "intervals_a": {
       "bytes": 7673,
       "corpus_size": null,
-      "path": "/tmp/assay-repro-volatility-f4e8720/intervals-a.json",
+      "path": "/tmp/assay-a1-3f634f3a59/intervals-a.json",
       "resamples": 10000,
       "seed": 11,
       "sha256": "d75e67bb305e27a89b8a3396981d122de0c22adfa6bc5bb0d779532512dbc3e6",
@@ -26,7 +26,7 @@
     "intervals_b": {
       "bytes": 7673,
       "corpus_size": null,
-      "path": "/tmp/assay-repro-volatility-f4e8720/intervals-b.json",
+      "path": "/tmp/assay-a1-3f634f3a59/intervals-b.json",
       "resamples": 10000,
       "seed": 11,
       "sha256": "d75e67bb305e27a89b8a3396981d122de0c22adfa6bc5bb0d779532512dbc3e6",
@@ -41,12 +41,12 @@
       ]
     },
     "run_a": {
-      "bytes": 18624,
+      "bytes": 18118,
       "corpus_size": 12,
-      "path": "/tmp/assay-repro-volatility-f4e8720/run-a.json",
+      "path": "/tmp/assay-a1-3f634f3a59/run-a.json",
       "resamples": null,
       "seed": null,
-      "sha256": "1956fdffcf1c6a3686853ac098eaeb25d317686b74cf4e45bcc86d64a114bd41",
+      "sha256": "fa70b1ddd7b24a6719fe99665f4e3e12c8b8a5d2e9533cae9909666088c36a46",
       "top_level_keys": [
         "arm_detections",
         "arm_logs",
@@ -64,12 +64,12 @@
       ]
     },
     "run_b": {
-      "bytes": 18624,
+      "bytes": 18118,
       "corpus_size": 12,
-      "path": "/tmp/assay-repro-volatility-f4e8720/run-b.json",
+      "path": "/tmp/assay-a1-3f634f3a59/run-b.json",
       "resamples": null,
       "seed": null,
-      "sha256": "1956fdffcf1c6a3686853ac098eaeb25d317686b74cf4e45bcc86d64a114bd41",
+      "sha256": "fa70b1ddd7b24a6719fe99665f4e3e12c8b8a5d2e9533cae9909666088c36a46",
       "top_level_keys": [
         "arm_detections",
         "arm_logs",
@@ -89,7 +89,7 @@
   },
   "measurement": "same-commit producer-output volatility probe for scripts/repro_diff.py",
   "producer_revision": {
-    "commit": "f4e8720f631cded09026315fccb7b5de4e82136f",
+    "commit": "3f634f3a59653081430ad4a6314c07e747cbb45b",
     "dirty": false
   },
   "rule": "scripts/repro_diff.py VOLATILE must equal volatile_keys exactly; keys absent from this list fail the headline comparison until a fresh same-commit probe proves them",

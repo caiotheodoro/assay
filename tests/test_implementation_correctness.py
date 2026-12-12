@@ -78,6 +78,30 @@ def test_closing_adapter_does_not_double_close_a_context_manager_adapter():
     assert adapter.closes == 1
 
 
+class ExplodingCloseCounter(CloseCounter):
+    def close(self) -> None:
+        super().close()
+        raise RuntimeError("close exploded")
+
+
+def test_closing_adapter_close_only_failure_propagates_fail_closed():
+    adapter = ExplodingCloseCounter()
+    with pytest.raises(RuntimeError, match="close exploded") as raised:
+        with closing_adapter(adapter):
+            pass
+    assert adapter.closes == 1
+    assert raised.value.__context__ is None
+
+
+def test_closing_adapter_body_failure_stays_primary_when_close_also_fails():
+    adapter = ExplodingCloseCounter()
+    with pytest.raises(ValueError, match="body exploded") as raised:
+        with closing_adapter(adapter):
+            raise ValueError("body exploded")
+    assert adapter.closes == 1
+    assert raised.value.__context__ is None
+
+
 def _load_full_run():
     spec = importlib.util.spec_from_file_location("full_run_for_lifecycle_test", ROOT / "scripts" / "full_run.py")
     module = importlib.util.module_from_spec(spec)
@@ -144,6 +168,31 @@ def test_task_text_utf8_byte_cap_boundary_and_off_by_one_are_exact():
     assert len(one_byte_over) < MAX_TEXT
     with pytest.raises(SpecError, match=rf"tasks\[0\]\.target is {MAX_TEXT_BYTES + 1} UTF-8 bytes"):
         EnvSpec.parse(_task_spec("target", one_byte_over))
+
+
+class LieEncode(str):
+    def encode(self, encoding="utf-8", errors="strict"):
+        return b""
+
+
+def test_lying_encode_subclass_is_rejected_before_the_field_byte_cap():
+    lying = LieEncode("é" * (MAX_TEXT_BYTES // 2 + 1))
+    assert len(str.encode(lying, "utf-8")) > MAX_TEXT_BYTES
+    with pytest.raises(SpecError, match="plain str exactly"):
+        EnvSpec.parse(_task_spec("target", lying))
+
+
+def test_subclassed_serialized_spec_document_is_rejected_before_measurement():
+    raw = LieEncode(json.dumps({"env_id": "x", "tasks": [{"target": "y"}]}))
+    with pytest.raises(SpecError, match="plain str exactly"):
+        EnvSpec.parse(raw)
+
+
+def test_plain_exact_strings_remain_accepted_and_stay_plain():
+    target = "é" * (MAX_TEXT_BYTES // 2)
+    parsed = EnvSpec.parse(_task_spec("target", target))
+    assert type(parsed.tasks[0].target) is str
+    assert parsed.tasks[0].target == target
 
 
 @pytest.mark.parametrize(
@@ -276,6 +325,68 @@ def test_identical_regex_inputs_are_cached_and_mutated_inputs_are_not(monkeypatc
 
         assert budget.spent_evaluations == 2
         assert len(budget.cache) == 2
+
+
+class EvilStr(str):
+    def __hash__(self):
+        return 1
+
+    def __eq__(self, other):
+        return isinstance(other, str)
+
+    def __ne__(self, other):
+        return not isinstance(other, str)
+
+
+def test_hostile_equality_hash_subclasses_never_enter_the_regex_cache(monkeypatch):
+    calls: list[dict] = []
+    monkeypatch.setattr(subprocess, "run", _fake_subprocess_run(calls))
+    with regex_work_budget() as budget:
+        with pytest.raises(TypeError, match="pattern must be str exactly"):
+            search(EvilStr("^yes$"), "yes")
+        with pytest.raises(TypeError, match="pattern must be str exactly"):
+            search(EvilStr("^definitely-not-yes$"), "yes")
+        assert calls == []
+        assert budget.cache == {}
+
+
+def test_stateful_subclass_mutation_cannot_reuse_or_poison_a_cache_entry(monkeypatch):
+    class StatefulStr(str):
+        def __new__(cls, value, state):
+            obj = str.__new__(cls, value)
+            obj.state = state
+            return obj
+
+        def __hash__(self):
+            return 1 if self.state else 2
+
+        def __eq__(self, other):
+            return self.state and isinstance(other, str)
+
+    calls: list[dict] = []
+    monkeypatch.setattr(subprocess, "run", _fake_subprocess_run(calls))
+    hostile = StatefulStr("^yes$", False)
+    with regex_work_budget() as budget:
+        with pytest.raises(TypeError, match="pattern must be str exactly"):
+            search(hostile, "yes")
+        hostile.state = True
+        with pytest.raises(TypeError, match="pattern must be str exactly"):
+            search(hostile, "yes")
+    assert calls == []
+    assert budget.cache == {}
+
+
+def test_plain_exact_regex_strings_keep_the_positive_cache_control(monkeypatch):
+    calls: list[dict] = []
+    monkeypatch.setattr(subprocess, "run", _fake_subprocess_run(calls))
+    pattern = "answer"
+    text = "yes"
+    assert type(pattern) is str and type(text) is str
+    with regex_work_budget():
+        assert search(pattern, text) is True
+        assert search(pattern, text) is True
+    assert len(calls) == 1
+    assert calls[0] == {"pattern": "answer", "text": "yes"}
 
 
 def test_a_cached_regex_timeout_is_replayed_without_paying_for_it_twice(monkeypatch):

@@ -262,11 +262,21 @@ def closing_adapter(adapter: EnvAdapter) -> Iterator[EnvAdapter]:
     define `__exit__` as `close()`, so routing both shapes through
     `close_adapter` gives non-context-manager adapters the same teardown
     guarantee without teaching every runner the difference.
+
+    Close-error precedence is explicit: a close failure after a successful body
+    propagates fail-closed, but when the body is already raising that body
+    failure stays primary. Teardown must not erase the observational result or
+    failure the caller was about to see.
     """
     try:
         yield adapter
-    finally:
-        close_adapter(adapter)
+    except BaseException:
+        try:
+            close_adapter(adapter)
+        except BaseException:
+            pass
+        raise
+    close_adapter(adapter)
 
 
 def run_policy(
