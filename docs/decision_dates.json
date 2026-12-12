@@ -453,6 +453,10 @@
     "171-provenance-document-admission.md": {
       "date": "2026-12-12",
       "provenance_sha256": "73a7467ed0e44fb522ea449838dedd30199502499e7d1630d4ab14ffdd1f8775"
+    },
+    "172-containment-document-admission.md": {
+      "date": "2026-12-12",
+      "provenance_sha256": "878bf4369baf717f14927c7ed9fe994c13f9d027986af7b84479bd790a7a1c1b"
     }
   }
 }
