@@ -74,16 +74,19 @@
       "sequence": 2,
       "paths": [
         "docs/CONTAINMENT.md",
-        "src/assay/card/__init__.py",
+        "src/assay/adapters/harbor.py",
+        "src/assay/adapters/inspect_ai_adapter.py",
         "src/assay/card/render.py",
         "src/assay/card/web.py",
         "src/assay/cli.py",
-        "src/assay/sandbox/__init__.py",
+        "src/assay/execution_custody.py",
+        "src/assay/runner.py",
         "src/assay/sandbox/approval.py",
         "src/assay/sandbox/docker.py",
         "src/assay/sandbox/policy.py",
         "tests/fixtures/module_split_fingerprints.json",
         "tests/test_card.py",
+        "tests/test_execution_custody.py",
         "tests/test_sandbox.py"
       ]
     },
