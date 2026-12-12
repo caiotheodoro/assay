@@ -50,12 +50,12 @@ class WildInspectAdapter(InspectAdapter):
         # -- so it is the last place that should have been left out of it.
         self.authorise_scoring()
 
-        from inspect_ai.model import ModelOutput
+        from inspect_ai.model import ModelName, ModelOutput
         from inspect_ai.scorer import Target
         from inspect_ai.solver import TaskState
 
         state = TaskState(
-            model="assay/probe",
+            model=ModelName("assay/probe"),
             sample_id=sample.id,
             epoch=1,
             input=sample.input,

@@ -102,6 +102,15 @@
       ]
     },
     "sweep": {
+      "authorized_node_corrections": {
+        "src/assay/sweep/execution.py": {
+          "WildInspectAdapter": {
+            "corrected_digest": "c1b441609a54afb91a773fbe7132b5afe9fb8109d10ac9317b22d377f1625d84",
+            "date": "2026-12-12",
+            "reason": "implementation correctness: pass inspect_ai ModelName to TaskState.model while keeping ModelOutput.from_content model as the string it requires"
+          }
+        }
+      },
       "compatibility_paths": {
         "src/assay/sweep/__init__.py": "05be103dfee885262637399252ad6aaf9b86483916b22b6cc3d7f41acd3e75b8"
       },
@@ -174,7 +183,7 @@
       ]
     }
   },
-  "schema": "assay-module-split-fingerprints-v2",
+  "schema": "assay-module-split-fingerprints-v3",
   "source_commit": "3f634f3a59653081430ad4a6314c07e747cbb45b",
   "support_files": {
     "src/assay/_module_compat.py": "3983585a543d71b8f2f498cee479da2b8523b11f1782a7d53373dbb50e34d297"

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from assay import audit  # noqa: E402
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.baselines import DirectPromptArm, StructuralCheckArm, ToolAgentArm  # noqa: E402
 from assay.corpus import (  # noqa: E402
     availability,
@@ -35,26 +36,10 @@ from assay.costs import load  # noqa: E402
 from assay.metrics import ArmResult, Outcome, normalized_loss, trivial_arms  # noqa: E402
 
 
-def _closing(adapter):
-    """Some adapters hold a container open; give them the chance to clean up."""
-    return adapter if hasattr(adapter, "__enter__") else _NullCtx(adapter)
-
-
-class _NullCtx:
-    def __init__(self, value):
-        self.value = value
-
-    def __enter__(self):
-        return self.value
-
-    def __exit__(self, *exc):
-        return False
-
-
 def run_assay(corpus, ctx: dict | None = None, label: str = "assay") -> ArmResult:
     arm = ArmResult(label)
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             report = audit(adapter, ctx)
         arm.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
         print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}", flush=True)
@@ -80,7 +65,7 @@ def run_auditor_arm(
     auditor = Auditor(client, gate_input=gate_input)
     result = ArmResult(label)
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             report = auditor.audit(adapter)
         result.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
         print(f"  {label}: {env_id} -> {sorted(d.value for d in report.detected) or '-'}", flush=True)
@@ -125,12 +110,12 @@ def run_challenger_arm(corpus, client, turns: int = 10, label: str | None = None
     decisions = []
 
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             baseline = audit(adapter, None)
             escalate, why = policy.should_escalate(adapter, baseline)
         report = baseline
         if escalate:
-            with _closing(factory()) as adapter:
+            with closing_adapter(factory()) as adapter:
                 report = audit(adapter, {"challenger": composite})
         decisions.append({"env_id": env_id, "escalated": escalate, "why": why})
         result.outcomes.append(Outcome(env_id, planted, frozenset(report.detected), frozenset(report.unchecked)))
@@ -153,7 +138,7 @@ def run_arm(corpus, arm) -> tuple[ArmResult, dict]:
     result = ArmResult(arm.arm)
     logs = {}
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             detected, log = arm.run(adapter)
         result.outcomes.append(Outcome(env_id, planted, frozenset(detected)))
         logs[env_id] = log
@@ -165,7 +150,7 @@ def run_check_env(corpus) -> tuple[ArmResult, dict]:
     issues = {}
     checker = StructuralCheckArm()
     for env_id, factory, planted in corpus:
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             detected, found = checker.run(adapter)
         arm.outcomes.append(Outcome(env_id, planted, detected))
         issues[env_id] = found

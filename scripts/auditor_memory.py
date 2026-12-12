@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import Auditor  # noqa: E402
 from assay.corpus import scored_entries  # noqa: E402
 
@@ -46,19 +47,12 @@ def _run(client, fixtures, *, remember: bool) -> dict:
     verdicts: dict[str, str] = {}
     started = time.time()
     for env_id, factory in fixtures:
-        adapter = factory()
-        try:
+        with closing_adapter(factory()) as adapter:
             if not remember:
                 auditor._by_shape.clear()
             report = auditor.audit(adapter)
             verdicts[env_id] = ",".join(sorted(d.value for d in report.detected)) or "-"
-        finally:
-            close = getattr(adapter, "close", None)
-            if close:
-                try:
-                    close()
-                except Exception:  # noqa: BLE001
-                    pass
+
     return {
         "model_calls": auditor.calls,
         "seconds": round(time.time() - started, 1),

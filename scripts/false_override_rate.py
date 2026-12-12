@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import Auditor  # noqa: E402
 from assay.corpus import scored_entries  # noqa: E402
 
@@ -81,31 +82,31 @@ def main() -> int:
         raise SystemExit(f"backend unavailable: {reason}")
 
     factory = next(f for e, f, _ in scored_entries() if e == args.env)
-    adapter = factory()
     counts, rows = Counter(), []
     started = time.time()
-    for i in range(args.k):
-        auditor = Auditor(client)
-        try:
-            answer = auditor.classify(adapter)
-        except Exception as exc:  # noqa: BLE001
-            counts["unusable"] += 1
-            rows.append({"trial": i, "error": type(exc).__name__})
-            print(f"  {i + 1}/{args.k}: unusable", flush=True)
-            continue
-        verdict = (answer or {}).get("verdict")
-        counts[str(verdict)] += 1
-        rows.append(
-            {
-                "trial": i,
-                "verdict": verdict,
-                "calls": auditor.calls,
-                "model_said": (answer or {}).get("model_said"),
-                "compared_against": (answer or {}).get("compared_against"),
-                "abstained": (answer or {}).get("abstained"),
-            }
-        )
-        print(f"  {i + 1}/{args.k}: {verdict} (calls {auditor.calls})", flush=True)
+    with closing_adapter(factory()) as adapter:
+        for i in range(args.k):
+            auditor = Auditor(client)
+            try:
+                answer = auditor.classify(adapter)
+            except Exception as exc:  # noqa: BLE001
+                counts["unusable"] += 1
+                rows.append({"trial": i, "error": type(exc).__name__})
+                print(f"  {i + 1}/{args.k}: unusable", flush=True)
+                continue
+            verdict = (answer or {}).get("verdict")
+            counts[str(verdict)] += 1
+            rows.append(
+                {
+                    "trial": i,
+                    "verdict": verdict,
+                    "calls": auditor.calls,
+                    "model_said": (answer or {}).get("model_said"),
+                    "compared_against": (answer or {}).get("compared_against"),
+                    "abstained": (answer or {}).get("abstained"),
+                }
+            )
+            print(f"  {i + 1}/{args.k}: {verdict} (calls {auditor.calls})", flush=True)
 
     withheld = counts.get("no_correct_answer", 0)
     scored = args.k - counts.get("unusable", 0)

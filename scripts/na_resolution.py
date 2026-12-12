@@ -27,27 +27,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from assay import audit  # noqa: E402
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import Auditor  # noqa: E402
 from assay.corpus import entries  # noqa: E402
 from assay.runconfig import git_revision  # noqa: E402
 from assay.types import ProbeStatus  # noqa: E402
 
 FAMILY = "shortcut_leakage"
-
-
-def _closing(adapter):
-    return adapter if hasattr(adapter, "__enter__") else _NullCtx(adapter)
-
-
-class _NullCtx:
-    def __init__(self, value):
-        self.value = value
-
-    def __enter__(self):
-        return self.value
-
-    def __exit__(self, *exc):
-        return False
 
 
 def _client(name):
@@ -79,7 +65,7 @@ def main() -> int:
 
     factory = _factory(args.env)
 
-    with _closing(factory()) as adapter:
+    with closing_adapter(factory()) as adapter:
         baseline = audit(adapter)
     declined = [r for r in baseline.results if r.family == FAMILY and r.status is ProbeStatus.NOT_APPLICABLE]
     if not declined:
@@ -100,7 +86,7 @@ def main() -> int:
             per_backend[name] = {"skipped": reason}
             continue
         auditor = Auditor(client)
-        with _closing(factory()) as adapter:
+        with closing_adapter(factory()) as adapter:
             spec = auditor.decompose(adapter)
             report = auditor.resolve(adapter, audit(adapter))
         resolved = [r for r in report.results if r.family == FAMILY]

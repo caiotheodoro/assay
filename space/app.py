@@ -122,7 +122,8 @@ and leaving a field out does not hide a probe — it prints the omission.
   train split, so the shortcut probe reports `NOT_APPLICABLE` before it runs.)
 - The **difficulty-band** probe needs a rollout sampler and always reports
   `NOT_APPLICABLE` here.
-- Caps: 200 tasks, 2,000 split items, 20,000 characters per item.
+- Caps: 200 tasks, 2,000 split items, 20,000 characters and 20,000 UTF-8
+  bytes per submitted text field, 4,000,000 UTF-8 bytes per spec.
 
 ### Synthetic, and not production-validated
 

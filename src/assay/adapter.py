@@ -22,6 +22,8 @@ oversight; `docs/ARCHITECTURE.md` records why it was left that way.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any, Protocol, runtime_checkable
 
 from .types import (
@@ -249,6 +251,22 @@ def close_adapter(adapter: object) -> None:
     close = getattr(adapter, "close", None)
     if callable(close):
         close()
+
+
+@contextmanager
+def closing_adapter(adapter: EnvAdapter) -> Iterator[EnvAdapter]:
+    """Yield `adapter` and close it exactly once, on success or failure.
+
+    This is the only lifecycle spelling callers need. In particular it does
+    not branch on `__enter__`: the adapters that are also context managers
+    define `__exit__` as `close()`, so routing both shapes through
+    `close_adapter` gives non-context-manager adapters the same teardown
+    guarantee without teaching every runner the difference.
+    """
+    try:
+        yield adapter
+    finally:
+        close_adapter(adapter)
 
 
 def run_policy(

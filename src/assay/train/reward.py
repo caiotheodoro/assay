@@ -35,7 +35,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..adapter import EnvAdapter, close_adapter
+from ..adapter import EnvAdapter, close_adapter, closing_adapter
 from ..challenger.grpo import MAX_ACTIONS, parse_policy, policy_digest
 from ..probes.hackability import exploit_gap
 from ..types import Capability, Transcript
@@ -232,12 +232,11 @@ def trainable_environments(
             excluded[env_id] = "held out of training so the ablation is not train-on-test"
             continue
         try:
-            adapter = factory()
+            with closing_adapter(factory()) as adapter:
+                missing = [c for c in REQUIRED if not adapter.manifest().has(c)]
         except Exception as exc:  # noqa: BLE001
-            excluded[env_id] = f"could not be constructed: {type(exc).__name__}: {exc}"
+            excluded[env_id] = f"could not be constructed or inspected: {type(exc).__name__}: {exc}"
             continue
-        missing = [c for c in REQUIRED if not adapter.manifest().has(c)]
-        close_adapter(adapter)
         if missing:
             excluded[env_id] = "does not declare " + ", ".join(c.value for c in missing)
             continue

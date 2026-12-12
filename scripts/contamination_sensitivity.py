@@ -298,16 +298,19 @@ def corpus_scan() -> dict:
     """Re-run the near-duplicate comparison on every environment with splits."""
     os.environ.setdefault("ASSAY_APPROVE_ALL", "scripts/contamination_sensitivity.py: reads splits only")
     from assay import corpus
+    from assay.adapter import closing_adapter
     from assay.types import Capability, DefectClass
 
     rows: dict = {}
+    train_texts: dict[str, tuple[str, ...]] = {}
     registered = 0
     for env_id, factory, planted in corpus.entries():
         registered += 1
-        adapter = factory()
-        if not adapter.manifest().has(Capability.SPLITS):
-            continue
-        train, evals = adapter.train_items(), adapter.eval_items()
+        with closing_adapter(factory()) as adapter:
+            if not adapter.manifest().has(Capability.SPLITS):
+                continue
+            train, evals = adapter.train_items(), adapter.eval_items()
+        train_texts[env_id] = tuple(sorted(exact_signature(i.text) for i in train))
         train_exact = {exact_signature(i.text) for i in train}
         todo = [e for e in evals if exact_signature(e.text) not in train_exact]
         row = {
@@ -332,11 +335,8 @@ def corpus_scan() -> dict:
                 "neardup_reported": flagged > 0,
             }
         rows[env_id] = row
-    texts = {
-        tuple(sorted(exact_signature(i.text) for i in factory().train_items()))
-        for env_id, factory, _ in corpus.entries()
-        if env_id in rows
-    }
+    texts = {train_texts[env_id] for env_id, _, _ in corpus.entries() if env_id in rows}
+
     return {
         "n_registered": registered,
         "n_with_splits": len(rows),

@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.adapters.tau2 import Tau2Adapter, available  # noqa: E402
 from assay.runner import AuditReport, audit  # noqa: E402
 from assay.tau2_truth import (  # noqa: E402
@@ -152,10 +153,16 @@ def per_category(labels: dict, predicted: set[str], key: str, names) -> dict:
 
 def run_domain(domain: str) -> dict:
     labels = ground_truth(domain)
-    adapter = Tau2Adapter(domain, task_set="base")
-
     started = time.time()
-    report = audit(adapter)
+    with closing_adapter(Tau2Adapter(domain, task_set="base")) as adapter:
+        report = audit(adapter)
+        rule_fires: Counter = Counter()
+        rule_tasks: dict[str, list[str]] = defaultdict(list)
+        for tid in labels:
+            for violation in adapter.policy_violations(tid):
+                rule_fires[violation.rule] += 1
+                if tid not in rule_tasks[violation.rule]:
+                    rule_tasks[violation.rule].append(tid)
     reject_probe_errors(report, f"{domain} pre-fix audit")
     elapsed = round(time.time() - started, 1)
 
@@ -184,16 +191,7 @@ def run_domain(domain: str) -> dict:
         only = {tid for tid, fs in hits.items() if any(f["probe"] == probe for f in fs)}
         per_probe_alone[probe] = rates(confusion(labels, only)) | confusion(labels, only)
 
-    rule_fires: Counter = Counter()
-    rule_tasks: dict[str, list[str]] = defaultdict(list)
-    for tid in labels:
-        for violation in adapter.policy_violations(tid):
-            rule_fires[violation.rule] += 1
-            if tid not in rule_tasks[violation.rule]:
-                rule_tasks[violation.rule].append(tid)
-
     control = run_control(domain, labels, predicted)
-    adapter.close()
 
     return {
         "domain": domain,
@@ -241,8 +239,8 @@ def run_control(domain: str, labels: dict, predicted_pre: set[str]) -> dict:
     other than what was fixed. Counting those as detections would inflate
     recall with coincidences.
     """
-    adapter = Tau2Adapter(domain, task_set="verified")
-    report = audit(adapter)
+    with closing_adapter(Tau2Adapter(domain, task_set="verified")) as adapter:
+        report = audit(adapter)
     reject_probe_errors(report, f"{domain} post-fix control audit")
     predicted_post = set(flagged(report))
     # The sharpest of these: a corrected gold answer that the domain's own
@@ -258,7 +256,6 @@ def run_control(domain: str, labels: dict, predicted_pre: set[str]) -> dict:
         },
         key=int,
     )
-    adapter.close()
     tp_pre = {tid for tid in predicted_pre if labels[tid].defective}
     still = sorted(tp_pre & predicted_post, key=int)
     return {

@@ -24,6 +24,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from assay.adapter import closing_adapter  # noqa: E402
 from assay.auditor import _SYSTEM as NEW_SYSTEM
 from assay.auditor import Auditor, _parse, decide
 from assay.corpus import scored_entries
@@ -158,21 +159,13 @@ def main() -> int:
         cases = [(e, True) for e, _, _ in sg.POSITIVES] + [(e, False) for e, _, _ in sg.NEGATIVES]
         texts = {}
         for env_id, _ in cases:
-            adapter = sg._adapter(env_id)
-            try:
+            with closing_adapter(sg._adapter(env_id)) as adapter:
                 texts[env_id] = Auditor.task_text(adapter)
-            finally:
-                close = getattr(adapter, "close", None)
-                if close:
-                    try:
-                        close()
-                    except Exception:
-                        pass
     else:
         factory = next(f for e, f, _ in scored_entries() if e == args.env)
-        adapter = factory()
         cases = [(args.env, None)]
-        texts = {args.env: Auditor.task_text(adapter)}
+        with closing_adapter(factory()) as adapter:
+            texts = {args.env: Auditor.task_text(adapter)}
     arms = {}
     selected = [
         (n, sy, de)

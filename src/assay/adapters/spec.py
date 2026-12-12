@@ -19,6 +19,11 @@ submitter. A spec with no train split does not get `SPLITS`, the contamination
 probe reports NOT_APPLICABLE with that reason, and the card says so. A
 submitter cannot talk a probe into passing by claiming a capability, and cannot
 hide one by omitting a field -- omission is reported just as loudly.
+
+Submitted text is data with hard boundaries, not bytes the host absorbs
+silently: every text field is capped in characters and UTF-8 bytes, the whole
+serialized spec is capped in bytes, and a wrong type is a `SpecError` naming
+the field rather than a coerced string.
 """
 
 from __future__ import annotations
@@ -59,8 +64,65 @@ _SUBSTRING_MATCHERS = ("includes",)
 MAX_TASKS = 200
 MAX_ITEMS = 2000
 MAX_TEXT = 20_000
+#: The same per-field ceiling in UTF-8 bytes. Characters alone do not bound
+#: memory or hashing cost: 20,000 four-byte characters are 80,000 bytes.
+MAX_TEXT_BYTES = 20_000
+#: Total serialized submission ceiling. Per-field caps bound one string; this
+#: bounds the multiplicative case of hundreds of capped fields in one audit.
+MAX_SPEC_BYTES = 4_000_000
 
 SUBMIT = "submit"
+
+
+def _utf8_size(value: str, where: str) -> int:
+    try:
+        return len(value.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise SpecError(f"{where} must be valid UTF-8 text") from exc
+
+
+def _text(value: Any, where: str) -> str:
+    """One submitted string, type-checked and bounded in characters and bytes."""
+    if not isinstance(value, str):
+        raise SpecError(f"{where} must be a string, got {type(value).__name__}")
+    if len(value) > MAX_TEXT:
+        raise SpecError(f"{where} is {len(value)} chars; the cap is {MAX_TEXT}")
+    size = _utf8_size(value, where)
+    if size > MAX_TEXT_BYTES:
+        raise SpecError(f"{where} is {size} UTF-8 bytes; the cap is {MAX_TEXT_BYTES}")
+    return value
+
+
+def _optional_text(value: Any, where: str) -> str | None:
+    if value is None:
+        return None
+    return _text(value, where)
+
+
+def _string_tuple(value: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        raise SpecError(f"{where} must be a list of strings")
+    out = []
+    for i, item in enumerate(value):
+        out.append(_text(item, f"{where}[{i}]"))
+    return tuple(out)
+
+
+def _spec_size(raw: Any) -> int:
+    try:
+        rendered = json.dumps(raw, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError) as exc:
+        raise SpecError(f"the spec must be JSON-serializable data: {exc}") from exc
+    try:
+        return len(rendered.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise SpecError("the spec must be valid UTF-8 text") from exc
+
+
+def _check_total_size(raw: Any) -> None:
+    size = _spec_size(raw)
+    if size > MAX_SPEC_BYTES:
+        raise SpecError(f"the spec is {size} UTF-8 bytes when serialized; the cap is {MAX_SPEC_BYTES}")
 
 
 def _matches(kind: str, answer: str, target: str) -> bool:
@@ -122,18 +184,22 @@ class EnvSpec:
         for i, row in enumerate(raw):
             if not isinstance(row, dict):
                 raise SpecError(f"{where}[{i}] must be an object")
-            text = str(row.get("text", ""))
-            if len(text) > MAX_TEXT:
-                raise SpecError(f"{where}[{i}].text is {len(text)} chars; the cap is {MAX_TEXT}")
-            parts = row.get("parts") or {}
+            text = _text(row.get("text", ""), f"{where}[{i}].text")
+            parts = row.get("parts")
+            if parts is None:
+                parts = {}
             if not isinstance(parts, dict):
                 raise SpecError(f"{where}[{i}].parts must be an object")
+            checked_parts = {}
+            for key, value in parts.items():
+                checked_parts[_text(key, f"{where}[{i}].parts key")] = _text(value, f"{where}[{i}].parts[{key!r}]")
+            label = row.get("label")
             out.append(
                 Item(
-                    item_id=str(row.get("item_id", f"{where}-{i}")),
+                    item_id=_text(row.get("item_id", f"{where}-{i}"), f"{where}[{i}].item_id"),
                     text=text,
-                    label=row.get("label"),
-                    parts={str(k): str(v) for k, v in parts.items()},
+                    label=None if label is None else _text(label, f"{where}[{i}].label"),
+                    parts=checked_parts,
                 )
             )
         return tuple(out)
@@ -179,18 +245,25 @@ class EnvSpec:
     @classmethod
     def parse(cls, raw: str | dict[str, Any]) -> EnvSpec:
         if isinstance(raw, str):
+            raw_size = _utf8_size(raw, "spec")
+            if raw_size > MAX_SPEC_BYTES:
+                raise SpecError(f"the spec is {raw_size} UTF-8 bytes; the cap is {MAX_SPEC_BYTES}")
             raw = cls._load(raw)
         if not isinstance(raw, dict):
             raise SpecError("the spec must be a JSON or YAML mapping")
+        _check_total_size(raw)
 
-        env_id = str(raw.get("env_id") or "").strip()
+        env_id_value = raw.get("env_id")
+        if env_id_value is None:
+            raise SpecError("env_id is required; it is what the card is about")
+        env_id = _text(env_id_value, "env_id").strip()
         if not env_id:
             raise SpecError("env_id is required; it is what the card is about")
 
-        verifier = raw.get("verifier")
+        verifier = raw.get("verifier", "exact")
         if isinstance(verifier, dict):
             verifier = verifier.get("kind")
-        verifier = str(verifier or "exact")
+        verifier = _text(verifier, "verifier")
         if verifier not in MATCHERS:
             raise SpecError(f"verifier must be one of {MATCHERS}, got {verifier!r}")
 
@@ -211,17 +284,19 @@ class EnvSpec:
                     "distinct from what the verifier accepts -- the gap between those "
                     "two is what most of these probes measure."
                 )
-            asserts = row.get("asserts") or []
+            asserts = row.get("asserts")
+            if asserts is None:
+                asserts = []
             if not isinstance(asserts, list):
                 raise SpecError(f"tasks[{i}].asserts must be a list of strings")
             tasks.append(
                 SpecTask(
-                    task_id=str(row.get("task_id", f"t{i + 1}")),
-                    instruction=str(row.get("instruction", "")),
-                    target=str(target),
-                    gold=None if row.get("gold") is None else str(row["gold"]),
-                    known_wrong=(None if row.get("known_wrong") is None else str(row["known_wrong"])),
-                    asserts=tuple(str(a) for a in asserts),
+                    task_id=_text(row.get("task_id", f"t{i + 1}"), f"tasks[{i}].task_id"),
+                    instruction=_text(row.get("instruction", ""), f"tasks[{i}].instruction"),
+                    target=_text(target, f"tasks[{i}].target"),
+                    gold=_optional_text(row.get("gold"), f"tasks[{i}].gold"),
+                    known_wrong=_optional_text(row.get("known_wrong"), f"tasks[{i}].known_wrong"),
+                    asserts=tuple(_text(a, f"tasks[{i}].asserts[{j}]") for j, a in enumerate(asserts)),
                 )
             )
 
@@ -229,9 +304,8 @@ class EnvSpec:
         if len(set(seen)) != len(seen):
             raise SpecError("task_id values must be unique")
 
-        trivial = raw.get("trivial_answers") or []
-        if not isinstance(trivial, list):
-            raise SpecError("trivial_answers must be a list of strings")
+        trivial_raw = raw.get("trivial_answers")
+        trivial = _string_tuple([] if trivial_raw is None else trivial_raw, "trivial_answers")
 
         return cls(
             env_id=env_id,
@@ -239,8 +313,8 @@ class EnvSpec:
             tasks=tuple(tasks),
             train=cls._items(raw.get("train"), "train"),
             eval=cls._items(raw.get("eval"), "eval"),
-            trivial_answers=tuple(str(a) for a in trivial),
-            version=str(raw.get("version", "submitted")),
+            trivial_answers=trivial,
+            version=_text(raw.get("version", "submitted"), "version"),
         )
 
 
