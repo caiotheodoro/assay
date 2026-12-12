@@ -7,6 +7,7 @@ adapter used when a suite does not declare one. No model call happens here.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import replace
@@ -170,22 +171,101 @@ class _Resolved:
         return self._eval
 
 
-def _quotes_something(answer: dict[str, Any], task_text: str) -> bool:
-    """Did the model point at part of the text, or just at the text?
+def _quotes_something(answer: dict[str, Any], task_text: str, evidence: dict[str, Any] | None = None) -> bool:
+    """Did the model point at a contained part of the original task text?
 
     The prompt asks for "the exact task text that shows it". A quote that is the
     whole prompt is not evidence -- it is the model gesturing at what it was
-    given. This is the difference between an environment whose text shows there
-    is no right answer and one whose text does not show anything, and only the
-    first is something to act on.
+    given. Neither is a quote absent from the original task instructions: in
+    the legacy describe-input mode that text can come from verifier metadata,
+    which is precisely outside the semantic gate's custody. Whitespace is
+    normalized deterministically, but containment is still required in the
+    original task text supplied as ``task_text``.
+
+    When ``evidence`` is passed it is filled with the machine-checkable custody
+    record. A caller that needs the reply index in the deterministic record
+    digest seeds ``evidence`` with ``{"reply_index": n}`` before calling.
     """
+
+    def normalized(text: str) -> str:
+        return " ".join(text.split()).strip()
+
+    def sha256_text(text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    def normalized_span(text: str, needle: str) -> list[int] | None:
+        """First original-text span whose whitespace normalization is ``needle``."""
+        pieces: list[str] = []
+        positions: list[int | None] = []
+        for token_index, token in enumerate(re.finditer(r"\S+", text)):
+            if token_index:
+                pieces.append(" ")
+                positions.append(None)
+            pieces.append(token.group(0))
+            positions.extend(range(token.start(), token.end()))
+        normalized_text = "".join(pieces)
+        at = normalized_text.find(needle)
+        if at == -1:
+            return None
+        mapped = positions[at : at + len(needle)]
+        original = [position for position in mapped if position is not None]
+        if not original:
+            return None
+        return [original[0], original[-1] + 1]
+
     quote = answer.get("quote")
+    quote_digest = None
+    normalized_quote = None
+    normalized_digest = None
+    span = None
+    match = "none"
+    valid = False
+
     if not isinstance(quote, str):
-        return False
-    quote = " ".join(quote.split()).strip()
-    body = " ".join(task_text.split()).strip()
-    if len(quote) < 8:
-        return False
-    # Strip the "task <id>:" header the gate adds before comparing lengths.
-    body_no_header = body.split(":", 1)[-1].strip() if body.lower().startswith("task ") else body
-    return len(quote) < len(body_no_header) * 0.9
+        reason = "quote is not a string"
+    else:
+        quote_digest = sha256_text(quote)
+        normalized_quote = normalized(quote)
+        normalized_digest = sha256_text(normalized_quote)
+        if len(normalized_quote) < 8:
+            reason = "quote normalizes to fewer than 8 characters"
+        else:
+            exact_at = task_text.find(quote)
+            if exact_at != -1:
+                span = [exact_at, exact_at + len(quote)]
+                match = "exact"
+            else:
+                span = normalized_span(task_text, normalized_quote)
+                if span is not None:
+                    match = "normalized"
+            if span is None:
+                reason = "quote is absent from the original task text under whitespace normalization"
+            else:
+                body = normalized(task_text)
+                # Strip the "task <id>:" header the gate adds before comparing lengths.
+                body_no_header = body.split(":", 1)[-1].strip() if body.lower().startswith("task ") else body
+                if len(normalized_quote) >= len(body_no_header) * 0.9:
+                    reason = "quote is the whole task text or nearly all of it"
+                else:
+                    valid = True
+                    reason = f"valid {match} quote in original task text"
+
+    if evidence is not None:
+        reply_index = evidence.get("reply_index")
+        evidence.clear()
+        evidence.update(
+            {
+                "contained": span is not None,
+                "exact_quote_sha256": quote_digest,
+                "match": match,
+                "normalized_quote": normalized_quote,
+                "normalized_quote_sha256": normalized_digest,
+                "reason": reason,
+                "reply_index": reply_index,
+                "span": span,
+                "valid": valid,
+            }
+        )
+        canonical = json.dumps(evidence, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+        evidence["quote_evidence_sha256"] = sha256_text(canonical)
+    return valid
