@@ -18,44 +18,27 @@ it claims that a finding is not a result until you know what it is worth.
 |---|---|---|
 | 01 | Solution code and Improvement Changelog | this repository · [`docs/CHANGELOG.md`](docs/CHANGELOG.md) |
 | 02 | Reproduction guide | [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
-| 03 | Solution video, 4:36 | [`assay-corpus/video/assay.mp4`](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) · pipeline in [`video/`](video/) |
+| 03 | Solution video — fixed historical submission artifact, not current HEAD evidence | [`assay-corpus/video/assay.mp4`](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) · pipeline in [`video/`](video/) |
 | 04 | Agent trajectories | [`results/trajectories/`](results/trajectories/) · [`INDEX.md`](results/trajectories/INDEX.md) |
 
-Published artifacts: [collection](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65)
+Published artifacts: [collection — historical submission landing page, not current HEAD evidence](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65)
 · [code](https://github.com/caiotheodoro/assay)
-· [corpus and cards](https://huggingface.co/datasets/caiotheodoro/assay-corpus)
+· [corpus and cards — historical publication snapshot, not current HEAD evidence](https://huggingface.co/datasets/caiotheodoro/assay-corpus)
 · [GRPO Challenger — a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo)
 
 ---
 
 ## The main result
 
-33 environments, 10,000 resamples, seed 11,
-resampled over environments.
-
-| arm | expected loss | 95% CI |
-|---|---|---|
-| **assay+auditor**, one draw | 44 | [1, 126] |
-| **assay** | 57 | [8, 142] |
-| flag everything | 474 | [453, 492] |
-| `check_env` (the incumbent, committed realization) | 3216 | [2056, 4552] |
+The canonical artifact-bound measurement table is maintained in
+[`README.md`](README.md#the-result), backed by [`results/intervals.json`](results/intervals.json)
+and [`results/intervals-production-training.json`](results/intervals-production-training.json).
+This submission copy deliberately does not duplicate the figures; read those governed sources for
+current point estimates, intervals, provenance caveats, and separation status.
 
 The comparison that decides it is not the incumbent — it is flagging everything, which catches
-every defect by construction. **417 saved, 95% CI
-[330, 471], separated.** Turning the agent on saves a further **13 on this draw, 95% CI [1, 28]** — but that
-interval is over environments, and the arm also varies between runs. Across seven runs
-it saved a **mean of 2.4**: six runs saved 13–14 and one deleted two real defects and
-cost 65 (`results/gate_reliability.json`). The mean is the honest headline, because
-expected loss is an expectation.
-`production-training` does not separate and is shown crossing zero rather than omitted.
-
-Every figure above is checked against `results/intervals.json` by
-`tests/test_published_claims.py`, which fails the suite when a document and the
-artifact disagree. Those intervals resample environments conditional on one realized
-detection vector; they do not include stochastic detection-collision noise. An earlier revision of this line claimed a script generated this
-file. No such script exists; see `docs/RETRACTIONS.md`.
-`uv run --extra adapters --extra openenv python scripts/full_run.py`, then
-`scripts/intervals.py --resamples 10000 --seed 11`.
+every defect by construction. The reproduction path is [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md)
+and `make reproduce`.
 
 ## The main failure mode
 
@@ -74,13 +57,11 @@ tasks — but does not beat the cheapest floor: verdict `FINDS_BUT_DOES_NOT_BEAT
 which the registration says is not support. The headline saving above is a development-set
 figure; on the 8 external environments its interval crosses zero.
 
-**One live instance, disclosed rather than hidden.** The corpus grew to 28
-environments after the video's narration was recorded. The video's figures are data-bound and
-show the current numbers on screen; the recorded voice still speaks the previous ones
-(`assay` at 40 against 43, the floor at 314 against
-394). The binding updated everything it controls and could not
-reach recorded speech. It is the exact failure this project exists to catch, found by running
-the check rather than by reading the file, and left in the open.
+**A fixed video, bounded rather than hidden.** The hosted video is a fixed historical
+submission artifact. Its narration and figures are historical and must not be cited for current
+corpus or HEAD measurements; the governed current sources are [`README.md`](README.md) and
+[`results/`](results/). The drift is the exact failure this project exists to catch, and it is
+left in the open.
 
 ## Hot take
 
@@ -102,6 +83,7 @@ the script now finds it in two seconds because the discovery was written down.
   120 engineer-hours. The ranking only flips at
   1371 — 11.05× larger.
 - The hosted demo is [`caiotheodoro/assay-demo`](https://huggingface.co/spaces/caiotheodoro/assay-demo),
-  which runs the battery in the browser under Pyodide. It audits a spec you paste in; it does not
-  reproduce the headline, because that still wants Docker and Ollama. `space/app.py`, the Gradio
-  build, stays local: Hugging Face returns HTTP 402 for a Gradio Space on the free tier.
+  a historical browser demonstration of the audit interface under Pyodide. It is not evidence for HEAD
+  and does not reproduce current corpus measurements. `space/app.py`, the Gradio build, stays local;
+  the free-tier Gradio hosting limitation was a submission-time operational observation, not a
+  continuing claim.

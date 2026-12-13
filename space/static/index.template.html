@@ -136,7 +136,7 @@ anywhere, because there is nowhere to upload it to.</p>
       rendered when this page was built. Press <b>Audit</b> to run the battery here
       and replace it.</p>
     <details id="md-wrap" hidden><summary>Card as Markdown</summary><pre><code id="md"></code></pre></details>
-    <details id="json-wrap" hidden><summary>Signed probe output (JSON)</summary><pre><code id="json"></code></pre></details>
+    <details id="json-wrap" hidden><summary>Probe output (JSON)</summary><pre><code id="json"></code></pre></details>
   </div>
 </div>
 
@@ -158,12 +158,8 @@ spec that shows what happens when there is nothing to check.</p>
 <h2>What this cannot check here</h2>
 <ul class="limits">
   <li><b>Single-turn, string-answer environments only.</b> Multi-turn shell
-    environments — where the interesting exploits live — need Docker.
-    <code>harbor/self-graded</code>, the exploit that took an agent to find,
-    cannot be expressed in this format. (The one environment in the corpus Assay
-    itself misses is <code>inspect_evals/boolq</code>, and the miss is
-    structural: no train split, so the shortcut probe reports
-    <code>NOT_APPLICABLE</code> before it runs.)</li>
+    environments — where the interesting exploits live — need Docker and cannot
+    be expressed in this format.</li>
   <li>The <b>difficulty-band</b> probe needs a rollout sampler and always reports
     <code>NOT_APPLICABLE</code> here, so no submission can reach
     <code>VALID</code> on this page however good it is. The banner says so when
@@ -180,16 +176,15 @@ spec that shows what happens when there is nothing to check.</p>
 
 <h2>Synthetic, and not production-validated</h2>
 <p class="sub">The examples are synthetic fixtures with defects planted on
-purpose. Assay is <b>not production-validated</b> — 22 of the 28 corpus
-environments were written here, which is a lower bar than defects found in the
-wild. It does now separate from a policy that flags every environment unread, on
-all four cost profiles — but <b>77 of that 351 margin is arithmetic and not
-detection</b>: two defect classes and two environments were added to the
-taxonomy and the corpus, and flagging everything pays for both while a truthful
-detector does not. Every number, with 95% intervals and that decomposition, is
-on <a href="https://huggingface.co/datasets/{{DATASET_REPO}}">{{DATASET_REPO}}</a>.
-A <code>VALID</code> verdict here is not sign-off on anything that matters. The
-card stays unsigned until a human signs it.</p>
+purpose, and this static demonstration is a historical snapshot rather than evidence
+for current repository HEAD. Assay is <b>not production-validated</b>: much of the
+corpus was written by the tool's own authors, which is a lower bar than defects
+found in the wild. Current measurement claims, intervals, provenance caveats, and
+floor decompositions are maintained in the
+<a href="https://github.com/caiotheodoro/assay#the-result">canonical repository</a>
+and its linked measurement artifacts, not on this page. A <code>VALID</code>
+verdict here is not sign-off on anything that matters. The card stays unsigned
+until a human signs it.</p>
 
 <footer>
   <p><a href="https://github.com/caiotheodoro/assay">Source</a> ·

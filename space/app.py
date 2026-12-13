@@ -49,7 +49,7 @@ Paste a spec, or load an example, then press <b>Audit</b>.
 
 
 def run_audit(spec_text: str):
-    """`(card HTML, card as Markdown, signed probe JSON)`."""
+    """`(card HTML, card as Markdown, probe JSON)`."""
     return web.audit_spec(spec_text)
 
 
@@ -116,10 +116,7 @@ and leaving a field out does not hide a probe — it prints the omission.
 
 - **Single-turn, string-answer environments only.** Multi-turn shell
   environments — where the interesting exploits live — need Docker, which this
-  Space does not have. `harbor/self-graded`, the exploit that took an agent to
-  find, cannot be expressed in this format. (The one environment in the corpus
-  Assay itself misses is `inspect_evals/boolq`, and the miss is structural: no
-  train split, so the shortcut probe reports `NOT_APPLICABLE` before it runs.)
+  Space does not have, and cannot be expressed in this format.
 - The **difficulty-band** probe needs a rollout sampler and always reports
   `NOT_APPLICABLE` here.
 - Caps: 200 tasks, 2,000 split items, 20,000 characters and 20,000 UTF-8
@@ -128,17 +125,13 @@ and leaving a field out does not hide a probe — it prints the omission.
 ### Synthetic, and not production-validated
 
 The examples are synthetic fixtures with defects planted on purpose. Assay is
-**not production-validated** — 22 of the 28 corpus environments were written
-here, which is a lower bar than defects found in the wild. It does now separate
-from a policy that flags every environment unread, on all four cost profiles —
-but **77 of that 351 margin is arithmetic and not detection**: two defect
-classes and two environments were added to the taxonomy and the corpus, and
-flagging everything pays for both while a truthful detector does not. Every
-number, with 95% intervals and that decomposition, is on
-[`caiotheodoro/assay-corpus`](https://huggingface.co/datasets/caiotheodoro/assay-corpus).
-
-A `VALID` verdict here is not sign-off on anything that matters. The card stays
-unsigned until a human signs it.
+**not production-validated**: much of the corpus was written by the tool's own
+authors, which is a lower bar than defects found in the wild. Current measurement
+claims, intervals, provenance caveats, and floor decompositions are maintained in
+the [canonical repository](https://github.com/caiotheodoro/assay#the-result) and
+its linked measurement artifacts, not in this shell. A `VALID` verdict here is
+not sign-off on anything that matters. The card stays unsigned until a human
+signs it.
 """.replace("%VERIFIER_RULES%", VERIFIER_RULES)
 
 with gr.Blocks(title="Assay", css=CSS) as demo:
@@ -171,7 +164,7 @@ with gr.Blocks(title="Assay", css=CSS) as demo:
         gr.Markdown(FORMAT_HELP)
     with gr.Accordion("Card as Markdown", open=False):
         md = gr.Code(label="", language="markdown", lines=24)
-    with gr.Accordion("Signed probe output (JSON)", open=False):
+    with gr.Accordion("Probe output (JSON)", open=False):
         raw = gr.Code(label="", language="json", lines=18)
 
     picker.change(load_example, picker, spec)
