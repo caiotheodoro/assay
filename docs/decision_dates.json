@@ -473,6 +473,10 @@
     "178-runtime-input-envelope-admission.md": {
       "date": "2026-12-13",
       "provenance_sha256": "3a5e36caaf08d72ec3f553f81f1509b7826c0c49d7f9a2547e54bfd7e896a300"
+    },
+    "179-extension-security-documentation-admission.md": {
+      "date": "2026-12-13",
+      "provenance_sha256": "d6cd03b1d525df15b4dbc06d5bae2e8815bfe912b061b09a7082f47d84ecc69d"
     }
   }
 }
