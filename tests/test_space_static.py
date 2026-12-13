@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -275,3 +276,16 @@ def test_every_bundled_example_renders_a_card_in_the_browser_build():
         assert "assay-banner" in out["html"], f"{example['name']} rendered no verdict"
         assert "Assay crashed" not in out["html"], f"{example['name']} crashed the auditor"
         assert out["json"], f"{example['name']} produced no signed probe output"
+
+
+def test_the_static_caveat_block_is_nonnumeric_and_the_json_label_does_not_claim_signing():
+    """The public demo caveat is link-only; it must not regenerate stale measurements."""
+    text = (ROOT / "space" / "static" / "index.template.html").read_text()
+    assert "<summary>Probe output (JSON)</summary>" in text
+    assert "Signed probe output" not in text
+    start = text.index("<h2>Synthetic, and not production-validated</h2>")
+    end = text.index("<footer>", start)
+    block = text[start:end]
+    normalized = " ".join(block.split())
+    assert "card stays unsigned until a human signs it" in normalized
+    assert not re.search(r"(?<![\w])\d+(?:\.\d+)?(?![\w])", block)

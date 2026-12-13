@@ -52,24 +52,13 @@ DESCRIPTION_LIMIT = 150
 
 
 def description() -> str:
-    """One line, under 150 characters, with the numbers re-derived.
+    """One stable line, under the Hub cap, with no copied measurement.
 
-    Shaped like the other collections on this account: the result, then the
-    repository. The title already says what the tool is, so the 150 characters
-    go to the finding and the address rather than repeating the name.
-
-    The cap forces a choice about which number a reader sees first. It is the
-    margin over the trivial floor -- not the corpus size, not the probe count,
-    and not the comparison against the incumbent linter, which is the
-    flattering one.
+    The collection is mutable landing-page metadata, not a versioned evidence
+    object, so measurements stay in the linked repository rather than being
+    restated here.
     """
-    iv = _load("intervals.json")
-    floor = iv["arms"]["assay"]["loss_saved_vs"]["flag_everything"]
-    lo, hi = floor["ci95"]
-    return (
-        f"Beats flag-everything by {floor['point']:.1f}, 95% CI [{lo:.0f},{hi:.0f}]. "
-        f"Synthetic, not production-validated. Code: {GITHUB}"
-    )
+    return f"Synthetic, not production-validated. Code and current measurements: {GITHUB}"
 
 
 #: Same story as the description cap, one API call later: the Hub rejects a
@@ -82,24 +71,16 @@ ITEMS = [
     (
         DATASET_REPO,
         "dataset",
-        "26 environments, 50 planted defects, an Environment Card for each, "
-        "and every arm's per-environment score with 95% intervals.\n\n"
-        "The arm that had to be beaten is the floor that flags every "
-        "environment unread -- not the incumbent linter, which scores 3056 "
-        "loss at 0.040 recall, within half a percent of flagging nothing. "
-        "Assay saves 274.0 against the floor, CI [186, 326], separated. For "
-        "most of this project's life it did not.\n\n"
+        "Corpus dataset and Environment Cards. Current measurements are in "
+        "the linked repository; this note intentionally carries none.\n\n"
         "Third-party content is verdict-only; nothing is redistributed.",
     ),
     (
         MODEL_REPO,
         "model",
         "A negative result, published so the ablation row is checkable.\n\n"
-        "Two GRPO runs trained an adversarial Challenger to find reward hacks. "
-        "It never beat the scripted repertoire it was meant to improve on, and "
-        "the logs say why: 99.7% of rollout groups had zero reward spread, so "
-        "there was no gradient. The card leads with that rather than burying "
-        "it.\n\n"
+        "The trained adversarial Challenger never beat the scripted floor it "
+        "was meant to improve on; the model card carries the training evidence. "
         "Alone it reads as a failed upload. Beside the corpus it is the row "
         "that makes the scripted floor's win measurable.",
     ),
@@ -156,11 +137,6 @@ def gates(desc: str) -> list[tuple[str, bool, str]]:
         )
     )
 
-    # Numbers come from artifacts. If a headline figure is not in the text the
-    # derivation broke, and a hardcoded number would not have noticed.
-    iv = _load("intervals.json")
-    point = f"{iv['arms']['assay']['loss_saved_vs']['flag_everything']['point']:.1f}"
-    out.append(("figures derived from results/", point in desc, f"margin over the floor {point} present"))
     return out
 
 

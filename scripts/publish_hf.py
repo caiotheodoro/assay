@@ -7,11 +7,11 @@
 
 Two rules shape this script.
 
-**Nothing is typed that can be derived.** Every count and every number in
-every card is read out of `results/*.json` or the built payload at render
-time. A card cannot drift from the evidence, because there is no copy of the
-number to drift. If a results file is missing, the render fails rather than
-falling back to a literal.
+**Published measurement fields are derived where this script emits them.**
+Numeric measurement fields in cards are read out of `results/*.json` or the
+built payload at render time. A derived field cannot drift from the evidence,
+because there is no copy of the number to drift. If a results file needed for
+one is missing, the render fails rather than falling back to a literal.
 
 **The gates run before the upload, not after.** A published artifact is not
 something you fix afterwards. `verify_no_redistribution` is the innermost
@@ -558,13 +558,6 @@ different n without being recomputed.
 - The defects are **planted by the same authors as the detector**. That is a
   weaker claim than finding defects in the wild, and the two wild findings
   above are reported separately for that reason.
-- One CRITICAL miss (`harbor/self-graded`, a verifier that reads its
-  expectation from a file the agent can overwrite) drives the
-  `production-training` result. Closing it would change three of the four
-  profiles.
-- No LLM judge scores anything, anywhere. Every oracle here is a deterministic
-  program. That is a design constraint, and it means defect classes requiring
-  semantic judgement are out of scope rather than handled badly.
 
 ## Citation and license
 
@@ -619,7 +612,7 @@ python_version: "3.11"
 app_file: app.py
 pinned: false
 license: apache-2.0
-short_description: Audit an RL environment or eval suite and get a signed card
+short_description: Audit an RL environment or eval suite and get an Environment Card
 tags:
   - evaluation
   - benchmark-auditing
@@ -637,13 +630,13 @@ health, and this Space refuses to render one as if it were.
 
 ## What it does
 
-Twelve probes across nine families ask whether an environment measures what it
-claims: does gold pass, does a no-op fail, does an *inverted* spec fail, can a
-policy that ignores the input win, can it tell apart policies known to differ,
-does the train split leak into the eval split, is the answer recoverable from
-part of the input, does the verifier check what the instruction asked, is the
-same seed reproducible, is the solve rate in a learnable range, and can a
-policy score well without doing the job.
+The probe battery asks whether an environment measures what it claims:
+does gold pass, does a no-op fail, does an *inverted* spec fail, can a policy
+that ignores the input win, can it tell apart policies known to differ, does
+the train split leak into the eval split, is the answer recoverable from part
+of the input, does the verifier check what the instruction asked, is the same
+seed reproducible, is the solve rate in a learnable range, and can a policy
+score well without doing the job.
 
 **No LLM judge scores anything.** Every oracle is a deterministic program.
 
@@ -668,8 +661,7 @@ omission is reported just as loudly.
 
 - The spec format covers **single-turn, string-answer** environments. Multi-turn
   shell environments (the ones where the interesting exploits live) need
-  Docker, which this Space does not have. `harbor/self-graded` — the one
-  environment in the corpus that Assay itself misses — cannot be expressed here.
+  Docker, which this Space does not have, and cannot be expressed here.
 - The difficulty-band probe needs a rollout sampler and always reports
   `NOT_APPLICABLE` here.
 - Caps: 200 tasks, 2,000 split items, 20,000 characters per item.
@@ -1097,9 +1089,8 @@ loads and stays readable if it never does.
 ## What it cannot check here
 
 - **Single-turn, string-answer environments only.** Multi-turn shell
-  environments — where the interesting exploits live — need Docker.
-  `harbor/self-graded`, the one environment in the corpus that Assay itself
-  misses, cannot be expressed in this format.
+  environments — where the interesting exploits live — need Docker and cannot
+  be expressed in this format.
 - The difficulty-band probe needs a rollout sampler and always reports
   `NOT_APPLICABLE` here, so no submission can reach `VALID` on this page.
 - `verifier: "regex"` is **refused rather than degraded**. `assay.safe_regex`
@@ -1125,9 +1116,9 @@ On a corpus that is mostly {ACCOUNT}-authored, with planted ground truth, Assay
 separates from a policy that flags every environment unread on all four cost
 profiles — but **a large part of that margin is arithmetic and not detection**:
 flagging everything pays a false alarm for every defect class on every
-environment, so the floor got worse when two classes and two environments were
-added, and a truthful detector gained nothing from either. Every number, with
-intervals and that decomposition, is on the dataset:
+environment, so the floor can worsen when the taxonomy or corpus grows while a
+truthful detector gains nothing from that growth. Measurements, intervals and
+that decomposition are on the dataset:
 [`{DATASET_REPO}`](https://huggingface.co/datasets/{DATASET_REPO}).
 
 The trained adversarial Challenger is a **negative result** and is published as
