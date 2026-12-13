@@ -469,6 +469,10 @@
     "175-v2-owner-requirements-pause-admission.md": {
       "date": "2026-12-13",
       "provenance_sha256": "8dd3924a0db5ffa37fcbfc908da263b765e6846524ec83d7b820759b698ced6d"
+    },
+    "178-runtime-input-envelope-admission.md": {
+      "date": "2026-12-13",
+      "provenance_sha256": "3a5e36caaf08d72ec3f553f81f1509b7826c0c49d7f9a2547e54bfd7e896a300"
     }
   }
 }
