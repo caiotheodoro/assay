@@ -465,6 +465,10 @@
     "174-execution-custody-terminality-and-fresh-start.md": {
       "date": "2026-12-12",
       "provenance_sha256": "85f90a0a4a14c9920874a053ba9d4a074853ffc21172c88bb17efd7fc20836fc"
+    },
+    "175-v2-owner-requirements-pause-admission.md": {
+      "date": "2026-12-13",
+      "provenance_sha256": "8dd3924a0db5ffa37fcbfc908da263b765e6846524ec83d7b820759b698ced6d"
     }
   }
 }
