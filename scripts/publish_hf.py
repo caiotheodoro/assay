@@ -681,9 +681,9 @@ On a corpus that is mostly {ACCOUNT}-authored, with planted ground truth, Assay
 separates from a policy that flags every environment unread on all four cost
 profiles — but **a large part of that margin is arithmetic and not detection**:
 flagging everything pays a false alarm for every defect class on every
-environment, so the floor got worse when two classes and two environments were
-added, and a truthful detector gained nothing from either. Every number, with
-intervals and that decomposition, is on the dataset:
+environment, so the floor can worsen when the taxonomy or corpus grows while a
+truthful detector gains nothing from that growth. Measurements, intervals and
+that decomposition are on the dataset:
 [`{DATASET_REPO}`](https://huggingface.co/datasets/{DATASET_REPO}).
 
 The trained adversarial Challenger is a **negative result** and is published as

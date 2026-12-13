@@ -18,12 +18,12 @@ it claims that a finding is not a result until you know what it is worth.
 |---|---|---|
 | 01 | Solution code and Improvement Changelog | this repository · [`docs/CHANGELOG.md`](docs/CHANGELOG.md) |
 | 02 | Reproduction guide | [`docs/REPRODUCTION.md`](docs/REPRODUCTION.md) |
-| 03 | Solution video — fixed pre-33 submission artifact, not current HEAD evidence | [`assay-corpus/video/assay.mp4`](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) · pipeline in [`video/`](video/) |
+| 03 | Solution video — fixed historical submission artifact, not current HEAD evidence | [`assay-corpus/video/assay.mp4`](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) · pipeline in [`video/`](video/) |
 | 04 | Agent trajectories | [`results/trajectories/`](results/trajectories/) · [`INDEX.md`](results/trajectories/INDEX.md) |
 
-Published artifacts: [collection — pre-33 submission landing page, not current HEAD evidence](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65)
+Published artifacts: [collection — historical submission landing page, not current HEAD evidence](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65)
 · [code](https://github.com/caiotheodoro/assay)
-· [corpus and cards — pre-33 publication snapshot, not current HEAD evidence](https://huggingface.co/datasets/caiotheodoro/assay-corpus)
+· [corpus and cards — historical publication snapshot, not current HEAD evidence](https://huggingface.co/datasets/caiotheodoro/assay-corpus)
 · [GRPO Challenger — a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo)
 
 ---
@@ -57,7 +57,7 @@ tasks — but does not beat the cheapest floor: verdict `FINDS_BUT_DOES_NOT_BEAT
 which the registration says is not support. The headline saving above is a development-set
 figure; on the 8 external environments its interval crosses zero.
 
-**A fixed video, bounded rather than hidden.** The hosted video is a fixed pre-33
+**A fixed video, bounded rather than hidden.** The hosted video is a fixed historical
 submission artifact. Its narration and figures are historical and must not be cited for current
 corpus or HEAD measurements; the governed current sources are [`README.md`](README.md) and
 [`results/`](results/). The drift is the exact failure this project exists to catch, and it is
@@ -83,7 +83,7 @@ the script now finds it in two seconds because the discovery was written down.
   120 engineer-hours. The ranking only flips at
   1371 — 11.05× larger.
 - The hosted demo is [`caiotheodoro/assay-demo`](https://huggingface.co/spaces/caiotheodoro/assay-demo),
-  a pre-33 browser demonstration of the audit interface under Pyodide. It is not evidence for HEAD
+  a historical browser demonstration of the audit interface under Pyodide. It is not evidence for HEAD
   and does not reproduce current corpus measurements. `space/app.py`, the Gradio build, stays local;
   the free-tier Gradio hosting limitation was a submission-time operational observation, not a
   continuing claim.

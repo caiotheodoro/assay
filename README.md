@@ -40,7 +40,7 @@ Assay does not claim to find more defects than the field. It claims to price the
 a result until you know what missing it costs against what a false alarm costs.
 
 **[Audit an environment in your browser →](https://huggingface.co/spaces/caiotheodoro/assay-demo)**
-A pre-33 browser demonstration, not evidence for HEAD. No signup, no server, nothing uploaded. Paste
+A historical browser demonstration, not evidence for HEAD. No signup, no server, nothing uploaded. Paste
 a spec or load one of the bundled fixtures, press Audit, and the probe battery runs in the tab under
 WebAssembly CPython from the vendored package recorded in that deployment.
 
@@ -363,13 +363,13 @@ predates this repo is in [`docs/LINEAGE.md`](docs/LINEAGE.md), cited as lineage 
 | Decision record in append-only human prose | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | An agent run and a sample card, read without executing | [`results/trajectories/INDEX.md`](results/trajectories/INDEX.md), [`results/example-card.md`](results/example-card.md) |
 | Architecture, changelog, self-score | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CHANGELOG.md`](docs/CHANGELOG.md), [`docs/RUBRIC.md`](docs/RUBRIC.md) |
-| Published artifacts | [Collection — pre-33 submission landing page, not current evidence](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65), [code](https://github.com/caiotheodoro/assay), [corpus and cards — pre-33 publication snapshot, not current HEAD evidence](https://huggingface.co/datasets/caiotheodoro/assay-corpus), [the GRPO Challenger, a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo), [the solution video — fixed pre-33 submission artifact](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) |
+| Published artifacts | [Collection — historical submission landing page, not current evidence](https://huggingface.co/collections/caiotheodoro/assay-auditing-rl-environments-with-error-bars-6a946953e05a8669da74ee65), [code](https://github.com/caiotheodoro/assay), [corpus and cards — historical publication snapshot, not current HEAD evidence](https://huggingface.co/datasets/caiotheodoro/assay-corpus), [the GRPO Challenger, a negative result](https://huggingface.co/caiotheodoro/assay-challenger-grpo), [the solution video — fixed historical submission artifact](https://huggingface.co/datasets/caiotheodoro/assay-corpus/blob/main/video/assay.mp4) |
 
-The hosted demo is a pre-33 browser demonstration, not evidence for HEAD; the battery runs in the
+The hosted demo is a historical browser demonstration, not evidence for HEAD; the battery runs in the
 visitor's browser rather than on a server. Hugging Face's free-tier Gradio hosting limitation was a
 submission-time operational observation, not a continuing claim; `space/app.py` runs locally with
 `python space/app.py`. The browser build refuses `verifier: "regex"`, because `safe_regex` bounds a
-submitted pattern in a subprocess and WebAssembly has none. The video is a fixed pre-33 submission
+submitted pattern in a subprocess and WebAssembly has none. The video is a fixed historical submission
 artifact and does not represent current measurements; [`docs/VIDEO.md`](docs/VIDEO.md) records its
 historical context.
 
@@ -379,7 +379,7 @@ historical context.
   `paper/assay.tex`, bibliography `paper/refs.bib`, `paper/assay.bbl` for arXiv; revision `paper-v2.0`, work begun `2026-08-28`, revised `2026-11-23`). Its numbers, tables and figures are
   written by `scripts/export_paper_tables.py` from `results/` (including the post hoc restricted and prevalence-aware constant floors in [`results/prevalence_floor.json`](results/prevalence_floor.json)), and `tests/test_paper.py` fails if they drift.
   It is not peer reviewed. The current version (`paper-v2.0`) is deposited on [Zenodo](https://doi.org/10.5281/zenodo.24482405), with the [concept DOI](https://doi.org/10.5281/zenodo.24454919) for all versions; `.zenodo.json` and `CITATION.cff` carry the updated `paper-v2.0` metadata (`date-released: 2026-08-28`). A deposit date is not a registration clock (`docs/changelog/128-the-paper-is-deposited.md`). Next-study design (30+ external environments, blind human labels, single registered external endpoint, and a third-party auditor arm) is drafted in [`docs/DESIGN-V2.md`](docs/DESIGN-V2.md).
-- The pre-33 corpus and Environment Cards publication snapshot is a Hugging Face dataset,
+- The historical corpus and Environment Cards publication snapshot is a Hugging Face dataset,
   [`caiotheodoro/assay-corpus`](https://huggingface.co/datasets/caiotheodoro/assay-corpus), not current HEAD evidence.
 - Code is `Apache-2.0` ([`LICENSE`](LICENSE)); the paper is `CC BY 4.0`. The author works on a commercial AI gateway;
   nothing from that product is used here, and all data is public or synthetic. The paper and the code were written with an
