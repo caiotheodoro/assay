@@ -81,6 +81,7 @@ ALLOWED_LITERALS = {
     "2",
     "3",
     "8",  # the 8 in 'qwen3:8b', an 8-billion-parameter model
+    "0.18",  # the inspect_evals release both held-out runs pinned (0.18.0), a version and not a result
 }
 
 
@@ -198,24 +199,31 @@ def test_every_number_in_the_abstract_and_headline_survives_into_the_pdf():
         "nEnv",
         "nPlanted",
         "lossAssay",
-        "floorRestricted",
-        "savedRestricted",
         "lossFlagEverything",
         "savedFlagEverything",
-        "lossPrevResearch",
-        "savedPrevResearch",
         "extSaved",
-        "precAssay",
-        "gateMeanSaved",
         "tauAllRec",
         "tauAllP",
         "nSelfAuthored",
         "nExternal",
         "nClasses",
+        "vFrame",
+        "vLabDefects",
+        "eFrame",
+        "eTrue",
+        "eSavedFloor",
+        "bandAllLo",
+        "bandAllHi",
     ]:
         value = m[name].replace(r"\ensuremath{-}", "-").replace("{,}", ",")
         assert value in abstract, f"{name}={value} is not in the rendered abstract"
     for name in [
+        "floorRestricted",
+        "savedRestricted",
+        "lossPrevResearch",
+        "savedPrevResearch",
+        "precAssay",
+        "gateMeanSaved",
         "critCross",
         "critErrPct",
         "gateWorstSaved",
@@ -352,16 +360,13 @@ def test_the_deposit_metadata_cites_what_the_paper_cites_and_carries_its_abstrac
     m = _macros()
     for name in [
         "lossAssay",
-        "floorRestricted",
-        "savedRestricted",
         "lossFlagEverything",
         "savedFlagEverything",
-        "lossPrevResearch",
-        "savedPrevResearch",
         "extSaved",
-        "precAssay",
-        "gateMeanSaved",
         "tauAllP",
+        "eSavedFloor",
+        "bandAllLo",
+        "bandAllHi",
     ]:
         value = m[name].replace(r"\ensuremath{-}", "-")
         assert value in z["description"], f"{name}={value} is not in the deposit description"

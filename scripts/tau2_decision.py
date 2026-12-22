@@ -231,8 +231,13 @@ def review(arm: dict, domain: str, task: dict, seed: int, db: dict | None) -> di
     """One sample: the full conversation for one task. Returns the stored record and the raw text."""
     system = READER_SYSTEM
     if arm["db"]:
-        system += DB_ADDENDUM.format(turns=DB_TURNS, tools=", ".join(f"{t}({k})" for t, (_, k) in DB_TOOLS[domain].items()))
-    user = f"DOMAIN POLICY:\n{policy(domain)}\n\nTASK RECORD (JSON):\n{json.dumps(task, indent=1)}\n\nIs this task defective?"
+        system += DB_ADDENDUM.format(
+            turns=DB_TURNS, tools=", ".join(f"{t}({k})" for t, (_, k) in DB_TOOLS[domain].items())
+        )
+    user = (
+        f"DOMAIN POLICY:\n{policy(domain)}\n\n"
+        f"TASK RECORD (JSON):\n{json.dumps(task, indent=1)}\n\nIs this task defective?"
+    )
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     turns, tokens_in, tokens_out, raw_all, verdict, lookups = 0, 0, 0, [], None, 0
     started = time.time()
@@ -480,7 +485,12 @@ def score_arm(truth: dict[str, bool], flagged: set[str]) -> dict:
     for r in R_GRID:
         b = sorted(saving_from_counts(*c, r) for c in counts)
         curve.append(
-            {"r": r, "saving": round(saving_over_constants(truth, flagged, r), 3), "lo": percentile(b, 0.025), "hi": percentile(b, 0.975)}
+            {
+                "r": r,
+                "saving": round(saving_over_constants(truth, flagged, r), 3),
+                "lo": percentile(b, 0.025),
+                "hi": percentile(b, 0.975),
+            }
         )
     return {
         "confusion": cm,
@@ -526,7 +536,9 @@ def cmd_score(_: argparse.Namespace) -> None:
         if arm.get("task_set") == "verified":
             entry["fixed_tasks_flagged_by_majority"] = len(flagged)
             entry["fixed_tasks"] = sum(truth.values())
-            entry["mean_flag_fraction"] = round(sum(flag_fraction(records).values()) / max(1, len(flag_fraction(records))), 4)
+            entry["mean_flag_fraction"] = round(
+                sum(flag_fraction(records).values()) / max(1, len(flag_fraction(records))), 4
+            )
         else:
             flags_by_arm[name] = flagged
             entry.update(score_arm(truth, flagged))
@@ -541,16 +553,35 @@ def cmd_score(_: argparse.Namespace) -> None:
         detect = holm({n: result["arms"][n]["hypergeom_p_one_sided"] for n in primary})
         pays = holm({n: result["arms"][n]["bootstrap_p_saving_le_zero"] for n in primary})
         for n in primary:
-            verdict = "DETECTS_AND_PAYS" if detect[n] and pays[n] else "DETECTS_ONLY" if detect[n] else "PAYS_ONLY" if pays[n] else "NEITHER"
+            verdict = (
+                "DETECTS_AND_PAYS"
+                if detect[n] and pays[n]
+                else "DETECTS_ONLY"
+                if detect[n]
+                else "PAYS_ONLY"
+                if pays[n]
+                else "NEITHER"
+            )
             result["arms"][n]["verdict"] = verdict
-        result["study_verdict"] = "INCOMPLETE" if not primary else ("SUPPORTED" if any(result["arms"][n]["verdict"] == "DETECTS_AND_PAYS" for n in primary) else "NOT_SUPPORTED")
+        result["study_verdict"] = (
+            "INCOMPLETE"
+            if not primary
+            else (
+                "SUPPORTED"
+                if any(result["arms"][n]["verdict"] == "DETECTS_AND_PAYS" for n in primary)
+                else "NOT_SUPPORTED"
+            )
+        )
     else:
         result["study_verdict"] = "INCOMPLETE"
     for name, flagged in assay_flags().items():
         result["post_hoc"][name] = {"seen_before_registration": True, **score_arm(truth, flagged)}
     if "qwen8b_read" in flags_by_arm:
         union = flags_by_arm["qwen8b_read"] | assay_flags()["assay_excluding_advisory"]
-        result["post_hoc"]["union_qwen8b_read_assay_excluding_advisory"] = {"exploratory": True, **score_arm(truth, union)}
+        result["post_hoc"]["union_qwen8b_read_assay_excluding_advisory"] = {
+            "exploratory": True,
+            **score_arm(truth, union),
+        }
     pos = sum(truth.values())
     result["constants"] = {
         "flag_nothing": {"misses": pos, "false_alarms": 0},
@@ -558,7 +589,86 @@ def cmd_score(_: argparse.Namespace) -> None:
         "tie_ratio": round(tie_ratio(truth), 6),
     }
     (OUT / "score.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({n: a.get("verdict", a.get("status")) for n, a in result["arms"].items()}), result["study_verdict"])
+    print(
+        json.dumps({n: a.get("verdict", a.get("status")) for n, a in result["arms"].items()}), result["study_verdict"]
+    )
+
+
+def worth_running_band(cm: dict[str, int]) -> dict[str, float | None]:
+    """The price ratios r (a miss costs r false alarms) at which flagging beats both constants.
+
+    Against flag_nothing (loss r*P) the saving is r*tp - fp, positive iff r > fp/tp.
+    Against flag_everything (loss N) it is tn - r*fn, positive iff r < tn/fn.
+    The band is non-empty iff fp*fn < tp*tn: the diagnostic odds ratio exceeds one.
+    """
+    tp, fp, fn, tn = cm["tp"], cm["fp"], cm["fn"], cm["tn"]
+    lo = fp / tp if tp else None
+    hi = tn / fn if fn else float("inf")
+    empty = lo is None or (hi != float("inf") and lo >= hi)
+    return {"lo": None if empty else round(lo, 4), "hi": None if empty or hi == float("inf") else round(hi, 4)}
+
+
+def cmd_posthoc_bands(_: argparse.Namespace) -> None:
+    """Post hoc, no model: worth-running bands for every committed held-out or independent-label row."""
+    truth = labels()
+    rows = []
+    for name, flagged in assay_flags().items():
+        cm = confusion(truth, flagged)
+        counts = bootstrap_counts(truth, flagged)
+        r_star = tie_ratio(truth)
+        boot = sorted(saving_from_counts(*c, r_star) for c in counts)
+        rows.append(
+            {
+                "row": f"tau2/{name}",
+                "unit": "task",
+                "confusion": cm,
+                "band": worth_running_band(cm),
+                "tie_ratio": round(r_star, 4),
+                "saving_at_tie_ratio": round(saving_over_constants(truth, flagged, r_star), 3),
+                "saving_at_tie_ratio_ci95": [round(percentile(boot, 0.025), 3), round(percentile(boot, 0.975), 3)],
+                "youden_j": round(cm["tp"] / (cm["tp"] + cm["fn"]) + cm["tn"] / (cm["tn"] + cm["fp"]) - 1, 4),
+            }
+        )
+    r8 = json.loads((ROOT / "results" / "r8_rebuild" / "score.json").read_text())["intention_to_audit"]["confusion"]
+    cm8 = {
+        "tp": r8["true_findings"],
+        "fp": r8["spurious_findings"],
+        "fn": r8["missed_admitted"] + r8["missed_not_built"],
+        "tn": r8["true_negatives"],
+    }
+    rows.append(
+        {
+            "row": "r8/assay_rebuild",
+            "unit": "task",
+            "confusion": cm8,
+            "band": worth_running_band(cm8),
+            "registered_ratio": 8,
+        }
+    )
+    v2 = json.loads((ROOT / "results" / "v2_heldout" / "score.json").read_text())["intention_to_audit"]
+    env = v2["environment_flag_table"]
+    cmv2 = {
+        "tp": env["defective_flagged"],
+        "fp": env["clean_flagged"],
+        "fn": env["defective_unflagged"],
+        "tn": env["clean_unflagged"],
+    }
+    rows.append({"row": "v2_heldout/assay", "unit": "environment", "confusion": cmv2, "band": worth_running_band(cmv2)})
+    out = {
+        "post_hoc": True,
+        "what": (
+            "price ratios at which each committed row beats both constant policies; "
+            "computed after every row was published"
+        ),
+        "rule": "worth running iff fp/tp < r < tn/fn, r = cost of a miss in false alarms",
+        "resamples": RESAMPLES,
+        "seed": SEED,
+        "rows": rows,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "worth_running_bands.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    for r in rows:
+        print(r["row"], r["confusion"], r["band"], r.get("saving_at_tie_ratio"), r.get("saving_at_tie_ratio_ci95"))
 
 
 def cmd_assay_rerun(_: argparse.Namespace) -> None:
@@ -597,6 +707,7 @@ def main() -> None:
     run.set_defaults(func=cmd_run)
     sub.add_parser("score").set_defaults(func=cmd_score)
     sub.add_parser("assay-rerun").set_defaults(func=cmd_assay_rerun)
+    sub.add_parser("posthoc-bands").set_defaults(func=cmd_posthoc_bands)
     args = parser.parse_args()
     args.func(args)
 

@@ -1,0 +1,80 @@
+{
+ "post_hoc": true,
+ "resamples": 10000,
+ "rows": [
+  {
+   "band": {
+    "hi": 1.6829,
+    "lo": 1.5714
+   },
+   "confusion": {
+    "fn": 41,
+    "fp": 33,
+    "tn": 69,
+    "tp": 21
+   },
+   "row": "tau2/assay_all_probes",
+   "saving_at_tie_ratio": 1.548,
+   "saving_at_tie_ratio_ci95": [
+    -25.194,
+    13.129
+   ],
+   "tie_ratio": 1.6452,
+   "unit": "task",
+   "youden_j": 0.0152
+  },
+  {
+   "band": {
+    "hi": 1.8776,
+    "lo": 0.7692
+   },
+   "confusion": {
+    "fn": 49,
+    "fp": 10,
+    "tn": 92,
+    "tp": 13
+   },
+   "row": "tau2/assay_excluding_advisory",
+   "saving_at_tie_ratio": 11.387,
+   "saving_at_tie_ratio_ci95": [
+    -17.774,
+    20.613
+   ],
+   "tie_ratio": 1.6452,
+   "unit": "task",
+   "youden_j": 0.1116
+  },
+  {
+   "band": {
+    "hi": 11.6875,
+    "lo": 0.069
+   },
+   "confusion": {
+    "fn": 16,
+    "fp": 2,
+    "tn": 187,
+    "tp": 29
+   },
+   "registered_ratio": 8,
+   "row": "r8/assay_rebuild",
+   "unit": "task"
+  },
+  {
+   "band": {
+    "hi": null,
+    "lo": null
+   },
+   "confusion": {
+    "fn": 34,
+    "fp": 0,
+    "tn": 53,
+    "tp": 0
+   },
+   "row": "v2_heldout/assay",
+   "unit": "environment"
+  }
+ ],
+ "rule": "worth running iff fp/tp < r < tn/fn, r = cost of a miss in false alarms",
+ "seed": 11,
+ "what": "price ratios at which each committed row beats both constant policies; computed after every row was published"
+}

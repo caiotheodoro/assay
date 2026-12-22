@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\begin{axis}[xmode=log, width=0.76\linewidth, height=4.6cm, xmin=0.03, xmax=30,
+  xlabel={price ratio $r$: cost of a missed defect in false alarms}, ytick={1,2,3,4},
+  yticklabels={{battery, held out},{rebuild, held out},{$\tau^2$, no advisory$^\dagger$},{$\tau^2$, all probes}},
+  yticklabel style={font=\scriptsize}, ymin=0.4, ymax=4.6, xmajorgrids]
+\node[font=\scriptsize, anchor=west] at (axis cs:0.035,1) {no band};
+\addplot[line width=3pt, black!70] coordinates {(0.069,2) (11.6875,2)};
+\node[font=\scriptsize, anchor=south, inner sep=1pt, fill=white] at (axis cs:0.8980,2) {0.07--11.69};
+\addplot[line width=3pt, black!70] coordinates {(0.7692,3) (1.8776,3)};
+\node[font=\scriptsize, anchor=south, inner sep=1pt, fill=white] at (axis cs:1.2018,3) {0.77--1.88};
+\addplot[line width=3pt, black!70] coordinates {(1.5714,4) (1.6829,4)};
+\node[font=\scriptsize, anchor=south, inner sep=1pt, fill=white] at (axis cs:1.6262,4) {1.57--1.68};
+\draw[dashed, black!50] (axis cs:8,0.4) -- (axis cs:8,4.6);
+\draw[dotted, black!50] (axis cs:1.6452,0.4) -- (axis cs:1.6452,4.6);
+\end{axis}
+\end{tikzpicture}

@@ -73,3 +73,19 @@ def test_bootstrap_counts_are_seeded_and_conserve_size():
 
 def test_auc_of_a_perfect_score_is_one():
     assert td.auc(TRUTH, {t: float(d) for t, d in TRUTH.items()}) == 1.0
+
+
+def test_worth_running_band_is_where_both_constants_lose():
+    cm = td.confusion(TRUTH, {"t0", "t1", "t2", "t5"})  # tp 3, fp 1, fn 1, tn 5
+    band = td.worth_running_band(cm)
+    assert band == {"lo": round(1 / 3, 4), "hi": 5.0}
+    for r in (0.5, 1.0, 4.9):
+        assert td.saving_over_constants(TRUTH, {"t0", "t1", "t2", "t5"}, r) > 0
+    for r in (0.2, 5.5):
+        assert td.saving_over_constants(TRUTH, {"t0", "t1", "t2", "t5"}, r) < 0
+
+
+def test_worth_running_band_is_empty_without_a_true_finding_or_below_chance():
+    assert td.worth_running_band(td.confusion(TRUTH, set())) == {"lo": None, "hi": None}
+    below_chance = td.confusion(TRUTH, {"t0", "t4", "t5", "t6", "t7"})  # tp 1, fp 4, fn 3, tn 2
+    assert td.worth_running_band(below_chance) == {"lo": None, "hi": None}

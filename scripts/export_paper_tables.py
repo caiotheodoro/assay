@@ -171,7 +171,9 @@ def macros_from_results() -> None:
         put(f"loss{tag}", f1(a["expected_loss"]))
         put(f"loLoss{tag}", f"{b['expected_loss']['ci95'][0]:.0f}")
         put(f"hiLoss{tag}", f"{b['expected_loss']['ci95'][1]:.0f}")
-        put(f"rec{tag}", f3(a["recall"]))
+        # from counts: the stored recall is rounded to four places, and 0.9815 then prints as 0.982
+        caught = fr["total_planted_defects"] - a["n_missed"] - a["n_unchecked"]
+        put(f"rec{tag}", f3(caught / fr["total_planted_defects"]))
         put(f"prec{tag}", f3(a["precision"]))
         put(f"spur{tag}", a["n_spurious"])
         put(f"miss{tag}", a["n_missed"])
@@ -206,9 +208,10 @@ def macros_from_results() -> None:
     put("loSavedDPvsRandom", f"{dp['ci95'][0]:.0f}")
     put("hiSavedDPvsRandom", f"{dp['ci95'][1]:.0f}")
     aw = iv["arms"]["stratified_random"]["loss_saved_vs"]["agent_with_tools"]
-    put("savedRandomVsAT", f1(aw["point"]))
-    put("loSavedRandomVsAT", f"{aw['ci95'][0]:.0f}")
-    put("hiSavedRandomVsAT", f"{aw['ci95'][1]:.0f}")
+    # stored as random's saving over the agent; negated so the prose reads the agent's saving over random
+    put("savedATvsRandom", f1(-aw["point"]))
+    put("loSavedATvsRandom", f"{-aw['ci95'][1]:.0f}")
+    put("hiSavedATvsRandom", f"{-aw['ci95'][0]:.0f}")
 
     # ---- profiles & post hoc prevalence-aware floors ------------------------
     pf = load("prevalence_floor.json")
@@ -532,6 +535,8 @@ def macros_from_results() -> None:
     rows += [r"\bottomrule", r"\end{tabular}"]
     write("tab_costprofiles.tex", "\n".join(rows))
 
+    heldout_macros()
+
     # ---- tau2 and the external recall measurements --------------------------
     t2 = load("tau2_recall.json")
     c, x = t2["combined"], t2["combined_excluding_advisory_probe"]
@@ -644,7 +649,7 @@ def macros_from_results() -> None:
 
     # ---- counts that live in prose documents --------------------------------
     ret = (ROOT / "docs/RETRACTIONS.md").read_text()
-    n_ret = len(re.findall(r"^## \d+\. ", ret, flags=re.M))
+    n_ret = len(re.findall(r"^#{2,3} \d+\. ", ret, flags=re.M))
     put("nRetractions", n_ret)
     rt = (ROOT / "docs/RED-TEAM.md").read_text()
     summary = rt.split("## Summary", 1)[1].split("\n---", 1)[0]
@@ -883,6 +888,126 @@ def floor_figure(cells: dict, assay_miss: float) -> str:
             r"\end{tikzpicture}",
         ]
     )
+
+
+def heldout_macros() -> None:
+    """The two registered held-out runs and the post hoc worth-running bands (results/tau2_decision)."""
+    v2 = load("v2_heldout/score.json")
+    itt = v2["intention_to_audit"]
+    put("vFrame", v2["frame_size"])
+    put("vAdmitted", v2["n_admitted"])
+    put("vLabTasks", itt["n_labelled_defective"])
+    put("vLabDefects", itt["n_labelled_defects"])
+    put("vHits", itt["assay_cell_table"]["hits"])
+    put("vFlagged", itt["assay_cell_table"]["flagged_cells"])
+    put("vVerdict", v2["primary_endpoint"]["verdict"].replace("_", r"\_"))
+    put("vAdmSaved", f1(v2["primary_endpoint"]["point"]))
+    for prof, tag in (("research-run", "Rr"), ("production-training", "Prod")):
+        sv = itt["profiles"][prof]["assay_saved_vs"]["transferred_constant_floor"]
+        put(f"vItt{tag}", f1(sv["point"]))
+        put(f"vIttLo{tag}", f"{sv['ci95'][0]:.0f}")
+        put(f"vIttHi{tag}", f"{sv['ci95'][1]:.0f}")
+    bg = itt["profiles"]["research-run"]["arms"]["benchguard_deterministic"]
+    put("vBgSpur", bg["n_spurious"])
+    r8 = load("r8_rebuild/score.json")
+    c8 = r8["intention_to_audit"]
+    pe = r8["primary_endpoint"]
+    put("eFrame", c8["n_tasks"])
+    put("ePackages", c8["n_packages"])
+    put("eLabTasks", c8["n_labelled_tasks"])
+    put("eLabPackages", c8["n_labelled_packages"])
+    put("eBuilt", c8["n_admitted"])
+    put("eTrue", c8["confusion"]["true_findings"])
+    put("eSpur", c8["confusion"]["spurious_findings"])
+    put("eMissBuilt", c8["confusion"]["missed_admitted"])
+    put("eMissUnbuilt", c8["confusion"]["missed_not_built"])
+    put("eLossCheck", f1(pe["loss"]["assay_rebuild"]))
+    put("eLossNothing", f1(pe["loss"]["flag_nothing"]))
+    put("eLossFloor", f1(pe["loss"]["flag_nondeterminism_everywhere"]))
+    for arm, tag in (("flag_nothing", "Nothing"), ("flag_nondeterminism_everywhere", "Floor")):
+        sv = pe["assay_saved_vs"][arm]
+        put(f"eSaved{tag}", f1(sv["point"]))
+        put(f"eLo{tag}", f"{sv['ci95'][0]:.0f}")
+        put(f"eHi{tag}", f"{sv['ci95'][1]:.0f}")
+    put("eVerdict", pe["verdict"].replace("_", r"\_"))
+    r9 = load("r9_rebuild_register/score.json")
+    put("nineFrame", r9["frame_size"])
+    put("nineVerdict", r9["verdict"].replace("_", r"\_"))
+    bands = {r["row"]: r for r in load("tau2_decision/worth_running_bands.json")["rows"]}
+    for row, tag in (
+        ("tau2/assay_all_probes", "All"),
+        ("tau2/assay_excluding_advisory", "Nar"),
+        ("r8/assay_rebuild", "Reb"),
+    ):
+        b = bands[row]["band"]
+        put(f"band{tag}Lo", f"{b['lo']:.2f}")
+        put(f"band{tag}Hi", f"{b['hi']:.2f}")
+    for row, tag in (("tau2/assay_all_probes", "All"), ("tau2/assay_excluding_advisory", "Nar")):
+        r = bands[row]
+        put(f"tie{tag}", f1(r["saving_at_tie_ratio"]))
+        put(f"tieLo{tag}", f1(r["saving_at_tie_ratio_ci95"][0]))
+        put(f"tieHi{tag}", f1(r["saving_at_tie_ratio_ci95"][1]))
+        put(f"youden{tag}", f3(r["youden_j"]))
+    put("tieRatio", f"{bands['tau2/assay_all_probes']['tie_ratio']:.2f}")
+    put("rebRatio", bands["r8/assay_rebuild"]["registered_ratio"])
+    rows = [
+        r"\begin{tabular}{@{}lllrrl@{}}",
+        r"\toprule",
+        r"run & tasks & labelled & findings & saving [95\% CI] & registered verdict \\",
+        r"\midrule",
+        f"battery & {v2['frame_size']} & {itt['n_labelled_defective']} (upstream fixes) & "
+        f"{itt['assay_cell_table']['flagged_cells']} & "
+        + ci_pt(itt["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"])
+        + r" & underpowered pilot \\",
+        f"rebuild check & {c8['n_tasks']} & {c8['n_labelled_tasks']} (third-party lint) & "
+        f"{c8['confusion']['true_findings']} true, {c8['confusion']['spurious_findings']} false & "
+        + ci_pt(pe["assay_saved_vs"]["flag_nondeterminism_everywhere"])
+        + r" & finds, does not beat floor \\",
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+    write("tab_heldout.tex", "\n".join(rows))
+    write("fig_bands.tex", bands_figure(bands))
+
+
+def ci_pt(sv: dict) -> str:
+    return f"{sv['point']:.1f} [{sv['ci95'][0]:.0f}, {sv['ci95'][1]:.0f}]"
+
+
+def bands_figure(bands: dict) -> str:
+    rows = [
+        ("tau2/assay_all_probes", r"$\tau^2$, all probes"),
+        ("tau2/assay_excluding_advisory", r"$\tau^2$, no advisory$^\dagger$"),
+        ("r8/assay_rebuild", r"rebuild, held out"),
+        ("v2_heldout/assay", r"battery, held out"),
+    ]
+    out = [
+        r"\begin{tikzpicture}",
+        r"\begin{axis}[xmode=log, width=0.76\linewidth, height=4.6cm, xmin=0.03, xmax=30,",
+        r"  xlabel={price ratio $r$: cost of a missed defect in false alarms}, ytick={1,2,3,4},",
+        r"  yticklabels={" + ",".join("{" + lab + "}" for _, lab in reversed(rows)) + r"},",
+        r"  yticklabel style={font=\scriptsize}, ymin=0.4, ymax=4.6, xmajorgrids]",
+    ]
+    for i, (key, _) in enumerate(reversed(rows), start=1):
+        b = bands[key]["band"]
+        if b["lo"] is None:
+            out.append(f"\\node[font=\\scriptsize, anchor=west] at (axis cs:0.035,{i}) {{no band}};")
+            continue
+        out.append(f"\\addplot[line width=3pt, black!70] coordinates {{({b['lo']},{i}) ({b['hi']},{i})}};")
+        out.append(
+            "\\node[font=\\scriptsize, anchor=south, inner sep=1pt, fill=white] "
+            f"at (axis cs:{(b['lo'] * b['hi']) ** 0.5:.4f},{i}) "
+            f"{{{b['lo']:.2f}--{b['hi']:.2f}}};"
+        )
+    ratio = bands["r8/assay_rebuild"]["registered_ratio"]
+    out += [
+        f"\\draw[dashed, black!50] (axis cs:{ratio},0.4) -- (axis cs:{ratio},4.6);",
+        f"\\draw[dotted, black!50] (axis cs:{bands['tau2/assay_all_probes']['tie_ratio']},0.4) -- "
+        f"(axis cs:{bands['tau2/assay_all_probes']['tie_ratio']},4.6);",
+        r"\end{axis}",
+        r"\end{tikzpicture}",
+    ]
+    return "\n".join(out)
 
 
 def cost_figure(cs_: dict) -> str:
