@@ -116,6 +116,12 @@ def f3(x: float) -> str:
     return f"{x:.3f}"
 
 
+def recall_from_counts(arm: dict, total_planted: int) -> float:
+    # The stored recall is rounded to four places, so 53/54 is stored as 0.9815 and a second
+    # rounding prints 0.982. Recompute from counts so the tables and the text agree.
+    return (total_planted - arm["n_missed"] - arm["n_unchecked"]) / total_planted
+
+
 def f0(x: float) -> str:
     return f"{x:,.0f}".replace(",", "{,}")
 
@@ -171,9 +177,7 @@ def macros_from_results() -> None:
         put(f"loss{tag}", f1(a["expected_loss"]))
         put(f"loLoss{tag}", f"{b['expected_loss']['ci95'][0]:.0f}")
         put(f"hiLoss{tag}", f"{b['expected_loss']['ci95'][1]:.0f}")
-        # from counts: the stored recall is rounded to four places, and 0.9815 then prints as 0.982
-        caught = fr["total_planted_defects"] - a["n_missed"] - a["n_unchecked"]
-        put(f"rec{tag}", f3(caught / fr["total_planted_defects"]))
+        put(f"rec{tag}", f3(recall_from_counts(a, fr["total_planted_defects"])))
         put(f"prec{tag}", f3(a["precision"]))
         put(f"spur{tag}", a["n_spurious"])
         put(f"miss{tag}", a["n_missed"])
@@ -305,7 +309,7 @@ def macros_from_results() -> None:
         a, b = arms[arm], iv["arms"][arm]
         rows.append(
             f"{ARM_TEX[arm]} & {f1(a['expected_loss'])} & {ci(b['expected_loss']['ci95'])} & "
-            f"{f3(a['recall'])} & {f3(a['precision'])} \\\\"
+            f"{f3(recall_from_counts(a, fr['total_planted_defects']))} & {f3(a['precision'])} \\\\"
         )
     rows.append(r"\midrule")
     for pkey, plabel in (
@@ -321,7 +325,7 @@ def macros_from_results() -> None:
         a, b = arms[arm], iv["arms"][arm]
         rows.append(
             f"{ARM_TEX[arm]} & {f1(a['expected_loss'])} & {ci(b['expected_loss']['ci95'])} & "
-            f"{f3(a['recall'])} & {f3(a['precision'])} \\\\"
+            f"{f3(recall_from_counts(a, fr['total_planted_defects']))} & {f3(a['precision'])} \\\\"
         )
     rows += [r"\bottomrule", r"\end{tabular}"]
     write("tab_arms.tex", "\n".join(rows))
@@ -847,14 +851,14 @@ def arms_figure(fr: dict, iv: dict) -> str:
     )
     lines = [
         r"\begin{tikzpicture}",
-        r"\begin{axis}[xbar, xmode=log, width=0.72\linewidth, height=6.4cm, xmin=0.8, xmax=8000,",
+        r"\begin{axis}[xmode=log, width=0.72\linewidth, height=6.4cm, xmin=0.8, xmax=8000,",
         f"  symbolic y coords={{{sym}}}, ytick=data, yticklabels={{{labels}}}, yticklabel "
         f"style={{font=\\footnotesize}},",
-        r"  xlabel={expected loss, \texttt{research-run} (log scale; bars are points, whiskers 95\% CI)},",
-        r"  bar width=6pt, xmajorgrids, enlarge y limits=0.07]",
+        r"  xlabel={expected loss, \texttt{research-run} (log scale; dots are points, whiskers 95\% CI)},",
+        r"  xmajorgrids, enlarge y limits=0.07]",
     ]
     lines.append(
-        r"\addplot[fill=black!35, draw=black!70] coordinates {"
+        r"\addplot[only marks, mark=*, mark size=2pt, black] coordinates {"
         + " ".join(f"({max(fr['arms'][a]['expected_loss'], 0.5):.1f},{key(a)})" for a in names)
         + "};"
     )
@@ -930,6 +934,51 @@ def heldout_macros() -> None:
         put(f"eLo{tag}", f"{sv['ci95'][0]:.0f}")
         put(f"eHi{tag}", f"{sv['ci95'][1]:.0f}")
     put("eVerdict", pe["verdict"].replace("_", r"\_"))
+    v2pe = v2["primary_endpoint"]
+    sens = load("v2_heldout/sensitivity_drop_previously_opened.json")
+    put("vOpened", len(sens["excluded_tasks"]))
+    sv = sens["intention_to_audit"]["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"]
+    put("vSensItt", f1(sv["point"]))
+    put("vSensIttLo", f"{sv['ci95'][0]:.0f}")
+    put("vSensIttHi", f"{sv['ci95'][1]:.0f}")
+    put("vAdmLo", f"{v2pe['ci95'][0]:.0f}")
+    put("vAdmHi", f"{v2pe['ci95'][1]:.0f}")
+    # registered secondaries of the rebuild run: strict labels and the strictly unopened stratum U
+    st = r8["strict_labels"]
+    put("eStrictTasks", st["n_labelled_tasks"])
+    put("eStrictPackages", st["n_labelled_packages"])
+    put("eStrictTrue", st["confusion"]["true_findings"])
+    put("eStrictSpur", st["confusion"]["spurious_findings"])
+    sv = st["profiles"]["research-run"]["assay_saved_vs"]["flag_nothing"]
+    put("eStrictSavedNothing", f1(sv["point"]))
+    put("eStrictLoNothing", f"{sv['ci95'][0]:.0f}")
+    put("eStrictHiNothing", f"{sv['ci95'][1]:.0f}")
+    u = r8["strata"]["U"]
+    put("eUTasks", u["n_tasks"])
+    put("eUBuilt", u["n_admitted"])
+    put("eULabTasks", u["n_labelled_tasks"])
+    put("eULabPackages", u["n_labelled_packages"])
+    put("eUTrue", u["confusion"]["true_findings"])
+    put("eUSpur", u["confusion"]["spurious_findings"])
+    for arm, tag in (("flag_nothing", "Nothing"), ("flag_nondeterminism_everywhere", "Floor")):
+        sv = u["profiles"]["research-run"]["assay_saved_vs"][arm]
+        put(f"eUSaved{tag}", f1(sv["point"]))
+        put(f"eULo{tag}", f"{sv['ci95'][0]:.0f}")
+        put(f"eUHi{tag}", f"{sv['ci95'][1]:.0f}")
+    # tau2: how many of the adapter's probes ran, and how many produced a finding, in either domain
+    t2 = load("tau2_recall.json")
+    probes = {}
+    for dom in t2["domains"]:
+        for pr in dom["probes"]:
+            probes.setdefault((pr["family"], pr["probe"]), []).append(pr["status"])
+    ran = {k for k, st_ in probes.items() if any(x != "NOT_APPLICABLE" for x in st_)}
+    found = {k for k, st_ in probes.items() if "DEFECT" in st_}
+    put("tauProbes", len(probes))
+    put("tauProbesNa", len(probes) - len(ran))
+    put("tauProbesRan", len(ran))
+    put("tauFamRan", len({f for f, _ in ran}))
+    put("tauProbesFound", len(found))
+    put("tauFamFound", len({f for f, _ in found}))
     r9 = load("r9_rebuild_register/score.json")
     put("nineFrame", r9["frame_size"])
     put("nineVerdict", r9["verdict"].replace("_", r"\_"))
@@ -953,13 +1002,13 @@ def heldout_macros() -> None:
     rows = [
         r"\begin{tabular}{@{}lllrrl@{}}",
         r"\toprule",
-        r"run & tasks & labelled & findings & saving [95\% CI] & registered verdict \\",
+        r"run & tasks & labelled & findings & primary saving [95\% CI] & registered verdict \\",
         r"\midrule",
-        f"battery & {v2['frame_size']} & {itt['n_labelled_defective']} (upstream fixes) & "
-        f"{itt['assay_cell_table']['flagged_cells']} & "
-        + ci_pt(itt["profiles"]["research-run"]["assay_saved_vs"]["transferred_constant_floor"])
-        + r" & underpowered pilot \\",
-        f"rebuild check & {c8['n_tasks']} & {c8['n_labelled_tasks']} (third-party lint) & "
+        f"battery & {v2['frame_size']} ({v2['n_admitted']} admitted) & "
+        f"{itt['n_labelled_defective']} (upstream fixes) & "
+        f"{itt['assay_cell_table']['flagged_cells']} & " + ci_pt(v2pe) + r"$^a$ & underpowered pilot \\",
+        f"rebuild check & {c8['n_tasks']} ({c8['n_admitted']} built) & "
+        f"{c8['n_labelled_tasks']} (third-party lint) & "
         f"{c8['confusion']['true_findings']} true, {c8['confusion']['spurious_findings']} false & "
         + ci_pt(pe["assay_saved_vs"]["flag_nondeterminism_everywhere"])
         + r" & finds, does not beat floor \\",
@@ -983,7 +1032,7 @@ def bands_figure(bands: dict) -> str:
     ]
     out = [
         r"\begin{tikzpicture}",
-        r"\begin{axis}[xmode=log, width=0.76\linewidth, height=4.6cm, xmin=0.03, xmax=30,",
+        r"\begin{axis}[xmode=log, width=0.76\linewidth, height=4.6cm, xmin=0.03, xmax=100,",
         r"  xlabel={price ratio $r$: cost of a missed defect in false alarms}, ytick={1,2,3,4},",
         r"  yticklabels={" + ",".join("{" + lab + "}" for _, lab in reversed(rows)) + r"},",
         r"  yticklabel style={font=\scriptsize}, ymin=0.4, ymax=4.6, xmajorgrids]",
@@ -994,9 +1043,10 @@ def bands_figure(bands: dict) -> str:
             out.append(f"\\node[font=\\scriptsize, anchor=west] at (axis cs:0.035,{i}) {{no band}};")
             continue
         out.append(f"\\addplot[line width=3pt, black!70] coordinates {{({b['lo']},{i}) ({b['hi']},{i})}};")
+        # label to the right of the bar's end, clear of the bar and of both reference lines
         out.append(
-            "\\node[font=\\scriptsize, anchor=south, inner sep=1pt, fill=white] "
-            f"at (axis cs:{(b['lo'] * b['hi']) ** 0.5:.4f},{i}) "
+            "\\node[font=\\scriptsize, anchor=west, inner sep=1pt] "
+            f"at (axis cs:{b['hi'] * 1.12:.4f},{i}) "
             f"{{{b['lo']:.2f}--{b['hi']:.2f}}};"
         )
     ratio = bands["r8/assay_rebuild"]["registered_ratio"]

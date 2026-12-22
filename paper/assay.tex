@@ -50,16 +50,17 @@ environment and prices missed defects and false alarms on one expected-loss scal
 corpus of \nEnv{} environments with \nPlanted{} planted defects it lowers expected loss from
 \lossFlagEverything{} for flagging everything to \lossAssay{} (saving \savedFlagEverything{}), but
 \nSelfAuthored{} of those environments are ours, and on the \nExternal{} third-party ones the saving
-is \extSaved{} (95\% CI \extLoSaved{} to \extHiSaved{}). Two held-out runs registered before they
-ran do not support the battery: on \vFrame{} \texttt{inspect\_evals} tasks held out from development it made no finding
-and caught none of \vLabDefects{} labelled defects, and a rebuild check on \eFrame{} tasks caught
-\eTrue{} labelled tasks with \eSpur{} false alarms but did not beat flagging every task (saving \eSavedFloor{},
-CI \eLoFloor{} to \eHiFloor{}). Against \tauPos{} $\tau^2$-bench defects an independent team fixed,
-recall is \tauAllRec{} ($p=\tauAllP$ against random flagging at the same rate). We show that a binary
-auditor beats both constant policies only when the cost of a miss, counted in false alarms, lies
-between its false-to-true finding ratio and its true-negative-to-miss ratio, a band that is empty
-unless its diagnostic odds ratio exceeds one. On $\tau^2$-bench that band is
-\bandAllLo{}--\bandAllHi{}. Code and every registration are public.
+is \extSaved{} (95\% CI \extLoSaved{} to \extHiSaved{}). In a registered held-out pilot on \vFrame{}
+\texttt{inspect\_evals} tasks the battery made no finding and caught none of \vLabDefects{} labelled
+defects. A narrower rebuild check outside the battery, registered the same way on \eFrame{} tasks,
+caught \eTrue{} labelled tasks with \eSpur{} false alarms but did not beat flagging every task
+(saving \eSavedFloor{}, CI \eLoFloor{} to \eHiFloor{}). Against \tauPos{} $\tau^2$-bench defects an
+independent team fixed, recall is \tauAllRec{} ($p=\tauAllP$ against random flagging at the same
+rate). Restating these results post hoc, we note that a binary auditor beats both constant policies
+only when the cost of a miss, counted in false alarms, lies between its false-to-true finding ratio
+and its true-negative-to-miss ratio, a band that is empty unless its diagnostic odds ratio exceeds
+one. On $\tau^2$-bench that band is \bandAllLo{}--\bandAllHi{}. Code and every registration are
+public.
 \end{abstract}
 
 \section{Introduction}
@@ -90,15 +91,17 @@ defects it found, but at what price of a miss it would have been worth running a
 We report \assay{} at four levels of independence, and the result weakens at each step. On its own
 \nEnv{}-environment corpus it separates from every constant floor on three or four of four cost
 profiles. On the \nExternal{} third-party environments in that corpus the saving does not separate
-from zero. On two held-out runs registered before they were made, the battery found nothing and a
-narrower rebuild check found defects without beating the floor that flags every task. On
-independently labelled $\tau^2$-bench defects, full-battery recall is at chance. Our contributions:
+from zero. On a held-out pilot registered before it was run, the battery found nothing; a narrower
+rebuild check, registered the same way, found defects without beating the floor that flags every
+task. On independently labelled $\tau^2$-bench defects, where \tauProbesFound{} of the adapter's
+\tauProbes{} probes can produce a finding, recall is at chance. Our contributions:
 
 \begin{itemize}\setlength\itemsep{1pt}\setlength\parskip{0pt}
-\item \textbf{A worth-running band for binary auditors.} A closed form for the range of miss prices
-at which an auditor beats both flagging nothing and flagging everything, its link to the diagnostic
-odds ratio and Youden's $J$, and the band for every held-out and independently labelled row we have
-(\S\ref{sec:band}, Figure~\ref{fig:bands}).
+\item \textbf{A post hoc worth-running band for binary auditors.} The cost-curve
+argument~\citep{drummond2006costcurves,provost2001robust} specialised to an auditor against the two
+constant policies: a closed form for the miss prices at which it beats both, its link to the
+diagnostic odds ratio and Youden's $J$, and the band for each held-out and independently labelled
+row with a true finding (\S\ref{sec:band}, Figure~\ref{fig:bands}).
 \item \textbf{A cost-sensitive execution-based probe battery.} Eleven deterministic-by-default probe
 families covering \nClasses{} defect classes across four ecosystems, with explicit
 \texttt{NOT\_APPLICABLE} reporting and an expected-loss harness across four cost profiles
@@ -106,7 +109,8 @@ families covering \nClasses{} defect classes across four ecosystems, with explic
 \item \textbf{Evidence graded by independence.} In-sample comparison against unrestricted,
 restricted and prevalence-aware floors with sensitivity to the miss-cost constant
 (\S\ref{sec:headline}--\ref{sec:cost}); a provenance split (\S\ref{sec:splits}); two registered
-held-out runs, reported with their unfavourable verdicts (\S\ref{sec:heldout}); and recall against
+held-out runs, reported with their unfavourable verdicts and registered secondaries
+(\S\ref{sec:heldout}); and recall against
 \tauPos{} independently confirmed $\tau^2$-bench defects and on ScienceAgentBench
 (\S\ref{sec:external}).
 \item \textbf{Empirical boundaries of an opt-in agent layer.} Repeated-run reliability of a semantic
@@ -150,9 +154,12 @@ flagging at the five-percent level only if fewer than \fofThreshold{} tasks were
 the published table omits.
 
 \paragraph{Statistical and platform foundations.} Our scoring follows cost-sensitive
-classification~\citep{elkan2001}; the worth-running band is the binary, two-constant case of the
-net-benefit comparison in decision curve analysis~\citep{vickers2006dca}, which asks over a range of
-thresholds whether acting on a test beats treating everyone or no one. Intervals are paired
+classification~\citep{elkan2001}. The worth-running band is not a new result: it is the two-constant
+case of cost curves~\citep{drummond2006costcurves} and of ROC iso-cost
+lines~\citep{provost2001robust}, and of the net-benefit comparison in decision curve
+analysis~\citep{vickers2006dca}, which asks over a range of thresholds whether acting on a test
+beats treating everyone or no one; Youden's index~\citep{youden1950index} and the diagnostic odds
+ratio~\citep{glas2003dor} are the standard summaries it reduces to. Intervals are paired
 environment-level bootstrap
 intervals~\citep{efron1979,bergkirkpatrick2012}. Reward-model over-optimisation~\citep{gao2023overopt}
 motivates the hackability family. Adapters target \texttt{inspect\_ai}~\citep{inspectai},
@@ -179,8 +186,8 @@ actions and a deterministic verifier scores each attempt against an independent 
 \begin{table}[t]\centering\footnotesize
 \input{generated/tab_classes}
 \caption{The \nClasses{} defect classes across eleven probe families, default severities, and
-\assay{} corpus outcomes (\nEnv{} environments, \nPlanted{} planted defects). Four classes are
-planted in no environment (\nClassesAbsent{} absent classes); \texttt{SHORTCUT\_LEAK} carries the
+\assay{} corpus outcomes (\nEnv{} environments, \nPlanted{} planted defects). The
+\nClassesAbsent{} absent classes are planted in no environment; \texttt{SHORTCUT\_LEAK} carries the
 single unchecked defect (\texttt{inspect\_evals/boolq}).}
 \label{tab:classes}
 \end{table}
@@ -254,9 +261,14 @@ The band is non-empty iff $\mathit{FP}\cdot\mathit{FN}<\mathit{TP}\cdot\mathit{T
 diagnostic odds ratio exceeds one: an auditor no better than chance has no price at which it is
 worth running. At the tie ratio $r^*=(N-P)/P$, where the two constants cost the same, the saving over
 both is exactly $(N-P)\,J$ with $J$ Youden's index, so asking whether an auditor pays where the
-constants are weakest is asking whether $J>0$. We compute the band for every held-out and
-independently labelled row this project has published; it was defined after all of them were
-public, selects none of them, and changes no registered verdict.
+constants are weakest is asking whether $J>0$. Because
+$r^*=(\mathit{FP}+\mathit{TN})/(\mathit{TP}+\mathit{FN})$ is the mediant of the two edges, it lies
+inside every non-empty band. This is the two-constant case of a cost curve; we state it because
+auditor papers report flags and recall without it. We compute the band for each held-out and
+independently labelled row with a binary task-level table; the rows with no true finding (the
+battery's first held-out run, BenchGuard's deterministic arm, and ScienceAgentBench) have none. The
+band was defined after all of these rows were public, selects none of them, and changes no
+registered verdict.
 
 \paragraph{Arms, intervals, and pre-registration.} Nine arms are scored on the same \nEnv{}
 environments: five trivial or incumbent baselines (\fe{}, \texttt{flag\_nothing},
@@ -302,8 +314,9 @@ a stochastic arm (\S\ref{sec:agent}); its environment-bootstrap interval omits r
 
 \begin{figure}[t]\centering
 \input{generated/fig_arms}
-\caption{Expected loss by arm under \texttt{research-run} (log scale; whiskers show 95\%
-environment-bootstrap intervals).}
+\caption{Expected loss by arm under \texttt{research-run} (log scale; dots are point estimates,
+whiskers 95\% environment-bootstrap intervals). The three post hoc constant floors are in
+Table~\ref{tab:arms}.}
 \label{fig:arms}
 \end{figure}
 
@@ -431,27 +444,36 @@ profiles. Bootstrap intervals are computed for \texttt{research-run}; other prof
 \subsection{Held-out runs registered before they were made}
 \label{sec:heldout}
 
-Two measurements on tasks this repository had not scored were frozen at annotated git tags before
-any frame task was built, each with its frame, labels, endpoint and decision rule fixed in advance
-(Table~\ref{tab:heldout}). Both were registered and executed by an agent under the authors'
-direction rather than by the authors, and both registration documents state so.
+Two measurements on \texttt{inspect\_evals} 0.18.0 were frozen at annotated git tags before their
+registered runs, each with its frame, labels, endpoint and decision rule fixed in advance
+(Table~\ref{tab:heldout}). Neither frame is fully unopened. The first registration states that no
+frame task had been built here; that was false for \vOpened{} multimodal tasks, opened in two stalled
+sweep attempts before the freeze, as a dated post-run correction in
+\texttt{results/v2\_heldout/deviations.json} records.
+The second registration states its own exposure: of its \eFrame{} tasks, \eUTasks{} had never been
+built here and the rest had been built or attempted once, and it calls only those \eUTasks{} unopened
+in the strict sense. The first registration states that an agent wrote it rather than the
+repository owner; the second does not say who wrote it.
 
-\paragraph{The battery on held-out tasks.} The first froze \vFrame{} \texttt{inspect\_evals}
-0.18.0 tasks the static gate had excluded from development (seventeen of them, it was found after the run, had
-been built once before), labelled from the fixes upstream shipped in the following
-twelve releases (\vLabTasks{} tasks, \vLabDefects{} defects). Only \vAdmitted{} tasks were admitted
-against a registered minimum of twenty, so the verdict is \texttt{\vVerdict{}} and nothing is
-confirmatory. \assay{} made \vFlagged{} findings and caught \vHits{} of the \vLabDefects{} labelled
-defects. Its registered admitted-set saving of \vAdmSaved{} over a constant floor transferred from
-the corpus is that floor's false alarms, not detection: a silent detector meets it. On the
-intention-to-audit set the saving is \vIttRr{} (CI \vIttLoRr{} to \vIttHiRr{}) under
-\texttt{research-run} and \vIttProd{} (CI \vIttLoProd{} to \vIttHiProd{}) under
-\texttt{production-training}. BenchGuard's deterministic mode, run as one more arm, made \vBgSpur{}
-findings and hit no label; its language-model protocols, its actual contribution, were not run.
+\paragraph{The battery on held-out tasks.} The first froze \vFrame{} tasks the static gate had
+excluded from development, labelled from the fixes upstream shipped in the following twelve
+releases (\vLabTasks{} tasks, \vLabDefects{} defects, classes coded by one agent with no second
+rater). Only \vAdmitted{} tasks were admitted against a registered minimum of twenty, so the verdict
+is \texttt{\vVerdict{}} and nothing is confirmatory. \assay{} made \vFlagged{} findings and caught
+\vHits{} of the \vLabDefects{} labelled defects. Its registered primary, an admitted-set saving of
+\vAdmSaved{} (CI \vAdmLo{} to \vAdmHi{}) over a constant floor transferred from the corpus, is that
+floor's false alarms, not detection: a silent detector meets it. On the intention-to-audit set the
+saving is \vIttRr{} (CI \vIttLoRr{} to \vIttHiRr{}) under \texttt{research-run} and \vIttProd{} (CI
+\vIttLoProd{} to \vIttHiProd{}) under \texttt{production-training}; dropping the \vOpened{}
+previously opened tasks, post hoc, gives \vSensItt{} (CI \vSensIttLo{} to \vSensIttHi{}).
+BenchGuard's deterministic mode, run as one more arm, made \vBgSpur{} findings and hit no label; its
+language-model protocols, its actual contribution, were not run.
 
-\paragraph{A rebuild check that silence cannot pass.} Most labelled defects above were unseeded
-shuffles that \assay{}'s determinism probe cannot see, because it replays an environment that is
-already built. A narrower check, \texttt{assay.rebuild}, builds a task in three fresh processes and
+\paragraph{A rebuild check that silence cannot pass.} Every labelled defect on the admitted tasks
+above was an unseeded shuffle in a \texttt{lab\_bench} task, which \assay{}'s determinism probe
+cannot see because it replays an environment that is already built. A narrower check,
+\texttt{assay.rebuild}, written after that run with \texttt{lab\_bench} as its development set,
+builds a task in three fresh processes and
 compares sample hashes. Its registration froze all \eFrame{} tasks of the release outside a
 twelve-task development set, took labels from a third-party static lint and upstream seed fixes
 (\eLabTasks{} tasks in \eLabPackages{} packages), and required both bootstrap lower bounds, over
@@ -461,15 +483,25 @@ packages. \eBuilt{} tasks built; the check made \eTrue{} true and \eSpur{} false
 over \texttt{flag\_nothing} (CI \eLoNothing{} to \eHiNothing{}) and \eSavedFloor{} over flagging
 every task (CI \eLoFloor{} to \eHiFloor{}): verdict \texttt{\eVerdict{}}. The labels come from a
 cheaper static detector that scores perfectly on them by construction, so the most this run could
-show is that a behavioural check reaches what a source rule reaches. A separate positive control on
-\nineFrame{} repositories the check had never run returned \texttt{\nineVerdict{}}. The rebuild
-check is not part of the battery and does not enter the headline.
+show is that a behavioural check reaches what a source rule reaches. Two registered secondaries,
+descriptive with no verdict, pull in opposite directions. Under strict labels (\eStrictTasks{} tasks
+in \eStrictPackages{} packages with a seeded-shuffle lint failure or an upstream seed fix),
+\eStrictSpur{} of the check's findings become false alarms and it loses to flagging nothing
+(\eStrictSavedNothing{}, CI \eStrictLoNothing{} to \eStrictHiNothing{}). On the \eUTasks{} strictly
+unopened tasks (\eUBuilt{} built, \eULabTasks{} labelled in \eULabPackages{} packages) it made
+\eUTrue{} true and \eUSpur{} false findings, beat flagging every task (\eUSavedFloor{}, CI
+\eULoFloor{} to \eUHiFloor{}) and did not separate from flagging nothing (\eUSavedNothing{}, CI
+\eULoNothing{} to \eUHiNothing{}). A separate positive control on \nineFrame{} repositories the check
+had never run returned \texttt{\nineVerdict{}}. The rebuild check is not part of the battery, does
+not enter the headline, and says nothing about the battery's own held-out performance.
 
 \begin{table}[t]\centering\scriptsize
 \input{generated/tab_heldout}
-\caption{The two registered held-out runs. Saving is against the registered binding floor under
-\texttt{research-run}, 95\% bootstrap interval in brackets (environments for the first, packages
-for the second).}
+\caption{The two registered held-out runs. Primary saving is each registration's own endpoint under
+\texttt{research-run}, 95\% bootstrap interval in brackets: for the battery, on admitted tasks, over
+a constant floor transferred from the corpus (environments resampled); for the rebuild check, on all
+tasks, over flagging every task (packages resampled). $^a$A detector with no finding scores the
+same; the intention-to-audit secondary is \vIttRr{} [\vIttLoRr{}, \vIttHiRr{}].}
 \label{tab:heldout}
 \end{table}
 
@@ -480,21 +512,25 @@ for the second).}
 level against \tauPos{} defects confirmed by an independent team across \tauTasks{} tasks in
 $\tau^2$-bench retail and airline (base rate \tauBase{}), defined mechanically as the diff between
 the base and verified revisions~\citep{tau2verified}. Comparing against a random flagger issuing the
-same number of flags, the twelve probes the $\tau^2$ adapter runs (from nine of the eleven families)
-flag \tauAllFlag{} tasks and hits \tauAllTP{}
-positives versus \tauAllExpTP{} expected at random (recall \tauAllRec{}, precision \tauAllPrec{},
+same number of flags. The $\tau^2$ adapter registers \tauProbes{} probes from nine of the eleven
+families, but \tauProbesNa{} of them return \texttt{NOT\_APPLICABLE} in both domains, so
+\tauProbesRan{} probes
+from \tauFamRan{} families run and \tauProbesFound{} from \tauFamFound{} families
+(\texttt{verifier\_integrity} and \texttt{spec\_verifier\_match}) produce every finding. Together they
+flag \tauAllFlag{} tasks and hit \tauAllTP{} positives versus \tauAllExpTP{} expected at random
+(recall \tauAllRec{}, precision \tauAllPrec{},
 exact one-sided $p=\tauAllP{}$): indistinguishable from chance. Excluding one advisory lexical probe
 (\texttt{assert\_traceability}) leaves \tauNarFlag{} flagged tasks and \tauNarTP{} true positives
 versus \tauNarExpTP{} expected (recall \tauNarRec{}, precision \tauNarPrec{}, $p=\tauNarP{}$). That
 exclusion was made after inspecting the full-battery result and is uncorrected for two looks, so
 $p=\tauNarP{}$ is exploratory rather than confirmatory. By upstream category (Table~\ref{tab:tau2}),
-signal concentrates in verifier/annotation errors rather than evaluation ambiguity
-(\tauEvalAmbDet{} of \tauEvalAmbPos{} detected), and one upstream category (\texttt{database\_accuracy},
+detection is lowest on evaluation ambiguity (\tauEvalAmbDet{} of \tauEvalAmbPos{}); with overall
+recall at chance these per-category rates are descriptive, and one upstream category (\texttt{database\_accuracy},
 \tauDbPos{} positives) has no corresponding class in \assay{}'s taxonomy.
 
 \paragraph{Where $\tau^2$-bench recall would have paid.} Figure~\ref{fig:bands} draws the
-worth-running band of \S\ref{sec:band} for every held-out and independently labelled row. With all
-twelve probes, \assay{} beats both constants on $\tau^2$-bench only if a missed task costs between
+post hoc worth-running band of \S\ref{sec:band} for each row with a true finding. With all probes,
+\assay{} beats both constants on $\tau^2$-bench only if a missed task costs between
 \bandAllLo{} and \bandAllHi{} false alarms; at the tie ratio of \tieRatio{} its saving is \tieAll{}
 (95\% task-bootstrap interval \tieLoAll{} to \tieHiAll{}; $J=\youdenAll$). Without the advisory
 probe, a choice made after seeing the result, the band widens to \bandNarLo{}--\bandNarHi{} and the
@@ -508,8 +544,8 @@ probe, to know in advance that running the battery pays.
 
 \begin{figure}[t]\centering
 \input{generated/fig_bands}
-\caption{Worth-running bands: the miss prices $r$ (log scale) at which each row's flags beat both
-flagging nothing and flagging everything, from point counts (post hoc). Dashed: the rebuild run's
+\caption{Post hoc worth-running bands: the miss prices $r$ (log scale) at which each row's flags beat
+both flagging nothing and flagging everything, from point counts without intervals. Dashed: the rebuild run's
 registered price. Dotted: the $\tau^2$-bench tie ratio. $^\dagger$The advisory-probe exclusion was
 made after seeing the full-battery result.}
 \label{fig:bands}
@@ -517,7 +553,7 @@ made after seeing the full-battery result.}
 
 \begin{table}[t]\centering\small
 \input{generated/tab_tau2_categories}
-\caption{Task-level recall on $\tau^2$-bench by upstream team category (all twelve probes).}
+\caption{Task-level recall on $\tau^2$-bench by upstream team category (all probes).}
 \label{tab:tau2}
 \end{table}
 
@@ -602,9 +638,9 @@ humans and achieved \kappaAgree{}\% cell agreement ($\kappa=\kappaVal{}$), leavi
 unconfirmed by independent human annotators.
 \item \textbf{Development-set fitting and exploratory endpoints.} Probes and two scripted exploit
 policies were refined on the same corpus used for the in-sample headline, which therefore has no
-post-freeze held-out test. The two held-out runs of \S\ref{sec:heldout} are that test, and neither
-supports the battery; both were registered and executed by an agent, with agent-coded labels in the
-first. On $\tau^2$-bench, the floor-clearing $p=\tauNarP{}$ comes from an exploratory exclusion after
+post-freeze held-out test. The battery's held-out pilot of \S\ref{sec:heldout} is that test and does
+not support it; it was registered by an agent with agent-coded labels, and neither held-out frame
+was fully unopened. On $\tau^2$-bench, the floor-clearing $p=\tauNarP{}$ comes from an exploratory exclusion after
 seeing the chance full-battery result ($p=\tauAllP{}$) and is uncorrected for multiple looks.
 \item \textbf{Floor and cost-profile dependence.} Constant floors depend on corpus class prevalence,
 and removing the four absent classes eliminates bootstrap separation on
@@ -637,9 +673,11 @@ model readers on $\tau^2$-bench is in the repository but has not been registered
 Holding an auditor to input-ignoring floors changes what its results say. On its own corpus,
 \assay{}'s deterministic battery lowers expected loss from \lossFlagEverything{} to \lossAssay{} and
 separates from every constant floor on most cost profiles. Each step toward independence removes
-part of that: the third-party split does not separate, the registered held-out runs return
-\texttt{\vVerdict{}} and \texttt{\eVerdict{}}, and recall on independently fixed $\tau^2$-bench
-defects is at chance. The worth-running band puts the same finding in the unit a user decides in: on
+part of that: the third-party split does not separate, the battery's registered held-out pilot
+returns \texttt{\vVerdict{}} with no finding, a narrower rebuild check outside the battery returns
+\texttt{\eVerdict{}}, and recall on independently fixed $\tau^2$-bench defects is at chance. The
+worth-running band, a post hoc restatement of standard cost-curve reasoning, puts the same finding
+in the unit a user decides in: on
 $\tau^2$-bench the battery pays only for a narrow range of miss prices, and on held-out
 \texttt{inspect\_evals} tasks it pays for none. We think any benchmark auditor's results should be
 reported this way, with its flag count, its floors and its band, and we have not yet done it for the
@@ -674,30 +712,33 @@ deterministic battery client-side at
 
 All four corpus expansions that added external or no-correct-answer environments were registered in
 frozen markdown documents committed before the corresponding corpus modules; the commit ordering is
-verified automatically against git history by the test suite. Registrations are local repository
-commits by the author rather than externally timestamped deposits. Table~\ref{tab:registrations}
+verified automatically against git history by the test suite. Registrations are commits and
+annotated tags in this repository, not externally timestamped deposits. Table~\ref{tab:registrations}
 summarises each registration's scope, deterministic predictions, and deviations or fired
 falsification criteria. The two held-out runs and the rebuild positive control are separate
 registrations with their own frames and verdicts, reported in \S\ref{sec:heldout} and not repeated in
 the table.
 
-\begin{table}[t]\centering\footnotesize
+\begin{table}[t]\centering\scriptsize
 \input{generated/tab_registrations}
 \caption{Summary of the four frozen pre-registrations, their deterministic outcomes, and every
 deviation or falsification criterion that fired.}
 \label{tab:registrations}
 \end{table}
 
-\paragraph{Post hoc analyses in this revision.} Two local, zero-spend additions were specified in a
-pre-analysis changelog entry ahead of execution and produce no change to any pre-registered verdict:
-(i) reconciling downstream \texttt{n\_missed} / \texttt{n\_unchecked} accounting in
-\texttt{results/corpus\_splits.json} and \texttt{results/baselines.json} with
-\texttt{results/full\_run.json} and \texttt{results/gate\_reliability.json} (fixing two loader
-calls that omitted \texttt{unchecked} when rebuilding \texttt{Outcome} objects; expected loss,
-recall, precision, and bootstrap intervals were unchanged, while \assay{}'s split counts moved from
-one missed / zero unchecked to zero missed / one unchecked); and (ii) computing the post hoc
-restricted (\fp{}) and Bayes-optimal prevalence-aware constant floors (\pf{} and
-\texttt{prevalence\_floor\_loo}) across all four cost profiles in
+\paragraph{Post hoc analyses.} None of the following changes a registered verdict. This revision
+adds three: (i) the worth-running bands of \S\ref{sec:band}, computed from committed confusion counts
+(\texttt{results/tau2\_decision/worth\_running\_bands.json}); (ii) a rerun of the frozen battery on
+$\tau^2$-bench that reproduces the stored flag counts with and without the advisory probe
+(\texttt{results/tau2\_decision/assay\_rerun\_flags.json}); and (iii) the held-out sensitivity that
+drops the \vOpened{} previously opened tasks
+(\texttt{results/v2\_heldout/sensitivity\_drop\_previously\_opened.json}). Carried from
+\texttt{paper-v2.0}: the reconciliation of \texttt{n\_missed} / \texttt{n\_unchecked} accounting
+across \texttt{results/corpus\_splits.json}, \texttt{results/baselines.json},
+\texttt{results/full\_run.json} and \texttt{results/gate\_reliability.json}, which moved \assay{}'s
+split counts from one missed / zero unchecked to zero missed / one unchecked and changed no loss,
+recall, precision or interval; and the restricted (\fp{}) and prevalence-aware (\pf{},
+\texttt{prevalence\_floor\_loo}) floors across all four cost profiles in
 \texttt{results/prevalence\_floor.json}.
 
 \section{Internal red team, retractions, and repository hygiene}
@@ -714,7 +755,7 @@ downstream tables match committed bootstrap intervals, that corpus-split and rel
 agree on unchecked defects, and that CI jobs requiring optional extras skip explicitly rather than
 failing silently or producing reduced-corpus headlines.
 
-\begin{table}[t]\centering\footnotesize
+\begin{table}[t]\centering\scriptsize
 \input{generated/tab_redteam}
 \caption{The \rtBroken{} claims broken by the internal red team, recorded verbatim as originally
 published. Numbers in this table are the retracted claims, not current results.}
