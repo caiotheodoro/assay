@@ -129,7 +129,7 @@ Three caveats decide how the table should be read, all in full in [`docs/RESULTS
 
 1. **The two LLM arms tie with random flagging.** Their exact artifact-bound loss rows and paired
    comparisons are in [`docs/RESULTS.md`](docs/RESULTS.md). Giving the model a tool loop bought nothing
-   measurable — it scored *worse* than the coin, well inside the noise.
+   measurable — it scored *worse* than the prompt-only arm, and neither separates from the coin.
 2. **The model-free arm's precision is 0.7571, not 0.9464, in the committed realization.** Seventeen spurious findings across
    33 environments: three on the two τ² environments, and fourteen on the five with no correct
    answer, where every finding is a false positive by construction. On six runs of seven the gate
